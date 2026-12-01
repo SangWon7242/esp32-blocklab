@@ -97,11 +97,14 @@ export function TrackPage({ track: fromHost, onTrackChange }: Props = {}) {
           <SearchResults query={query} hits={hits} chapters={chapters} progress={progress} />
         ) : (
           <Tabs value={track} onValueChange={select}>
-            <TabsList className="group-data-horizontal/tabs:h-11">
-              {TRACKS.map((t) => (
-                <TabsTrigger key={t.id} value={t.id} className="px-4 text-base" data-testid={`track-tab-${t.id}`}>{t.name}</TabsTrigger>
-              ))}
-            </TabsList>
+            {/* 탭 넷이 폰 폭(390px)에 다 들어가지 않으면 탭 줄만 옆으로 민다 (화면 전체는 넘치지 않게) */}
+            <div className="max-w-full overflow-x-auto" data-testid="track-tabs-scroll">
+              <TabsList className="w-max group-data-horizontal/tabs:h-11">
+                {TRACKS.map((t) => (
+                  <TabsTrigger key={t.id} value={t.id} className="px-3 text-base sm:px-4" data-testid={`track-tab-${t.id}`}>{t.name}</TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
             {TRACKS.map((t) => {
               const list = chaptersInTrack(chapters, t.id, teacherMode);
               return (

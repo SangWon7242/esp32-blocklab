@@ -7,9 +7,10 @@ import { ALARM_ROOM, AlarmRoom, BOARD_ROOM, CHICK_ROOM, ChickPen, CLIMATE_ROOM, 
 import { CANE_ROOM, SmartCane } from "./cane";
 import { PLANT_ROOM, SmartPlant } from "./garden";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
+import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 
 /*
- * 현장 모형 (융합 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
+ * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
  * 회로와 같은 신호로 움직인다 — 서보가 돌면 문 · 차단기가, LED 가 켜지면 가로등 · 경고등이, RGB 가 바뀌면 무드등이.
  * 챕터 번호마다 하나. 자리 크기(room)는 레이아웃이 회로 오른쪽에 비워 둔다.
  */
@@ -33,6 +34,7 @@ const SPECS: Record<string, Spec> = {
   "41": { room: CONSOLE_ROOM, name: "현장 모형 · 폭탄 피하기 게임기", text: "A · B 버튼으로 떨어지는 폭탄을 피하는 게임기예요.", view: () => <GameConsole pads="bomb" /> },
   "42": { room: CONSOLE_ROOM, name: "현장 모형 · 달리기 게임기", text: "버튼을 눌러 점프하며 벽돌을 넘고, 손잡이로 빠르기를 바꾸는 게임기예요.", view: () => <GameConsole pads="runner" /> },
   "43": { room: CHICK_ROOM, name: "현장 모형 · 병아리 집", text: "병아리 집의 온습도가 알맞고 사람이 와서 놀아 주면 병아리가 웃으며 뛰어요.", view: () => <ChickPen /> },
+  "51": { room: AI_DESK_ROOM, name: "현장 모형 · AI 눈 책상", text: "노트북 웹캠이 AI 의 눈이에요. 색깔 카드를 누르면 웹캠 앞으로 들어 올리고, AI 가 알아본 카드를 보드에 on_card 로 보내요. 실행 중이면 무드등이 그 색으로 켜져요.", view: () => <AiDesk /> },
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
 };
 

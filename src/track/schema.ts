@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AI_CARD_IDS } from "../aicard/cards";
 import { BOARD_IDS } from "./board";
 
 /*
@@ -138,6 +139,16 @@ export type CodeNote = z.infer<typeof CodeNoteSchema>;
 /** 코드 설명 목록 (Keyestudio 수업의 "코드 설명"). 줄 번호가 파일 줄 수 안인지는 parseChapter 가 검사 */
 const codeNotes = z.array(CodeNoteSchema).min(1).optional();
 
+/**
+ * 피지컬 AI 「AI 눈」 패널 (실행 · 미션 단계, lib-v1.14.0): 노트북 카메라가 카드를 알아보면 보드에서 `on_card("<카드>")` 를 부른다.
+ * mode: camera = 카메라로 카드를 가르치고 알아보기 · buttons = 카메라 없이 단추로 보내기 (AI 대신 내 손으로)
+ */
+export const VisionSchema = z.object({
+  cards: z.array(z.enum(AI_CARD_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다"),
+  mode: z.enum(["camera", "buttons"]),
+}).strict();
+export type Vision = z.infer<typeof VisionSchema>;
+
 export const RunStep = z.object({
   ...base,
   type: z.literal("run"),
@@ -145,6 +156,7 @@ export const RunStep = z.object({
   /** 실행 결과: 코드를 올리면 무엇이 보이는지 (안내 칸 "이렇게 되면 성공" 카드, markdown) */
   expected: z.string().min(1).optional(),
   codeNotes,
+  vision: VisionSchema.optional(),
 }).strict();
 
 const hint = z.string().optional();
@@ -181,6 +193,7 @@ export const MissionStep = z.object({
   answerVariants: z.array(z.object({ file: FileRef, label: z.string().min(1) }).strict()).min(1).optional(),
   /** 시작 코드(code)가 이미 규칙을 모두 통과하는 미션임을 밝힌다 (content 테스트의 "시작 코드는 한 규칙은 실패" 보호에서 예외) */
   startPasses: z.boolean().optional(),
+  vision: VisionSchema.optional(),
 }).strict();
 
 /** debug 는 mission 의 변형: 증상마다 고장 코드(글로 직접 적음)와 질문, 그 증상을 고친 코드에 걸 규칙 */
@@ -295,8 +308,8 @@ export type Part = z.infer<typeof PartSchema>;
 /** 챕터 id 모양 (폴더 이름, 예: 10-auto-door) */
 export const ChapterId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "챕터 id 는 영어 소문자·숫자·- 만 (예: 18-servo)");
 
-/** 트랙: 센서 트랙(모듈 하나, 개념 하나) / 교과 융합 트랙(센서 묶기 → 교과·SDG 문제) / 체험 트랙(처음 온 학생 1:1 체험 50분) */
-export const TrackId = z.enum(["sensor", "fusion", "trial"]);
+/** 트랙: 센서 트랙(모듈 하나, 개념 하나) / 교과 융합 트랙(센서 묶기 → 교과·SDG 문제) / 피지컬 AI 트랙(AI 가 보고 판단해 보드가 움직인다) / 체험 트랙(처음 온 학생 1:1 체험 50분) */
+export const TrackId = z.enum(["sensor", "fusion", "physical", "trial"]);
 export type TrackId = z.infer<typeof TrackId>;
 
 export const ChapterSchema = z.object({
@@ -306,7 +319,7 @@ export const ChapterSchema = z.object({
   title: z.string().min(1),
   /** 어느 트랙 목록에 보일지 */
   track: TrackId,
-  /** 화면에 보일 번호 (센서 S1·S2…, 교과 융합 F1·F2…, 체험 T1·T2…) */
+  /** 화면에 보일 번호 (센서 S1·S2…, 교과 융합 F1·F2…, 피지컬 AI P1·P2…, 체험 T1·T2…) */
   label: z.string().regex(/^[A-Z][0-9]{1,3}$/, "번호는 영어 대문자 하나 + 숫자 (예: S8, F3)"),
   /** 먼저 할 챕터 id (안내만 — 잠그지 않는다). 아직 없는 챕터 id 도 쓸 수 있고 목록에서 "준비 중"으로 보인다 */
   prerequisites: z.array(ChapterId).min(1).optional(),

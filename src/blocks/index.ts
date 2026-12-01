@@ -13,7 +13,7 @@ import { isValidPythonName } from "./names";
 import { deviceBlockDefinitions, textFieldValidators } from "@/devices/toBlocks";
 
 export { entryTheme } from "./theme";
-export { toolbox } from "./toolbox";
+export { toolbox, physicalToolbox, toolboxForTrack } from "./toolbox";
 export { aiCardToolbox, type AiCardToolboxLevel } from "./aiCardToolbox";
 export { registerEntryToolbox } from "./entryToolbox";
 export { registerVariableFlyout, variableFlyout } from "./variableFlyout";

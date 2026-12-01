@@ -11,6 +11,7 @@ import { useSettings } from "../../settings/settings";
 import { GuideBody } from "../GuideBody";
 import { judgeNotes } from "../judgeNotes";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
+import { VisionPanel } from "../../vision/VisionPanel";
 import { JudgePanel } from "./JudgePanel";
 import { PinCarryNotice, useCarriedStart } from "./PinCarryNotice";
 import type { StepProps } from "./types";
@@ -65,7 +66,7 @@ export function MissionBrief({ step, chapterId, failedOnce, teacherMode, classNa
 export function MissionStep({ step, chapter, input, onInput, teacherMode, briefInActivity, pinMap, readOnly }: StepProps<"mission"> & { briefInActivity?: boolean }) {
   const m = input as MissionInput;
   const update = useStepInput<MissionInput>(input, onInput);
-  const { explainGate } = useSettings();
+  const { explainGate, fakeBoard } = useSettings();
   const editor = useRef<TrackEditorHandle>(null);
   /** 마지막 실행의 보드 출력 (outputIncludes 판정용) */
   const output = useRef("");
@@ -116,8 +117,10 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
           }}
         />
       )}
+      {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fakeBoard} />}
       <TrackEditor
         fill
+        track={chapter.track}
         ref={editor}
         initialCode={initial}
         onProgram={(code, blocksJson) => update((cur) => onEditedProgram(cur, { code, blocksJson }))}

@@ -162,6 +162,7 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             />
           )}
           <TrackEditor
+            track={chapter.track}
             fill
             key={current}
             ref={editor}

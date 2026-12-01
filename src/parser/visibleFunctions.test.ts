@@ -39,7 +39,9 @@ describe("수업 파일의 함수는 모두 함수 블록으로 보인다", () =
       const types = tops.flatMap((t) => allTypes(t));
       expect(types.filter((t) => t === "code_stmt" || t === "code_expr"), "코드 블록").toEqual([]);
       expect(r.unparsed).toEqual([]);
-      const defs = [...src.matchAll(/^def (\w+)\(/gm)].map((m) => m[1]);
+      // def on_card(card): 은 피지컬 AI 의 「AI 가 카드를 보면」 블록이 된다 (함수 블록이 아니다)
+      const defs = [...src.matchAll(/^def (\w+)\(/gm)].map((m) => m[1]).filter((name) => name !== "on_card");
+      if (/^def on_card\(card\):/m.test(src)) expect(tops.some((t) => t.type === "aicard_on_card"), "on_card → AI 카드 블록").toBe(true);
       const blocks = tops.filter((t) => t.type === "procedures_defnoreturn" || t.type === "procedures_defreturn").map((t) => (t.fields as { NAME?: string } | undefined)?.NAME);
       expect(blocks, "맨 바깥 def → 함수 정의 블록").toEqual(defs);
     });

@@ -1,0 +1,312 @@
+# 피지컬 AI P1 · 색깔 카드로 켜는 불 — 형식 설명은 src/track/README.md
+id: 51-color-card-light
+order: 51
+track: physical
+label: P1
+prerequisites: [05-rgb-led]
+subjects: [과학, 정보]
+sessions: 2
+teacherNotes: |
+  **준비** 색깔 카드(빨강 · 초록 · 파랑 · 노랑, 추가 미션은 보라)를 손바닥만 하게 인쇄하거나 색지로 잘라 둔다. 무광 종이가 좋다 (반짝이면 조명이 비쳐 색이 바뀐다).
+  카메라 뒤 배경은 흰 벽이나 흰 종이로 — 「카드 없음」 을 가르칠 때 그 배경을 보여 준다.
+
+  - 카메라는 노트북 안에서만 쓰고 저장하지 않는다. AI 가 기억하는 것은 카드마다 숫자 56개(색 분포)뿐이라는 것을 첫 시간에 말해 준다.
+  - 보드 쪽 코드는 5장 RGB LED 배선 그대로(빨강 27 · 초록 25 · 파랑 26). 5장을 마친 학생은 배선을 다시 하지 않아도 된다.
+  - 노트북은 판단, 보드는 행동: AI 가 카드를 알아볼 때마다 블록랩이 보드에서 `on_card("<카드>")` 한 줄을 실행한다. 그래서 「실행」으로 `def on_card` 를 먼저 보드에 올려 두어야 한다.
+  - 2차시 「AI 헷갈리게 하기」 실험에서 조명 · 비슷한 색 물건 · 가리기로 AI 가 틀리는 경우를 모아 칠판에 적으면 3단계(내가 가르치는 AI)의 편향 이야기로 이어진다.
+title: 색깔 카드로 켜는 불
+subtitle: AI 눈이 카드를 알아보면 보드가 불을 켜요
+summary: |
+  노트북 카메라가 **AI 의 눈**이 돼요. 빨강 · 초록 · 파랑 카드를 보여 주며 AI 를 직접 **가르치고**, AI 가 카드를 알아보면 ESP32 보드가 그 색으로 RGB LED 를 켜요.
+  AI 는 사진을 **숫자**로 보고, 내가 가르친 **예시 중 가장 가까운 것**을 골라요. 보고 → 생각하고 → 움직이는 **피지컬 AI** 의 첫걸음이에요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북 (카메라), note: "노트북 카메라나 USB 웹캠. Chrome 이나 Edge 로 열어요" }
+  - { name: 색깔 카드, note: "빨강 · 초록 · 파랑 · 노랑 (추가 미션은 보라). 손바닥만 한 무광 색지" }
+  - { name: 흰 종이, note: "카메라 뒤 배경. 「카드 없음」 을 가르칠 때 보여 줘요" }
+  - { name: 브레드보드, note: 부품을 꽂고 선으로 잇는 판 }
+  - { name: RGB LED, note: "다리 4개. 가장 긴 다리가 GND. 5장과 같은 배선이에요" }
+  - { name: 220Ω 저항, note: "3개. 빨강-빨강-갈색 띠" }
+  - { name: M-F 듀폰선 4가닥, note: "보드의 27 · 25 · 26번 핀과 GND 핀 → 브레드보드" }
+  - { name: 점퍼선(M-M) 1가닥, note: "가장 긴 다리 줄 → 브레드보드 − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "5장 RGB LED 와 같은 배선이에요. RGB LED 다리를 d 칸 15 · 17 · 19 · 21번 줄에(빨강 · GND · 초록 · 파랑). 빨강 · 초록 · 파랑 줄마다 220Ω 저항, io27 → 15번 줄, io25 → 19번 줄, io26 → 21번 줄. 가장 긴 다리(17번 줄)는 − 줄, − 줄은 보드 GND"
+  captionDevkit: "5장 RGB LED 와 같은 배선이에요. RGB LED 다리를 d 칸 9 · 11 · 13 · 15번 줄에(빨강 · GND · 초록 · 파랑). 빨강 · 초록 · 파랑 줄마다 220Ω 저항, D27 → 9번 줄, D25 → 13번 줄, D26 → 15번 줄. 가장 긴 다리(11번 줄)는 − 줄, − 줄은 보드 GND"
+  captionExpansion: "5장 RGB LED 와 같은 배선이에요. RGB LED 다리를 d 칸 17 · 19 · 21 · 23번 줄에(빨강 · GND · 초록 · 파랑). 빨강 · 초록 · 파랑 줄마다 220Ω 저항, 위 줄 P27 칸 S 핀 → 17번 줄, P25 칸 S 핀 → 21번 줄, P26 칸 S 핀 → 23번 줄. 가장 긴 다리(19번 줄)는 − 줄, − 줄은 위 줄 GND 칸 S 핀"
+principle:
+  image: images/ai-eye-flow.svg
+  body: |
+    **피지컬 AI** 는 AI 가 세상을 **보고(감지) → 생각해서(판단) → 실제로 움직이는(행동)** 기계예요. 자율주행차, 물건을 골라 담는 로봇 팔이 모두 피지컬 AI 예요.
+
+    오늘은 일을 둘로 나눠요. **노트북**은 카메라로 카드를 보고 어떤 카드인지 생각하고, **ESP32 보드**는 그 대답을 받아 LED 를 켜요. 노트북은 AI 가 카드를 알아볼 때마다 보드에게 `on_card("red")` 처럼 **카드 이름 한 줄**을 보내요.
+
+    AI 에게 사진은 **숫자**예요. 화면의 작은 점마다 빨강 · 초록 · 파랑 세 숫자가 있어요. AI 는 내가 「찰칵」으로 보여 준 예시들을 기억했다가, 새로 본 카드가 **어느 예시와 가장 가까운지** 찾아 답해요. 어느 것과도 멀면 "잘 모르겠어요" 라고 해요.
+goals:
+  content: AI 가 카메라 영상을 숫자로 읽고 가르친 예시와 견주어 카드를 알아보게 하고, 그 결과를 on_card 로 받아 보드가 RGB LED 를 켜게 한다
+  thinking: 보기(감지) · 생각하기(판단) · 움직이기(행동)를 노트북과 보드에 나누어 맡기고, AI 가 틀리는 까닭을 데이터(예시) 쪽에서 찾는다
+successCriteria:
+  - AI 가 카드를 알아보면 보드에서 어떤 한 줄이 실행되는지 말할 수 있다
+  - 카메라 사진이 AI 에게 어떤 숫자로 보이는지 설명할 수 있다
+  - AI 가 틀렸을 때 예시를 더 가르치거나 「카드 없음」 을 가르쳐서 고칠 수 있다
+parts:
+  - id: part1
+    title: 1부 · 보드와 약속하기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 기계가 색을 알아볼 수 있을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 카메라 앞에 빨강 카드를 들면, 노트북 속 AI 가 알아보고 보드의 LED 가 빨갛게 켜져요
+        body: |
+          지금까지는 **내가 코드에 적은 대로만** 보드가 움직였어요. 오늘은 보드가 **눈**을 가져요. 노트북 카메라에 색깔 카드를 보여 주면, AI 가 어떤 카드인지 알아보고 보드가 그 색으로 불을 켜요.
+
+          그런데 컴퓨터는 "빨강" 이라는 말을 모르고 숫자만 알아요. 기계가 어떻게 색을 알아볼 수 있을지, 내 생각부터 적어 봐요. 틀려도 괜찮아요.
+        todo:
+          - 준비물(보드, RGB LED 배선, 노트북 카메라, 색깔 카드)을 책상에 꺼내 놓기
+          - 색깔 카드 네 장을 카메라 앞에 하나씩 들어 보기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 사람은 빨강 카드와 파랑 카드를 어떻게 구별할까요? 눈으로 무엇을 보고 알까요?
+          - 숫자만 아는 컴퓨터에게 카메라에 찍힌 빨간색은 무엇으로 보일까요?
+          - 노트북 속 AI 가 카드를 알아봤다면, 그 대답을 보드에게 어떻게 알려 줄 수 있을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 누가 무엇을 맡을까?
+        minutes: 5
+        scene:
+          image: images/ai-eye-flow.svg
+          caption: 보기와 생각하기는 노트북, 움직이기는 보드가 맡아요
+        body: |
+          "카드를 보면 그 색으로 불 켜기" 를 세 칸으로 나눠요. 이번에는 칸마다 **노트북과 보드 중 누가 맡는지**도 함께 생각해 봐요.
+
+          보드는 카메라가 없어서 볼 수 없어요. 노트북은 LED 가 없어서 불을 켤 수 없어요. 둘이 힘을 합치려면 무엇을 주고받아야 할까요?
+        todo:
+          - "**알아야 할 것**: AI 가 판단하기 전에 알고 있어야 할 것 적기"
+          - "**정해야 할 것**: AI 가 골라야 하는 것 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["카메라 네모 안의 색 숫자 (빨강 · 초록 · 파랑)", "내가 가르친 카드별 예시들"]
+          decide: ["지금 본 것이 어느 예시와 가장 가까운지 (어떤 카드인지)", "그 대답에 얼마나 확신하는지"]
+          act: ["보드에게 on_card(\"카드 이름\") 보내기", "보드가 그 카드 색으로 RGB LED 켜기"]
+
+      - id: run-buttons
+        type: run
+        title: 복사 · 실행 — 내가 AI 대신 보내 보기
+        minutes: 10
+        scene:
+          image: images/card-message.svg
+          caption: 노트북이 on_card("green") 한 줄을 보내면, 보드의 if 가 "green" 을 보고 초록을 켜요
+        body: |
+          AI 를 쓰기 전에 **보드와 약속**부터 해요. 보드에 `on_card(card)` 라는 함수를 올려 두면, 노트북이 `on_card("red")` 처럼 카드 이름을 넣어 부를 수 있어요.
+
+          5장과 같은 배선 그대로 **실행**을 눌러 코드를 보드에 올리세요. 그다음 아래 **AI 눈** 칸의 카드 단추를 눌러 보세요. 지금은 AI 대신 **내 손가락이 AI** 예요.
+        todo:
+          - "**부품과 배선**대로 RGB LED 꽂기 (5장과 같아요)"
+          - 위쪽 **보드 연결** → **실행** 을 눌러 on_card 를 보드에 올리기
+          - "**AI 눈** 칸의 빨강 · 초록 · 파랑 단추를 눌러 LED 색 보기"
+        code: step1_on_card.py
+        vision: { mode: buttons, cards: [red, green, blue] }
+        expected: '실행하면 콘솔에 "AI 눈을 기다려요" 가 나오고 LED 는 꺼져 있어요. 카드 단추를 누를 때마다 콘솔에 "AI 가 본 카드: red" 처럼 찍히고 LED 가 그 색으로 바뀌어요.'
+        codeNotes:
+          - { line: 3, note: "5장처럼 빨강 27 · 초록 25 · 파랑 26 핀을 PWM 으로 준비해요 (3~8번 줄)" }
+          - { line: 11, note: "`set_color(r, g, b)`: 세 숫자(0~255)로 RGB LED 색을 정해요" }
+          - { line: 17, note: "`on_card(card)`: 노트북이 카드를 알아볼 때마다 부르는 함수예요. `card` 에 카드 이름 글자가 들어와요" }
+          - { line: 18, note: "어떤 카드가 왔는지 콘솔에 찍어요" }
+          - { line: 19, note: "카드 이름이 \"red\" 이면 빨강으로 켜요. 보내는 글자와 한 글자도 달라서는 안 돼요" }
+          - { line: 27, note: "처음에는 LED 를 꺼 두고 AI 를 기다려요" }
+
+  - id: part2
+    title: 2부 · AI 눈 가르치기
+    steps:
+      - id: predict
+        type: predict
+        title: 예측하기 — AI 는 무엇을 볼까?
+        minutes: 4
+        scene:
+          image: images/pixel-numbers.svg
+          caption: 사진의 작은 점 하나는 빨강 · 초록 · 파랑 세 숫자예요
+        body: |
+          이제 진짜 AI 눈을 켤 차례예요. 그 전에 예측부터 해요. AI 에게 카메라 사진은 **숫자**예요. 점 하나마다 5장에서 쓴 빨강 · 초록 · 파랑 세 숫자(0~255)가 있어요.
+
+          카드를 보여 주면 AI 는 그 숫자들을 볼 거예요. 무엇이 보일지, AI 에게 아무것도 가르치지 않으면 어떻게 될지 적어 보세요.
+        todo:
+          - 그림에서 점 하나의 세 숫자 읽어 보기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_on_card.py
+        blanks:
+          - q: 카메라에 빨강 카드를 보여 주면 세 숫자(빨강 · 초록 · 파랑) 중 어느 것이 가장 클까요?
+          - q: AI 에게 아무것도 가르치지 않고 카드를 보여 주면 AI 는 무엇이라고 할까요?
+          - q: 같은 빨강 카드를 밝은 창가와 어두운 책상 밑에서 보여 주면 숫자가 같을까요, 다를까요?
+
+      - id: run-camera
+        type: run
+        title: 실행 — AI 눈을 켜고 가르치기
+        minutes: 15
+        scene:
+          image: images/nearest.svg
+          caption: AI 는 내가 가르친 예시 중 가장 가까운 것을 골라요. 어디서도 멀면 "잘 모르겠어요"
+        body: |
+          보드 코드는 1부와 **똑같아요**. 이번에는 내 손가락 대신 **AI 가** 카드 이름을 보내요.
+
+          **AI 눈** 칸에서 카메라를 켜고, 점선 네모에 카드를 보여 주며 「찰칵」으로 가르쳐요. 카드마다 **3번 이상**, 조금씩 기울이거나 거리를 바꿔 가며 찍으면 AI 가 더 잘 알아봐요. 카드를 치운 빈 배경은 **「카드 없음」**으로 가르쳐요.
+
+          AI 가 알아본 카드는 저절로 보드로 가고, LED 가 그 색으로 켜져요. "AI 가 보는 숫자" 가 카드마다 어떻게 바뀌는지도 살펴보세요.
+        todo:
+          - 보드 연결 → **실행** 으로 on_card 를 보드에 올리기
+          - "**카메라 켜기** 를 누르고 카메라를 허락하기"
+          - 빨강 · 초록 · 파랑 · 카드 없음을 3번씩 「찰칵」으로 가르치기
+          - 카드를 바꿔 보이며 LED 가 따라 바뀌는지 보기
+        code: step1_on_card.py
+        vision: { mode: camera, cards: [red, green, blue, none] }
+        expected: '카드를 네모에 보이면 "AI 의 생각" 에 그 카드 이름과 확신이 나오고, 잠시 뒤 보드 LED 가 그 색으로 켜져요. 콘솔에는 "AI 가 본 카드: green" 처럼 찍혀요.'
+        codeNotes:
+          - { line: 17, note: "AI 가 카드를 알아볼 때마다 블록랩이 보드에서 이 함수를 불러요" }
+          - { line: 19, note: "카드 이름에 따라 색을 고르는 if · elif 예요 (19~24번 줄)" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          AI 가 보낸 한 줄이 보드에서 어떻게 LED 색이 되는지 코드로 따라가 봐요. `on_card` 안의 `if` 와 `elif` 가 카드 이름 글자를 하나씩 견줘요.
+        todo:
+          - "`def on_card(card):` 아래 줄들을 손가락으로 짚으며 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_on_card.py
+        questions:
+          - { kind: choice, q: "AI 가 파랑 카드를 알아보면 보드에서 어떤 한 줄이 실행될까요?", options: ["on_card(\"blue\")", "set_color(\"blue\")", "print(\"blue\")"], answer: 0, hint: "노트북은 카드 이름을 함수에 넣어 불러요. 17번 줄의 함수 이름을 보세요" }
+          - { kind: number, q: "지금 on_card 가 알아듣는 카드는 몇 가지인가요?", answer: 3 }
+          - { kind: line, q: "초록 카드가 왔을 때 LED 색을 정하는 줄의 줄 번호를 클릭하세요", answer: 22 }
+        codeNotes:
+          - { line: 17, note: "노트북이 카드 이름을 넣어 부르는 함수예요" }
+          - { line: 21, note: "카드 이름이 \"green\" 인지 견줘요" }
+
+      - id: mission-yellow
+        type: mission
+        title: 미션 1 — 노랑 카드 가르치기
+        minutes: 10
+        scene:
+          image: images/colour-mixing.svg
+          caption: 노랑은 빨강 빛과 초록 빛을 섞어 만들어요
+        body: |
+          AI 에게 **노랑 카드**도 가르쳐 봐요. 그런데 AI 가 노랑을 알아봐도 보드가 "yellow" 를 모르면 아무 일도 일어나지 않아요. 두 쪽을 모두 바꿔야 해요.
+
+          보드 코드의 `on_card` 에 노랑일 때를 더하세요. 노랑은 빨강과 초록 빛을 섞어 만들어요 (5장). 다시 **실행**해 보드에 올린 뒤, AI 눈에서 노랑을 3번 찰칵 가르치고 확인해요.
+        todo:
+          - "`on_card` 에 `elif card == \"yellow\":` 와 노랑 색 한 줄 더하기"
+          - 다시 **실행** 해서 보드에 올리기
+          - AI 눈에서 노랑 카드를 3번 찰칵 가르치고 LED 확인하기
+          - "**채점하기** 누르기"
+        instructions: AI 가 노랑 카드를 알아보면 LED 가 노랑으로 켜지게 on_card 를 고치세요
+        hint: 노랑은 빨강 255 와 초록을 함께 켜요. 초록을 255 보다 조금 낮추면(200쯤) LED 에서 더 노랗게 보여요
+        code: step1_on_card.py
+        vision: { mode: camera, cards: [red, green, blue, yellow, none] }
+        rules:
+          - codeMatches: 'card\s*==\s*["'']yellow["'']'
+            fail: AI 가 노랑을 알아보면 "yellow" 를 보내요. on_card 안에 그 글자를 견주는 줄이 있나요?
+          - codeMatches: 'card\s*==\s*["'']yellow["'']\s*:\s*\n\s+set_color\(\s*255\s*,\s*(1\d\d|2[0-5]\d)\s*,\s*0\s*\)'
+            fail: 노랑일 때 바로 아래 줄에서 어떤 색으로 켜나요? 노랑은 빨강과 초록 빛을 섞은 색이에요
+        answerCode: mission1_yellow.py
+
+      - id: mission-none
+        type: mission
+        title: 미션 2 — 카드가 없으면 불 끄기
+        minutes: 8
+        scene:
+          image: images/nearest.svg
+          caption: 빈 배경도 AI 에게는 하나의 예시 무리예요
+        body: |
+          카드를 치워도 LED 가 마지막 색으로 켜져 있지요? AI 는 빈 배경을 보면 **"none"**(카드 없음)을 보내요. 그런데 보드가 "none" 을 모르니 그대로 있는 거예요.
+
+          카드가 없을 때는 LED 를 끄도록 고쳐 보세요. 진짜 기계라면 **AI 가 아무것도 못 볼 때** 어떻게 할지 정해 두는 것이 아주 중요해요.
+        todo:
+          - "`on_card` 에 카드가 없을 때(\"none\")를 더하기"
+          - 그때 LED 를 끄기 (0, 0, 0)
+          - 다시 실행하고 카드를 치워 LED 가 꺼지는지 보기
+          - "**채점하기** 누르기"
+        instructions: AI 가 카드 없음("none")을 보내면 LED 가 꺼지게 고치세요
+        hint: "`elif card == \"none\":` 아래에 세 숫자가 모두 0 인 색을 넣어 보세요. `else:` 로 써도 돼요"
+        code: mission1_yellow.py
+        vision: { mode: camera, cards: [red, green, blue, yellow, none] }
+        rules:
+          - codeMatches: '(card\s*==\s*["'']none["'']\s*:|else\s*:)\s*\n\s+set_color\(\s*0\s*,\s*0\s*,\s*0\s*\)'
+            fail: 카드가 없을 때(none) 바로 아래 줄에서 LED 를 끄나요? 끈다는 것은 세 숫자가 모두 얼마인 색일까요?
+          - codeMatches: 'card\s*==\s*["'']yellow["'']'
+            fail: 미션 1 에서 더한 노랑은 그대로 남아 있나요?
+        answerCode: mission2_none.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/ai-eye-flow.svg
+          caption: 보기 · 생각하기는 노트북, 움직이기는 보드. 오늘 어디서 가장 많이 막혔나요?
+        body: |
+          AI 가 틀린 순간이 있었나요? 그때 코드를 고쳤나요, 아니면 AI 에게 더 가르쳤나요? 피지컬 AI 는 **코드**와 **데이터(가르친 예시)** 두 곳 모두에서 고장 날 수 있어요.
+
+          먼저 코드 줄마다 "이 줄은 ___" 을 내 말로 채우고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+        todo:
+          - 코드 줄마다 "이 줄은 ___" 한 문장씩 쓰기 (할 수 있는 만큼)
+          - 네 칸(막힌 곳 · 해 본 것 · 원인 · 다음엔)을 모두 채우기
+        lineExplain: mission2_none.py
+        prompts:
+          - 막힌 곳
+          - 내가 해 본 것
+          - 결국 원인은
+          - 다음엔 여기부터 본다
+
+      - id: extra-purple
+        type: mission
+        title: 추가 미션 1 — 보라 카드
+        optional: true
+        minutes: 6
+        scene:
+          image: images/colour-mixing.svg
+          caption: 보라는 빨강 빛과 파랑 빛을 섞어요
+        body: |
+          보라 카드도 가르쳐 봐요. 보라는 빨강과 파랑 사이의 색이라, AI 가 처음에는 빨강이나 파랑과 헷갈릴 수 있어요. **AI 의 생각** 칸의 확신이 어떻게 바뀌는지 보면서, 헷갈리면 보라 예시를 더 찍어 주세요.
+        todo:
+          - "`on_card` 에 보라(\"purple\")일 때를 더하기"
+          - 보라 카드를 찰칵 가르치고 헷갈리는지 살펴보기
+          - "**채점하기** 누르기"
+        instructions: AI 가 보라 카드를 알아보면 LED 가 보라로 켜지게 고치세요
+        hint: 보라는 빨강과 파랑을 함께 켜고 초록은 꺼요
+        code: mission2_none.py
+        vision: { mode: camera, cards: [red, green, blue, yellow, purple, none] }
+        rules:
+          - codeMatches: 'card\s*==\s*["'']purple["'']\s*:\s*\n\s+set_color\(\s*(1\d\d|2[0-5]\d)\s*,\s*0\s*,\s*(1\d\d|2[0-5]\d)\s*\)'
+            fail: 보라일 때 바로 아래 줄의 세 숫자를 보세요. 보라는 어떤 두 빛을 섞을까요?
+        answerCode: extra1_purple.py
+
+      - id: extra-trick
+        type: problem
+        title: 추가 미션 2 — AI 헷갈리게 하기 실험
+        optional: true
+        minutes: 8
+        scene:
+          image: images/pixel-numbers.svg
+          caption: AI 는 숫자로 보기 때문에, 숫자가 바뀌면 생각도 바뀌어요
+        body: |
+          AI 가 언제 틀리는지 일부러 찾아봐요. 아래 실험을 해 보고 AI 의 생각과 확신이 어떻게 바뀌었는지 적어요. 틀리게 만든 방법을 찾을수록 AI 를 더 잘 이해한 거예요.
+
+          - 카드를 손으로 반쯤 가리기
+          - 빨간 필통 · 초록 공책처럼 비슷한 색 물건 보여 주기
+          - 불을 끄거나 카드를 창가로 가져가기
+        todo:
+          - 세 가지 실험 해 보기
+          - 질문마다 본 것과 내 생각 쓰기
+        questions:
+          - 카드를 반쯤 가렸을 때 AI 의 확신은 어떻게 바뀌었나요? 왜 그럴까요?
+          - 카드가 아닌 빨간 물건도 "빨강 카드" 라고 했나요? AI 는 무엇을 보고 판단하는 걸까요?
+          - 어두운 곳에서도 잘 알아보게 하려면 AI 에게 어떻게 가르치면 좋을까요?

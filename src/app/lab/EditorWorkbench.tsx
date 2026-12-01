@@ -1,3 +1,4 @@
+import type * as Blockly from "blockly";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   AlertTriangle, Blocks, Code2, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen,
@@ -108,6 +109,8 @@ export type EditorWorkbenchProps = {
   markLines?: { start: number; end: number } | null;
   /** 보기만 한다 (lib-v1.1.0): 코드·블록 편집과 보드 단추를 막는다. 블록·코드 탭은 오갈 수 있다 */
   readOnly?: boolean;
+  /** 블록 툴박스 (없으면 기본). 처음 마운트할 때만 읽는다 — 피지컬 AI 트랙은 「AI 눈」 카테고리를 더한다 (lib-v1.14.0) */
+  toolbox?: Blockly.utils.toolbox.ToolboxDefinition;
   ref?: Ref<EditorWorkbenchHandle>;
 };
 
@@ -119,8 +122,9 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
 }: EditorWorkbenchProps) {
+  const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
   const openExampleRef = useRef<(code: string) => void>(() => undefined);
   const [state, dispatch] = useReducer(
@@ -496,7 +500,7 @@ export function EditorWorkbench({
               </div>
             )}
             <div className="relative min-h-0 flex-1">
-              <BlocklyWorkspace ref={blocklyRef} onChange={onBlocksChange} onSelect={onBlockSelect} onWarningOpen={onWarningOpen} onDocRequest={setDocRequest} />
+              <BlocklyWorkspace ref={blocklyRef} variant={variant} onChange={onBlocksChange} onSelect={onBlockSelect} onWarningOpen={onWarningOpen} onDocRequest={setDocRequest} />
               {readOnly ? (
                 <div className="pointer-events-auto absolute inset-0 flex items-start justify-center bg-background/20 pt-6" data-testid="blocks-readonly">
                   <Badge variant="secondary">보기만 할 수 있어요</Badge>

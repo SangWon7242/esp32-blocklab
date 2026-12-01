@@ -143,6 +143,7 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
           </div>
           <JudgePanel onJudge={onJudge} failures={d.failures} passed={d.passed} passText="설계도대로 조립했어요. 아래 완료를 누르세요." />
           <TrackEditor
+            track={chapter.track}
             fill
             ref={editor}
             // 열람 모드는 편집기 대신 저장한 코드를 보여 주므로 그 코드를 넘긴다

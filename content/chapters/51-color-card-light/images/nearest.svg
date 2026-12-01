@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>AI 가 배운 예시들이 색깔별로 모여 있는 지도. 새로 본 카드(물음표)가 빨강 예시들과 가장 가까우므로 AI 는 빨강 카드라고 답한다. 어느 무리와도 멀면 잘 모르겠다고 한다</title>
+  <text x="320" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">가장 가까운 예시 찾기</text>
+  <rect x="40" y="58" width="400" height="270" rx="14" fill="var(--card)"/>
+  <!-- 빨강 무리 -->
+  <circle cx="120" cy="130" r="11" fill="#e03131"/><circle cx="148" cy="112" r="11" fill="#e03131"/><circle cx="142" cy="150" r="11" fill="#e03131"/>
+  <!-- 초록 무리 -->
+  <circle cx="330" cy="118" r="11" fill="#2f9e44"/><circle cx="360" cy="140" r="11" fill="#2f9e44"/><circle cx="352" cy="104" r="11" fill="#2f9e44"/>
+  <!-- 파랑 무리 -->
+  <circle cx="300" cy="262" r="11" fill="#1c7ed6"/><circle cx="330" cy="280" r="11" fill="#1c7ed6"/><circle cx="276" cy="284" r="11" fill="#1c7ed6"/>
+  <!-- 카드 없음 무리 -->
+  <circle cx="96" cy="262" r="11" fill="#dee2e6"/><circle cx="124" cy="284" r="11" fill="#dee2e6"/><circle cx="84" cy="292" r="11" fill="#dee2e6"/>
+  <!-- 새로 본 카드 -->
+  <circle cx="196" cy="160" r="16" fill="var(--card)" stroke-width="3"/>
+  <text x="196" y="166" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">?</text>
+  <path d="M182 152 L156 116 M180 160 L154 152 M184 168 L132 136" stroke="#e03131" stroke-dasharray="4 4"/>
+  <!-- 설명 -->
+  <rect x="464" y="78" width="148" height="88" rx="12" fill="#e03131" fill-opacity="0.12" stroke="#e03131"/>
+  <text x="538" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">가까운 셋이</text>
+  <text x="538" y="136" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">모두 빨강 → 빨강!</text>
+  <rect x="464" y="190" width="148" height="110" rx="12" fill="var(--muted)"/>
+  <text x="538" y="222" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">어느 무리와도 멀면</text>
+  <text x="538" y="246" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">"잘 모르겠어요"</text>
+  <text x="538" y="276" text-anchor="middle" font-size="13" fill="#868e96" stroke="none">(확신이 낮아요)</text>
+  <text x="240" y="350" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">점 하나 = 내가 찰칵으로 가르친 예시 하나</text>
+</svg>

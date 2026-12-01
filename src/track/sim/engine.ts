@@ -42,11 +42,13 @@ export type Inputs = {
   ir: string[];
   /** 폰 브라우저가 보낸 요청 주소 (예: "/cmd?led=on") — 아직 읽지 않은 것 */
   web: string[];
+  /** 노트북 카메라 앞에 든 색깔 카드 (피지컬 AI, AI 가 알아본 이름: "red" … , 없으면 "none") */
+  aiCard: string;
 };
 
 export const defaultInputs = (): Inputs => ({
   pressed: {}, knob: {}, joy: {}, light: 0.75, covered: {}, distance: {}, motion: false, tilted: {},
-  sound: 0, flame: false, temp: 24, humidity: 45, soil: 0.3, water: 0.8, card: null, keys: [], ir: [], web: [],
+  sound: 0, flame: false, temp: 24, humidity: 45, soil: 0.3, water: 0.8, card: null, keys: [], ir: [], web: [], aiCard: "none",
 });
 
 /**
@@ -100,6 +102,8 @@ export type Board = {
   key: () => string | null;
   /** 리모컨에서 새로 누른 단추 (없으면 null) */
   ir: () => string | null;
+  /** 노트북 AI 가 지금 알아본 카드 이름 ("none" 은 카드 없음) — 보드에서 on_card(card) 가 불리는 값 */
+  aiCard: () => string;
   write: (pin: number, v: number | boolean) => void;
   /** PWM 0~1 (duty / 1023) */
   pwm: (pin: number, v: number) => void;
@@ -235,6 +239,7 @@ export class Simulator {
       card: () => { note("카드", sim.inputs.card ?? "없음"); return sim.inputs.card; },
       key: () => sim.inputs.keys.shift() ?? null,
       ir: () => sim.inputs.ir.shift() ?? null,
+      aiCard: () => { note("AI 가 본 카드", sim.inputs.aiCard); return sim.inputs.aiCard; },
       write: (pin, v) => set(pin, v ? 1 : 0),
       pwm: (pin, v) => set(pin, Math.max(0, Math.min(1, v))),
       servo: (pin, angle) => {

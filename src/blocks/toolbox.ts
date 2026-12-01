@@ -106,3 +106,36 @@ export const toolbox = {
   ],
 // icon 은 Blockly 정의에 없는 칸(entryToolbox 가 읽는다)이고 글자 표시(label)가 섞이면 TS 가 겹침을 못 찾으므로 unknown 을 거친다
 } as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+
+/*
+ * 피지컬 AI 트랙의 툴박스 (lib-v1.14.0): 기본 툴박스 + 「AI 눈」 카테고리.
+ * 노트북 AI 가 카드를 알아보면 보드에서 on_card("<카드>") 가 불린다 — 「AI 가 카드를 보면」 블록이 그 함수다.
+ * 다른 트랙에는 보이지 않는다 (센서 · 융합 학생이 헷갈리지 않게).
+ */
+const aiCard = () => ({ block: { type: "aicard_card" } });
+const aiCardName = (id: string) => ({ block: { type: "aicard_name", fields: { CARD: id } } });
+const AI_EYE_CATEGORY = {
+  kind: "category",
+  name: "AI 눈",
+  categorystyle: "aicard_category",
+  icon: "aicard",
+  contents: [
+    block("aicard_on_card"),
+    block("aicard_card"),
+    block("aicard_name", { fields: { CARD: "red" } }),
+    block("logic_compare", { fields: { OP: "EQ" }, inputs: { A: aiCard(), B: aiCardName("red") } }),
+    block("controls_if", { extraState: { elseIfCount: 1 }, inputs: { IF0: { block: { type: "logic_compare", fields: { OP: "EQ" }, inputs: { A: aiCard(), B: aiCardName("red") } } }, IF1: { block: { type: "logic_compare", fields: { OP: "EQ" }, inputs: { A: aiCard(), B: aiCardName("green") } } } } }),
+  ],
+};
+
+const baseContents = (toolbox as unknown as { contents: unknown[] }).contents;
+export const physicalToolbox = {
+  kind: "categoryToolbox",
+  // 시작 다음 자리: AI 가 이 트랙의 주인공이라 위쪽에
+  contents: [baseContents[0], AI_EYE_CATEGORY, ...baseContents.slice(1)],
+} as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+
+/** 트랙마다 툴박스 (피지컬 AI 만 「AI 눈」 카테고리를 더한다). 없으면 기본 */
+export function toolboxForTrack(track: string | undefined): Blockly.utils.toolbox.ToolboxDefinition | undefined {
+  return track === "physical" ? physicalToolbox : undefined;
+}

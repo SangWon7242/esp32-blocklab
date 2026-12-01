@@ -14,7 +14,7 @@ import { HandFigure, PersonFigure } from "../figures";
 const DESK = "#d6b48a", DESK_SIDE = "#b48a5f", WALL = "#eef1f4", FLOOR = "#cdb79a";
 
 /** 책상 (위가 y=top) */
-function Desk({ w, d, top = 60 }: { w: number; d: number; top?: number }) {
+export function Desk({ w, d, top = 60 }: { w: number; d: number; top?: number }) {
   return (
     <group>
       <Box size={[w, 6, d]} at={[0, top - 3, 0]} mat={toon(DESK)} />
@@ -29,7 +29,7 @@ function Desk({ w, d, top = 60 }: { w: number; d: number; top?: number }) {
  * 같은 면이면 돌릴 때마다 깜빡이고(z-fighting), 뒤면 벽에 묻혀 안 보인다.
  */
 export const wallFront = (d: number) => -d / 2 + 8;
-function Corner({ w, d, h = 160 }: { w: number; d: number; h?: number }) {
+export function Corner({ w, d, h = 160 }: { w: number; d: number; h?: number }) {
   return (
     <group>
       <Box size={[w, 4, d]} at={[0, 2, 0]} mat={toon(FLOOR)} />
@@ -58,7 +58,7 @@ function SonarBox({ at, rotY = 0 }: { at: [number, number, number]; rotY?: numbe
 }
 
 /** 빛 번짐 스프라이트 재질 */
-function useHaloMat(color: string) {
+export function useHaloMat(color: string) {
   const m = useMemo(() => noOutline(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, depthWrite: false, opacity: 0 })), [color]);
   useEffect(() => () => m.dispose(), [m]);
   return m;

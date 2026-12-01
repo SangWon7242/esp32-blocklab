@@ -9,6 +9,8 @@ import { PinCarryNotice, useCarriedStart } from "./PinCarryNotice";
 import { ReadOnlyCode } from "./ReadOnlyCode";
 import type { StepProps } from "./types";
 import { useStepInput } from "./useStepInput";
+import { useSettings } from "../../settings/settings";
+import { VisionPanel } from "../../vision/VisionPanel";
 
 /**
  * 복사·실행: 지정 코드가 실린 편집기에서 보드(가짜 포함)로 한 번 오류 없이 실행하면 완료.
@@ -26,6 +28,7 @@ export function RunStep({ step, chapter, input, onInput, onComplete, pinMap, rea
   const carry = useCarriedStart(original, r.program !== undefined, readOnly ? undefined : pinMap);
   const [noteLine, setNoteLine] = useState<number | undefined>();
   const highlights = useMemo(() => noteHighlight(noteLine), [noteLine]);
+  const { fakeBoard: fake } = useSettings();
 
   return (
     <div className="flex flex-1 flex-col gap-3">
@@ -67,8 +70,10 @@ export function RunStep({ step, chapter, input, onInput, onComplete, pinMap, rea
           }}
         />
       )}
+      {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fake} />}
       <TrackEditor
         fill
+        track={chapter.track}
         ref={editor}
         initialCode={r.program?.code ?? carry.start ?? ""}
         onProgram={(code, blocksJson) => update(() => ({ program: { code, blocksJson } }))}

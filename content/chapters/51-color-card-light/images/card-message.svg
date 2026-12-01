@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>노트북과 보드의 약속: 노트북이 카드 이름을 정해진 글자(red, green, blue)로 on_card 에 넣어 보내면, 보드의 on_card 함수 안 if 가 그 글자를 보고 LED 색을 고른다</title>
+  <text x="320" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">노트북과 보드의 약속</text>
+  <!-- 노트북 -->
+  <rect x="32" y="84" width="170" height="112" rx="10" fill="var(--card)"/>
+  <path d="M14 226 L30 196 H204 L220 226 Z" fill="var(--muted)"/>
+  <text x="117" y="126" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">AI 가 알아본 카드</text>
+  <rect x="80" y="140" width="74" height="36" rx="8" fill="#2f9e44" fill-opacity="0.18" stroke="#2f9e44"/>
+  <text x="117" y="164" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">초록</text>
+  <!-- 보내는 말 -->
+  <path d="M226 160 H398 M390 152 L398 160 L390 168" stroke-width="3"/>
+  <rect x="234" y="112" width="156" height="34" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="312" y="135" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor" stroke="none">on_card("green")</text>
+  <text x="312" y="192" text-anchor="middle" font-size="13" fill="#868e96" stroke="none">USB 선으로 한 줄을 보내요</text>
+  <!-- 보드 코드 -->
+  <rect x="408" y="70" width="212" height="200" rx="12" fill="var(--card)"/>
+  <text x="422" y="98" font-size="14" font-family="monospace" fill="currentColor" stroke="none">def on_card(card):</text>
+  <text x="438" y="126" font-size="14" font-family="monospace" fill="currentColor" stroke="none">if card == "red":</text>
+  <text x="454" y="148" font-size="13" font-family="monospace" fill="#868e96" stroke="none">빨강 켜기</text>
+  <rect x="430" y="160" width="182" height="52" rx="6" fill="#2f9e44" fill-opacity="0.15" stroke="#2f9e44"/>
+  <text x="438" y="182" font-size="14" font-family="monospace" fill="currentColor" stroke="none">elif card == "green":</text>
+  <text x="454" y="204" font-size="13" font-family="monospace" fill="currentColor" stroke="none">초록 켜기</text>
+  <text x="438" y="236" font-size="14" font-family="monospace" fill="currentColor" stroke="none">elif card == "blue":</text>
+  <text x="454" y="258" font-size="13" font-family="monospace" fill="#868e96" stroke="none">파랑 켜기</text>
+  <text x="320" y="320" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">보내는 글자와 if 가 기다리는 글자가 한 글자도 다르면 안 돼요</text>
+</svg>
