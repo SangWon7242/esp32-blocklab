@@ -17,9 +17,12 @@ import { blocklyMedia, blocklyNoAmd } from "./scripts/vite-blockly.ts";
  *   - 3D 배선(@react-three/fiber)이 싣는 CommonJS 조각(react-reconciler · use-sync-external-store)의 require("react") 를
  *     ESM import 로 바꾼다(esmExternalRequirePlugin, lib-v1.2.1). 그대로 두면 __require("react") 가 남아 허브 Turbopack 이
  *     "dynamic usage of require is not supported" 로 3D 화면을 멈춘다
+ *   - @mediapipe/tasks-vision(몸 인식 AI 눈)도 바깥(호스트 것, 같은 판 1.2.3). 묶으면 그 안의 import(변수) 를 허브 Turbopack 이
+ *     "Module not found: Can't resolve <dynamic>" 로 멈춘다 (lib-v1.15.1)
  *   - 선언 파일(index.d.ts)·package.json 은 scripts/build-lib.mjs 가 뒤에 만든다
  */
 const REACT = [/^react(\/|$)/, /^react-dom(\/|$)/];
+const EXTERNAL = [...REACT, /^@mediapipe\/tasks-vision$/];
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
 
 export default defineConfig({
@@ -42,8 +45,8 @@ export default defineConfig({
       cssFileName: "style",
     },
     rolldownOptions: {
-      // react · react-dom 은 바깥(호스트 것). external 은 아래 플러그인이 정한다(require 도 import 로 바꾸며)
-      plugins: [esmExternalRequirePlugin({ external: REACT })],
+      // react · react-dom · @mediapipe/tasks-vision 은 바깥(호스트 것). external 은 아래 플러그인이 정한다(require 도 import 로 바꾸며)
+      plugins: [esmExternalRequirePlugin({ external: EXTERNAL })],
       output: {
         chunkFileNames: "chunks/[name]-[hash].js",
         codeSplitting: {
