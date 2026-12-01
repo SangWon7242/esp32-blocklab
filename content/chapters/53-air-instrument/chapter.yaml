@@ -1,0 +1,253 @@
+# 피지컬 AI P3 · 허공 악기 — 형식 설명은 src/track/README.md
+id: 53-air-instrument
+order: 53
+track: physical
+label: P3
+prerequisites: [52-arm-signal, 12-melody-buzzer]
+subjects: [음악, 수학, 정보]
+sessions: 2
+teacherNotes: |
+  **준비** 12장 수동 부저 배선 그대로(25번). 카메라에서 1.5~2m 떨어져 손을 위아래로 크게 움직일 공간을 둔다.
+
+  - 몸 인식 AI 가 두 손 가운데 **더 높이 든 손**의 높이(0~100)를 `on_hand(height)` 로 보낸다. 높이가 3 넘게 바뀔 때만 보내서 손 떨림이 덜하다.
+  - 1차시: 높이를 그대로 진동수로(200 + 높이 × 8) — 사이렌처럼 미끄러지는 소리. 2차시: 10씩 여덟 칸으로 나눠 도레미 계단(//, min, 리스트 번호).
+  - 소리가 커서 교실이 시끄러울 수 있다. duty 를 512 대신 100 쯤으로 낮추면 작아진다.
+title: 허공 악기
+subtitle: 손을 올리면 높은 음, 내리면 낮은 음
+summary: |
+  손을 허공에서 위아래로 움직여 연주하는 **허공 악기(테레민)** 를 만들어요. 몸 인식 AI 가 손 높이를 0~100 숫자로 재서 보드에 보내면, 보드가 그 높이에 맞는 음을 부저로 내요.
+  처음에는 높이를 그대로 음 높이로 바꾸고, 다음에는 높이를 **도레미 여덟 칸**으로 나눠 진짜 악기처럼 만들어요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북 (카메라), note: "Chrome 이나 Edge. 카메라에서 1.5~2m 떨어져 손을 크게 움직여요" }
+  - { name: 수동 부저, note: 초록 판이 보이는 쪽. 12장과 같은 배선이에요 }
+  - { name: 브레드보드, note: 부품을 꽂고 선으로 잇는 판 }
+  - { name: M-F 듀폰선 2가닥, note: "보드의 25번 핀과 GND 핀 → 브레드보드" }
+  - { name: 점퍼선(M-M) 1가닥, note: "부저 − 다리 줄 → 브레드보드 − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로" }
+  - { name: USB 선, note: 데이터가 되는 선 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "12장 멜로디 부저와 같은 배선이에요. 수동 부저 + 다리 → 노란 선 → 보드 io25 핀, − 다리 → 점퍼선 → − 줄 → 검은 선 → GND"
+  captionDevkit: "12장 멜로디 부저와 같은 배선이에요. 수동 부저 + 다리 → 노란 선 → D25 핀, − 다리 → 점퍼선 → − 줄 → 검은 선 → GND"
+  captionExpansion: "12장 멜로디 부저와 같은 배선이에요. 수동 부저 + 다리 → 노란 선 → 위 줄 P25 칸 S 핀, − 다리 → 점퍼선 → − 줄 → 검은 선 → 위 줄 GND 칸 S 핀"
+principle:
+  image: images/height-steps.svg
+  body: |
+    **테레민** 은 손을 대지 않고 허공에서 손의 거리로 연주하는 진짜 악기예요. 오늘은 카메라 속 **몸 인식 AI** 가 손의 높이를 재고, 보드가 그 높이로 음을 정해요.
+
+    AI 는 두 손 가운데 **더 높이 든 손**의 높이를 0(화면 아래)~100(위) 숫자로 재서, 높이가 바뀔 때마다 보드에서 `on_hand(height)` 를 불러요.
+
+    12장에서 배운 것처럼 수동 부저는 **진동수(Hz)** 가 클수록 높은 소리를 내요. 높이를 진동수로 바꾸는 계산식만 정하면 내 손이 악기가 돼요. 높이를 10씩 끊어 **칸 번호**로 바꾸면 도레미처럼 딱딱 떨어지는 음도 만들 수 있어요.
+goals:
+  content: 몸 인식 AI 가 보낸 손 높이를 on_hand 로 받아 계산식 · 칸 번호(//, min, 리스트)로 부저 진동수를 정한다
+  thinking: 이어지는 값(높이)을 끊어진 값(음계 칸)으로 바꾸는 방법을 생각하고, 범위 끝에서 넘치지 않게 막는다
+successCriteria:
+  - 손 높이 80 이면 200 + 80 × 8 = 840Hz 처럼 계산할 수 있다
+  - (height - 20) // 10 이 어떤 높이에서 몇이 되는지 말할 수 있다
+  - min(…, 7) 이 왜 필요한지(높이 100 일 때) 설명할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 높이를 소리로
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 손대지 않고 연주할 수 있을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 손을 높이 들자 AI 가 손 높이 82 를 재고, 스피커에서 높은 음이 나와요
+        body: |
+          피아노는 건반을 눌러야 소리가 나요. 그런데 **손을 대지 않고** 허공에서 손을 움직이기만 해도 연주되는 악기가 있어요. 오늘은 카메라와 AI 로 그런 악기를 만들어요.
+
+          손을 높이 들면 높은 소리, 내리면 낮은 소리가 나게 하려면 무엇이 필요할지 생각해 봐요.
+        todo:
+          - 준비물(보드, 수동 부저 배선, 노트북 카메라)을 꺼내 놓기
+          - 12장에서 수동 부저로 도레미를 낸 방법 떠올리기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 손의 높이를 소리의 높이로 바꾸려면 어떤 숫자 둘을 이어 줘야 할까요?
+          - 손을 아주 낮게 내렸을 때는 소리를 어떻게 하는 것이 좋을까요?
+          - 진짜 악기처럼 도레미만 딱딱 나오게 하려면 높이를 어떻게 나누면 좋을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 높이에서 소리까지
+        minutes: 5
+        scene:
+          image: images/frequency-wave.svg
+          caption: 진동수가 클수록 높은 소리 (12장)
+        body: |
+          손 높이 하나에서 소리가 나기까지 일을 세 칸으로 나눠요. AI 가 보내는 것은 숫자 하나예요. 그 숫자로 무엇을 정해야 할까요?
+        todo:
+          - "**알아야 할 것**: AI 가 보내는 것과 부저 핀 적기"
+          - "**정해야 할 것**: 소리를 낼지, 어떤 진동수로 낼지 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["손 높이 (0~100)", "수동 부저는 25번 핀, 진동수가 클수록 높은 소리"]
+          decide: ["높이가 너무 낮으면(20 아래) 조용히", "높이에 맞는 진동수"]
+          act: ["부저의 진동수(freq)를 바꾸고 울리기(duty)"]
+
+      - id: run-sliders
+        type: run
+        title: 복사 · 실행 — 밀대로 연주해 보기
+        minutes: 8
+        scene:
+          image: images/frequency-wave.svg
+          caption: 높이 50 이면 200 + 50 × 8 = 600Hz
+        body: |
+          카메라를 켜기 전에 **AI 대신 밀대**로 손 높이를 보내 봐요. 보드에 `on_hand(height)` 를 올려 두면, 높이가 바뀔 때마다 그 함수가 불려요.
+
+          **실행**한 뒤 AI 눈 칸의 밀대를 천천히 위아래로 움직여 보세요. 사이렌처럼 소리가 미끄러지나요? 20 아래로 내리면 어떻게 되나요?
+        todo:
+          - "**부품과 배선**대로 수동 부저 꽂기 (12장과 같아요)"
+          - 보드 연결 → **실행** 으로 on_hand 올리기
+          - 밀대를 천천히 올렸다 내리며 소리 듣기
+          - 「낮게」 「가운데」 「높게」를 눌러 보기
+        code: step1_on_hand.py
+        vision: { kind: hand, mode: buttons }
+        expected: 밀대를 올릴수록 부저 소리가 높아지고, 20 아래로 내리면 조용해져요. 콘솔에는 손 높이가 찍혀요.
+        codeNotes:
+          - { line: 3, note: "12장처럼 수동 부저를 25번 핀에 PWM 으로 준비하고 처음엔 조용히 (3~5번 줄)" }
+          - { line: 8, note: "`on_hand(height)`: AI 가 손 높이를 보낼 때마다 불리는 함수예요" }
+          - { line: 10, note: "손이 너무 낮으면(20 아래) 소리를 꺼요" }
+          - { line: 13, note: "높이를 진동수로: 높이 0 이면 200Hz, 100 이면 1000Hz" }
+          - { line: 14, note: "`duty(512)`: 소리를 울려요 (0 이면 조용)" }
+
+  - id: part2
+    title: 2부 · 진짜 악기처럼
+    steps:
+      - id: run-camera
+        type: run
+        title: 실행 — 카메라 앞에서 허공 연주
+        minutes: 10
+        scene:
+          image: images/cover.svg
+          caption: 두 손 가운데 더 높이 든 손이 음을 정해요
+        body: |
+          AI 눈 칸에서 **카메라 켜기**를 누르세요. 손을 위아래로 크게 움직이면 "손 높이" 막대와 소리가 함께 바뀌어요.
+
+          손이 조금만 떨려도 소리가 흔들리나요? AI 는 높이가 3 넘게 바뀔 때만 보내지만, 그래도 사이렌처럼 들려요. 2부 미션에서 진짜 악기처럼 바꿔 봐요.
+        todo:
+          - 보드 연결 → **실행** 으로 on_hand 올리기
+          - "**카메라 켜기** 를 누르고 카메라를 허락하기"
+          - 손을 아래에서 위로 천천히 올리며 소리 듣기
+        code: step1_on_hand.py
+        vision: { kind: hand, mode: camera }
+        expected: 손을 올릴수록 소리가 높아지고, 손을 허리 아래로 내리면 조용해져요.
+        codeNotes:
+          - { line: 13, note: "손 높이가 1 바뀔 때마다 진동수는 8 씩 바뀌어요" }
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 높이를 칸으로 나누면
+        minutes: 5
+        scene:
+          image: images/height-steps.svg
+          caption: 20~100 을 10씩 여덟 칸으로 나눠요
+        body: |
+          진짜 악기처럼 **도레미만** 나오게 하려면 높이를 칸으로 나눠야 해요. `//` 는 나머지를 버리는 나누기예요. 그림을 보며 예측해 봐요.
+        todo:
+          - 그림에서 칸 번호 0~7 을 확인하기
+          - 빈칸 세 개에 계산해서 쓰기
+        code: mission1_scale.py
+        blanks:
+          - q: "높이가 45 일 때 (45 - 20) // 10 은 얼마일까요?"
+          - q: 칸 번호가 2 라면 notes 리스트에서 어떤 음일까요?
+          - q: "높이가 100 이면 (100 - 20) // 10 은 8 이에요. notes[8] 은 있을까요?"
+
+      - id: mission-scale
+        type: mission
+        title: 미션 1 — 도레미 계단
+        minutes: 10
+        scene:
+          image: images/height-steps.svg
+          caption: "step = min((height - 20) // 10, 7)"
+        body: |
+          손 높이를 도레미 여덟 칸으로 나눠, 그 칸의 음만 나게 바꿔 봐요. 12장의 `notes` 리스트를 다시 써요. 리스트는 함수 아래에 두어도 돼요 — 함수는 AI 가 부를 때 실행되는데, 그때는 리스트가 이미 만들어져 있어요.
+
+          높이 100 이면 칸 번호가 8 이 되어 리스트를 넘어가요. `min(…, 7)` 로 7 을 넘지 않게 막아요.
+        todo:
+          - "`notes` 리스트(도~높은 도)를 함수 아래, 마지막 print 위에 더하기"
+          - 칸 번호 `step` 을 계산하는 줄 더하기
+          - "`beeper.freq(notes[step])` 로 바꾸기"
+          - 실행해서 도레미가 딱딱 나오는지 듣고 **채점하기**
+        instructions: 손 높이를 도레미 여덟 칸으로 나눠, 그 칸의 음이 나도록 on_hand 를 고치세요
+        hint: "`step = min((height - 20) // 10, 7)` 다음 줄에서 `notes[step]` 을 진동수로 써요. 소리 블록은 「Hz 음을 계속 울리기」예요"
+        code: step1_on_hand.py
+        vision: { kind: hand, mode: camera }
+        rules:
+          - codeMatches: 'notes = \[262, 294, 330, 349, 392, 440, 494, 523\]'
+            fail: 도부터 높은 도까지 여덟 음을 담은 리스트가 있나요?
+          - codeMatches: 'step = min\(\(height - 20\) // 10, 7\)'
+            fail: 높이를 칸 번호로 바꾸는 줄이 있나요? 높이 100 일 때도 7 을 넘지 않나요?
+          - codeMatches: 'beeper\.freq\(notes\[step\]\)'
+            fail: 진동수를 정할 때 계산식 대신 무엇을 써야 할까요?
+        answerCode: mission1_scale.py
+
+      - id: mission-names
+        type: mission
+        title: 미션 2 — 음 이름 보여 주기
+        minutes: 6
+        scene:
+          image: images/height-steps.svg
+          caption: 칸 번호 하나로 음과 이름을 함께 꺼내요
+        body: |
+          지금 어떤 음을 내는지 콘솔에 **음 이름**도 찍어 봐요. 같은 칸 번호로 진동수 리스트와 이름 리스트를 **함께** 꺼내면 돼요.
+        todo:
+          - "`names` 리스트(\"도\" … \"높은 도\")를 더하기"
+          - 소리를 낸 뒤 `print(names[step])` 하기
+          - 실행해서 콘솔에 음 이름이 찍히는지 보고 **채점하기**
+        instructions: 소리를 낼 때마다 그 음의 이름을 콘솔에 찍으세요
+        hint: "`names = [\"도\", \"레\", …, \"높은 도\"]` 를 notes 아래에 두고, 같은 step 으로 꺼내요"
+        code: mission1_scale.py
+        vision: { kind: hand, mode: camera }
+        rules:
+          - codeMatches: 'names = \["도", "레", "미", "파", "솔", "라", "시", "높은 도"\]'
+            fail: 여덟 음의 이름을 notes 와 같은 순서로 담았나요?
+          - codeMatches: 'print\(names\[step\]\)'
+            fail: 음 이름을 찍을 때 몇 번째 이름을 꺼내나요?
+        answerCode: mission2_names.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/height-steps.svg
+          caption: 이어지는 높이를 끊어진 칸으로 바꿨어요
+        body: |
+          사이렌처럼 미끄러지는 소리와 도레미 계단 소리 중 어느 쪽이 연주하기 쉬웠나요? AI 가 손을 놓친 순간도 있었나요?
+
+          먼저 코드 줄마다 "이 줄은 ___" 을 내 말로 채우고, 네 칸에 오늘 있었던 일을 적어요.
+        todo:
+          - 코드 줄마다 "이 줄은 ___" 한 문장씩 쓰기 (할 수 있는 만큼)
+          - 네 칸(막힌 곳 · 해 본 것 · 원인 · 다음엔)을 모두 채우기
+        lineExplain: mission2_names.py
+        prompts:
+          - 막힌 곳
+          - 내가 해 본 것
+          - 결국 원인은
+          - 다음엔 여기부터 본다
+
+      - id: extra-song
+        type: problem
+        title: 추가 미션 — 허공 악기로 한 곡 연주하기
+        optional: true
+        minutes: 10
+        scene:
+          image: images/cover.svg
+          caption: 「학교 종」 은 솔 솔 라 라 솔 솔 미 …
+        body: |
+          허공 악기로 「학교 종」 첫 줄(솔 솔 라 라 솔 솔 미)을 연주해 봐요. 칸 번호로 따지면 4 4 5 5 4 4 2 예요. 손을 어느 높이에 두어야 할까요?
+
+          친구와 번갈아 연주하며 누가 더 정확한지 겨뤄 보세요.
+        todo:
+          - 솔 · 라 · 미 칸의 높이 범위를 계산해 적기
+          - 손 높이를 맞춰 첫 줄 연주하기
+          - 질문에 답하기
+        questions:
+          - 솔 · 라 · 미 를 내려면 손 높이가 각각 얼마에서 얼마 사이여야 하나요?
+          - 연주가 어려웠던 까닭은 AI 때문이었나요, 내 손 때문이었나요?
+          - "칸을 더 넓게(예: 10 대신 12씩) 나누면 연주가 쉬워질까요? 무엇이 달라져야 할까요?"

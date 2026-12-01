@@ -41,10 +41,35 @@ async function connectAndRun(page: Page) {
   await expect(page.getByText("실행에 성공했어요")).toBeVisible();
 }
 
-test("트랙 목록: 피지컬 AI 탭에 P1 이 있다", async ({ page }) => {
+test("트랙 목록: 피지컬 AI 탭에 P1 · P2 · P3 이 있다", async ({ page }) => {
   await page.goto("/#/track?track=physical");
   await expect(page.getByRole("tab", { name: "피지컬 AI 트랙" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("chapter-card-51-color-card-light")).toContainText("색깔 카드로 켜는 불");
+  await expect(page.getByTestId("chapter-card-52-arm-signal")).toContainText("팔 신호등");
+  await expect(page.getByTestId("chapter-card-53-air-instrument")).toContainText("허공 악기");
+});
+
+test("몸 인식 밀대(P2): 자세 단추를 누르면 보드에 on_body(머리, 왼손, 오른손) 를 보낸다", async ({ page }) => {
+  await teacher(page);
+  await page.goto("/#/track/52-arm-signal/run-sliders");
+  const panel = page.getByTestId("vision-panel");
+  await expect(panel).toHaveAttribute("data-kind", "body");
+  await connectAndRun(page);
+  await panel.getByTestId("vision-preset-오른손 들기").click();
+  await expect(panel.getByTestId("vision-log")).toContainText("on_body(70, 30, 90) 보냈어요");
+  await panel.getByTestId("vision-preset-두 손 들기").click();
+  await expect(panel.getByTestId("vision-log")).toContainText("on_body(70, 90, 90) 보냈어요");
+});
+
+test("손 높이 밀대(P3): 높이 단추를 누르면 보드에 on_hand(높이) 를 보낸다", async ({ page }) => {
+  await teacher(page);
+  await page.goto("/#/track/53-air-instrument/run-sliders");
+  const panel = page.getByTestId("vision-panel");
+  await expect(panel).toHaveAttribute("data-kind", "hand");
+  await connectAndRun(page);
+  await panel.getByTestId("vision-preset-높게").click();
+  await expect(panel.getByTestId("vision-log")).toContainText("on_hand(90) 보냈어요");
+  await expect(panel.getByTestId("vision-heights")).toHaveCount(0);
 });
 
 test("단추로 보내기: 실행으로 on_card 를 올린 뒤 카드 단추를 누르면 보드에 on_card(\"…\") 를 보낸다", async ({ page }) => {

@@ -64,6 +64,19 @@ export const buzzerPassive: DeviceSpec = {
       range: { HZ: { min: 20, max: 20000, label: { ko: "주파수", en: "frequency" } } },
     },
     {
+      // lib-v1.15.0 (피지컬 AI 허공 악기): 기다리지 않고 그 음을 계속 낸다. 멈출 때는 「소리 멈추기」(duty 0)
+      blockType: "dev_beeper_play", message: "%1 로 %2 Hz 음을 계속 울리기",
+      parts: [{ kind: "var", name: "VAR", default: "beeper" }, { kind: "value", name: "HZ", check: "Number", shadow: 440 }],
+      tooltip: "beeper.freq(Hz) 와 beeper.duty(512) — 멈추라고 할 때까지 그 음을 계속 냅니다.",
+      code: (v) => [`${v.VAR}.freq(${v.HZ})`, `${v.VAR}.duty(512)`].join("\n"),
+      pattern: {
+        kind: "lines", objPart: "VAR", objKinds: ["beeper"],
+        lines: [/^(\w+)\.freq\((.+)\)$/, /^(\w+)\.duty\(512\)$/],
+        values: ([f, d]) => (f[1] === d[1] ? { VAR: f[1], HZ: f[2] } : null),
+      },
+      range: { HZ: { min: 20, max: 20000, label: { ko: "주파수", en: "frequency" } } },
+    },
+    {
       blockType: "dev_beeper_note", message: "%1 로 %2 음을 %3 박 울리기",
       parts: [{ kind: "var", name: "VAR", default: "beeper" }, { kind: "dropdown", name: "NOTE", options: NOTES }, { kind: "value", name: "BEAT", check: "Number", shadow: 1 }],
       tooltip: "고른 음을 박 수만큼 울립니다 (한 박 = 0.5초).",

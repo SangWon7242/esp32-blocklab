@@ -140,13 +140,22 @@ export type CodeNote = z.infer<typeof CodeNoteSchema>;
 const codeNotes = z.array(CodeNoteSchema).min(1).optional();
 
 /**
- * 피지컬 AI 「AI 눈」 패널 (실행 · 미션 단계, lib-v1.14.0): 노트북 카메라가 카드를 알아보면 보드에서 `on_card("<카드>")` 를 부른다.
- * mode: camera = 카메라로 카드를 가르치고 알아보기 · buttons = 카메라 없이 단추로 보내기 (AI 대신 내 손으로)
+ * 피지컬 AI 「AI 눈」 패널 (실행 · 미션 단계, lib-v1.14.0~): 노트북 카메라 속 AI 가 본 것을 보드의 함수로 알린다.
+ * kind: card(기본) = 가르친 색깔 카드 → `on_card("<카드>")` (cards 필요)
+ *       body = 몸 인식, 머리 · 왼손 · 오른손 높이(0~100) → `on_body(head, left, right)` (lib-v1.15.0)
+ *       hand = 몸 인식, 더 높이 든 손의 높이(0~100) → `on_hand(height)` (lib-v1.15.0)
+ * mode: camera = 카메라로 · buttons = 카메라 없이 단추(카드) · 밀대(높이)로 보내기 (AI 대신 내 손으로)
  */
+export const VISION_KINDS = ["card", "body", "hand"] as const;
 export const VisionSchema = z.object({
-  cards: z.array(z.enum(AI_CARD_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다"),
+  kind: z.enum(VISION_KINDS).optional(),
+  cards: z.array(z.enum(AI_CARD_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다").optional(),
   mode: z.enum(["camera", "buttons"]),
-}).strict();
+}).strict().superRefine((v, ctx) => {
+  const kind = v.kind ?? "card";
+  if (kind === "card" && !v.cards) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cards"], message: "카드 AI 눈(kind: card)에는 cards 가 있어야 합니다" });
+  if (kind !== "card" && v.cards) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cards"], message: "몸 인식(kind: body · hand)에는 cards 를 쓰지 않습니다" });
+});
 export type Vision = z.infer<typeof VisionSchema>;
 
 export const RunStep = z.object({

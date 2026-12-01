@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>몸 인식 AI 는 사진에서 머리 · 왼손 · 오른손의 자리를 찾고, 화면 아래를 0, 맨 위를 100 으로 한 높이 숫자 셋으로 바꾼다</title>
+  <text x="320" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">AI 가 몸에서 점을 찾아 높이로 바꿔요</text>
+  <rect x="60" y="62" width="300" height="270" rx="12" fill="var(--muted)"/>
+  <!-- 높이 눈금 -->
+  <path d="M84 312 V82" stroke-width="2"/>
+  <text x="76" y="316" text-anchor="end" font-size="13" fill="currentColor" stroke="none">0</text>
+  <text x="76" y="200" text-anchor="end" font-size="13" fill="currentColor" stroke="none">50</text>
+  <text x="76" y="88" text-anchor="end" font-size="13" fill="currentColor" stroke="none">100</text>
+  <path d="M80 197 H88 M80 85 H88" stroke-width="2"/>
+  <!-- 사람 -->
+  <circle cx="220" cy="140" r="24" fill="var(--card)"/>
+  <path d="M220 164 V250 M220 182 L170 226 M220 182 L262 110 M220 250 L196 312 M220 250 L244 312" stroke-width="6"/>
+  <!-- 점 -->
+  <circle cx="220" cy="140" r="8" fill="#7048e8" stroke="#fff"/>
+  <circle cx="168" cy="230" r="8" fill="#1c7ed6" stroke="#fff"/>
+  <circle cx="264" cy="104" r="8" fill="#e8590c" stroke="#fff"/>
+  <path d="M96 140 H360" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <!-- 숫자 표 -->
+  <rect x="392" y="96" width="220" height="196" rx="12" fill="var(--card)"/>
+  <circle cx="420" cy="140" r="8" fill="#7048e8" stroke="none"/>
+  <text x="438" y="146" font-size="16" fill="currentColor" stroke="none">머리 head</text>
+  <text x="596" y="146" text-anchor="end" font-size="18" font-weight="700" fill="currentColor" stroke="none">68</text>
+  <circle cx="420" cy="194" r="8" fill="#1c7ed6" stroke="none"/>
+  <text x="438" y="200" font-size="16" fill="currentColor" stroke="none">왼손 left</text>
+  <text x="596" y="200" text-anchor="end" font-size="18" font-weight="700" fill="currentColor" stroke="none">33</text>
+  <circle cx="420" cy="248" r="8" fill="#e8590c" stroke="none"/>
+  <text x="438" y="254" font-size="16" fill="currentColor" stroke="none">오른손 right</text>
+  <text x="596" y="254" text-anchor="end" font-size="18" font-weight="700" fill="currentColor" stroke="none">92</text>
+  <text x="502" y="330" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">→ on_body(68, 33, 92)</text>
+</svg>

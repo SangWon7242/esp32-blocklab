@@ -25,6 +25,11 @@ export const soundContent: Record<string, BlockContent> = {
     example: { title: "낮은 음에서 높은 음으로", code: `${BEEPER_SETUP}\n${tone(262, 0.3)}\n${tone(523, 0.3)}\n${tone(1047, 0.3)}` },
     tips: ["사람이 들을 수 있는 소리는 20~20000Hz 예요. 440Hz 가 '라' 음이에요."],
   },
+  dev_beeper_play: {
+    concept: "수동 부저로 정한 높이(Hz)의 음을 멈추라고 할 때까지 계속 울려요. 주파수를 정하고(freq) 소리를 켜는(duty 512) 두 줄이에요. 기다리지 않으니, 손 높이 같은 값이 바뀔 때마다 음을 바로 바꿀 때 써요. 멈출 때는 '소리 멈추기' 블록을 써요.",
+    example: { title: "버튼을 누르는 동안만 '라' 음", code: `${BEEPER_SETUP}\nbutton = Pin(14, Pin.IN, Pin.PULL_UP)\nwhile True:\n    if button.value() == 0:\n        beeper.freq(440)\n        beeper.duty(512)\n    else:\n        beeper.duty(0)` },
+    tips: ["피지컬 AI 허공 악기(P3)에서 손 높이로 음을 바꿀 때 써요."],
+  },
   dev_beeper_note: {
     concept: "도·레·미 처럼 음 이름을 골라 박 수만큼 울려요. 고른 음을 주파수로 바꾸고, 한 박을 0.5초로 쳐서 time.sleep(1 * 0.5) 처럼 기다립니다. 여러 개를 이어 붙이면 노래를 만들 수 있어요.",
     example: { title: "도, 레, 미 연주하기", code: `${BEEPER_SETUP}\n${tone(262, "1 * 0.5")}\n${tone(294, "1 * 0.5")}\n${tone(330, "2 * 0.5")}` },

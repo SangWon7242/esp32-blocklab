@@ -106,3 +106,63 @@ export function WallFigure() {
     </group>
   );
 }
+
+/** 팔 높이(0~100)를 각도로: 30 아래는 차렷, 90 이면 머리 위로 거의 다 든다 */
+export const armAngle = (height: number) => THREE.MathUtils.clamp((height - 30) / 60, 0, 1) * THREE.MathUtils.degToRad(165);
+
+/**
+ * 팔을 드는 사람 (피지컬 AI 현장 모형). 서서 차렷한 채 두 팔만 옆으로 든다. 키 약 120, 앞은 +z.
+ * heights(): 지금 왼손 · 오른손 높이 (0~100, 사람 몸 기준). onArm: 팔을 누르면 (left · right)
+ */
+export function ArmsFigure({ heights, onArm, shirt = "#f08c00" }: { heights: () => { left: number; right: number }; onArm?: (side: "left" | "right") => void; shirt?: string }) {
+  const right = useRef<THREE.Group>(null);
+  const left = useRef<THREE.Group>(null);
+  const shown = useRef({ left: 0, right: 0 });
+  useFrame((_, dt) => {
+    const h = heights();
+    const k = Math.min(1, dt * 8);
+    shown.current.left += (armAngle(h.left) - shown.current.left) * k;
+    shown.current.right += (armAngle(h.right) - shown.current.right) * k;
+    // 사람의 오른팔은 -x 쪽(앞이 +z), 옆으로 들면 바깥쪽으로 돈다
+    right.current?.rotation.set(0, 0, -shown.current.right - 0.08);
+    left.current?.rotation.set(0, 0, shown.current.left + 0.08);
+  });
+  const skin = toon(SKIN), pants = toon(PANTS), top = toon(shirt);
+  const arm = (side: "left" | "right") => (
+    <group
+      ref={side === "right" ? right : left}
+      position={[side === "right" ? -17 : 17, 82, 0]}
+      onPointerDown={onArm ? (e) => { e.stopPropagation(); onArm(side); } : undefined}
+    >
+      <mesh position={[0, -8, 0]} material={top} castShadow><capsuleGeometry args={[4.6, 10, 4, 10]} /></mesh>
+      <mesh position={[0, -22, 0]} material={skin} castShadow><capsuleGeometry args={[3.8, 12, 4, 10]} /></mesh>
+      <Ball r={4.6} at={[0, -31, 0]} mat={skin} />
+    </group>
+  );
+  return (
+    <group>
+      {[-7, 7].map((x) => (
+        <group key={x} position={[x, 52, 0]}>
+          <mesh position={[0, -22, 0]} material={pants} castShadow><capsuleGeometry args={[5.2, 34, 4, 12]} /></mesh>
+          <Box size={[11, 6, 17]} at={[0, -48, 3]} mat={toon(SHOE)} />
+          <Box size={[11.4, 2, 17.4]} at={[0, -51, 3]} mat={toon(SOLE)} />
+        </group>
+      ))}
+      <mesh position={[0, 70, 0]} scale={[1, 1, 0.68]} material={top} castShadow><capsuleGeometry args={[13, 20, 6, 16]} /></mesh>
+      <Cyl r={12.6} h={4} at={[0, 55, 0]} mat={pants} seg={20} />
+      {arm("right")}
+      {arm("left")}
+      <Cyl r={4.2} h={6} at={[0, 89, 0]} mat={skin} seg={12} />
+      <Ball r={11.5} at={[0, 103, 0]} mat={skin} />
+      <Ball r={12.2} at={[0, 106, -2.2]} mat={toon(HAIR)} scale={[1, 0.86, 1]} half />
+      {[-4.2, 4.2].map((x) => <Ball key={x} r={1.5} at={[x, 104, 10.6]} mat={toon("#1b1b1f", { outline: false })} />)}
+      {/* 팔은 가늘어 누르기 어려우니, 몸의 오른쪽 · 왼쪽 절반 어디를 눌러도 그쪽 팔이 움직인다 (보이지 않는 칸) */}
+      {onArm && (["right", "left"] as const).map((side) => (
+        <mesh key={side} position={[side === "right" ? -16 : 16, 80, 0]} onPointerDown={(e) => { e.stopPropagation(); onArm(side); }}>
+          <boxGeometry args={[32, 90, 30]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}

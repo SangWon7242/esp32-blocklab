@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>노트북 웹캠 앞에서 아이가 손을 높이 들자 AI 가 손 높이를 재고, 보드에 이은 부저 스피커에서 높은 음표가 흘러나오는 장면</title>
+  <path d="M24 296 H616" stroke-width="3"/>
+  <rect x="36" y="128" width="190" height="124" rx="10" fill="var(--card)"/>
+  <circle cx="131" cy="139" r="4" fill="currentColor" stroke="none"/>
+  <path d="M16 294 L34 252 H228 L246 294 Z" fill="var(--muted)"/>
+  <rect x="52" y="150" width="158" height="90" rx="6" fill="var(--muted)" stroke-width="1.5"/>
+  <!-- 화면: 높이 막대 -->
+  <rect x="70" y="160" width="18" height="70" rx="4" fill="var(--card)"/>
+  <rect x="70" y="174" width="18" height="56" rx="4" fill="#e8590c" stroke="none"/>
+  <text x="140" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">손 높이 82</text>
+  <text x="140" y="220" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">→ 시!</text>
+  <!-- 아이 -->
+  <circle cx="340" cy="138" r="22" fill="#f2c9a0"/>
+  <path d="M318 130 q22 -28 44 0" fill="#3b2a20" stroke="none"/>
+  <path d="M318 166 h44 v68 h-44 z" fill="#f08c00"/>
+  <path d="M362 174 L388 112" stroke="#f08c00" stroke-width="10"/>
+  <circle cx="390" cy="104" r="7" fill="#f2c9a0"/>
+  <path d="M318 174 L300 220" stroke="#f08c00" stroke-width="10"/>
+  <circle cx="298" cy="228" r="7" fill="#f2c9a0"/>
+  <path d="M328 234 v56 M352 234 v56" stroke="#2b3a55" stroke-width="10"/>
+  <path d="M404 92 v-24 M396 74 h16" stroke="#e8590c" stroke-width="2" stroke-dasharray="3 3"/>
+  <!-- 스피커 -->
+  <rect x="488" y="150" width="96" height="140" rx="10" fill="#9c6b45"/>
+  <circle cx="536" cy="236" r="32" fill="#1f2125" stroke="none"/>
+  <circle cx="536" cy="236" r="10" fill="#495057" stroke="none"/>
+  <circle cx="536" cy="178" r="12" fill="#ced4da" stroke="none"/>
+  <path d="M470 160 q-10 -14 4 -26 M460 180 q-20 -24 6 -48" stroke="#7048e8" stroke-width="2.5"/>
+  <text x="470" y="96" font-size="26" fill="#7048e8" stroke="none">♪</text>
+  <text x="520" y="80" font-size="30" fill="#e8590c" stroke="none">♫</text>
+  <text x="584" y="110" font-size="22" fill="#2f9e44" stroke="none">♪</text>
+  <path d="M232 274 C 330 274, 420 274, 486 274" stroke="#e8590c" stroke-dasharray="6 5" stroke-width="2"/>
+  <text x="360" y="266" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">on_hand(82)</text>
+</svg>

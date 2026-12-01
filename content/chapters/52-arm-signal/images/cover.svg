@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>노트북 웹캠 앞에서 아이가 오른손을 머리 위로 들자, 화면 속 AI 가 머리와 두 손에 점을 찍고, 책상 위 신호등의 빨간불이 켜지는 장면</title>
+  <path d="M24 296 H616" stroke-width="3"/>
+  <!-- 노트북 -->
+  <rect x="40" y="120" width="200" height="132" rx="10" fill="var(--card)"/>
+  <circle cx="140" cy="131" r="4" fill="currentColor" stroke="none"/>
+  <path d="M20 294 L38 252 H242 L260 294 Z" fill="var(--muted)"/>
+  <rect x="56" y="142" width="168" height="98" rx="6" fill="var(--muted)" stroke-width="1.5"/>
+  <!-- 화면 속 사람 점 -->
+  <path d="M140 230 V196 M140 200 L118 214 M140 200 L164 172" stroke-width="2.5"/>
+  <circle cx="140" cy="184" r="9" fill="var(--card)"/>
+  <circle cx="140" cy="184" r="4" fill="#7048e8" stroke="none"/>
+  <circle cx="118" cy="214" r="4.5" fill="#1c7ed6" stroke="none"/>
+  <circle cx="164" cy="166" r="4.5" fill="#e8590c" stroke="none"/>
+  <path d="M60 184 H220" stroke="#7048e8" stroke-dasharray="5 4" stroke-width="1.5"/>
+  <!-- 아이 (오른손 들기) -->
+  <circle cx="352" cy="132" r="22" fill="#f2c9a0"/>
+  <path d="M330 124 q22 -28 44 0" fill="#3b2a20" stroke="none"/>
+  <path d="M330 160 h44 v70 h-44 z" fill="#3b82c4"/>
+  <path d="M330 168 L304 112" stroke="#3b82c4" stroke-width="10"/>
+  <circle cx="302" cy="104" r="7" fill="#f2c9a0"/>
+  <path d="M374 168 L392 214" stroke="#3b82c4" stroke-width="10"/>
+  <circle cx="394" cy="222" r="7" fill="#f2c9a0"/>
+  <path d="M340 230 v58 M364 230 v58" stroke="#2b3a55" stroke-width="10"/>
+  <!-- 신호등 -->
+  <path d="M532 296 V196" stroke-width="5"/>
+  <rect x="508" y="80" width="48" height="120" rx="8" fill="#2b2f36" stroke="none"/>
+  <circle cx="532" cy="108" r="22" fill="#ff2d2d" fill-opacity="0.3" stroke="none"/>
+  <circle cx="532" cy="108" r="13" fill="#e03131" stroke="none"/>
+  <circle cx="532" cy="140" r="13" fill="#5c4a1a" stroke="none"/>
+  <circle cx="532" cy="172" r="13" fill="#1f3d27" stroke="none"/>
+  <text x="532" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">멈춰요!</text>
+  <path d="M248 270 C 330 270, 420 270, 506 270" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="2"/>
+  <text x="378" y="262" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">on_body(68, 30, 92)</text>
+</svg>

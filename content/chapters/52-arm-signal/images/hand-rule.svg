@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>손을 들었는지는 숫자 비교로 안다: 오른손 높이가 머리 높이보다 크면 오른손을 든 것이고, 작으면 내린 것이다</title>
+  <text x="320" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">손을 들었다 = 손이 머리보다 높다</text>
+  <rect x="40" y="70" width="260" height="230" rx="14" fill="var(--card)"/>
+  <rect x="340" y="70" width="260" height="230" rx="14" fill="var(--card)"/>
+  <!-- 든 손 -->
+  <circle cx="170" cy="150" r="18" fill="var(--muted)"/>
+  <path d="M170 168 V236 M170 184 L136 220 M170 184 L206 120" stroke-width="5"/>
+  <circle cx="208" cy="114" r="7" fill="#e8590c" stroke="none"/>
+  <path d="M60 150 H280" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text x="170" y="268" text-anchor="middle" font-size="16" font-family="monospace" fill="currentColor" stroke="none">right(92) &gt; head(68)</text>
+  <text x="170" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#2f9e44" stroke="none">든 손 → True</text>
+  <!-- 내린 손 -->
+  <circle cx="470" cy="150" r="18" fill="var(--muted)"/>
+  <path d="M470 168 V236 M470 184 L436 220 M470 184 L504 222" stroke-width="5"/>
+  <circle cx="506" cy="228" r="7" fill="#e8590c" stroke="none"/>
+  <path d="M360 150 H580" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text x="470" y="268" text-anchor="middle" font-size="16" font-family="monospace" fill="currentColor" stroke="none">right(31) &gt; head(68)</text>
+  <text x="470" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#e03131" stroke="none">내린 손 → False</text>
+  <text x="320" y="336" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">AI 는 점을 찾아 주고, 들었는지 판단하는 규칙은 내가 코드로 정해요</text>
+</svg>

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useGLTF } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { AI_CARD_LABELS, isAiCardId } from "@/aicard/cards";
 import { Ball, Cyl, Part } from "../kit";
-import { noOutline, toonOwn } from "../materials";
+import { toonOwn } from "../materials";
 import { useViewerApi } from "../store";
 import { ease, rgbOf } from "./common";
 import { Plant } from "./pieces";
 import { Corner, Desk, useHaloMat } from "./rooms";
+import { AiLaptop, modelUrl, useModelParts, Z_UP_TO_Y_UP, type V3 } from "./ailab";
 
 /*
  * 51장 피지컬 AI P1 현장 모형: 책상 위 노트북(웹캠 = AI 눈) · 색깔 카드 거치대 · RGB 무드등.
@@ -17,16 +17,11 @@ import { Corner, Desk, useHaloMat } from "./rooms";
  * 실행 중이면 보드 코드(on_card)가 정한 색으로 무드등이 켜진다.
  */
 
-const BASE = `${import.meta.env.BASE_URL ?? "/"}blocklab/models/`;
-export const LAPTOP_URL = `${BASE}laptop_webcam.glb`;
-export const CARD_STAND_URL = `${BASE}color_card_stand.glb`;
+export const CARD_STAND_URL = modelUrl("color_card_stand.glb");
 
 export const AI_DESK_ROOM = { w: 260, d: 220 };
 
-type V3 = [number, number, number];
 const TOP = 60;
-/** 모델(mm, Z 위) → 장면(Y 위): x 그대로, 모델 z → 위, 모델 −y → 앞(+z) */
-const Z_UP_TO_Y_UP: V3 = [-Math.PI / 2, 0, 0];
 
 const LAPTOP = { at: [-48, TOP, -8] as V3, s: 0.5 };
 const STAND = { at: [72, TOP, 28] as V3, s: 0.8 };
@@ -44,110 +39,45 @@ function toStandModel([x, y, z]: V3): V3 {
   return [(x - ax) / STAND.s, -(z - az) / STAND.s, (y - ay) / STAND.s];
 }
 
-function useMeshes(url: string) {
-  const gltf = useGLTF(url);
-  return useMemo(() => {
-    const root = gltf.scene.children[0] ?? gltf.scene;
-    const out = new Map<string, THREE.Object3D>();
-    for (const child of root.children) {
-      const c = child.clone(true);
-      c.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (!m.isMesh) return;
-        m.castShadow = true;
-        m.receiveShadow = true;
-        (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => noOutline(mat));
-      });
-      out.set(child.name, c);
-    }
-    return out;
-  }, [gltf]);
-}
-
-/** 노트북 화면: AI 눈이 본 것 (카드 색 · 이름) */
-function useScreenTexture() {
-  const canvas = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 384;
-    c.height = 256;
-    return c;
-  }, []);
-  const tex = useMemo(() => {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, [canvas]);
-  useEffect(() => () => tex.dispose(), [tex]);
-  const draw = (card: string) => {
-    const g = canvas.getContext("2d");
-    if (!g) return;
-    const { width: w, height: h } = canvas;
-    g.fillStyle = "#101820";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#e9ecef";
-    g.font = "bold 26px sans-serif";
-    g.textAlign = "left";
-    g.fillText("AI 눈", 20, 38);
-    // 카메라 화면 + 점선 네모
-    g.fillStyle = "#2b3440";
-    g.fillRect(20, 54, 200, 150);
-    const known = isAiCardId(card) && card !== "none";
-    if (known) {
-      g.fillStyle = { red: "#e03131", yellow: "#fab005", green: "#2f9e44", blue: "#1c7ed6", purple: "#7048e8" }[card] ?? "#adb5bd";
-      g.fillRect(88, 78, 64, 100);
-    }
-    g.setLineDash([10, 8]);
-    g.strokeStyle = "#ffffff";
-    g.lineWidth = 4;
-    g.strokeRect(78, 68, 84, 120);
-    g.setLineDash([]);
-    // AI 의 생각
-    g.fillStyle = "#adb5bd";
-    g.font = "20px sans-serif";
-    g.fillText("AI 의 생각", 236, 86);
-    g.fillStyle = "#ffffff";
-    g.font = "bold 30px sans-serif";
-    g.fillText(known ? AI_CARD_LABELS[card as keyof typeof AI_CARD_LABELS] : "카드 없음", 236, 128);
-    g.fillStyle = "#adb5bd";
-    g.font = "18px sans-serif";
-    g.fillText(known ? `on_card("${card}")` : `on_card("none")`, 236, 168);
-    g.fillText("보드로 보냈어요", 236, 194);
-    tex.needsUpdate = true;
-  };
-  return { tex, draw };
-}
-
 function Laptop() {
-  const meshes = useMeshes(LAPTOP_URL);
-  const api = useViewerApi();
-  const { tex, draw } = useScreenTexture();
-  const shown = useRef<string | null>(null);
-  const mat = useMemo(() => noOutline(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })), [tex]);
-  useEffect(() => () => mat.dispose(), [mat]);
-  useFrame(() => {
-    const card = api.getState().sim?.inputs.aiCard ?? "none";
-    if (card !== shown.current) {
-      shown.current = card;
-      draw(card);
-      api.getState().invalidate();
-    }
-  });
-  // 화면 가운데(모델 mm): 앞면 y ≈ 125, z ≈ 117, 18° 뒤로 젖힘. 화면 크기 276 × 184 mm
-  const s = LAPTOP.s;
   return (
-    <group position={LAPTOP.at}>
-      <group rotation={Z_UP_TO_Y_UP} scale={s}>
-        {[...meshes.values()].map((m) => <primitive key={m.uuid} object={m} />)}
-      </group>
-      <mesh position={[0, 117.2 * s + 0.4, -125.1 * s + 0.6]} rotation={[-(18 * Math.PI) / 180, 0, 0]} material={mat}>
-        <planeGeometry args={[270 * s, 178 * s]} />
-      </mesh>
-    </group>
+    <AiLaptop
+      at={LAPTOP.at}
+      s={LAPTOP.s}
+      signature={(st) => st.sim?.inputs.aiCard ?? "none"}
+      paint={(g, _w, _h, st) => {
+        const card = st.sim?.inputs.aiCard ?? "none";
+        // 카메라 화면 + 점선 네모
+        g.fillStyle = "#2b3440";
+        g.fillRect(20, 54, 200, 150);
+        const known = isAiCardId(card) && card !== "none";
+        if (known) {
+          g.fillStyle = { red: "#e03131", yellow: "#fab005", green: "#2f9e44", blue: "#1c7ed6", purple: "#7048e8" }[card] ?? "#adb5bd";
+          g.fillRect(88, 78, 64, 100);
+        }
+        g.setLineDash([10, 8]);
+        g.strokeStyle = "#ffffff";
+        g.lineWidth = 4;
+        g.strokeRect(78, 68, 84, 120);
+        g.setLineDash([]);
+        g.textAlign = "left";
+        g.fillStyle = "#adb5bd";
+        g.font = "20px sans-serif";
+        g.fillText("AI 의 생각", 236, 86);
+        g.fillStyle = "#ffffff";
+        g.font = "bold 30px sans-serif";
+        g.fillText(known ? AI_CARD_LABELS[card as keyof typeof AI_CARD_LABELS] : "카드 없음", 236, 128);
+        g.fillStyle = "#adb5bd";
+        g.font = "18px sans-serif";
+        g.fillText(`on_card("${card}")`, 236, 168);
+        g.fillText("보드로 보냈어요", 236, 194);
+      }}
+    />
   );
 }
 
 function CardStand() {
-  const meshes = useMeshes(CARD_STAND_URL);
+  const meshes = useModelParts(CARD_STAND_URL);
   const api = useViewerApi();
   const groups = useRef<(THREE.Group | null)[]>([]);
   const hold = useMemo(() => toStandModel(HOLD), []);

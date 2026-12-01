@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>조건의 순서: 두 손을 다 든 경우를 먼저 물어야 한다. 오른손을 먼저 물으면 두 손을 들어도 오른손 조건에서 걸려 빨간불만 켜진다</title>
+  <text x="320" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">어떤 질문을 먼저 할까?</text>
+  <rect x="30" y="66" width="280" height="236" rx="14" fill="#e03131" fill-opacity="0.07" stroke="#e03131"/>
+  <text x="170" y="96" text-anchor="middle" font-size="16" font-weight="700" fill="#e03131" stroke="none">오른손을 먼저 물으면</text>
+  <text x="48" y="136" font-size="14" font-family="monospace" fill="currentColor" stroke="none">if right &gt; head:</text>
+  <text x="70" y="160" font-size="14" fill="currentColor" stroke="none">빨강 ← 두 손을 들어도 여기서 끝</text>
+  <text x="48" y="190" font-size="14" font-family="monospace" fill="currentColor" stroke="none">elif left &gt; head and</text>
+  <text x="70" y="212" font-size="14" font-family="monospace" fill="currentColor" stroke="none">right &gt; head:</text>
+  <text x="70" y="236" font-size="14" fill="#868e96" stroke="none">노랑 (한 번도 오지 않아요)</text>
+  <rect x="330" y="66" width="280" height="236" rx="14" fill="#2f9e44" fill-opacity="0.07" stroke="#2f9e44"/>
+  <text x="470" y="96" text-anchor="middle" font-size="16" font-weight="700" fill="#2f9e44" stroke="none">두 손을 먼저 물으면</text>
+  <text x="348" y="136" font-size="14" font-family="monospace" fill="currentColor" stroke="none">if left &gt; head and</text>
+  <text x="370" y="158" font-size="14" font-family="monospace" fill="currentColor" stroke="none">right &gt; head:</text>
+  <text x="370" y="182" font-size="14" fill="currentColor" stroke="none">노랑</text>
+  <text x="348" y="212" font-size="14" font-family="monospace" fill="currentColor" stroke="none">elif right &gt; head: 빨강</text>
+  <text x="348" y="238" font-size="14" font-family="monospace" fill="currentColor" stroke="none">elif left &gt; head: 초록</text>
+  <text x="320" y="334" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">더 좁은 조건(두 손 다)을 먼저, 넓은 조건(한 손)을 나중에</text>
+</svg>

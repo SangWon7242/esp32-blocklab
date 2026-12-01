@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ProgressStore, StepRecord } from "@/track/progress";
 import type { ChapterSnapshot } from "@/track/snapshot";
 import { setBlocklyMediaPath } from "./mediaPath";
+import { setMediapipePath } from "@/vision/pose";
 import { CODE_FONT_SIZE_VAR, useCodeFontSize } from "./codeFontSize";
 import { ChromeContext, type Chrome } from "./chrome";
 
@@ -57,6 +58,11 @@ export type HostProps = {
   blocklyMediaPath?: string;
   /** 머리 줄 끼움 자리 (lib-v1.1.1, 선택) */
   slots?: HostSlots;
+  /**
+   * MediaPipe 몸 인식 파일 폴더 (lib-v1.15.0, 선택): 그 아래 wasm/ 와 pose_landmarker_lite.task. 허브는 "/maker-day/mediapipe/".
+   * 없으면 공식 저장소(jsDelivr · Google)에서 받는다
+   */
+  mediapipePath?: string;
 };
 
 const HostContext = createContext<HostProps | null>(null);
@@ -72,6 +78,7 @@ export function BlocklabProvider({ children, ...host }: HostProps & { children: 
   const outer = useContext(ChromeContext);
   // 자식 편집기의 useEffect(Blockly.inject)가 이 Provider 의 effect 보다 먼저 돌므로 그리는 동안 정한다 (같은 값을 다시 넣는 것뿐)
   if (host.blocklyMediaPath !== undefined) setBlocklyMediaPath(host.blocklyMediaPath);
+  if (host.mediapipePath !== undefined) setMediapipePath(host.mediapipePath);
   return (
     <HostContext.Provider value={host}>{outer ? children : <BlocklabChrome>{children}</BlocklabChrome>}</HostContext.Provider>
   );

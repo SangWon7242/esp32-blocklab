@@ -27,3 +27,41 @@ describe("51장 동작 (피지컬 AI P1)", () => {
     }
   });
 });
+
+describe("52장 동작 (피지컬 AI P2 팔 신호등)", () => {
+  it("두 손 > 머리면 노랑, 오른손만이면 빨강, 왼손만이면 초록, 내리면 모두 끈다", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("52-arm-signal", board);
+      run(sim, 0.2);
+      const lit = () => [sim.outputs.pins[13], sim.outputs.pins[14], sim.outputs.pins[16]];
+      expect(lit()).toEqual([0, 0, 0]);
+      sim.inputs.body = { head: 70, left: 30, right: 90 };
+      run(sim, 0.2);
+      expect(lit()).toEqual([1, 0, 0]);
+      sim.inputs.body = { head: 70, left: 90, right: 30 };
+      run(sim, 0.2);
+      expect(lit()).toEqual([0, 0, 1]);
+      sim.inputs.body = { head: 70, left: 90, right: 90 };
+      run(sim, 0.2);
+      expect(lit()).toEqual([0, 1, 0]);
+      sim.inputs.body = { head: 70, left: 30, right: 30 };
+      run(sim, 0.2);
+      expect(lit()).toEqual([0, 0, 0]);
+    }
+  });
+});
+
+describe("53장 동작 (피지컬 AI P3 허공 악기)", () => {
+  it("손 높이 20 아래면 조용, 아니면 10씩 도레미 칸, 100 이어도 높은 도에서 멈춘다", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("53-air-instrument", board);
+      run(sim, 0.2);
+      const hand = (h: number) => { sim.inputs.body = { head: 70, left: 10, right: h }; run(sim, 0.2); return sim.outputs.tone[25]; };
+      expect(hand(10)).toBe(0);
+      expect(hand(25)).toBe(262);
+      expect(hand(45)).toBe(330);
+      expect(sim.outputs.serial.at(-1)).toBe("미");
+      expect(hand(100)).toBe(523);
+    }
+  });
+});

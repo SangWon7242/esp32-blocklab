@@ -352,8 +352,14 @@ rules:
 노트북이 카드를 알아볼 때마다 보드에서 `on_card("<카드>")` 한 줄을 실행하므로, 단계 코드에는 `def on_card(card):` 가 있어야 한다 (학생이 「실행」으로 먼저 올린다).
 
 ```yaml
-vision: { mode: camera, cards: [red, green, blue, none] }   # mode: camera(웹캠으로 가르치고 알아보기) | buttons(카메라 없이 단추로 보내기)
+vision: { mode: camera, cards: [red, green, blue, none] }   # 카드(기본 kind: card) → on_card("<카드>")
+vision: { kind: body, mode: camera }                        # 몸 인식: 머리 · 왼손 · 오른손 높이 → on_body(head, left, right)
+vision: { kind: hand, mode: buttons }                       # 몸 인식: 더 높이 든 손의 높이 → on_hand(height)
+# mode: camera(웹캠) | buttons(카메라 없이 — 카드는 단추, 몸 · 손은 밀대와 자세 단추)
 ```
+
+- 몸 인식(kind: body · hand, lib-v1.15.0)은 MediaPipe Pose Landmarker lite(`src/vision/pose.ts`). 높이는 0(화면 아래)~100(위), 3 넘게 바뀔 때만 보낸다.
+  wasm · 모델은 호스트가 `mediapipePath`(허브 `/maker-day/mediapipe/`)로 주고, 없으면 jsDelivr · Google 저장소에서 받는다.
 
 - `cards`: `red` · `yellow` · `green` · `blue` · `purple` · `none`(카드 없음) 가운데 (`src/aicard/cards.ts`). 겹치면 검사에서 걸린다.
 - 가르친 예시는 챕터마다 이 기기 localStorage(`esp32-blocklab:vision:v1`)에 숫자로만 남는다 (사진은 두지 않는다). 분류기는 `src/vision/classifier.ts`.
