@@ -40,7 +40,7 @@
 ```yaml
 id: 10-auto-door          # 폴더 이름과 같아야 함
 order: 10                 # 목록 순서 (트랙 탭 안에서도 이 순서)
-track: fusion             # 필수. sensor(센서 트랙) | fusion(교과 융합 트랙) | trial(체험 트랙) — 아래 "트랙 메타"
+track: fusion             # 필수. sensor(센서 트랙) | fusion(교과 융합 트랙) | physical(피지컬 AI 트랙) | trial(체험 트랙) — 아래 "트랙 메타"
 label: F3                 # 필수. 화면 번호 (센서 S1·S2…, 교과 융합 F1·F2…)
 prerequisites: [17-ultrasonic, 18-servo, 21-oled]   # 선택. 먼저 할 챕터 id (안내만, 잠그지 않음)
 subjects: [과학, 수학]     # 선택. 연결 교과
@@ -78,7 +78,7 @@ parts:
 
 | 키 | 필수 | 뜻 · 화면 |
 |---|---|---|
-| `track` | 예 | `sensor` \| `fusion` \| `trial`. 어느 탭에 보일지. 탭 안 순서는 `order` |
+| `track` | 예 | `sensor` \| `fusion` \| `physical` \| `trial`. 어느 탭에 보일지. 탭 안 순서는 `order` |
 | `label` | 예 | 화면 번호. 영어 대문자 하나 + 숫자(`S8`, `F3`). 센서는 `S`, 교과 융합은 `F`, 체험은 `T` 로 시작(테스트가 검사), 모든 챕터에서 겹치지 않게 |
 | `prerequisites` | | 먼저 할 챕터 id 목록. **안내만** 하고 잠그지 않는다(관문은 챕터 안에서만). 카드·챕터 화면에 링크 + 완료 표시(그 챕터의 필수 단계 — `optional` 아닌 단계 — 를 모두 끝내면 완료). 아직 폴더가 없는 id 도 쓸 수 있다: 링크 없이 "준비 중"(계획 표 `PLANNED_CHAPTERS` 에 있으면 번호·제목도). 모양은 `번호-영어`(`18-servo`), 자기 자신·중복은 검사에서 걸린다 |
 | `subjects` | | 연결 교과 칩(`[과학, 수학]`). 교과 융합 챕터에 쓴다 |
@@ -344,3 +344,17 @@ rules:
 - `answerCode`(와 미션의 `answerVariants` 파일 모두)가 있으면 그 코드는 자기 규칙(debug 는 전체 규칙 + 증상 규칙)을 **모두 통과**해야 한다.
 - `mission` 에 `code:`(시작 코드)가 있으면 그 코드는 **적어도 한 규칙에 실패**해야 한다 — 시작 코드가 그대로 통과하면 미션이 아니다. 시작 코드가 이미 정답인 미션(예: 선을 고치는 미션)은 `startPasses: true` 를 적어 예외로 둔다(그러면 반대로 시작 코드가 통과하는지 검사).
 - 모든 규칙의 `fail` 은 **정답을 말하지 않는 되묻기** 꼴이어야 한다: 물음표로 끝나거나 중간에 `…요?` 물음(`…나요?`·`…인가요?`·`…까요?`)이 있어야 한다. "LED 핀은 26번이에요" 처럼 답을 말하는 문장은 걸린다.
+
+
+## 피지컬 AI 「AI 눈」 (`vision`, 실행 · 미션 단계)
+
+피지컬 AI 트랙(`track: physical`, 번호 `P`)의 실행 · 미션 단계에 `vision` 을 적으면 편집기 위에 **AI 눈** 패널이 생긴다 (`src/app/vision/VisionPanel.tsx`).
+노트북이 카드를 알아볼 때마다 보드에서 `on_card("<카드>")` 한 줄을 실행하므로, 단계 코드에는 `def on_card(card):` 가 있어야 한다 (학생이 「실행」으로 먼저 올린다).
+
+```yaml
+vision: { mode: camera, cards: [red, green, blue, none] }   # mode: camera(웹캠으로 가르치고 알아보기) | buttons(카메라 없이 단추로 보내기)
+```
+
+- `cards`: `red` · `yellow` · `green` · `blue` · `purple` · `none`(카드 없음) 가운데 (`src/aicard/cards.ts`). 겹치면 검사에서 걸린다.
+- 가르친 예시는 챕터마다 이 기기 localStorage(`esp32-blocklab:vision:v1`)에 숫자로만 남는다 (사진은 두지 않는다). 분류기는 `src/vision/classifier.ts`.
+- 피지컬 AI 챕터의 편집기 툴박스에는 「AI 눈」 카테고리가 더해진다 (`toolboxForTrack`).
