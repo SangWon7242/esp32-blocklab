@@ -22,7 +22,7 @@ wiring:
   image: images/wiring-led.svg
   caption: "브레드보드 위에서: 보드 io26 핀 → 22번 줄 → 220Ω 저항 → 17번 줄의 LED 긴 다리(+). 짧은 다리(−)는 16번 줄 → 점퍼선 → 브레드보드 − 줄 → 보드 GND"
   captionDevkit: "브레드보드 위에서: 보드 D26 핀 → 11번 줄 → 220Ω 저항 → 6번 줄의 LED 긴 다리(+). 짧은 다리(−)는 5번 줄 → 점퍼선 → 브레드보드 − 줄 → 보드 GND"
-  captionExpansion: "브레드보드 위에서: 확장 보드 위 줄 P26 칸 S 핀 → 18번 줄 → 220Ω 저항 → 13번 줄의 LED 긴 다리(+). 짧은 다리(−)는 12번 줄 → 점퍼선 → 브레드보드 − 줄 → 위 줄 GND 칸 S 핀"
+  captionExpansion: "브레드보드 위에서: 확장 보드 위 줄 P26 칸 S 핀 → 17번 줄 → 220Ω 저항 → 12번 줄의 LED 긴 다리(+). 짧은 다리(−)는 11번 줄 → 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND)"
 principle:
   image: images/led-parts.svg
   body: |

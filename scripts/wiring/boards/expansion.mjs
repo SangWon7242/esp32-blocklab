@@ -5,12 +5,14 @@
  *   - 가운데 노란 암 헤더 두 줄(19핀씩)에 DevKit 이 꽂힌다. 위쪽(5V … 3V3) 은 두 줄짜리(25.5mm · 24mm 폭 DevKit 겸용),
  *     DevKit 은 바깥 줄(25.5mm)에 꽂힌 것으로 그린다. 암 헤더는 DevKit 아래에 가려 가장자리만 보인다.
  *   - 그 바깥에 GPIO 마다 S(노랑) · V(빨강) · G(검정) 3핀 수 헤더. 위쪽은 바깥부터 S V G, 아래쪽은 안쪽부터 G V S.
- *     기둥은 암 헤더의 앞 18칸(위 5V … EN, 아래 CLK … P23)에만 있고, 19번째 칸(3V3 · GND)에는 S/V/G 글자 상자가 있다.
- *     S = 그 칸의 핀(GPIO · 5V · GND), V = V 줄(JUMP 점퍼로 5V 또는 3.3V), G = GND.
- *   - 위 줄(왼→오): 5V CMD SD3 SD2 P13 GND P12 P14 P27 P26 P25 P33 P32 P35 P34 SVN SVP EN 3V3
+ *     S = 그 칸의 핀(GPIO · 5V), V = V 줄(JUMP 점퍼로 5V 또는 3.3V), G = GND — **검정 G 줄은 모두 GND** 라 GND 선은 가까운 G 핀에 꽂는다.
+ *   - 암 헤더(DevKit 핀) 순서 (devkit.mjs 의 TOP · BOT 와 같다):
+ *     위 줄(왼→오): 5V CMD SD3 SD2 P13 GND P12 P14 P27 P26 P25 P33 P32 P35 P34 SVN SVP EN 3V3
  *     아래 줄(왼→오): CLK SD0 SD1 P15 P2 P0 P4 P16 P17 P5 P18 P19 GND P21 RX TX P22 P23 GND
- *     (devkit.mjs 의 TOP · BOT 와 같은 순서 — DevKit 핀이 그대로 맞는다. 사진 3 의 판은 두 번째 칸을 GND 로 찍었지만
- *      사진 4 · 5 · 7 의 판과 DevKit 실물은 CMD 라 CMD 로 둔다.)
+ *   - S/V/G 기둥은 GND · 3V3 칸을 빼고 17칸씩, 암 헤더 첫 칸부터 2.54mm 간격으로 (선생님 SolidCraft 모델 esp32_on_expansion_assembly, 2026-12-03):
+ *     위 기둥(왼→오): 5V CMD SD3 SD2 P13 P12 P14 P27 P26 P25 P33 P32 P35 P34 SVN SVP EN
+ *     아래 기둥(왼→오): CLK SD0 SD1 P15 P2 P0 P4 P16 P17 P5 P18 P19 P21 RX TX P22 P23
+ *     그래서 P12 부터(위) · P21 부터(아래)는 기둥이 DevKit 핀보다 한 칸 왼쪽이다. 18번째 칸 자리에 S/V/G 글자 상자.
  *   - 왼쪽 전원부: RPW-LED · USB-C(USB5V) · 전원 헤더 2×4(GND 넷 / 3V 둘 · 5V 둘) · JUMP(5V · V · 3.3V) ·
  *     다이오드 · 레귤레이터(AMS1117) · 47µF 35V 콘덴서 둘 · 마이크로 USB · DC 잭(DC6.5-16V) ·
  *     I2C/UART 헤더 2×4 (안쪽 줄 GND VCC D21 D22, 바깥 줄 GND VCC RX TX)
@@ -33,8 +35,11 @@ import { mark, moveLastBoard, pt, rec } from "../record.mjs";
 
 const TOP = ["5V", "CMD", "SD3", "SD2", "P13", "GND", "P12", "P14", "P27", "P26", "P25", "P33", "P32", "P35", "P34", "SVN", "SVP", "EN", "3V3"];
 const BOT = ["CLK", "SD0", "SD1", "P15", "P2", "P0", "P4", "P16", "P17", "P5", "P18", "P19", "GND", "P21", "RX", "TX", "P22", "P23", "GND"];
-/** S/V/G 기둥이 있는 칸 수 (19번째 칸은 암 헤더뿐) */
-const MALE = 18;
+/** S/V/G 기둥 (GND · 3V3 칸은 기둥이 없다) */
+const HTOP = TOP.filter((n) => n !== "GND" && n !== "3V3");
+const HBOT = BOT.filter((n) => n !== "GND");
+/** 한쪽 기둥 수 (17) */
+const MALE = HTOP.length;
 const ALIAS = { 36: "SVP", 39: "SVN", 3: "RX", 1: "TX" };
 const FLASH = new Set(["CLK", "CMD", "SD0", "SD1", "SD2", "SD3"]);
 const ROWS = ["S", "V", "G"];
@@ -70,10 +75,10 @@ export function makeExpansion({ x = 22, y = 200, jumper = "3V3" } = {}) {
     const [a, b, c] = name.split(":");
     const at = (px, py) => ({ x: r1(px), y: r1(py), name });
     if (a === "top" || a === "bot") {
-      const list = a === "top" ? TOP : BOT;
+      const list = a === "top" ? HTOP : HBOT;
       const i = list.indexOf(b);
       const k = ROWS.indexOf(c);
-      if (i >= 0 && i < MALE && k >= 0) {
+      if (i >= 0 && k >= 0) {
         const ry = a === "top" ? [Y.topS, Y.topV, Y.topG][k] : [Y.botS, Y.botV, Y.botG][k];
         return at(colX(i), y + ry);
       }
@@ -102,10 +107,8 @@ export function makeExpansion({ x = 22, y = 200, jumper = "3V3" } = {}) {
   /** GPIO 번호 → [쪽, 칸 이름] */
   function column(n) {
     const label = ALIAS[n] ?? `P${n}`;
-    const i = TOP.indexOf(label);
-    if (i >= 0 && i < MALE) return ["top", label];
-    const j = BOT.indexOf(label);
-    if (j >= 0 && j < MALE) return ["bot", label];
+    if (HTOP.includes(label)) return ["top", label];
+    if (HBOT.includes(label)) return ["bot", label];
     return null;
   }
   const nice = (n) => (ALIAS[n] ? `${ALIAS[n]}(${n})` : `P${n}`);
@@ -126,14 +129,42 @@ export function makeExpansion({ x = 22, y = 200, jumper = "3V3" } = {}) {
     const at = (r) => ({ ...pin(`${c[0]}:${c[1]}:${r}`), label: `${nice(n)} ${r}` });
     return { S: at("S"), V: at("V"), G: at("G"), kind: "column", side: c[0] };
   }
+  /** 기둥 이름 "top:P13" → 라벨 "P13 칸 G" 의 칸 이름 */
+  const colLabel = (side, n) => {
+    const num = Number(n.replace(/^P/, ""));
+    const alias = Object.entries(ALIAS).find(([, v]) => v === n);
+    return alias ? nice(Number(alias[0])) : /^P\d+$/.test(n) && Number.isFinite(num) ? `P${num}` : n;
+  };
+  /** G 핀 하나 (검정 G 줄은 모두 GND) */
+  const gPin = (side, n) => ({ ...pin(`${side}:${n}:G`), label: `${colLabel(side, n)} 칸 G` });
   /**
-   * 전원: "5V" k=0 위 줄 5V 칸의 S 핀, 1 · 2 전원 헤더 5V / "3V3" k=0 · 1 전원 헤더 3V /
-   * "GND" k=0 위 줄 GND 칸 S 핀, 1 아래 줄 GND 칸 S 핀, 2~5 전원 헤더 GND. (G 줄 핀도 모두 GND)
+   * 가장 가까운 G 핀 (GND). near: { x, y } — 선이 가는 끝(브레드보드 구멍 · 모듈 핀). 
+   * opts.side "top" | "bot" (없으면 near 에 가까운 쪽), opts.avoid: 이미 쓴 핀(이름 또는 { name })들 — 그 핀이 있는 칸(기둥)은 통째로 건너뛴다
+   * (같은 기둥에 선 둘이 겹쳐 보이지 않게). 플래시 칸(CLK · CMD · SD0~SD3)은 학생이 헷갈리지 않게 고르지 않는다.
+   */
+  function ground(near, { side, avoid = [] } = {}) {
+    const taken = new Set(avoid.map((a) => (typeof a === "string" ? a : a.name)).map((nm) => nm.split(":").slice(0, 2).join(":")));
+    const sides = side ? [side] : ["top", "bot"];
+    let best = null;
+    for (const sd of sides) for (const n of sd === "top" ? HTOP : HBOT) {
+      const nm = `${sd}:${n}:G`;
+      if (taken.has(`${sd}:${n}`) || FLASH.has(n)) continue;
+      const p = pin(nm);
+      const d = Math.abs(p.x - near.x) * 1 + Math.abs(p.y - near.y) * 0.25;
+      if (!best || d < best.d) best = { d, sd, n };
+    }
+    if (!best) throw new Error("남은 G 핀이 없어요");
+    return gPin(best.sd, best.n);
+  }
+  /**
+   * 전원: "5V" k=0 위 기둥 5V 칸의 S 핀, 1 · 2 전원 헤더 5V / "3V3" k=0 · 1 전원 헤더 3V /
+   * "GND" k=0 위 기둥 P12 칸 G 핀, 1 아래 기둥 P21 칸 G 핀, 2~5 전원 헤더 GND.
+   * GND 는 되도록 ground(near) 로 선 끝에 가장 가까운 G 핀을 고른다.
    */
   function power(kind, k = 0) {
     if (kind === "5V") return { ...pin(k === 0 ? "top:5V:S" : `pwr:5V:${k - 1}`), label: k === 0 ? "5V" : "전원 헤더 5V" };
     if (kind === "3V3") return { ...pin(`pwr:3V:${k}`), label: "전원 헤더 3V" };
-    if (kind === "GND") return { ...pin(k === 0 ? "top:GND:S" : k === 1 ? "bot:GND:S" : `pwr:GND:${k - 2}`), label: k < 2 ? "GND" : "전원 헤더 GND" };
+    if (kind === "GND") return k === 0 ? gPin("top", "P12") : k === 1 ? gPin("bot", "P21") : { ...pin(`pwr:GND:${k - 2}`), label: "전원 헤더 GND" };
     throw new Error(`모르는 전원: ${kind}`);
   }
   /**
@@ -252,16 +283,17 @@ export function makeExpansion({ x = 22, y = 200, jumper = "3V3" } = {}) {
     base.push(`<rect x="${r1(fx0)}" y="${r1(y + Y.botF - 10)}" width="${r1(fx1 - fx0)}" height="25" rx="1.5" fill="#f5c518" stroke="#a16207" stroke-width="1"/>`);
 
     // ── S/V/G 수 헤더 + 칸 이름 ──
-    const sides = [["top", TOP, [Y.topS, Y.topV, Y.topG]], ["bot", BOT, [Y.botS, Y.botV, Y.botG]]];
+    const sides = [["top", HTOP, [Y.topS, Y.topV, Y.topG]], ["bot", HBOT, [Y.botS, Y.botV, Y.botG]]];
     for (const [side, list, ys] of sides) {
-      list.slice(0, MALE).forEach((n, i) => {
+      list.forEach((n, i) => {
         const px = colX(i);
         const col = ROWS.map((r) => `${side}:${n}:${r}`);
         ROWS.forEach((r, k) => base.push(male(px, y + ys[k], FILL[r], dimPin(col[k], n))));
-        const dim = FLASH.has(n) || (any && !col.some((c) => usedSet.has(c)));
+        // 칸 이름은 S · V 를 쓸 때만 또렷하게 — G 만 쓰면 그냥 GND 자리라 칸 이름(P13 등)은 흐리게 둔다
+        const dim = FLASH.has(n) || (any && !col.slice(0, 2).some((c) => usedSet.has(c)));
         labels.push(side === "top" ? vtext(px, r1(y + Y.topS - 13), n, dim, 12) : vtextDown(px, r1(y + Y.botS + 13), n, dim, 12));
       });
-      // 19번째 칸: S/V/G 글자 상자
+      // 18번째 칸 자리: S/V/G 글자 상자
       const lx = colX(MALE);
       base.push(`<rect x="${r1(lx - 9)}" y="${r1(y + Math.min(...ys) - 10)}" width="18" height="${r1(2 * P + 20)}" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>`);
       ROWS.forEach((r, k) => labels.push(silk(lx, y + ys[k], r, { size: 13, weight: 800 })));
@@ -271,7 +303,7 @@ export function makeExpansion({ x = 22, y = 200, jumper = "3V3" } = {}) {
     {
       const pins = [];
       const add = (nm, label, fill, row) => { const p = pin(nm); pins.push({ x: p.x, y: p.y, label, fill, row, used: usedSet.has(nm) }); };
-      for (const [side, list] of sides) list.slice(0, MALE).forEach((n) => ROWS.forEach((r) => add(`${side}:${n}:${r}`, `${n} ${r}`, FILL[r], r)));
+      for (const [side, list] of sides) list.forEach((n) => ROWS.forEach((r) => add(`${side}:${n}:${r}`, `${n} ${r}`, FILL[r], r)));
       for (let k = 0; k < 4; k++) add(`pwr:GND:${k}`, "GND", FILL.G, "pwr");
       for (let k = 0; k < 2; k++) add(`pwr:3V:${k}`, "3V3", "#f08c00", "pwr");
       for (let k = 0; k < 2; k++) add(`pwr:5V:${k}`, "5V", FILL.V, "pwr");
@@ -323,7 +355,7 @@ export function makeExpansion({ x = 22, y = 200, jumper = "3V3" } = {}) {
     bottomY: r1(y + Y.botS),
     /** 보드 위 · 아래 바깥 가로 길 (선이 지나갈 띠) */
     lane: { top: y - 22, bottom: y - 4, below: y + H + 28 },
-    pin, gpio, triple, power, i2c, uart, draw,
+    pin, gpio, triple, power, ground, i2c, uart, draw,
     legend: "plus",
   };
 }
