@@ -46,7 +46,7 @@ wiring:
   image: images/wiring-breadboard.svg
   caption: "OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL (F-F 로 바로). 버튼은 브레드보드 가운데 홈에 걸쳐 4 · 6번 줄: io14 → 6번 줄, 위쪽 GND → 대각선 다리 4번 줄. 호일 패드 a ← 아래 줄 io32, b ← 아래 줄 io33, c ← 위쪽 io27 (M-F 선 끝을 악어 클립으로)"
   captionDevkit: "OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22 (F-F 로 바로). 버튼은 브레드보드 가운데 홈에 걸쳐 2 · 4번 줄: D14 → 4번 줄, GND → 대각선 다리 2번 줄. 호일 패드 a ← D32, b ← D33, c ← D27 (M-F 선 끝을 악어 클립으로)"
-  captionExpansion: "OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22 (F-F 로 바로). 버튼은 브레드보드 가운데 홈에 걸쳐 2 · 4번 줄: P14 칸 S → 4번 줄, 위 줄 GND 칸 S → 대각선 다리 2번 줄. 호일 패드 a ← P32 칸 S, b ← P33 칸 S, c ← P27 칸 S (M-F 선 끝을 악어 클립으로)"
+  captionExpansion: "OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22 (F-F 로 바로). 버튼은 브레드보드 가운데 홈에 걸쳐 2 · 4번 줄: P14 칸 S → 4번 줄, 위 줄 5V 칸 G 핀(검정 G 핀은 모두 GND) → 대각선 다리 2번 줄. 호일 패드 a ← P32 칸 S, b ← P33 칸 S, c ← P27 칸 S (M-F 선 끝을 악어 클립으로)"
 principle:
   image: images/list-compare.svg
   body: |

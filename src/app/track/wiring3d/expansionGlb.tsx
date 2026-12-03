@@ -11,8 +11,9 @@ import { useViewerApi } from "./store";
 import { expansionPinText, TEXT } from "./texts";
 
 /*
- * 38핀 확장 보드 + 꽂힌 DevKit — 선생님이 다시 모델링한 실물 조립 모델(public/blocklab/models/esp32_on_expansion_assembly.glb, mm).
- * 시험 중: EXP_GLB_CHAPTERS 의 챕터만. 나머지는 손으로 그린 ExpansionBoard + SeatedDevkit 그대로.
+ * 38핀 확장 보드 + 꽂힌 DevKit — 선생님이 다시 모델링한 실물 조립 모델(public/blocklab/models/esp32_on_expansion_assembly.glb, mm). 모든 챕터.
+ * 2026-12-03 모델: S/V/G 기둥이 한쪽 17칸(Hdr_*_P01~P17, GND · 3V3 칸 없음) — 배선도 생성기(boards/expansion.mjs)의 HTOP · HBOT 와 같다.
+ * 기둥 k 는 암 헤더 k 번째 칸과 같은 x 라 아래 가로 맞춤(fx)이 그대로 맞는다. 모델을 불러오는 동안은 손으로 그린 ExpansionBoard.
  *
  * 맞추는 법: 모델의 꼭짓점마다 실물 mm 를 배선도 그림 좌표로 옮긴다(조각조각 곧은 맞춤).
  *   - 가로: 기판 왼쪽 끝 → 0, 첫 S/V/G 기둥(-9.23mm) → 200px, 그다음은 2.54mm = 핀 간격(px)

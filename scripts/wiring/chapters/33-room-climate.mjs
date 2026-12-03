@@ -7,7 +7,8 @@
 //       보드 아래 + − 줄 띠(3V3 · GND)를 DHT11 · OLED · RGB LED 가 나눠 쓴다(RGB 의 − 줄은 보드 바깥으로 돌아 띠의 − 줄).
 // 확장 보드: 팬 V 는 위 줄 5V 칸 S 핀(점퍼와 상관없이 늘 5V), G 는 전원 헤더 GND, IN+ · IN− 는 P13 · P12 칸 S 핀.
 //       그래서 V 줄을 쓰는 부품(DHT11 · OLED)은 3.3V 로 충분 — 점퍼는 평소 자리(3.3V). DHT11 은 아래 줄 P4 칸 G · V · S 에 F-F 셋,
-//       OLED 는 I2C 헤더(10장과 같은 길). RGB LED 는 보드 위 브레드보드(P27 · P26 · P25), 가장 긴 다리 줄 ← 위 줄 GND 칸 S 핀.
+//       OLED 는 I2C 헤더(10장과 같은 길). RGB LED 는 보드 위 브레드보드(P27 · P26 · P25), 가장 긴 다리 줄 ← 위 줄 P14 칸 G 핀
+//       (검정 G 핀은 모두 GND — 브레드보드 왼쪽 바깥으로 내려오는 길에서 가장 가까운 빈 칸).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, note, svgDoc } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
 import { makeDevkit } from "../boards/devkit.mjs";
@@ -64,8 +65,10 @@ function plugRun(from, to, colors) {
  * 맨 부품은 M-F 로 그 칸의 S · G 두 가닥(keys: ["G", "S"], ends: "m" — 선 끝이 브레드보드 구멍).
  * 선은 기둥 바깥(S 쪽 끝)으로 나란히 나가 turnY(한 값 또는 { G, V, S })에서 꺾여 from 쪽으로. 보드 쪽 끝은 구멍 머리를 한 덩어리로 그린다.
  * from: { G, V, S } 모듈 핀 또는 브레드보드 구멍. 모듈 V 핀이 기둥 바로 바깥에 오게 놓으면 세 선이 엇갈리지 않는다. 35 · 38 · 39 장도 쓴다.
+ * via(골라 씀): { 키: [점 …] } — 그 선은 from 에서 곧게 turnY 로 가는 대신 이 점들을 차례로 지나(마지막 점 높이에서) 기둥으로 꺾인다
+ *   (브레드보드 위 칸 구멍처럼 곧게 내려오면 다른 구멍을 지나는 경우). 없으면 예전 그대로.
  */
-export function columnRun(t, from, { turnY, keys = ["G", "V", "S"], ends = "f", dx = { G: -7, V: 0, S: 7 }, colors = { G: C.black, V: C.red, S: C.blue } } = {}) {
+export function columnRun(t, from, { turnY, keys = ["G", "V", "S"], ends = "f", dx = { G: -7, V: 0, S: 7 }, colors = { G: C.black, V: C.red, S: C.blue }, via } = {}) {
   const down = t.side === "bot";
   const cx = t.S.x;
   const top = Math.min(t.G.y, t.S.y), bot = Math.max(t.G.y, t.S.y);
@@ -73,7 +76,7 @@ export function columnRun(t, from, { turnY, keys = ["G", "V", "S"], ends = "f", 
   const out = [];
   for (const k of keys) {
     const p = from[k], lx = cx + dx[k], ty = typeof turnY === "object" ? turnY[k] : turnY;
-    const d = `M${p.x} ${p.y} V${ty} H${lx} V${edge}`;
+    const d = via?.[k] ? `M${p.x} ${p.y} ${via[k].map((q) => `L${q.x} ${q.y}`).join(" ")} H${lx} V${edge}` : `M${p.x} ${p.y} V${ty} H${lx} V${edge}`;
     out.push(`<path d="${d}" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="${d}" stroke="${colors[k]}" stroke-width="4"/>`);
     if (ends === "m") {
       out.push(`<rect x="${p.x - 4}" y="${p.y - 9}" width="8" height="12" rx="1.5" fill="#212529" stroke="${colors[k]}" stroke-width="2"/><rect x="${p.x - 1.5}" y="${p.y - 2}" width="3" height="5" fill="#ced4da" stroke="none"/>`);
@@ -247,8 +250,9 @@ function expansion() {
   wires.push(mfWire(s26, hB, C.blue, [{ x: s26.x, y: lane(1) }, { x: hB.x, y: lane(1) }], "orth"));
   wires.push(mfWire(s25, hG, C.green, [{ x: s25.x, y: lane(2) }, { x: hG.x, y: lane(2) }], "orth"));
   used.push(s27, s26, s25);
-  // 가장 긴 다리(−) 줄 ← 위 줄 GND 칸 S: 브레드보드 왼쪽 바깥으로 올라가 위에서 (K, a) 로
-  const gTop = b.power("GND"), kHole = bb.hole(rgb.cols.K, "a");
+  // 가장 긴 다리(−) 줄 ← 위 줄 G 핀: 브레드보드 왼쪽 바깥으로 올라가 위에서 (K, a) 로. 내려오는 자리(브레드보드 왼쪽)에서 가장 가까운 빈 G 핀
+  const kHole = bb.hole(rgb.cols.K, "a");
+  const gTop = b.ground({ x: bb.x - 30, y: kHole.y }, { side: "top", avoid: used });
   wires.push(mfWire(gTop, kHole, C.black, [{ x: gTop.x, y: bb.y - 12 }, { x: kHole.x, y: bb.y - 12 }], "orth"));
   used.push(gTop);
 
@@ -280,7 +284,7 @@ function expansion() {
     { color: C.orange, part: "P27 칸 S", to: `${rgb.cols.R}번 줄 → 220Ω → RGB 빨강 다리` },
     { color: C.green, part: "P25 칸 S", to: `${rgb.cols.G}번 줄 → 220Ω → RGB 초록 다리` },
     { color: C.blue, part: "P26 칸 S", to: `${rgb.cols.B}번 줄 → 220Ω → RGB 파랑 다리` },
-    { color: C.black, part: "위 줄 GND 칸 S", to: `${rgb.cols.K}번 줄 (RGB 가장 긴 다리 −)` },
+    { color: C.black, part: `위 줄 ${gTop.label} 핀`, to: `${rgb.cols.K}번 줄 (RGB 가장 긴 다리 −, 검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(Y0 + 512, "이렇게 꽂아요 — 모듈은 보드에 바로, RGB LED 만 브레드보드에", rows, b.legend);
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
@@ -288,7 +292,7 @@ function expansion() {
 
 const T = {
   plus: "교실 온습도 알리미 배선도(ESP32 Plus 확장 보드): 팬(130 모터) 모듈 G · V · IN+ · IN− 는 보드 위쪽 GND · 5V · io13 · io12 에, OLED 화면 GND · VCC · SDA · SCL 은 보드 가운데 빈 틈으로 내려 I2C 묶음 첫 줄 GND · 5V · SDA · SCL 에, DHT11 G · V · S 는 ANALOG 묶음 io4 줄 G · V · S 에 F-F 듀폰선으로 바로. RGB LED 만 보드 위 브레드보드: 다리는 1 · 3 · 5 · 7번 줄(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 1 · 5 · 7번 줄에서 가운데 홈을 건너고, io27 → 1번 줄, io25 → 5번 줄, io26 → 7번 줄. 3번 줄 → − 줄, − 줄은 보드 오른쪽 바깥으로 돌아 아래 줄 GND. 배터리 홀더(AA 6개)는 보드 외부 전원 단자에",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 교실 온습도 알리미 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). 팬(130 모터) 모듈 G 는 전원 헤더 GND, V 는 위 줄 5V 칸 S 핀, IN+ · IN− 는 P13 · P12 칸 S 핀에 F-F 듀폰선으로 바로. OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에, DHT11 G · V · S 는 아래 줄 P4 칸 G · V · S 에 F-F 듀폰선으로 바로. RGB LED 만 보드 위 브레드보드: 다리는 1 · 3 · 5 · 7번 줄(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 1 · 5 · 7번 줄에서 가운데 홈을 건너고, P27 칸 S 핀 → 1번 줄, P25 칸 S 핀 → 5번 줄, P26 칸 S 핀 → 7번 줄. 위 줄 GND 칸 S 핀 → 브레드보드 왼쪽 바깥으로 올라가 3번 줄",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 교실 온습도 알리미 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). 팬(130 모터) 모듈 G 는 전원 헤더 GND, V 는 위 줄 5V 칸 S 핀, IN+ · IN− 는 P13 · P12 칸 S 핀에 F-F 듀폰선으로 바로. OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에, DHT11 G · V · S 는 아래 줄 P4 칸 G · V · S 에 F-F 듀폰선으로 바로. RGB LED 만 보드 위 브레드보드: 다리는 1 · 3 · 5 · 7번 줄(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 1 · 5 · 7번 줄에서 가운데 홈을 건너고, P27 칸 S 핀 → 1번 줄, P25 칸 S 핀 → 5번 줄, P26 칸 S 핀 → 7번 줄. 위 줄 P14 칸 G 핀(검정 G 핀은 모두 GND) → 브레드보드 왼쪽 바깥으로 올라가 3번 줄",
   devkit: "기본 보드(ESP32 DevKit 38핀) 교실 온습도 알리미 배선도: 팬(130 모터) 모듈 G · V · IN+ · IN− 는 GND · VIN · D13 · D12 에 F-F 듀폰선으로 바로. RGB LED 는 보드 위 브레드보드: 다리는 1 · 3 · 5 · 7번 줄(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 홈을 건너고, D27 → 1번 줄, D25 → 5번 줄, D26 → 7번 줄, 3번 줄 → − 줄. 보드 아래에 + − 줄 띠: 3V3 → + 줄, 아래 줄 GND → − 줄. DHT11 G · V → 띠 − · + 줄, S → D4. OLED GND · VCC → 띠 − · + 줄, SDA → D21, SCL → D22. 브레드보드 − 줄은 보드 오른쪽 바깥으로 돌아 띠의 − 줄에",
 };
 

@@ -3,6 +3,7 @@
 // Plus: LED 는 보드 위 브레드보드 — 짧은 다리는 io26 기둥의 G 로.
 // DevKit: 초음파는 보드에 바로(F-F), LED 는 보드 위 브레드보드 — 짧은 다리는 아래 줄 GND 로.
 // 확장 보드: 10장 본보기와 같은 초음파 + 전압 나누기(작은 브레드보드 띠), LED 는 같은 띠 오른쪽 — 짧은 다리 줄은 점퍼선으로 GND 줄에.
+//   GND 줄은 가까운 위 기둥 G 핀으로 (검정 G 줄은 모두 GND).
 //   초음파 수업이라 점퍼 5V (선생님 방침).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, note, svgDoc } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
@@ -92,8 +93,10 @@ function expansion() {
   const L = { cathode: div.cols.gnd + 1, anode: div.cols.gnd + 2, sig: div.cols.gnd + 5 };
   [L.cathode, L.anode, L.sig].forEach((col) => bb.tint(col, "bottom"));
   const ledSvg = [resistor(bb.hole(L.anode, "h"), bb.hole(L.sig, "h"), { label: "220Ω" }).svg, led(bb.hole(L.anode, "f"), bb.hole(L.cathode, "f"), "#e03131").svg];
-  const t = { VCC: b.power("5V"), GND: b.power("GND"), Trig: b.gpio(13), Echo: b.gpio(12) };
+  const t = { VCC: b.power("5V"), Trig: b.gpio(13), Echo: b.gpio(12) };
   const sig = b.gpio(26);
+  // GND 줄(2kΩ 끝) → 가장 가까운 G 핀 (검정 G 줄은 모두 GND). 쓰는 칸(5V · P13 · P12 · P26)은 건너뛴다
+  t.GND = b.ground(div.holes.gndBoard, { side: "top", avoid: [t.VCC, t.Trig, t.Echo, sig] });
   const wires = [
     ffWire(u.pins.VCC, t.VCC, C.red), ffWire(u.pins.Trig, t.Trig, C.yellow),
     ...dividerWires(u, div, bb, { pin: t.Echo, gnd: t.GND, boardTop: b.bounds.y, turnX: 210 }),
@@ -102,18 +105,18 @@ function expansion() {
   ];
   const rows = [
     { color: C.red, part: "초음파 VCC", to: "위 줄 5V 칸 S" }, { color: C.yellow, part: "초음파 Trig", to: `${t.Trig.label} 칸 S` },
-    ...echoRows(div, { echoColor: C.green, pinColor: C.purple, gndColor: C.black, pinLabel: `${t.Echo.label} 칸 S`, gndLabel: "위 줄 GND 칸 S" }),
+    ...echoRows(div, { echoColor: C.green, pinColor: C.purple, gndColor: C.black, pinLabel: `${t.Echo.label} 칸 S`, gndLabel: `위 줄 ${t.GND.label} 핀` }),
     { color: C.blue, part: `${sig.label} 칸 S`, to: `${L.sig}번 줄 → 220Ω 저항 → ${L.anode}번 줄 LED 긴 다리(+)` },
     { color: C.black, part: `LED 짧은 다리(−) ${L.cathode}번 줄`, to: `점퍼선 → ${div.cols.gnd}번 줄 (GND 줄)` },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — Echo 는 저항 둘을 거쳐 보드로", rows, b.legend);
   const used = [t.VCC, t.GND, t.Trig, t.Echo, sig];
   const extra = [note(bb.x + bb.w - 8, bb.y - 10, "브레드보드", "end", 13), table.svg];
-  return svgDoc("wbux", T.expansion(div.cols, L), compose(b.draw(used), [bb.svg, ...div.svg, ...ledSvg, u.svg], wires, extra), table.bottom);
+  return svgDoc("wbux", T.expansion(div.cols, L, t.GND), compose(b.draw(used), [bb.svg, ...div.svg, ...ledSvg, u.svg], wires, extra), table.bottom);
 }
 
 const T = {
-  expansion: (d, L) => `확장 보드(ESP32 38핀 확장 보드 + DevKit) 초음파 거리 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 ← 초음파 GND · 위 줄 GND 칸 S 핀. 경고 LED 는 같은 브레드보드에: P26 칸 S 핀 → ${L.sig}번 줄 → 220Ω 저항 → ${L.anode}번 줄 LED 긴 다리(+), 짧은 다리(−) ${L.cathode}번 줄 → 점퍼선 → ${d.gnd}번 줄`,
+  expansion: (d, L, g) => `확장 보드(ESP32 38핀 확장 보드 + DevKit) 초음파 거리 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 ← 초음파 GND · 위 줄 ${g.label} 핀(검정 G 핀은 모두 GND). 경고 LED 는 같은 브레드보드에: P26 칸 S 핀 → ${L.sig}번 줄 → 220Ω 저항 → ${L.anode}번 줄 LED 긴 다리(+), 짧은 다리(−) ${L.cathode}번 줄 → 점퍼선 → ${d.gnd}번 줄`,
   plus: "초음파 거리 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 7번 줄 → 1kΩ 저항 → 4번 줄 → io12, 4번 줄 → 2kΩ 저항 → 1번 줄 ← 초음파 GND · 보드 GND. 경고 LED 는 보드 위 브레드보드에: io26 → 9번 줄 → 220Ω 저항 → 15번 줄 LED 긴 다리(+), 짧은 다리(−) 16번 줄 → io26 기둥 맨 아래 G 핀",
   devkit: "기본 보드(ESP32 DevKit 38핀) 초음파 거리 배선도: 초음파 센서 VCC 는 VIN(5V), Trig 는 D13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 19번 줄 → 1kΩ 저항 → 16번 줄 → D12, 16번 줄 → 2kΩ 저항 → 13번 줄 ← 초음파 GND · GND(위 줄). 경고 LED 는 보드 위 브레드보드에: D26 → 3번 줄 → 220Ω 저항 → 8번 줄 LED 긴 다리(+), 짧은 다리(−) 9번 줄 → 아래 줄 GND",
 };

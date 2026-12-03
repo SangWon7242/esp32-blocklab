@@ -2,15 +2,15 @@
 // 가변저항 양 끝과 소리 센서 V·G 는 브레드보드 + 줄(3V3) · − 줄(GND)을 나눠 쓴다 (3V3 핀은 하나뿐).
 // Plus: 39·36·3V3·GND 가 모두 아래 줄이라 브레드보드를 보드 **아래**에 둔다. 26번(위 줄)만 보드 왼쪽 바깥 길로.
 // DevKit: 26·VN(39)·VP(36) 이 위 줄이라 브레드보드를 보드 **위**에 둔다. 3V3(아래 줄)만 보드 왼쪽 바깥 길로.
-// 확장 보드: P26 · SVN(39) · SVP(36) 모두 위 줄 → 브레드보드를 보드 위에. + 줄은 왼쪽 전원 헤더의 3V 핀(점퍼와 상관없이 늘 3.3V),
-//   − 줄은 위 줄 GND 칸 S 핀. 가변저항 양 끝 · 소리 센서 V · G 는 + − 줄 (V 줄을 쓰지 않아, 점퍼가 5V 에 남아 있어도 39 · 36번에 3.3V 를 넘지 않는다).
+// 확장 보드: P26 · SVN(39) · SVP(36) 모두 위 줄 → 브레드보드를 보드 위에. + 줄은 왼쪽 전원 헤더의 3V 핀(점퍼와 상관없이 늘 3.3V).
+//   GND 는 가까운 G 핀(검정 G 는 모두 GND): LED 짧은 다리 줄은 G 핀에 바로, 가변저항 끝 · 소리 센서 G 는 − 줄에 모아 G 핀 하나로.
+//   가변저항 + 끝 · 소리 센서 V 는 + 줄 (V 줄을 쓰지 않아, 점퍼가 5V 에 남아 있어도 39 · 36번에 3.3V 를 넘지 않는다).
 //   점퍼는 평소 자리(3.3V).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, name, svgDoc } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
 import { makeDevkit } from "../boards/devkit.mjs";
 import { makeExpansion } from "../boards/expansion.mjs";
 import { breadboard, led, potentiometer, resistor, sensor3 } from "../parts.mjs";
-import { ledCircuit } from "./01-led.mjs";
 import { columnRun } from "./15-temp-humidity.mjs";
 
 /* ───── ESP32 Plus ───── */
@@ -118,33 +118,43 @@ const potLabel = (p) =>
   `<text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="4" paint-order="stroke">가변저항</text>`;
 
 function expansion() {
+  // 검정 G 핀이 모두 GND 라 LED 짧은 다리 줄은 가까운 G 핀에 바로. + 줄은 3.3V(전원 헤더 3V) 를 가변저항 · 소리 센서 V 에 나눠 주고,
+  // − 줄은 가변저항 끝과 소리 센서 G 를 모아 G 핀 하나로 (소리 센서 G 를 보드로 바로 내리면 가운데 V 선과 엇갈린다)
   const bb = breadboard({ x: 100, y: 8, cols: 25, rails: { top: false, bottom: true } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const parts = [], wires = [], used = [];
   const rail = (sg, c) => bb.rail("bottom", sg, c);
-  const v3 = b.power("3V3"), gnd = b.power("GND"), p26 = b.gpio(26), k39 = b.gpio(39), s36 = b.gpio(36);
+  const v3 = b.power("3V3"), p26 = b.gpio(26), k39 = b.gpio(39), s36 = b.gpio(36);
   const top = b.bounds.y;
 
-  // 전원 헤더 3V → (헤더 GND 핀 사이 틈으로) + 줄, 위 줄 GND 칸 S 핀 → − 줄
+  // 전원 헤더 3V → (헤더 GND 핀 사이 틈으로) + 줄
   const pIn = rail("+", 2), seam = pIn.x;
   wires.push(mfWire(v3, pIn, C.red, [{ x: seam, y: v3.y }], "orth"));
-  wires.push(mfWire(gnd, rail("-", bb.nearestCol(gnd.x, true)), C.black));
-  used.push(v3, gnd);
+  used.push(v3);
 
-  // LED (1장과 같은 꼴): P26 칸 S 핀 → 바로 위 열 → 220Ω → 긴 다리, 짧은 다리 → − 줄
-  const circ = ledCircuit(bb, Math.round((p26.x - (bb.x + 28)) / 16) + 1);
-  wires.push(mfWire(p26, circ.signalHole, C.yellow), circ.jumper);
-  used.push(p26);
+  // LED (1장과 같은 꼴): P26 칸 S 핀 → 바로 위 열 k → 220Ω → 긴 다리 k-5, 짧은 다리 k-6 → G 핀
+  const k = Math.round((p26.x - (bb.x + 28)) / 16) + 1, c = { sig: k, anode: k - 5, cathode: k - 6 };
+  [c.sig, c.anode, c.cathode].forEach((x) => bb.tint(x, "bottom"));
+  const ledSvg = [resistor(bb.hole(c.sig, "h"), bb.hole(c.anode, "h"), { label: "220Ω" }).svg, led(bb.hole(c.anode, "f"), bb.hole(c.cathode, "f"), "#e03131").svg];
+  const caHole = bb.hole(c.cathode, "j");
+  const gLed = b.ground(caHole, { side: "top", avoid: [p26, k39, s36] });
+  wires.push(mfWire(p26, bb.hole(c.sig, "j"), C.yellow), mfWire(gLed, caHole, C.black));
+  used.push(p26, gLed);
 
   // 가변저항: 다리 21 · 22 · 23번 줄 (f 칸). 21 → − 줄, 22(가운데) → SVN(39) 칸 S 핀, 23 → + 줄
   const L = 21;
-  [L, L + 1, L + 2].forEach((c) => bb.tint(c, "bottom"));
+  [L, L + 1, L + 2].forEach((x) => bb.tint(x, "bottom"));
   const pk = potentiometer(bb.hole(L, "f"), bb.hole(L + 1, "f"), bb.hole(L + 2, "f"));
   wires.push(mmWire(bb.hole(L, "j"), rail("-", L), C.black), mmWire(bb.hole(L + 2, "j"), rail("+", L + 2), C.red));
   wires.push(columnRun(bb.hole(L + 1, "j"), k39, C.green, { lane: top - 20, x: k39.x, ends: ["m", "f"] }));
   used.push(k39);
+  // − 줄 → 가변저항 아래 가까운 G 핀 하나 (소리 센서 G 도 − 줄로 와서 같이 쓴다)
+  const gRail = b.ground(rail("-", L), { side: "top", avoid: [p26, k39, s36, gLed] });
+  wires.push(mfWire(gRail, rail("-", bb.nearestCol(gRail.x, true)), C.black));
+  used.push(gRail);
 
   // 소리 센서: 브레드보드 오른쪽, 핀이 아래로 (왼→오 G V S). S → SVP(36) 칸 S 핀 F-F, V · G → + − 줄 오른쪽 끝 M-F
+  // (G 를 보드 G 핀으로 바로 내리면 가운데 V 선과 엇갈려 − 줄로 보낸다)
   const sm = sensor3(548, 96, "sound", { titleAt: { x: 586, y: 80 } });
   const pEnd = rail("+", 25), mEnd = rail("-", 25);
   wires.push(mfWire(sm.pins.G, mEnd, C.black, [{ x: sm.pins.G.x, y: mEnd.y }], "orth"));
@@ -152,19 +162,19 @@ function expansion() {
   wires.push(columnRun(sm.pins.S, s36, C.blue, { lane: top - 12, x: s36.x }));
   used.push(s36);
 
-  parts.push(bb.svg, ...circ.svg, pk.svg, sm.svg, potLabel(bb.hole(L + 1, "c")));
-  const c = circ.cols;
+  parts.push(bb.svg, ...ledSvg, pk.svg, sm.svg, potLabel(bb.hole(L + 1, "c")));
   const rows = [
-    { colors: [C.red, C.black], part: "전원 헤더 3V · 위 줄 GND 칸 S 핀", to: "+ 줄 · − 줄" },
+    { color: C.red, part: "전원 헤더 3V", to: "+ 줄" },
     { color: C.green, part: "SVN(39) 칸 S 핀", to: `${L + 1}번 줄 가변저항 가운데 다리` },
     { colors: [C.red, C.black], part: `가변저항 ${L + 2} · ${L}번 줄`, to: "+ 줄 · − 줄" },
     { color: C.blue, part: "소리 센서 S", to: "SVP(36) 칸 S 핀" },
     { colors: [C.red, C.black], part: "소리 센서 V · G", to: "+ 줄 · − 줄" },
+    { color: C.black, part: "− 줄", to: `위 줄 ${gRail.label} 핀 (검정 G 는 모두 GND)` },
     { color: C.yellow, part: "P26 칸 S 핀", to: `${c.sig}번 줄 → 220Ω → ${c.anode}번 줄 LED 긴 다리` },
-    { color: C.black, part: `LED 짧은 다리 ${c.cathode}번 줄`, to: "− 줄" },
+    { color: C.black, part: `LED 짧은 다리 ${c.cathode}번 줄`, to: `위 줄 ${gLed.label} 핀` },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — 3.3V 는 전원 헤더 3V 에서 + 줄로", rows, b.legend);
-  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 박수 스위치와 다이얼 배선도: 브레드보드는 보드 위. 왼쪽 전원 헤더의 3V 핀 → 브레드보드 + 줄, 위 줄 GND 칸 S 핀 → − 줄. 가변저항 다리 셋은 ${L} · ${L + 1} · ${L + 2}번 줄: 가운데 ${L + 1}번 줄 → 위 줄 SVN(39) 칸 S 핀, ${L}번 → − 줄, ${L + 2}번 → + 줄. 소리 센서 모듈 S → 위 줄 SVP(36) 칸 S 핀에 바로, V → + 줄, G → − 줄. LED: 위 줄 P26 칸 S 핀 → ${c.sig}번 줄 → 220Ω 저항 → ${c.anode}번 줄 긴 다리(+), 짧은 다리(−) ${c.cathode}번 줄 → − 줄. JUMP 점퍼는 3.3V 쪽`;
+  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 박수 스위치와 다이얼 배선도: 브레드보드는 보드 위. 왼쪽 전원 헤더의 3V 핀 → 브레드보드 + 줄, − 줄 → 위 줄 ${gRail.label} 핀. 가변저항 다리 셋은 ${L} · ${L + 1} · ${L + 2}번 줄: 가운데 ${L + 1}번 줄 → 위 줄 SVN(39) 칸 S 핀, ${L}번 → − 줄, ${L + 2}번 → + 줄. 소리 센서 모듈 S → 위 줄 SVP(36) 칸 S 핀에 바로, V → + 줄, G → − 줄. LED: 위 줄 P26 칸 S 핀 → ${c.sig}번 줄 → 220Ω 저항 → ${c.anode}번 줄 긴 다리(+), 짧은 다리(−) ${c.cathode}번 줄 → 위 줄 ${gLed.label} 핀(검정 G 핀은 모두 GND). JUMP 점퍼는 3.3V 쪽`;
   return svgDoc("wcdx", title, compose(b.draw(used), parts, wires, [table.svg]), table.bottom);
 }
 

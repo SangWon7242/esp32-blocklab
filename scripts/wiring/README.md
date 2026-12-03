@@ -6,7 +6,7 @@
 |---|---|---|
 | ESP32 Plus 확장 보드 (Keyestudio KS5020, 기본) | `images/<이름>.svg` | 모듈은 F-F 듀폰선(서보는 플러그)으로 보드 핀 묶음에 **바로**. 맨 부품(LED·저항·버튼·부저·가변저항·포토레지스터·틸트 스위치)만 브레드보드 |
 | 기본 보드 ESP32 DevKit 38핀 | `images/<이름>.devkit.svg` | 모듈 신호선은 F-F 로 바로. 전원을 여러 부품이 나눠 쓰면 브레드보드 + − 줄. 맨 부품은 브레드보드 |
-| 확장 보드 (38핀 확장 보드 + DevKit 38핀) | `images/<이름>.expansion.svg` | 3핀 모듈은 F-F 로 그 GPIO 칸의 S · V · G 에 **바로**, 서보는 플러그째 기둥에, I2C 모듈은 I2C 헤더(GND VCC D21 D22). 맨 부품은 브레드보드 + M-F(칸의 S 핀 · GND 칸 S 핀) |
+| 확장 보드 (38핀 확장 보드 + DevKit 38핀) | `images/<이름>.expansion.svg` | 3핀 모듈은 F-F 로 그 GPIO 칸의 S · V · G 에 **바로**, 서보는 플러그째 기둥에, I2C 모듈은 I2C 헤더(GND VCC D21 D22). 맨 부품은 브레드보드 + M-F(칸의 S 핀 · 가까운 칸의 G 핀 — 검정 G 핀은 모두 GND, GND 칸은 없다) |
 
 ```bash
 node scripts/wiring/build.mjs 10-auto-door
@@ -20,7 +20,8 @@ node scripts/wiring/build.mjs 10-auto-door
 - `boards/expansion.mjs` — `makeExpansion({ x, y, jumper })` (보드 612×314 + 아래 메모 한 줄, x 는 22 쯤). DevKit 그림(`devkit.mjs`)을 0.9 배로 줄여 노란 암 헤더 위에 얹는다(새로 그리지 않음).
   핀 이름 `"top:P13:S"` · `"bot:P4:G"` · `"pwr:GND:0..3"` · `"pwr:3V:0..1"` · `"pwr:5V:0..1"` · `"i2c:GND|VCC|SDA|SCL"` · `"uart:…"` · `"jump:5V|V|3V3"`.
   `b.gpio(n)` = 그 칸의 S 핀(라벨 `P13` · `SVP(36)` …, `{ at: "i2c" }` 면 21 · 22 를 I2C 헤더로), `b.triple(n)` = 세로 기둥 `{ S, V, G, side }`,
-  `b.power("5V"|"3V3"|"GND", k)`, `b.i2c(0)` = I2C 헤더, `b.uart()`. 서보는 같은 파일의 `columnServo(b.triple(n), { gap })`. 자세한 표는 파일 머리말.
+  `b.power("5V"|"3V3"|"GND", k)`, **`b.ground(near, { side, avoid })` = 선 끝(near)에 가장 가까운 G 핀(GND)** — GND 선은 이것으로(− 줄을 거치지 않고 바로), `b.i2c(0)` = I2C 헤더, `b.uart()`.
+  S/V/G 기둥은 한쪽 17칸(GND · 3V3 칸 없음, 2026-12-03 선생님 모델): 위 5V CMD SD3 SD2 P13 P12 P14 P27 P26 P25 P33 P32 P35 P34 SVN SVP EN, 아래 CLK SD0 SD1 P15 P2 P0 P4 P16 P17 P5 P18 P19 P21 RX TX P22 P23. 서보는 같은 파일의 `columnServo(b.triple(n), { gap })`. 자세한 표는 파일 머리말.
   - **JUMP 점퍼** `jumper: "3V3"`(기본, 평소 자리) 또는 `"5V"`. V 줄과 I2C 헤더 VCC 가 그 전압이 된다. 서보 · 초음파처럼 5V 가 필요한 수업만 `"5V"`,
     그리고 **한 챕터의 확장 보드 그림은 모두 같은 점퍼**로(콘텐츠 검사). 그림 기판에 `data-expansion-jumper` 가 남아 화면이 "점퍼를 5V 쪽으로" 안내를 저절로 띄운다.
   - 본보기: `chapters/01-led.mjs`(맨 부품, 3.3V) · `chapters/10-auto-door.mjs`(초음파 · OLED · 서보, 5V). 확인용: `node scripts/wiring/preview-expansion.mjs [폴더]`.

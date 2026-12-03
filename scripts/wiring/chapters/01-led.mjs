@@ -17,8 +17,14 @@ export function ledCircuit(bb, k, { span = 5, color = "#e03131", label = "220Ω"
   [k, an, ca].forEach((col) => bb.tint(col, "bottom"));
   svg.push(resistor(bb.hole(k, "h"), bb.hole(an, "h"), { label }).svg);
   svg.push(led(a, c, color).svg);
-  const jumper = mmWire(bb.hole(ca, "j"), bb.rail("bottom", "-", bb.nearestCol(c.x, true)), C.black);
-  return { svg, jumper, signalHole: bb.hole(k, "j"), cols: { sig: k, anode: an, cathode: ca } };
+  // − 줄 점퍼는 쓸 때(처음 읽을 때)만 만든다 — 만들면 3D 기록에 선이 남으므로, − 줄이 없는 그림(확장 보드)은 읽지 않는다
+  let jumper = null;
+  return {
+    svg,
+    get jumper() { return (jumper ??= mmWire(bb.hole(ca, "j"), bb.rail("bottom", "-", bb.nearestCol(c.x, true)), C.black)); },
+    signalHole: bb.hole(k, "j"),
+    cols: { sig: k, anode: an, cathode: ca },
+  };
 }
 
 /** 직각 선 길: from 에서 세로로 laneY 까지, 가로로 to.x 까지, 다시 세로로 to (wire 의 via, style "orth") */

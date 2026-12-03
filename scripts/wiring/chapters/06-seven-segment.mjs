@@ -70,8 +70,11 @@ function legResistor(pts, k, frac = 0.5) {
   return out.join("");
 }
 
-/** 브레드보드 위 회로 전체 (bb 의 제 좌표). 반환: parts · 안쪽 점퍼 · 보드에서 올 구멍들 */
-function circuit(bb) {
+/**
+ * 브레드보드 위 회로 전체 (bb 의 제 좌표). 반환: parts · 안쪽 점퍼 · 보드에서 올 구멍들.
+ * toG(확장 보드): 칩 OE 는 − 줄 점퍼 대신 보드 G 핀으로 바로 가므로(hole.OE) OE 점퍼와 위 − 줄 ↔ 아래 − 줄 점퍼를 뺀다.
+ */
+function circuit(bb, { toG = false } = {}) {
   const ch = chip595(bb, CHIP), dg = digit(bb, SEG);
   const X = (c) => bb.hole(c, "a").x, Y = (r) => bb.hole(1, r).y;
   const Xm = (c) => X(c) + 8, Ym = (r) => Y(r) + 8;
@@ -105,21 +108,21 @@ function circuit(bb) {
   const jumpers = [
     mmWire(H(q("VCC"), "j"), bb.rail("bottom", "+", railCol(q("VCC"))), C.red),
     mmWire(H(q("MR"), "j"), bb.rail("bottom", "+", railCol(q("MR"))), C.red),
-    mmWire(H(q("OE"), "j"), bb.rail("bottom", "-", railCol(q("OE"))), C.black),
+    ...(toG ? [] : [mmWire(H(q("OE"), "j"), bb.rail("bottom", "-", railCol(q("OE"))), C.black)]),
     mmWire(H(q("GND"), "a"), bb.rail("top", "-", railCol(q("GND"))), C.black),
     mmWire(H(dg.com, "a"), bb.rail("top", "-", railCol(dg.com)), C.black),
-    railLink(bb),
+    ...(toG ? [] : [railLink(bb)]),
   ];
-  [q("SI"), q("SCK"), q("RCK")].forEach((c) => bb.tint(c, "bottom"));
-  return { parts, jumpers, hole: { SI: H(q("SI"), "j"), SCK: H(q("SCK"), "j"), RCK: H(q("RCK"), "j") }, cols: { SI: q("SI"), SCK: q("SCK"), RCK: q("RCK"), chip: [CHIP, CHIP + 7], seg: [SEG, SEG + 4] } };
+  [q("SI"), q("SCK"), q("RCK"), ...(toG ? [q("OE")] : [])].forEach((c) => bb.tint(c, "bottom"));
+  return { parts, jumpers, hole: { SI: H(q("SI"), "j"), SCK: H(q("SCK"), "j"), RCK: H(q("RCK"), "j"), OE: H(q("OE"), "j") }, cols: { SI: q("SI"), SCK: q("SCK"), RCK: q("RCK"), OE: q("OE"), chip: [CHIP, CHIP + 7], seg: [SEG, SEG + 4] } };
 }
 
 /** 브레드보드를 S 배로 키워 (tx, ty) 에 둔다. 반환: 그룹 svg, 브레드보드 구멍 → 그림 좌표 변환, 아래 + − 줄 좌표 */
 const S = 1.25;
-function placed(tx, ty) {
+function placed(tx, ty, opts) {
   const since = recCount();
   const bb = breadboard({ x: 0, y: 0, cols: 24, rails: { top: true, bottom: true } });
-  const c = circuit(bb);
+  const c = circuit(bb, opts);
   // 그룹 안에서 기록한 브레드보드 · 부품 · 점퍼도 그림처럼 옮기고 키운다
   moveSince(since, tx, ty, S);
   const T = (p) => ({ x: tx + S * p.x, y: ty + S * p.y });
@@ -183,28 +186,40 @@ function devkit() {
 }
 
 /**
- * 확장 보드: 브레드보드는 위(다른 보드와 같은 자리), 보드는 그 아래.
- * 아래 줄 P5 · P18 · P23 → 보드 아래 고리(P5 가 안쪽) → 칸 7·8 · 6·7 · 5·6 사이 틈(위아래 모두 안 쓰는 칸)으로 올라와 SI · SCK · RCK.
- * 전원 헤더 3V(안쪽 줄)는 헤더 왼쪽 바깥으로 비켜 올라가 아래 + 줄, 전원 헤더 GND(바깥 줄 맨 오른쪽) → 아래 − 줄.
- * 보드 위 가로 길 다섯 층(1 = 보드 쪽): 3V · GND · RCK · SCK · SI. 엇갈림은 SCK 와 RCK 한 번.
+ * 확장 보드: 브레드보드는 위(다른 보드와 같은 자리), 보드는 그 아래. 검정 G 핀은 모두 GND 라 GND 선을 줄였다:
+ *   칩 OE → (− 줄 점퍼 대신) 위 줄 P13 칸 G 핀으로 바로, 칩 GND · 튜브 COM 은 위 − 줄 → 브레드보드 오른쪽 바깥으로 위 줄 EN 칸 G 핀.
+ *   (위 − 줄 ↔ 아래 − 줄 점퍼 · 전원 헤더 GND 선 · OE 점퍼 셋 → OE 선 · 위 − 줄 선 둘. 아래 − 줄은 이제 쓰지 않는다)
+ * 아래 줄 P23 · P18 · P5 → 보드 아래 고리(P5 가 안쪽) → 칸 1·2 · 2·3 · 5·6 사이 틈(위아래 모두 안 쓰는 칸)으로 올라와 RCK · SCK · SI.
+ * 전원 헤더 3V(안쪽 줄)는 헤더 왼쪽 바깥으로 비켜 올라가 아래 + 줄 (칩은 3.3V 로 — 점퍼와 상관없는 3V 핀).
+ * 보드 위 가로 길 다섯 층(1 = 보드 쪽): 3V · SCK · RCK · OE · SI. 엇갈림은 SCK 와 RCK 한 번.
  */
 function expansion() {
-  const pl = placed(20, 8);
+  const pl = placed(20, 8, { toG: true });
   const bx = 22, gap = 72;
   const b = makeExpansion({ x: bx, y: pl.bottom + gap, jumper: "3V3" });
   const { T, bb, c } = pl;
   const L = (k) => b.bounds.y - 10 * k - 2; // 보드 위 가로 길 k 층
   const U = (k) => b.bounds.y + 312 + 8 * k; // 보드 아래 가로 길
   const sig = { SI: b.gpio(5), SCK: b.gpio(18), RCK: b.gpio(23) };
-  const v33 = b.power("3V3", 0), gnd = b.power("GND", 5);
-  const plusRail = T(bb.rail("bottom", "+", 2)), minusRail = T(bb.rail("bottom", "-", 3));
+  const v33 = b.power("3V3", 0);
+  const plusRail = T(bb.rail("bottom", "+", 2));
   const sx = v33.x - 30; // 3V 핀 왼쪽, 헤더 테두리와 고정 구멍 바깥
+  const used = [sig.SI, sig.SCK, sig.RCK, v33];
+  // 칩 OE (아래 칸) → 가장 가까운 G 핀. 신호 틈(1·2 · 2·3 · 5·6)과 붙지 않는 P13 칸이 나온다
+  const oe = T(c.hole.OE);
+  const gOE = b.ground({ x: seamX(bx, 4) - 9.9, y: oe.y }, { side: "top", avoid: used });
+  used.push(gOE);
+  // 위 − 줄(오른쪽 끝 23번 칸) → 브레드보드 오른쪽 바깥 → 가장 가까운 G 핀
+  const topMinus = T(bb.rail("top", "-", 23)), outX = pl.right + 12;
+  const gTop = b.ground({ x: outX, y: L(1) }, { side: "top", avoid: used });
+  used.push(gTop);
   const wires = [
-    mfWire(sig.SI, T(c.hole.SI), C.yellow, seamVia(sig.SI, T(c.hole.SI), seamX(bx, 7), L(5), U(1)), "orth"),
-    mfWire(sig.SCK, T(c.hole.SCK), C.green, seamVia(sig.SCK, T(c.hole.SCK), seamX(bx, 6), L(4), U(2)), "orth"),
-    mfWire(sig.RCK, T(c.hole.RCK), C.blue, seamVia(sig.RCK, T(c.hole.RCK), seamX(bx, 5), L(3), U(3)), "orth"),
+    mfWire(sig.SI, T(c.hole.SI), C.yellow, seamVia(sig.SI, T(c.hole.SI), seamX(bx, 5), L(5), U(1)), "orth"),
+    mfWire(sig.SCK, T(c.hole.SCK), C.green, seamVia(sig.SCK, T(c.hole.SCK), seamX(bx, 2), L(2), U(2)), "orth"),
+    mfWire(sig.RCK, T(c.hole.RCK), C.blue, seamVia(sig.RCK, T(c.hole.RCK), seamX(bx, 1), L(3), U(3)), "orth"),
     mfWire(v33, plusRail, C.red, [{ x: sx, y: v33.y }, { x: sx, y: L(1) }, { x: plusRail.x, y: L(1) }], "orth"),
-    mfWire(gnd, minusRail, C.black, [{ x: gnd.x, y: L(2) }, { x: minusRail.x, y: L(2) }], "orth"),
+    mfWire(gOE, oe, C.black, [{ x: gOE.x, y: L(4) }, { x: oe.x, y: L(4) }], "orth"),
+    mfWire(gTop, topMinus, C.black, [{ x: gTop.x, y: L(1) }, { x: outX, y: L(1) }, { x: outX, y: topMinus.y }], "orth"),
   ];
   const cols = c.cols;
   const rows = [
@@ -212,18 +227,18 @@ function expansion() {
     { color: C.green, part: `${sig.SCK.label} 칸 S 핀`, to: `칩 SCK (${cols.SCK}번 줄)` },
     { color: C.blue, part: `${sig.RCK.label} 칸 S 핀`, to: `칩 RCK (${cols.RCK}번 줄)` },
     { color: C.red, part: "전원 헤더 3V · 칩 VCC · MR", to: "아래 + 줄" },
-    { color: C.black, part: "전원 헤더 GND · 칩 OE", to: "아래 − 줄 (위 − 줄과 점퍼로)" },
-    { color: C.black, part: "칩 GND · 튜브 COM", to: "위 − 줄" },
+    { color: C.black, part: `칩 OE (${cols.OE}번 줄)`, to: `위 줄 ${gOE.label} 핀 (검정 G 는 모두 GND)` },
+    { color: C.black, part: "칩 GND · 튜브 COM", to: `위 − 줄 → 브레드보드 오른쪽 바깥으로 위 줄 ${gTop.label} 핀` },
     { color: "#5c636a", part: `칩 Q0~Q7 (${cols.chip[0]}~${cols.chip[1]}번 줄)`, to: `220Ω 하나씩 → 튜브 a~g · dp (${cols.seg[0]}~${cols.seg[1]}번 줄)` },
   ];
   const table = connectionTable(U(3) + 18, "이렇게 꽂아요 — 칩은 반달 홈이 그림과 같은 쪽", rows, b.legend);
-  const board = b.draw([sig.SI, sig.SCK, sig.RCK, v33, gnd], { note: "left" });
+  const board = b.draw(used, { note: "left" });
   return { body: compose(board, [pl.g], wires, [table.svg]), height: table.bottom };
 }
 
 const T = {
   plus: "7세그먼트 배선도(ESP32 Plus 확장 보드): 74HC595 칩은 브레드보드 4~11번 줄에서 가운데 홈을 건너 꽂고 반달 홈은 튜브 쪽. 보드 위쪽 io5 → 칩 SI(9번 줄), io18 → SCK(6번 줄), io23 → RCK(7번 줄). 보드 아래 줄 3V3 → 보드 왼쪽 바깥으로 돌아 아래 + 줄, GND → 아래 − 줄. 칩 VCC · MR → + 줄, OE → − 줄, 칩 GND → 위 − 줄. 칩 Q0~Q7 은 220Ω 저항을 하나씩 거쳐 17~21번 줄의 디지털 튜브 a~g · dp 로(Q0→a, Q1→b, Q2→c, Q3→d, Q4→e, Q5→f, Q6→g, Q7→dp). 튜브 COM → 위 − 줄, 위 − 줄과 아래 − 줄은 점퍼로",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 7세그먼트 배선도: 74HC595 칩은 브레드보드 4~11번 줄에서 가운데 홈을 건너 꽂고 반달 홈은 튜브 쪽. 아래 줄 P5 칸 S 핀 → 칩 SI(9번 줄), P18 칸 S 핀 → SCK(6번 줄), P23 칸 S 핀 → RCK(7번 줄) — 세 선은 보드 아래로 나와 안 쓰는 칸 사이 틈으로 보드를 건너 올라와요. 왼쪽 전원 헤더 3V → 아래 + 줄, 전원 헤더 GND → 아래 − 줄. 칩 VCC · MR → + 줄, OE → − 줄, 칩 GND → 위 − 줄. 칩 Q0~Q7 은 220Ω 저항을 하나씩 거쳐 17~21번 줄의 디지털 튜브 a~g · dp 로(Q0→a, Q1→b, Q2→c, Q3→d, Q4→e, Q5→f, Q6→g, Q7→dp). 튜브 COM → 위 − 줄, 위 − 줄과 아래 − 줄은 점퍼로. JUMP 점퍼는 3.3V 쪽",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 7세그먼트 배선도: 74HC595 칩은 브레드보드 4~11번 줄에서 가운데 홈을 건너 꽂고 반달 홈은 튜브 쪽. 아래 줄 P5 칸 S 핀 → 칩 SI(9번 줄), P18 칸 S 핀 → SCK(6번 줄), P23 칸 S 핀 → RCK(7번 줄) — 세 선은 보드 아래로 나와 안 쓰는 칸 사이 틈으로 보드를 건너 올라와요. 왼쪽 전원 헤더 3V → 아래 + 줄, 칩 VCC · MR → + 줄. 칩 OE(8번 줄) → 위 줄 P13 칸 G 핀, 칩 GND · 튜브 COM → 위 − 줄, 위 − 줄 → 브레드보드 오른쪽 바깥으로 위 줄 EN 칸 G 핀(검정 G 핀은 모두 GND). 칩 Q0~Q7 은 220Ω 저항을 하나씩 거쳐 17~21번 줄의 디지털 튜브 a~g · dp 로(Q0→a, Q1→b, Q2→c, Q3→d, Q4→e, Q5→f, Q6→g, Q7→dp). JUMP 점퍼는 3.3V 쪽",
   devkit: "기본 보드(ESP32 DevKit 38핀) 7세그먼트 배선도: 74HC595 칩은 브레드보드 4~11번 줄에서 가운데 홈을 건너 꽂고 반달 홈은 튜브 쪽. 아래 줄 D5 → 칩 SI(9번 줄), D18 → SCK(6번 줄), D23 → RCK(7번 줄) — 세 선은 보드 아래로 돌아와요. 보드 3V3(위 줄 오른쪽 끝) → 보드 바깥으로 돌아 아래 + 줄, GND → 아래 − 줄. 칩 VCC · MR → + 줄, OE → − 줄, 칩 GND → 위 − 줄. 칩 Q0~Q7 은 220Ω 저항을 하나씩 거쳐 17~21번 줄의 디지털 튜브 a~g · dp 로(Q0→a, Q1→b, Q2→c, Q3→d, Q4→e, Q5→f, Q6→g, Q7→dp). 튜브 COM → 위 − 줄, 위 − 줄과 아래 − 줄은 점퍼로",
 };
 

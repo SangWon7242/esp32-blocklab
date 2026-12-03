@@ -15,7 +15,7 @@
 //   두 센서는 34 · 35번에 3.3V 넘게 들어가면 안 되니 G · V 를 왼쪽 위 전원 헤더 GND · 3V 에(3V 핀은 점퍼와 상관없이 3.3V),
 //   S 만 위 줄 P34 · P35 칸 S 에. 선이 서로 건너지 않게 두 센서는 맨 위에 겹쳐 두고(토양 수분 위, 수위 아래)
 //   G · V 는 왼쪽으로 곧게 내려 전원 헤더로, S 는 오른쪽으로 넘어가 P34 · P35 로. 그 안쪽에 물통 · 릴레이:
-//   릴레이 COM ← 위 줄 5V 칸 S, NO → 펌프 빨강(+), 펌프 검정(−) → 위 줄 GND 칸 S (F-F 듀폰선 구멍에 펌프 선 끝을 꽂아요).
+//   릴레이 COM ← 위 줄 5V 칸 S, NO → 펌프 빨강(+), 펌프 검정(−) → 위 줄 P12 칸 G (F-F 듀폰선 구멍에 펌프 선 끝을 꽂아요).
 //   OLED → I2C 헤더 (VCC 는 V 줄을 따라 약 4.6V — OLED 모듈은 괜찮다).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, name, svgDoc, wire } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
@@ -224,10 +224,12 @@ function expansion() {
   wires.push(...columnWires(t26, r.pins, { S: lane(2), V: lane(1), G: lane(0) }, -1, { S: C.yellow, V: C.red, G: C.black }));
   used.push(t26.S, t26.V, t26.G);
 
-  // 물통 · 펌프: 릴레이 왼쪽. COM ← 위 줄 5V 칸 S (물통 위를 넘어 왼쪽으로), NO → 펌프 +, 펌프 − → 위 줄 GND 칸 S
+  // 물통 · 펌프: 릴레이 왼쪽. COM ← 위 줄 5V 칸 S (물통 위를 넘어 왼쪽으로), NO → 펌프 +, 펌프 − → 가장 가까운 G 핀 (검정 G 는 모두 GND)
   const tank = waterPump(232, 364, { w: 80, h: 100, hose: "left" });
   parts.push(tank.svg);
-  const v5 = b.power("5V"), gnd = b.power("GND");
+  const v5 = b.power("5V");
+  // P13 칸 G 는 물통 바로 아래라 선이 물통 그림 위를 지나므로 비켜, 물통과 릴레이 사이 틈의 P12 칸 G 로
+  const gnd = b.ground(tank.minus, { side: "top", avoid: [...used, v5, "top:P13:S"] });
   wires.push(wire(v5, r.pins.COM, C.red, { via: [{ x: v5.x, y: 336 }, { x: r.pins.COM.x, y: 336 }], style: "orth", ends: ["f", "m"] }));
   wires.push(wire(r.pins.NO, tank.plus, C.red, { via: [{ x: r.pins.NO.x, y: 346 }, { x: tank.plus.x, y: 346 }], style: "orth", ends: ["m", "m"] }));
   wires.push(ffWire(tank.minus, gnd, C.black, [{ x: tank.minus.x, y: 356 }, { x: gnd.x, y: 356 }], "orth"));
@@ -255,7 +257,7 @@ function expansion() {
     { colors: [C.black, C.red, C.yellow], part: "릴레이 G · V · S", to: "P26 칸 G · V · S (V 는 점퍼 5V)" },
     { color: C.red, part: "릴레이 COM", to: "위 줄 5V 칸 S" },
     { color: C.red, part: "릴레이 NO", to: "펌프 빨강(+)" },
-    { color: C.black, part: "펌프 검정(−)", to: "위 줄 GND 칸 S" },
+    { color: C.black, part: "펌프 검정(−)", to: `위 줄 ${gnd.label} 핀 (검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(o.pins.GND.y + 112 + 24, "이렇게 꽂아요 — 센서는 전원 헤더 3V, 릴레이 · 펌프는 5V", rows, b.legend);
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
@@ -264,7 +266,7 @@ function expansion() {
 const T = {
   plus: "스마트 화분 배선도(ESP32 Plus 확장 보드): OLED 화면 GND · VCC · SCL · SDA 는 보드 위쪽 한 줄 GND · 5V · SCL · SDA 에 F-F 듀폰선으로 바로. 릴레이 모듈은 보드 옆: 입력 G · V · S → io26 기둥 G · V · S, 단자 COM → 보드 아래로 돌아 아래 줄 VIN, 단자 NO → 물통 속 미니 워터 펌프 빨강(+). 보드 아래에 토양 수분 센서와 수위 센서: S 는 아래 줄 io34 · io35, V · G 는 맨 아래 + − 줄 띠(아래 줄 3V3 → + 줄, GND → − 줄). 펌프 검정(−) → 물통 바깥으로 돌아 − 줄 끝",
   devkit: "기본 보드(ESP32 DevKit 38핀) 스마트 화분 배선도: 보드 위에 + − 줄 띠 둘 — 5V 띠는 VIN → + 줄, 위 줄 GND → − 줄, 3V3 띠는 3V3 → + 줄, − 줄은 5V 띠 − 줄과 점퍼. 릴레이 모듈 G · V → 5V 띠 − · + 줄, S → D26, 단자 COM → 5V 띠 + 줄, NO → 물통 속 미니 워터 펌프 빨강(+), 펌프 검정(−) → 5V 띠 − 줄. 수위 센서 S → D35, 토양 수분 센서 S → D34(두 선과 릴레이 S 는 띠의 구멍 없는 칸으로 지난다), 두 센서 V · G → 3V3 띠 + · − 줄. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 바깥 길로 5V 띠 + 줄",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 화분 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로 (릴레이가 V 줄 5V 를 써요). 토양 수분 센서와 수위 센서는 보드 위 맨 위에: G · V 는 왼쪽 위 전원 헤더 GND · 3V 에(3V 핀은 점퍼와 상관없이 3.3V), S 는 위 줄 P34 · P35 칸 S 핀에 F-F 듀폰선으로 바로. 릴레이 모듈 입력 G · V · S 는 P26 칸 G · V · S, 단자 COM ← 위 줄 5V 칸 S 핀, 단자 NO → 물통 속 미니 워터 펌프 빨강(+), 펌프 검정(−) → 위 줄 GND 칸 S 핀. OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더 GND · VCC · D21 · D22",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 화분 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로 (릴레이가 V 줄 5V 를 써요). 토양 수분 센서와 수위 센서는 보드 위 맨 위에: G · V 는 왼쪽 위 전원 헤더 GND · 3V 에(3V 핀은 점퍼와 상관없이 3.3V), S 는 위 줄 P34 · P35 칸 S 핀에 F-F 듀폰선으로 바로. 릴레이 모듈 입력 G · V · S 는 P26 칸 G · V · S, 단자 COM ← 위 줄 5V 칸 S 핀, 단자 NO → 물통 속 미니 워터 펌프 빨강(+), 펌프 검정(−) → 위 줄 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더 GND · VCC · D21 · D22",
 };
 
 export default {

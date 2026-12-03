@@ -1,7 +1,8 @@
 // 센서 S12 "온습도 센서" — DHT11 모듈(G V S) S → 13번, LED(26번) + 220Ω (1장과 같은 자리).
 // Plus: DHT11 은 F-F 3가닥으로 io13 기둥의 S · V · G 에 바로. 세 선은 기둥 아래로 나와 위 G 줄과 ESP32 사이 빈 띠를 지나 보드 오른쪽 모듈로.
 // DevKit: DHT11 은 보드 아래(핀이 위로, 그래서 왼→오 S V G): V → 3V3, G → GND(아래 줄) 바로, S → 보드 왼쪽 바깥 길로 D13.
-// 확장 보드: DHT11 은 F-F 3가닥으로 위 줄 P13 칸 S · V · G 에 바로(보드 위 왼쪽에서 내려온다), LED 는 P26 칸 위 브레드보드. 점퍼 3.3V(평소 자리).
+// 확장 보드: DHT11 은 F-F 3가닥으로 위 줄 P13 칸 S · V · G 에 바로(보드 위 왼쪽에서 내려온다), LED 는 P26 칸 위 브레드보드(오른쪽으로 놓아
+//   짧은 다리 줄 → 바로 아래 G 핀, − 줄 없음). 점퍼 3.3V(평소 자리).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, svgDoc, wire } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
 import { makeDevkit } from "../boards/devkit.mjs";
@@ -99,17 +100,22 @@ export function columnRun(from, pin, color, { lane, x, ends = ["f", "f"] }) {
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit) ───── */
 function expansion() {
-  const bb = breadboard({ x: 276, y: 8, cols: 15, rails: { top: false, bottom: true } });
+  // 검정 G 핀이 모두 GND 라 − 줄 없이: LED 는 P26 칸 바로 위에서 오른쪽으로 놓고, 짧은 다리 줄 → 바로 아래 G 핀 (왼쪽 P13 칸은 DHT11 자리)
+  const bb = breadboard({ x: 276, y: 8, cols: 15, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const parts = [], wires = [], used = [];
-  const p26 = b.gpio(26), gnd = b.power("GND");
+  const p26 = b.gpio(26);
   const k = Math.round((p26.x - (bb.x + 28)) / 16) + 1; // P26 칸 바로 위 열
-  const circ = ledCircuit(bb, k);
-  wires.push(mfWire(p26, circ.signalHole, C.yellow), mfWire(gnd, bb.rail("bottom", "-", bb.nearestCol(gnd.x, true)), C.black), circ.jumper);
+  const an = k + 4, ca = k + 5;
+  [k, an, ca].forEach((col) => bb.tint(col, "bottom"));
+  const ledSvg = [resistor(bb.hole(k, "h"), bb.hole(an, "h"), { label: "220Ω" }).svg, led(bb.hole(an, "f"), bb.hole(ca, "f"), "#e03131").svg];
+  const t = b.triple(13);
+  const caHole = bb.hole(ca, "j");
+  const gnd = b.ground(caHole, { side: "top", avoid: [p26, t.S] });
+  wires.push(mfWire(p26, bb.hole(k, "j"), C.yellow), mfWire(gnd, caHole, C.black));
   used.push(p26, gnd);
 
   // DHT11: 브레드보드 왼쪽, 핀이 아래로 (왼→오 G V S). 세 선은 보드 위 빈 띠에서 오른쪽으로 꺾어 P13 칸으로
-  const t = b.triple(13);
   const dht = dht11(120, 150, { titleAt: { x: 158, y: 136 } });
   const top = b.bounds.y;
   wires.push(
@@ -119,14 +125,14 @@ function expansion() {
   );
   used.push(t.S, t.V, t.G);
 
-  parts.push(bb.svg, ...circ.svg, dht.svg);
+  parts.push(bb.svg, ...ledSvg, dht.svg);
   const rows = [
     { colors: [C.black, C.red, C.blue], part: "DHT11 G · V · S", to: "위 줄 P13 칸 G · V · S" },
-    { color: C.yellow, part: "P26 칸 S 핀", to: `${k}번 줄 → 220Ω 저항 → ${k - 5}번 줄 LED 긴 다리(+)` },
-    { color: C.black, part: `LED 짧은 다리(−) ${k - 6}번 줄`, to: "− 줄 → 위 줄 GND 칸 S 핀" },
+    { color: C.yellow, part: "P26 칸 S 핀", to: `${k}번 줄 → 220Ω 저항 → ${an}번 줄 LED 긴 다리(+)` },
+    { color: C.black, part: `LED 짧은 다리(−) ${ca}번 줄`, to: `위 줄 ${gnd.label} 핀 (검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — DHT11 은 보드에 바로, LED 는 브레드보드에", rows, b.legend);
-  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 온습도 센서 배선도: DHT11 모듈의 G · V · S 를 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선 세 가닥으로 바로. LED: 위 줄 P26 칸 S 핀 → 브레드보드 ${k}번 줄 → 220Ω 저항 → ${k - 5}번 줄 긴 다리(+), 짧은 다리(−) ${k - 6}번 줄 → − 줄 → 위 줄 GND 칸 S 핀. JUMP 점퍼는 3.3V 쪽`;
+  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 온습도 센서 배선도: DHT11 모듈의 G · V · S 를 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선 세 가닥으로 바로. LED: 위 줄 P26 칸 S 핀 → 브레드보드 ${k}번 줄 → 220Ω 저항 → ${an}번 줄 긴 다리(+), 짧은 다리(−) ${ca}번 줄 → 위 줄 ${gnd.label} 핀(검정 G 핀은 모두 GND). JUMP 점퍼는 3.3V 쪽`;
   return svgDoc("wthx", title, compose(b.draw(used), parts, wires, [table.svg]), table.bottom);
 }
 

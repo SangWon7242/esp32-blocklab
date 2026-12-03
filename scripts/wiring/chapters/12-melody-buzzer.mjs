@@ -25,22 +25,26 @@ function draw(board, bbX, p, idPrefix, title) {
   return svgDoc(idPrefix, title, compose(b.draw([sig, gnd]), [bb.svg, bz.svg], wires, [table.svg]), table.bottom);
 }
 
-/** 확장 보드: 브레드보드를 보드 위에, 위 줄 P25 칸 S 핀 → M-F → 부저 + 다리 줄. GND 는 위 줄 GND 칸 S 핀 → − 줄 */
+/**
+ * 확장 보드: 브레드보드를 보드 위에, 위 줄 P25 칸 S 핀 → M-F → 부저 + 다리 줄.
+ * 검정 G 핀이 모두 GND 라 − 줄 없이 부저 − 다리 줄에서 가장 가까운 G 핀으로 바로 (선 둘)
+ */
 function drawExpansion() {
-  const bb = breadboard({ x: 100, y: 8, cols: 26, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: 100, y: 8, cols: 26, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
-  const sig = b.gpio(25), gnd = b.power("GND");
+  const sig = b.gpio(25);
   const p = Math.round((sig.x - (bb.x + 28)) / 16) + 1;
   [p, p + 3].forEach((c) => bb.tint(c, "bottom"));
   const bz = buzzer(bb.hole(p, "f"), bb.hole(p + 3, "f"), { active: true });
-  const jumper = mmWire(bb.hole(p + 3, "j"), bb.rail("bottom", "-", railCol(p + 3)), C.black);
-  const wires = [mfWire(sig, bb.hole(p, "j"), C.yellow), mfWire(gnd, bb.rail("bottom", "-", railCol(bb.nearestCol(gnd.x, true))), C.black), jumper];
+  const minusHole = bb.hole(p + 3, "j");
+  const gnd = b.ground(minusHole, { side: "top", avoid: [sig] });
+  const wires = [mfWire(sig, bb.hole(p, "j"), C.yellow), mfWire(gnd, minusHole, C.black)];
   const rows = [
     { color: C.yellow, part: `${sig.label} 칸 S 핀`, to: `${p}번 줄 → 부저 + 다리` },
-    { color: C.black, part: `부저 − 다리 ${p + 3}번 줄`, to: "− 줄 → 위 줄 GND 칸 S 핀" },
+    { color: C.black, part: `부저 − 다리 ${p + 3}번 줄`, to: `위 줄 ${gnd.label} 핀 (검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — 1단계 능동 부저, 2단계부터 같은 자리에 수동 부저", rows, b.legend);
-  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 부저 배선도: 부저 + 다리는 브레드보드 ${p}번 줄 → 위 줄 P25 칸 S 핀, − 다리는 ${p + 3}번 줄 → 점퍼선 → − 줄 → 위 줄 GND 칸 S 핀. 1단계는 능동 부저, 2단계부터 같은 자리에 수동 부저를 꽂아요. JUMP 점퍼는 3.3V 쪽`;
+  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 부저 배선도: 부저 + 다리는 브레드보드 ${p}번 줄 → 위 줄 P25 칸 S 핀, − 다리는 ${p + 3}번 줄 → 위 줄 ${gnd.label} 핀(검정 G 핀은 모두 GND). 1단계는 능동 부저, 2단계부터 같은 자리에 수동 부저를 꽂아요. JUMP 점퍼는 3.3V 쪽`;
   return svgDoc("wbzx", title, compose(b.draw([sig, gnd]), [bb.svg, bz.svg], wires, [table.svg]), table.bottom);
 }
 

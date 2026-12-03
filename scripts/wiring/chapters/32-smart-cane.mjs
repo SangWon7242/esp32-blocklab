@@ -184,8 +184,9 @@ const columnRun = (from, pin, color, { lane, x, ends = ["f", "f"] }) => wire(fro
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 5V (초음파가 V 줄 전기를 쓴다) ─────
  * 핀이 모두 위 줄 칸이라 브레드보드를 보드 위에. 틸트 풀업 · 포토레지스터 10kΩ 의 3.3V 는 전원 헤더 3V(점퍼와 상관없이 3.3V),
- * GND 는 전원 헤더 GND — 둘 다 보드 왼쪽 바깥으로 올라가 큰 브레드보드 + − 줄 왼쪽 끝으로.
- * 초음파(핀이 위로)는 큰 브레드보드와 보드 사이 왼쪽: VCC · Trig 는 센서 왼쪽으로 돌아 P13 칸 V · S, GND 는 오른쪽으로 돌아 위 줄 GND 칸 S,
+ * 보드 왼쪽 바깥으로 올라가 큰 브레드보드 + 줄 왼쪽 끝으로. − 줄은 오른쪽 끝 35번 칸 → 바로 아래 위 줄 G 핀 한 선(검정 G 핀은 모두 GND).
+ * 초음파(핀이 위로)는 큰 브레드보드와 보드 사이 왼쪽: VCC · Trig 는 센서 왼쪽으로 돌아 P13 칸 V · S, GND 는 오른쪽으로 돌아 같은 P13 칸 G
+ *   (한 기둥 S · V · G 에 세 선 — 오른쪽으로 꺾이는 선일수록 높은 길이라 엇갈리지 않는다),
  * Echo 는 곧게 올라가 작은 브레드보드(f~j)의 전압 나누기로 (Echo 2번 줄 → 1kΩ → 5번 줄 ← P12 칸 S, 5번 줄 → 2kΩ → 8번 줄 → 큰 브레드보드 − 줄).
  * 큰 브레드보드 회로는 P14 · P26 · P25 · SVP 칸 바로 위 오른쪽에 차례로 (선이 엇갈리지 않게).
  */
@@ -202,11 +203,14 @@ function expansion() {
   wires.push(mfWire(p14, c.hole(spec.tilt.n), C.blue), mfWire(p26, c.hole(spec.led.sig), C.orange), mfWire(p25, c.hole(spec.buz.plus), C.purple), mfWire(p36, c.hole(spec.ldr.s), C.teal));
   used.push(p14, p26, p25, p36);
 
-  // 전원 헤더 3V · GND → 보드 왼쪽 바깥 길(3V 가 바깥) → + − 줄 왼쪽 끝 (GND 길이 3V 길보다 아래)
-  const v33 = b.power("3V3", 0), gH = b.power("GND", 3);
-  const plus1 = c.R("+", 1), minus2 = c.R("-", 2), under = bb.y + bb.h;
+  // 전원 헤더 3V → 보드 왼쪽 바깥 길 → + 줄 왼쪽 끝
+  const v33 = b.power("3V3", 0);
+  const plus1 = c.R("+", 1), under = bb.y + bb.h;
   wires.push(mfWire(v33, plus1, C.red, [{ x: v33.x - 30, y: v33.y }, { x: v33.x - 30, y: top - 6 }, { x: 12, y: top - 6 }, { x: 12, y: under + 12 }, { x: plus1.x, y: under + 12 }], "orth"));
-  wires.push(mfWire(gH, minus2, C.black, [{ x: gH.x, y: top - 14 }, { x: 20, y: top - 14 }, { x: 20, y: under + 20 }, { x: minus2.x, y: under + 20 }], "orth"));
+  // − 줄 오른쪽 끝(35번 칸) → 바로 아래 가까운 위 줄 G 핀 (SVP 선 오른쪽)
+  const minusR = c.R("-", 35);
+  const gH = b.ground(minusR, { side: "top", avoid: [...used, b.triple(13).S, b.gpio(12)] });
+  wires.push(mfWire(gH, minusR, C.black, [{ x: gH.x, y: top - 20 }, { x: minusR.x, y: top - 20 }], "orth"));
   used.push(v33, gH);
 
   // 작은 브레드보드(f~j): Echo 2 · 가운데 5 · GND 8번 줄
@@ -224,15 +228,15 @@ function expansion() {
   // 초음파: 핀이 위로, Echo 핀이 작은 브레드보드 Echo 줄 바로 아래
   const u = ultrasonic(h.echo.x - 86, sbot + 54, { side: "top", title: "초음파 센서", titleAt: { x: h.echo.x - 10, y: sbot + 54 + 114 } });
   parts.push(u.svg);
-  const t13 = b.triple(13), gT = b.power("GND", 0);
+  const t13 = b.triple(13), gT = t13.G;
   const pin = u.pins, upY = pin.VCC.y - 10;
   wires.push(mfWire(pin.Echo, h.echo, C.green));
-  // VCC · Trig: 센서 왼쪽 바깥으로 내려와 P13 칸 V · S (V 는 점퍼 5V)
-  wires.push(wire(pin.VCC, t13.V, C.red, { via: [{ x: pin.VCC.x, y: upY }, { x: 36, y: upY }, { x: 36, y: top - 34 }, { x: t13.V.x + 4, y: top - 34 }, { x: t13.V.x + 4, y: t13.V.y }], style: "orth" }));
-  wires.push(wire(pin.Trig, t13.S, C.yellow, { via: [{ x: pin.Trig.x, y: upY - 8 }, { x: 28, y: upY - 8 }, { x: 28, y: top - 26 }, { x: t13.S.x - 4, y: top - 26 }, { x: t13.S.x - 4, y: t13.S.y }], style: "orth" }));
-  // GND: 센서 오른쪽으로 돌아 위 줄 GND 칸 S
+  // GND: 센서 오른쪽으로 돌아 가장 높은 길로 P13 칸 G (세 선 중 가장 오른쪽에서 내려간다 — 먼저 그려 다른 선 머리가 덮게)
   const gx = u.pins.GND.x + 54;
-  wires.push(ffWire(pin.GND, gT, C.black, [{ x: pin.GND.x, y: upY }, { x: gx, y: upY }, { x: gx, y: top - 42 }, { x: gT.x, y: top - 42 }], "orth"));
+  wires.push(ffWire(pin.GND, gT, C.black, [{ x: pin.GND.x, y: upY }, { x: gx, y: upY }, { x: gx, y: top - 42 }, { x: gT.x + 4, y: top - 42 }, { x: gT.x + 4, y: gT.y }], "orth"));
+  // VCC · Trig: 센서 왼쪽 바깥으로 내려와 P13 칸 V · S (V 는 점퍼 5V)
+  wires.push(wire(pin.VCC, t13.V, C.red, { via: [{ x: pin.VCC.x, y: upY }, { x: 36, y: upY }, { x: 36, y: top - 34 }, { x: t13.V.x, y: top - 34 }], style: "orth" }));
+  wires.push(wire(pin.Trig, t13.S, C.yellow, { via: [{ x: pin.Trig.x, y: upY - 8 }, { x: 28, y: upY - 8 }, { x: 28, y: top - 26 }, { x: t13.S.x - 4, y: top - 26 }, { x: t13.S.x - 4, y: t13.S.y }], style: "orth" }));
   used.push(t13.V, t13.S, gT);
   wires.push(...c.jumpers);
 
@@ -240,10 +244,11 @@ function expansion() {
   const [echoRow, pinRow] = echoRows(div, { echoColor: C.green, pinColor: C.pink, gndColor: C.black, pinLabel: "P12 칸 S", gndLabel: "" });
   const rows = [
     { colors: [C.red, C.yellow], part: "초음파 VCC · Trig", to: "위 줄 P13 칸 V · S (센서 왼쪽으로 돌아)" },
-    { color: C.black, part: "초음파 GND", to: "위 줄 GND 칸 S" },
+    { color: C.black, part: "초음파 GND", to: "같은 P13 칸 G (센서 오른쪽으로 돌아)" },
     small(echoRow), small(pinRow),
     { color: C.black, part: `작은 브레드보드 ${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "큰 브레드보드 − 줄" },
-    { colors: [C.red, C.black], part: "전원 헤더 3V · GND", to: "+ 줄 · − 줄 (보드 왼쪽 바깥으로)" },
+    { color: C.red, part: "전원 헤더 3V", to: "+ 줄 (보드 왼쪽 바깥으로)" },
+    { color: C.black, part: "− 줄 35번 칸", to: `위 줄 ${gH.label} 핀 (검정 G 는 모두 GND)` },
     { color: C.blue, part: "P14 칸 S", to: `${spec.tilt.n}번 줄 (10kΩ 저항과 틸트 스위치 사이)` },
     { colors: [C.red, C.black], part: `10kΩ ${spec.tilt.r}번 줄 · 틸트 ${spec.tilt.t}번 줄`, to: "+ 줄 · − 줄" },
     { color: C.orange, part: "P26 칸 S", to: `${spec.led.sig}번 줄 → 220Ω → ${spec.led.anode}번 줄 LED 긴 다리` },
@@ -253,7 +258,7 @@ function expansion() {
     { colors: [C.red, C.black], part: `10kΩ ${spec.ldr.p}번 줄 · 포토레지스터 ${spec.ldr.l}번 줄`, to: "+ 줄 · − 줄" },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 보드로 (점퍼 5V)", rows, b.legend);
-  return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, spec, div: div.cols };
+  return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, spec, div: div.cols, g: gH.label };
 }
 
 const T = {
@@ -267,7 +272,7 @@ export default {
     devkit: () => { const r = devkit(); return svgDoc("wsck", T.devkit, r.body, r.height); },
     expansion: () => {
       const r = expansion(), { tilt, led, buz, ldr } = r.spec, d = r.div;
-      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 지팡이 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC · Trig 는 위 줄 P13 칸 V · S, GND 는 위 줄 GND 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 작은 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 → 큰 브레드보드 − 줄. 큰 브레드보드는 보드 위: 전원 헤더 3V → + 줄, 전원 헤더 GND → − 줄 (보드 왼쪽 바깥으로 돌아). P14 칸 → ${tilt.n}번 줄, 10kΩ 저항 ${tilt.n}~${tilt.r}번 줄(${tilt.r}번 → + 줄), 틸트 스위치 ${tilt.t} · ${tilt.n}번 줄(${tilt.t}번 → − 줄). P26 칸 → ${led.sig}번 줄 → 220Ω → ${led.anode}번 줄 LED 긴 다리, 짧은 다리 ${led.cathode}번 줄 → − 줄. P25 칸 → ${buz.plus}번 줄 수동 부저 + 다리, − 다리 ${buz.minus}번 줄 → − 줄. SVP(36) 칸 → ${ldr.s}번 줄, 10kΩ 저항 ${ldr.p}~${ldr.s}번 줄(${ldr.p}번 → + 줄), 포토레지스터 ${ldr.s} · ${ldr.l}번 줄(${ldr.l}번 → − 줄)`;
+      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 지팡이 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC · Trig · GND 는 위 줄 P13 칸 V · S · G 핀에 F-F 듀폰선으로 바로(검정 G 핀은 모두 GND). Echo 는 작은 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 → 큰 브레드보드 − 줄. 큰 브레드보드는 보드 위: 전원 헤더 3V → + 줄 (보드 왼쪽 바깥으로 돌아), − 줄 35번 칸 → 위 줄 ${r.g} 핀. P14 칸 → ${tilt.n}번 줄, 10kΩ 저항 ${tilt.n}~${tilt.r}번 줄(${tilt.r}번 → + 줄), 틸트 스위치 ${tilt.t} · ${tilt.n}번 줄(${tilt.t}번 → − 줄). P26 칸 → ${led.sig}번 줄 → 220Ω → ${led.anode}번 줄 LED 긴 다리, 짧은 다리 ${led.cathode}번 줄 → − 줄. P25 칸 → ${buz.plus}번 줄 수동 부저 + 다리, − 다리 ${buz.minus}번 줄 → − 줄. SVP(36) 칸 → ${ldr.s}번 줄, 10kΩ 저항 ${ldr.p}~${ldr.s}번 줄(${ldr.p}번 → + 줄), 포토레지스터 ${ldr.s} · ${ldr.l}번 줄(${ldr.l}번 → − 줄)`;
       return svgDoc("wscx", title, r.body, r.height);
     },
   },

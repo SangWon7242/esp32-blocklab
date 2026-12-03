@@ -109,38 +109,39 @@ function devkit() {
 const columnRun = (from, pin, color, { lane, x }) => wire(from, pin, color, { via: [{ x: from.x, y: lane }, { x, y: lane }, { x, y: pin.y }], style: "orth", ends: ["f", "f"] });
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 3.3V (DHT11 이 P13 칸 V 줄을 쓴다) ─────
- * 브레드보드는 보드 위, 34번 줄(P34 칸 S 핀)이 18번 열(+ − 줄에 구멍이 없는 열) 바로 위에 오게.
- * 포토레지스터 전압 나누기의 3.3V 는 전원 헤더 3V(GND 핀 사이 틈으로 올라감), GND 는 전원 헤더 GND — 둘 다 보드 왼쪽에서 올라가 + − 줄 왼쪽 끝으로.
- * DHT11 은 P13 칸 오른쪽 위에 두고 세 선이 왼쪽으로 꺾여 P13 칸 G · V · S 에 (3V3 · GND 선과 엇갈리지 않게).
+ * 브레드보드는 보드 위, 18번 줄이 P34 칸 S 핀 바로 위에 오게. + − 줄은 쓰지 않는다(검정 G 핀은 모두 GND):
+ * 포토레지스터 위쪽 다리 줄 ← 전원 헤더 3V(점퍼와 상관없이 3.3V, GND 핀 사이 틈으로 올라감) 한 선,
+ * 10kΩ 아래쪽 다리 줄 → 바로 아래 위 줄 G 핀 한 선.
+ * DHT11 은 P13 칸 오른쪽 위에 두고 세 선이 왼쪽으로 꺾여 P13 칸 G · V · S 에 (3V3 선과 엇갈리지 않게).
  */
 function expansion() {
-  const bb = breadboard({ x: 199.2, y: 44, cols: 23, rails: { top: false, bottom: true } });
-  const b = makeExpansion({ x: 22, y: 452, jumper: "3V3" });
+  const bb = breadboard({ x: 179.4, y: 44, cols: 23, rails: { top: false, bottom: false } });
+  const b = makeExpansion({ x: 22, y: 416, jumper: "3V3" });
   const parts = [], wires = [], used = [];
-  const rail = (s, c) => bb.rail("bottom", s, c);
-  const top = b.bounds.y;
+  const top = b.bounds.y, under = bb.y + bb.h;
 
-  // 전압 나누기: + 줄 → 14번 줄, 포토레지스터 14 · 18번 줄(f), 18번 줄 ← P34, 10kΩ 18~22번 줄(h), 22번 줄 → − 줄
-  // (+ 줄 점퍼는 왼쪽 13번 칸으로 비스듬히 — 아래 번호 글자 15 를 가리지 않게)
+  // 전압 나누기: 3V → 14번 줄, 포토레지스터 14 · 18번 줄(f), 18번 줄 ← P34, 10kΩ 18~22번 줄(h), 22번 줄 → G 핀
   const k = { p: 14, s: 18, t: 22 };
   [k.p, k.s, k.t].forEach((c) => bb.tint(c, "bottom"));
-  wires.push(mmWire(bb.hole(k.p, "j"), rail("+", k.p - 1), C.red, [], "line"));
   const ldr = photoresistor(bb.hole(k.p, "f"), bb.hole(k.s, "f"));
   const r10k = resistor(bb.hole(k.s, "h"), bb.hole(k.t, "h"), { bands: TEN_K, label: "10kΩ" });
-  wires.push(mmWire(bb.hole(k.t, "j"), rail("-", k.t), C.black));
   const p34 = b.gpio(34);
   wires.push(mfWire(p34, bb.hole(k.s, "j"), C.green));
 
-  // 3V3 · GND: 전원 헤더에서 올라가 + − 줄 왼쪽 끝 (3V3 는 GND 핀 사이 틈으로, GND 길이 3V3 길보다 아래)
-  const v33 = b.power("3V3", 0), gnd = b.power("GND", 5);
-  const seam = v33.x + 10, plus1 = rail("+", 1), minus2 = rail("-", 2);
-  wires.push(mfWire(v33, plus1, C.red, [{ x: seam, y: v33.y }, { x: seam, y: bb.y + bb.h + 26 }, { x: plus1.x, y: bb.y + bb.h + 26 }], "orth"));
-  wires.push(mfWire(gnd, minus2, C.black, [{ x: gnd.x, y: bb.y + bb.h + 36 }, { x: minus2.x, y: bb.y + bb.h + 36 }], "orth"));
+  // 3V3: 전원 헤더 3V 에서 GND 핀 사이 틈으로 올라가 브레드보드 바로 아래를 지나 14번 줄
+  const v33 = b.power("3V3", 0), pHole = bb.hole(k.p, "j");
+  const seam = v33.x + 10;
+  wires.push(mfWire(v33, pHole, C.red, [{ x: seam, y: v33.y }, { x: seam, y: under + 10 }, { x: pHole.x, y: under + 10 }], "orth"));
+  // GND: 22번 줄 → 바로 아래 가까운 G 핀
+  const tHole = bb.hole(k.t, "j");
+  const t = b.triple(13);
+  const gnd = b.ground(tHole, { side: "top", avoid: [p34, t.S] });
+  wires.push(mfWire(gnd, tHole, C.black));
   used.push(p34, v33, gnd);
 
   // DHT11: P13 칸 오른쪽 위, 핀이 아래로 (G V S). 왼쪽 핀(G)일수록 높은 길로 꺾어 P13 칸으로
-  const t = b.triple(13);
-  const dht = dht11(340, bb.y + bb.h + 26, { x: 378, y: bb.y + bb.h + 12 });
+  const dy = under + 26;
+  const dht = dht11(340, dy, { x: 330, y: dy + 35, anchor: "end" });
   wires.push(
     columnRun(dht.pins.G, t.G, C.black, { lane: top - 24, x: t.G.x - 4 }),
     columnRun(dht.pins.V, t.V, C.red, { lane: top - 16, x: t.V.x }),
@@ -151,13 +152,12 @@ function expansion() {
   parts.push(bb.svg, ldr.svg, r10k.svg, dht.svg);
   const rows = [
     { colors: [C.black, C.red, C.blue], part: "DHT11 G · V · S", to: "위 줄 P13 칸 G · V · S" },
-    { colors: [C.red, C.black], part: "전원 헤더 3V · GND", to: "+ 줄 · − 줄" },
-    { color: C.red, part: "+ 줄", to: `${k.p}번 줄 → 포토레지스터 → ${k.s}번 줄` },
+    { color: C.red, part: "전원 헤더 3V", to: `${k.p}번 줄 → 포토레지스터 → ${k.s}번 줄` },
     { color: C.green, part: "P34 칸 S 핀", to: `${k.s}번 줄 (포토레지스터와 저항 사이)` },
-    { color: C.black, part: `10kΩ 저항 ${k.t}번 줄`, to: "− 줄" },
+    { color: C.black, part: `10kΩ 저항 ${k.t}번 줄`, to: `위 줄 ${gnd.label} 핀 (검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — DHT11 은 보드에 바로, 포토레지스터는 브레드보드에", rows, b.legend);
-  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 폰에서 보는 센서 값 배선도: DHT11 모듈의 G · V · S 를 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선 세 가닥으로 바로. 브레드보드는 보드 위: 전원 헤더 3V → + 줄, 전원 헤더 GND → − 줄. + 줄 → ${k.p}번 줄 → 포토레지스터 → ${k.s}번 줄, ${k.s}번 줄 ← 위 줄 P34 칸 S 핀, 10kΩ 저항은 ${k.s}번 줄과 ${k.t}번 줄 사이, ${k.t}번 줄 → − 줄. JUMP 점퍼는 3.3V 쪽`;
+  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 폰에서 보는 센서 값 배선도: DHT11 모듈의 G · V · S 를 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선 세 가닥으로 바로. 브레드보드는 보드 위: 전원 헤더 3V → ${k.p}번 줄 → 포토레지스터 → ${k.s}번 줄, ${k.s}번 줄 ← 위 줄 P34 칸 S 핀, 10kΩ 저항은 ${k.s}번 줄과 ${k.t}번 줄 사이, ${k.t}번 줄 → 위 줄 ${gnd.label} 핀(검정 G 핀은 모두 GND). JUMP 점퍼는 3.3V 쪽`;
   return svgDoc("wwsx", title, compose(b.draw(used), parts, wires, [table.svg]), table.bottom);
 }
 

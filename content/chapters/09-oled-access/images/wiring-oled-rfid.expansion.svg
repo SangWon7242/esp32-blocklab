@@ -111,10 +111,7 @@
   <g opacity="0.38"><rect x="529.8" y="81" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="87.4" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="529.8" y="100.8" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="107.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="529.8" y="120.6" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="127" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="549.6" y="81" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="556" y="87.4" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="549.6" y="100.8" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="556" y="107.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="549.6" y="120.6" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="556" y="127" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <rect x="569.4" y="80" width="18" height="59.6" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <rect x="549.6" y="80" width="18" height="59.6" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
   <g opacity="0.38"><rect x="213" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="219.4" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="213" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="219.4" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="213" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="219.4" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
@@ -151,25 +148,22 @@
   <g opacity="0.38"><rect x="430.8" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="437.2" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="430.8" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="437.2" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="430.8" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="437.2" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="450.6" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="457" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="450.6" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="457" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="450.6" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="457" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="1"><rect x="470.4" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="476.8" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="1"><rect x="470.4" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="476.8" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="1"><rect x="470.4" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="476.8" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="1"><rect x="450.6" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="457" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="1"><rect x="450.6" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="457" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="1"><rect x="450.6" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="457" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="0.38"><rect x="470.4" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="476.8" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="0.38"><rect x="470.4" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="476.8" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="0.38"><rect x="470.4" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="476.8" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="490.2" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="496.6" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="490.2" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="496.6" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="490.2" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="496.6" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="510" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="516.4" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="1"><rect x="510" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="516.4" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="510" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="516.4" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="510" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="516.4" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="1"><rect x="529.8" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
+  <g opacity="0.38"><rect x="529.8" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="529.8" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
   <g opacity="0.38"><rect x="529.8" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="536.2" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="549.6" y="314.4" width="18" height="18" rx="2" fill="#f5c518" stroke="#1d1d1f" stroke-width="0.8"/><rect x="556" y="320.8" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="549.6" y="294.6" width="18" height="18" rx="2" fill="#e03131" stroke="#1d1d1f" stroke-width="0.8"/><rect x="556" y="301" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <g opacity="0.38"><rect x="549.6" y="274.8" width="18" height="18" rx="2" fill="#495057" stroke="#1d1d1f" stroke-width="0.8"/><rect x="556" y="281.2" width="5.2" height="5.2" rx="0.8" fill="#e8b93c" stroke="#7c5e10" stroke-width="0.6"/></g>
-  <rect x="569.4" y="273.8" width="18" height="59.6" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <rect x="549.6" y="273.8" width="18" height="59.6" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
   <rect x="214.2" y="147.8" width="376.2" height="127.8" rx="8" fill="#000000" fill-opacity="0.3" stroke="none"/>
   <g transform="translate(209.4 139.2) scale(0.9)">
   <rect x="2" y="4" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
@@ -359,13 +353,13 @@
   <rect x="336.8" y="299.6" width="8" height="8" rx="1" fill="#e03131" stroke="none"/>
   <rect x="336.8" y="319.4" width="8" height="8" rx="1" fill="#f76707" stroke="none"/>
   <text x="293.8" y="429.4" text-anchor="end" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">서보 모터</text>
-  <rect x="443.79999999999995" y="442" width="130" height="110" rx="7" fill="#1864ab" stroke="currentColor"/>
-  <rect x="457.79999999999995" y="478" width="102" height="62" rx="6" fill="none" stroke="#a5d8ff" stroke-width="3"/><rect x="469.79999999999995" y="490" width="78" height="38" rx="4" fill="none" stroke="#a5d8ff" stroke-width="2"/>
-  <path d="M478.79999999999995 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="478.79999999999995" y="448" transform="rotate(-90 478.79999999999995 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">GND</text>
-  <path d="M498.79999999999995 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="498.79999999999995" y="448" transform="rotate(-90 498.79999999999995 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
-  <path d="M518.8 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="518.8" y="448" transform="rotate(-90 518.8 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SDA</text>
-  <path d="M538.8 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="538.8" y="448" transform="rotate(-90 538.8 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SCL</text>
-  <text x="508.79999999999995" y="568" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">RFID 모듈</text>
+  <rect x="424" y="442" width="130" height="110" rx="7" fill="#1864ab" stroke="currentColor"/>
+  <rect x="438" y="478" width="102" height="62" rx="6" fill="none" stroke="#a5d8ff" stroke-width="3"/><rect x="450" y="490" width="78" height="38" rx="4" fill="none" stroke="#a5d8ff" stroke-width="2"/>
+  <path d="M459 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="459" y="448" transform="rotate(-90 459 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">GND</text>
+  <path d="M479 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="479" y="448" transform="rotate(-90 479 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
+  <path d="M499 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="499" y="448" transform="rotate(-90 499 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SDA</text>
+  <path d="M519 442 V430" stroke="#adb5bd" stroke-width="3"/><text x="519" y="448" transform="rotate(-90 519 448)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SCL</text>
+  <text x="489" y="568" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">RFID 모듈</text>
   <path d="M134 426 L134 412 L124.1 412 L124.1 303.6 L134 303.6" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M134 426 L134 412 L124.1 412 L124.1 303.6 L134 303.6" stroke="#343a40" stroke-width="4"/>
   <rect x="128" y="418" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/><rect x="128" y="295.6" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/>
   <path d="M154 426 L154 404 L144.1 404 L144.1 303.6 L154 303.6" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M154 426 L154 404 L144.1 404 L144.1 303.6 L154 303.6" stroke="#e03131" stroke-width="4"/>
@@ -374,14 +368,14 @@
   <rect x="188" y="418" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/><rect x="168" y="295.6" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/>
   <path d="M174 426 L174 396 L184.1 396 L184.1 303.6 L194 303.6" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M174 426 L174 396 L184.1 396 L184.1 303.6 L194 303.6" stroke="#7048e8" stroke-width="4"/>
   <rect x="168" y="418" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/><rect x="188" y="295.6" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/>
-  <path d="M478.79999999999995 430 L478.79999999999995 396 L475.4 396 L475.4 283.8 L479.4 283.8" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M478.79999999999995 430 L478.79999999999995 396 L475.4 396 L475.4 283.8 L479.4 283.8" stroke="#343a40" stroke-width="4"/>
-  <rect x="472.79999999999995" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/><rect x="473.4" y="275.8" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/>
-  <path d="M498.79999999999995 430 L498.79999999999995 386 L479.4 386 L479.4 303.6 L479.4 303.6" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M498.79999999999995 430 L498.79999999999995 386 L479.4 386 L479.4 303.6 L479.4 303.6" stroke="#e03131" stroke-width="4"/>
-  <rect x="492.79999999999995" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/><rect x="473.4" y="295.6" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/>
-  <path d="M518.8 430 L518.8 376 L483.4 376 L483.4 323.4 L479.4 323.4" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M518.8 430 L518.8 376 L483.4 376 L483.4 323.4 L479.4 323.4" stroke="#1971c2" stroke-width="4"/>
-  <rect x="512.8" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/><rect x="473.4" y="315.4" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/>
-  <path d="M538.8 430 C538.8 376.7 538.8 376.7 538.8 323.4" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M538.8 430 C538.8 376.7 538.8 376.7 538.8 323.4" stroke="#7048e8" stroke-width="4"/>
-  <rect x="532.8" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/><rect x="532.8" y="315.4" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/>
+  <path d="M459 430 L459 396 L455.6 396 L455.6 283.8 L459.6 283.8" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M459 430 L459 396 L455.6 396 L455.6 283.8 L459.6 283.8" stroke="#343a40" stroke-width="4"/>
+  <rect x="453" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/><rect x="453.6" y="275.8" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/>
+  <path d="M479 430 L479 386 L459.6 386 L459.6 303.6 L459.6 303.6" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M479 430 L479 386 L459.6 386 L459.6 303.6 L459.6 303.6" stroke="#e03131" stroke-width="4"/>
+  <rect x="473" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/><rect x="453.6" y="295.6" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/>
+  <path d="M499 430 L499 376 L463.6 376 L463.6 323.4 L459.6 323.4" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M499 430 L499 376 L463.6 376 L463.6 323.4 L459.6 323.4" stroke="#1971c2" stroke-width="4"/>
+  <rect x="493" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/><rect x="453.6" y="315.4" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/>
+  <path d="M519 430 C519 376.7 519 376.7 519 323.4" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M519 430 C519 376.7 519 376.7 519 323.4" stroke="#7048e8" stroke-width="4"/>
+  <rect x="513" y="422" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/><rect x="513" y="315.4" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/>
   <text x="30" y="64" text-anchor="start" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">RPW-LED</text>
   <text x="26" y="102" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">USB5V</text>
   <text x="164" y="72" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="0.55">GND</text>
@@ -405,22 +399,21 @@
   <text x="261.6" y="77" transform="rotate(-90 261.6 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SD3</text>
   <text x="281.4" y="77" transform="rotate(-90 281.4 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SD2</text>
   <text x="301.2" y="77" transform="rotate(-90 301.2 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P13</text>
-  <text x="321" y="77" transform="rotate(-90 321 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">GND</text>
-  <text x="340.8" y="77" transform="rotate(-90 340.8 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P12</text>
-  <text x="360.6" y="77" transform="rotate(-90 360.6 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P14</text>
-  <text x="380.4" y="77" transform="rotate(-90 380.4 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P27</text>
-  <text x="400.2" y="77" transform="rotate(-90 400.2 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P26</text>
-  <text x="420" y="77" transform="rotate(-90 420 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P25</text>
-  <text x="439.8" y="77" transform="rotate(-90 439.8 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P33</text>
-  <text x="459.6" y="77" transform="rotate(-90 459.6 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P32</text>
-  <text x="479.4" y="77" transform="rotate(-90 479.4 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P35</text>
-  <text x="499.2" y="77" transform="rotate(-90 499.2 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P34</text>
-  <text x="519" y="77" transform="rotate(-90 519 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SVN</text>
-  <text x="538.8" y="77" transform="rotate(-90 538.8 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SVP</text>
-  <text x="558.6" y="77" transform="rotate(-90 558.6 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">EN</text>
-  <text x="578.4" y="90" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">S</text>
-  <text x="578.4" y="109.8" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">V</text>
-  <text x="578.4" y="129.6" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">G</text>
+  <text x="321" y="77" transform="rotate(-90 321 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P12</text>
+  <text x="340.8" y="77" transform="rotate(-90 340.8 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P14</text>
+  <text x="360.6" y="77" transform="rotate(-90 360.6 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P27</text>
+  <text x="380.4" y="77" transform="rotate(-90 380.4 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P26</text>
+  <text x="400.2" y="77" transform="rotate(-90 400.2 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P25</text>
+  <text x="420" y="77" transform="rotate(-90 420 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P33</text>
+  <text x="439.8" y="77" transform="rotate(-90 439.8 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P32</text>
+  <text x="459.6" y="77" transform="rotate(-90 459.6 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P35</text>
+  <text x="479.4" y="77" transform="rotate(-90 479.4 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P34</text>
+  <text x="499.2" y="77" transform="rotate(-90 499.2 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SVN</text>
+  <text x="519" y="77" transform="rotate(-90 519 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SVP</text>
+  <text x="538.8" y="77" transform="rotate(-90 538.8 77)" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">EN</text>
+  <text x="558.6" y="90" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">S</text>
+  <text x="558.6" y="109.8" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">V</text>
+  <text x="558.6" y="129.6" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">G</text>
   <text x="222" y="336.4" transform="rotate(-90 222 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">CLK</text>
   <text x="241.8" y="336.4" transform="rotate(-90 241.8 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SD0</text>
   <text x="261.6" y="336.4" transform="rotate(-90 261.6 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">SD1</text>
@@ -433,15 +426,14 @@
   <text x="400.2" y="336.4" transform="rotate(-90 400.2 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P5</text>
   <text x="420" y="336.4" transform="rotate(-90 420 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P18</text>
   <text x="439.8" y="336.4" transform="rotate(-90 439.8 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P19</text>
-  <text x="459.6" y="336.4" transform="rotate(-90 459.6 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">GND</text>
-  <text x="479.4" y="336.4" transform="rotate(-90 479.4 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">P21</text>
-  <text x="499.2" y="336.4" transform="rotate(-90 499.2 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">RX</text>
-  <text x="519" y="336.4" transform="rotate(-90 519 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">TX</text>
-  <text x="538.8" y="336.4" transform="rotate(-90 538.8 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">P22</text>
-  <text x="558.6" y="336.4" transform="rotate(-90 558.6 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P23</text>
-  <text x="578.4" y="323.4" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">S</text>
-  <text x="578.4" y="303.6" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">V</text>
-  <text x="578.4" y="283.8" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">G</text>
+  <text x="459.6" y="336.4" transform="rotate(-90 459.6 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">P21</text>
+  <text x="479.4" y="336.4" transform="rotate(-90 479.4 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">RX</text>
+  <text x="499.2" y="336.4" transform="rotate(-90 499.2 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">TX</text>
+  <text x="519" y="336.4" transform="rotate(-90 519 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">P22</text>
+  <text x="538.8" y="336.4" transform="rotate(-90 538.8 336.4)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">P23</text>
+  <text x="558.6" y="323.4" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">S</text>
+  <text x="558.6" y="303.6" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">V</text>
+  <text x="558.6" y="283.8" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">G</text>
   <text x="193.2" y="206.7" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="3" paint-order="stroke" opacity="1">USB-C</text>
   <rect x="124" y="293.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <rect x="144" y="293.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
@@ -450,10 +442,10 @@
   <rect x="330.8" y="273.8" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <rect x="330.8" y="293.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <rect x="330.8" y="313.4" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
-  <rect x="469.4" y="273.8" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
-  <rect x="469.4" y="293.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
-  <rect x="469.4" y="313.4" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
-  <rect x="528.8" y="313.4" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
+  <rect x="449.6" y="273.8" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
+  <rect x="449.6" y="293.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
+  <rect x="449.6" y="313.4" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
+  <rect x="509" y="313.4" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <path d="M20 598 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
   <text x="20" y="616" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 브레드보드 없이 보드에 바로</text>
   <rect x="16" y="633" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>

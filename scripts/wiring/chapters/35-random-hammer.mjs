@@ -9,7 +9,8 @@
 //   Echo → 12번 줄(+ − 줄에 구멍이 없는 열이라 곧장 내려온다) → 1kΩ → 15번 줄 → 2kΩ → 18번 줄 → − 줄 점퍼.
 //   D12 → 16 · 17번 열 사이 빈 길로 올라가 가운데 홈에서 꺾어 15번 줄 맨 아래 칸(e).
 // 확장 보드: 서보(V 줄) · 초음파가 있어 점퍼는 5V. 초음파 VCC · Trig 는 위 줄 5V 칸 · P13 칸 S 에 바로, Echo · GND 는 위에서
-//   브레드보드 위 칸(a~e)의 전압 나누기로 (10장과 같은 꼴, 칸만 위 칸). P12 · 위 줄 GND 는 아래에서 빈 길로 올라가 가운데 홈에서 꺾어 e 칸에.
+//   브레드보드 위 칸(a~e)의 전압 나누기로 (10장과 같은 꼴, 칸만 위 칸). P12 칸 S · G 두 선이 한 칸 기둥에서 나란히 나와(검정 G 핀은 모두 GND)
+//   아래에서 빈 길로 올라가 가운데 홈에서 꺾어 e 칸(가운데 줄 · GND 줄)에.
 //   버튼은 같은 브레드보드 아래 칸: P14 칸 S → 한쪽 다리 줄, P14 칸 G → 같은 쪽 반대 다리 줄 (두 선이 한 칸 기둥에서 나란히).
 //   서보는 아래 줄 P4 칸에 플러그째, OLED 는 I2C 헤더(10장과 같은 길).
 // 이 파일의 도우미(alley · upInto · TEN_K 등)는 36 · 37 · 38 장도 쓴다.
@@ -204,7 +205,8 @@ function expansion() {
 
   // 초음파: 보드 위 왼쪽. VCC · Trig 는 보드에 바로, Echo · GND 는 브레드보드 위로 돌아 위 칸 전압 나누기에
   const u = ultrasonic(150, 20);
-  const t = { VCC: b.power("5V"), GND: b.power("GND"), Trig: b.gpio(13), Echo: b.gpio(12) };
+  const c12 = b.triple(12);
+  const t = { VCC: b.power("5V"), GND: c12.G, Trig: b.gpio(13), Echo: c12.S };
   wires.push(ffWire(u.pins.VCC, t.VCC, C.red), ffWire(u.pins.Trig, t.Trig, C.yellow));
   used.push(t.VCC, t.GND, t.Trig, t.Echo);
   // Echo → 2번 줄 → 1kΩ → 5번 줄 → 2kΩ → 8번 줄 (위 칸 a~e)
@@ -212,13 +214,14 @@ function expansion() {
   const e = u.pins.Echo, g = u.pins.GND, turnX = 352;
   wires.push(mfWire(e, div.holes.echo, C.green, [{ x: e.x, y: e.y + 16 }, { x: turnX + 8, y: e.y + 16 }, { x: turnX + 8, y: bb.y - 22 }, { x: div.holes.echo.x, y: bb.y - 22 }], "orth"));
   wires.push(mfWire(g, div.holes.gndSensor, C.black, [{ x: g.x, y: g.y + 8 }, { x: turnX, y: g.y + 8 }, { x: turnX, y: bb.y - 30 }, { x: div.holes.gndSensor.x, y: bb.y - 30 }], "orth"));
-  // P12 · 위 줄 GND: 아래에서 빈 길로 올라가 가운데 홈에서 꺾어 e 칸 (가운데 줄 · GND 줄)
+  // P12 칸 S · G: 한 칸 기둥에서 나란히(S 왼쪽 · G 오른쪽) 올라가 빈 길로, 가운데 홈에서 꺾어 e 칸 (가운데 줄 · GND 줄).
+  // 왼쪽 선(S)이 높은 길 · 가까운 5번 줄, 오른쪽 선(G)이 낮은 길 · 먼 8번 줄이라 엇갈리지 않는다
   const groove = (bb.hole(1, "e").y + bb.hole(1, "f").y) / 2;
-  const upToE = (from, col, laneY, color) => {
-    const h = bb.hole(col, "e"), ax = alley(bb, col);
-    return mfWire(from, h, color, [{ x: from.x, y: laneY }, { x: ax, y: laneY }, { x: ax, y: groove }, { x: h.x, y: groove }], "orth");
-  };
-  wires.push(upToE(t.GND, div.cols.gnd, under + 12, C.black), upToE(t.Echo, div.cols.mid, under + 22, C.purple));
+  const toE = (col, laneY) => { const h = bb.hole(col, "e"), ax = alley(bb, col); return [{ x: h.x, y: groove }, { x: ax, y: groove }, { x: ax, y: laneY }]; };
+  parts.push(columnRun(c12, { S: bb.hole(div.cols.mid, "e"), G: bb.hole(div.cols.gnd, "e") }, {
+    keys: ["G", "S"], ends: "m", dx: { S: -5, G: 5 }, colors: { G: C.black, S: C.purple },
+    via: { S: toE(div.cols.mid, under + 12), G: toE(div.cols.gnd, under + 22) },
+  }));
 
   // 버튼: 아래 칸 11 · 13번 줄. P14 칸 S → 13번 줄(j), P14 칸 G → 11번 줄(j) — 버튼을 누르면 두 줄이 이어진다
   const BTN = 11;
@@ -253,7 +256,7 @@ function expansion() {
     { color: C.red, part: "초음파 VCC", to: "위 줄 5V 칸 S" }, { color: C.yellow, part: "초음파 Trig", to: "P13 칸 S" },
     { color: C.green, part: "초음파 Echo", to: `${div.cols.echo}번 줄 → 1kΩ → ${div.cols.mid}번 줄` },
     { color: C.purple, part: "P12 칸 S", to: `${div.cols.mid}번 줄 (1kΩ 과 2kΩ 사이)` },
-    { color: C.black, part: "초음파 GND · 위 줄 GND 칸 S", to: `${div.cols.gnd}번 줄 ← 2kΩ ← ${div.cols.mid}번 줄` },
+    { color: C.black, part: "초음파 GND · P12 칸 G", to: `${div.cols.gnd}번 줄 ← 2kΩ ← ${div.cols.mid}번 줄 (검정 G 는 모두 GND)` },
     { colors: [C.black, C.red], part: "OLED GND · VCC", to: "I2C 헤더 GND · VCC" },
     { colors: [C.blue, C.teal], part: "OLED SDA · SCL", to: "I2C 헤더 D21 · D22" },
     { colors: [C.brown, C.red, C.orange], part: "서보 플러그", to: "아래 줄 P4 칸 G · V · S (V 는 점퍼 5V)" },
@@ -261,7 +264,7 @@ function expansion() {
     { color: C.black, part: "P14 칸 G", to: `${BTN}번 줄 (버튼 같은 쪽 다른 다리)` },
   ];
   const table = connectionTable(Y0 + 526, "이렇게 꽂아요 — 버튼과 저항 둘만 브레드보드, 나머지는 보드에 바로", rows, b.legend, { columns: 1 });
-  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 복불복 랜덤 망치 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 위 칸의 저항 둘을 거친다: Echo → ${div.cols.echo}번 줄 → 1kΩ 저항 → ${div.cols.mid}번 줄 → P12 칸 S 핀, ${div.cols.mid}번 줄 → 2kΩ 저항 → ${div.cols.gnd}번 줄 ← 초음파 GND · 위 줄 GND 칸 S 핀. OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, P14 칸 S 핀 → ${BTN + 2}번 줄(버튼 한쪽 다리), P14 칸 G 핀 → ${BTN}번 줄(같은 쪽 다른 다리)`;
+  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 복불복 랜덤 망치 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 위 칸의 저항 둘을 거친다: Echo → ${div.cols.echo}번 줄 → 1kΩ 저항 → ${div.cols.mid}번 줄 → P12 칸 S 핀, ${div.cols.mid}번 줄 → 2kΩ 저항 → ${div.cols.gnd}번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, P14 칸 S 핀 → ${BTN + 2}번 줄(버튼 한쪽 다리), P14 칸 G 핀 → ${BTN}번 줄(같은 쪽 다른 다리)`;
   const btnY = (bb.hole(BTN, "e").y + bb.hole(BTN, "f").y) / 2;
   return { title, body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, btnY };
 }

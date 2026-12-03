@@ -10,12 +10,13 @@ import { breadboard, led, resistor, rfid } from "../parts.mjs";
 /**
  * 보드 아래 브레드보드(+ − 줄이 위)에 LED 회로: 신호 (k, a) → 저항 (k, c)~(k+4, c) → LED 긴 다리 (k+4, e), 짧은 다리 (k+5, e)
  * → 점퍼선 (k+5, a) → − 줄. k 는 + − 줄에 구멍이 없는 열(6·12·18…)로 골라 신호선이 다른 구멍 위를 지나지 않게 한다.
+ * rail: false 면 − 줄 점퍼 없이 (확장 보드: 짧은 다리 줄 (k+5, a) 에서 G 핀으로 바로 — cathodeHole).
  */
-function ledBelow(bb, k) {
+function ledBelow(bb, k, { rail = true } = {}) {
   [k, k + 4, k + 5].forEach((c) => bb.tint(c, "top"));
   const svg = [resistor(bb.hole(k, "c"), bb.hole(k + 4, "c"), { label: "220Ω" }).svg, led(bb.hole(k + 4, "e"), bb.hole(k + 5, "e"), "#e03131", { up: false, lift: 28 }).svg];
-  const jumper = mmWire(bb.hole(k + 5, "a"), bb.rail("top", "-", k + 5), C.black);
-  return { svg, jumper, signalHole: bb.hole(k, "a"), cols: { sig: k, anode: k + 4, cathode: k + 5 } };
+  const jumper = rail ? mmWire(bb.hole(k + 5, "a"), bb.rail("top", "-", k + 5), C.black) : null;
+  return { svg, jumper, signalHole: bb.hole(k, "a"), cathodeHole: bb.hole(k + 5, "a"), cols: { sig: k, anode: k + 4, cathode: k + 5 } };
 }
 
 /* ───── ESP32 Plus ───── */
@@ -105,13 +106,14 @@ function expansion() {
   const v3 = b.power("3V3", 1), vc = r.pins.VCC, mid = Math.round((v3.x + 10) * 10) / 10;
   wires.push(ffWire(v3, vc, C.red, [{ x: mid, y: v3.y }, { x: mid, y: lanes.VCC }, { x: vc.x, y: lanes.VCC }], "orth"));
   used.push(v3);
-  // (설계) LED: 아래 줄 P2 칸 S 핀 → 브레드보드 2번 줄, 아래 줄 GND 칸 S 핀 → − 줄
-  const p2 = b.gpio(2), gnd = b.power("GND", 1);
+  // (설계) LED: 아래 줄 P2 칸 S 핀 → 브레드보드 6번 줄. − 줄 없이 짧은 다리 줄에서 바로 위 G 핀으로 (검정 G 줄은 모두 GND)
+  const p2 = b.gpio(2);
   const k = 6;
-  const bb = breadboard({ x: Math.round((p2.x - 28 - (k - 1) * 16) * 10) / 10, y: bot + 48, cols: 22, rails: { top: true, bottom: false } });
-  const circ = ledBelow(bb, k);
+  const bb = breadboard({ x: Math.round((p2.x - 28 - (k - 1) * 16) * 10) / 10, y: bot + 48, cols: 22, rails: { top: false, bottom: false } });
+  const circ = ledBelow(bb, k, { rail: false });
+  const gnd = b.ground(circ.cathodeHole, { side: "bot", avoid: [p2] });
   parts.push(bb.svg, ...circ.svg);
-  wires.push(mfWire(p2, circ.signalHole, C.orange), mfWire(gnd, bb.rail("top", "-", bb.nearestCol(gnd.x, true)), C.black), circ.jumper);
+  wires.push(mfWire(p2, circ.signalHole, C.orange), mfWire(gnd, circ.cathodeHole, C.black));
   used.push(p2, gnd);
   const memo = [note(x + w, bot + 14, "JUMP 점퍼는 3.3V 쪽", "end", 12), note(x + w, bot + 30, "(V 줄 = 3.3V)", "end", 12)];
   const rows = [
@@ -119,10 +121,10 @@ function expansion() {
     { color: C.black, part: "RFID GND", to: "I2C 헤더 GND" },
     { colors: [C.blue, C.purple], part: "RFID SDA · SCL", to: "I2C 헤더 D21 · D22" },
     { color: C.orange, part: "(설계) P2 칸 S 핀 (아래 줄)", to: `${circ.cols.sig}번 줄 → 220Ω 저항 → ${circ.cols.anode}번 줄 LED 긴 다리(+)` },
-    { color: C.black, part: `LED 짧은 다리(−) ${circ.cols.cathode}번 줄`, to: "− 줄 → 아래 줄 GND 칸 S 핀" },
+    { color: C.black, part: `LED 짧은 다리(−) ${circ.cols.cathode}번 줄`, to: `아래 줄 ${gnd.label} 핀 (검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(Math.max(bb.y + bb.h, r.pins.GND.y + 12 + 110 + 30) + 14, "이렇게 꽂아요 — RFID 는 보드에 바로, LED 만 브레드보드에", rows, b.legend);
-  return { body: compose(b.draw(used, { note: false }), parts, wires, [...memo, table.svg]), height: table.bottom, led: circ.cols };
+  return { body: compose(b.draw(used, { note: false }), parts, wires, [...memo, table.svg]), height: table.bottom, led: circ.cols, gnd };
 }
 
 const T = {
@@ -135,8 +137,8 @@ export default {
     plus: () => { const r = plus(); return svgDoc("rfw", T.plus, r.body, r.height); },
     devkit: () => { const r = devkit(); return svgDoc("rfwk", T.devkit, r.body, r.height); },
     expansion: () => {
-      const r = expansion(), c = r.led;
-      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) RFID 배선도: RFID 모듈 GND · SDA · SCL 은 F-F 듀폰선으로 I2C 헤더(안쪽 줄)의 GND · D21 · D22 에 바로, VCC 는 전원 헤더 3V(점퍼와 상관없이 3.3V)에 F-F 듀폰선으로 — 3V 핀과 5V 핀 사이, 콘덴서 둘 사이, I2C 헤더 VCC 와 D21 핀 사이 틈으로 내려와요. JUMP 점퍼는 3.3V 쪽. 설계 단계 LED: 아래 줄 P2 칸 S 핀 → 보드 아래 브레드보드 ${c.sig}번 줄 → 220Ω 저항 → ${c.anode}번 줄 LED 긴 다리(+), 짧은 다리(−) ${c.cathode}번 줄 → 점퍼선 → − 줄 → 아래 줄 GND 칸 S 핀`;
+      const r = expansion(), c = r.led, g = r.gnd;
+      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) RFID 배선도: RFID 모듈 GND · SDA · SCL 은 F-F 듀폰선으로 I2C 헤더(안쪽 줄)의 GND · D21 · D22 에 바로, VCC 는 전원 헤더 3V(점퍼와 상관없이 3.3V)에 F-F 듀폰선으로 — 3V 핀과 5V 핀 사이, 콘덴서 둘 사이, I2C 헤더 VCC 와 D21 핀 사이 틈으로 내려와요. JUMP 점퍼는 3.3V 쪽. 설계 단계 LED: 아래 줄 P2 칸 S 핀 → 보드 아래 브레드보드 ${c.sig}번 줄 → 220Ω 저항 → ${c.anode}번 줄 LED 긴 다리(+), 짧은 다리(−) ${c.cathode}번 줄 → 아래 줄 ${g.label} 핀(검정 G 핀은 모두 GND)`;
       return svgDoc("rfwx", title, r.body, r.height);
     },
   },

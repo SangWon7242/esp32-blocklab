@@ -155,7 +155,7 @@ export function ExpansionBoard({ b, L, index }: { b: ExpansionBoard3D; L: Layout
       g.restore();
     }
     g.globalAlpha = 1;
-    // 19번째 칸 자리의 S V G 글자 상자 (위 · 아래)
+    // 마지막 기둥 다음 칸 자리의 S V G 글자 상자 (위 · 아래)
     const lastX = Math.max(...sPins.map((p) => p.x)) + P;
     g.font = "900 13px system-ui, sans-serif"; g.textAlign = "center"; g.lineWidth = 1.2;
     for (const [s0, dir] of [[topS, 1], [botS, -1]] as const) {

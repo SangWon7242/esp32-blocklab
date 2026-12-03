@@ -5,7 +5,8 @@
 // Plus: 39 · 3V3 이 아래 줄이라 두 선만 보드 왼쪽 바깥 길로 올라와 가변저항 다리에 바로 (+ 줄 없이).
 // DevKit: VN(39) 이 위 줄이라 가변저항은 아래 + − 줄에서 3V3 · GND 를 받는다. 3V3(아래 줄)만 보드 왼쪽 바깥 길로 + 줄에.
 // 확장 보드: P14 · P27 · P26 · P25 · SVN(39) · GND 가 모두 위 줄 → 브레드보드는 보드 위(DevKit 과 같은 꼴). 아래 + 줄은 전원 헤더 3V
-//   (점퍼와 상관없이 3.3V — 가변저항이 39번에 3.3V 넘게 주지 않게), 아래 − 줄은 전원 헤더 GND. 두 − 줄은 왼쪽 끝 바깥 점퍼. 점퍼는 평소 자리(3.3V).
+//   (점퍼와 상관없이 3.3V — 가변저항이 39번에 3.3V 넘게 주지 않게). 위 − 줄(버튼 · RGB)은 브레드보드 왼쪽 바깥으로 내려와 전원 헤더 GND,
+//   가변저항 − 다리 줄은 아래 − 줄 없이 바로 아래 위 줄 G 핀(검정 G 핀은 모두 GND). 점퍼는 평소 자리(3.3V).
 import { COLORS as C, compose, connectionTable, mfWire, mmWire, svgDoc } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
 import { makeDevkit } from "../boards/devkit.mjs";
@@ -164,12 +165,12 @@ function expansion() {
   wires.push(rgb.jumper);
   used.push(s14, sR, sG, sB);
 
-  // 전원: 전원 헤더 GND → 아래 − 줄, 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 아래 + 줄, 두 − 줄은 왼쪽 끝 바깥 점퍼
-  const gnd = b.power("GND", 5), v33 = b.power("3V3", 1);
+  // 전원: 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 아래 + 줄. 위 − 줄 1번 칸 → 브레드보드 왼쪽 바깥으로 내려와 전원 헤더 GND
+  //   (위 − 줄에서 가장 가까운 GND — 위 줄 G 핀은 보드 가운데라 더 멀다)
+  const gnd = b.power("GND", 2), v33 = b.power("3V3", 1);
   const p5 = R("+", 5);
-  wires.push(mfWire(gnd, R("-", 7), C.black));
   wires.push(mfWire(v33, p5, C.red, [{ x: p5.x, y: v33.y }], "orth"));
-  { const t = bb.rail("top", "-", 1), u = R("-", 1), x = bb.x - 10; wires.push(mmWire(t, u, C.black, [{ x, y: t.y }, { x, y: u.y }], "orth")); }
+  { const t = bb.rail("top", "-", 1), x = bb.x - 10, y = b.bounds.y - 14; wires.push(mfWire(gnd, t, C.black, [{ x: gnd.x, y }, { x, y }, { x, y: t.y }], "orth")); }
   used.push(gnd, v33);
 
   // 가변저항: 26 · 27 · 28번 줄 (f 칸). 27(가운데) ← SVN(39), 26 → − 줄, 28 → + 줄
@@ -177,9 +178,12 @@ function expansion() {
   parts.push(potentiometer(bb.hole(26, "f"), bb.hole(27, "f"), bb.hole(28, "f")).svg);
   const k39 = b.gpio(39), hM = bb.hole(27, "j");
   wires.push(mfWire(k39, hM, C.teal));
-  wires.push(mmWire(bb.hole(26, "j"), R("-", 26), C.black));
+  // 26번 줄 → 바로 아래 G 핀 (SVN 선 왼쪽 — SVP 칸은 SVN 선과 엇갈려서 건너뛴다)
+  const h26 = bb.hole(26, "j");
+  const gPot = b.ground(h26, { side: "top", avoid: [...used, k39, b.gpio(36)] });
+  wires.push(mfWire(gPot, h26, C.black));
   wires.push(mmWire(bb.hole(28, "j"), R("+", 28), C.red, [], "line"));
-  used.push(k39);
+  used.push(k39, gPot);
 
   parts.push(...rgb.svg, btn.svg);
   const rows = [
@@ -190,9 +194,9 @@ function expansion() {
     { color: C.purple, part: "P14 칸 S", to: "14번 줄 (버튼 한쪽 다리)" },
     { color: C.black, part: "버튼 대각선 다리 12번 줄", to: "위 − 줄" },
     { color: C.red, part: "전원 헤더 3V", to: "아래 + 줄 (헤더 GND 핀 사이로)" },
-    { color: C.black, part: "전원 헤더 GND", to: "아래 − 줄, 위 − 줄 ↔ 아래 − 줄 점퍼" },
+    { color: C.black, part: "전원 헤더 GND", to: "위 − 줄 (브레드보드 왼쪽 바깥으로)" },
     { color: C.teal, part: "SVN(39) 칸 S", to: "27번 줄 가변저항 가운데 다리" },
-    { colors: [C.black, C.red], part: "가변저항 26 · 28번 줄", to: "아래 − 줄 · + 줄" },
+    { colors: [C.black, C.red], part: "가변저항 26 · 28번 줄", to: `위 줄 ${gPot.label} 핀 · 아래 + 줄 (검정 G 는 모두 GND)` },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 40, "이렇게 꽂아요 — 저항 셋은 가운데 홈을 건너", rows, b.legend, { columns: 1 });
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
@@ -200,7 +204,7 @@ function expansion() {
 
 const T = {
   plus: "감성 스마트 무드등 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위. RGB LED 다리를 위 칸 d 의 19 · 21 · 23 · 25번 줄에(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 19 · 23 · 25번 줄에서 가운데 홈을 건너고, 보드 위쪽 io27 → 19번 줄, io25 → 23번 줄, io26 → 25번 줄. 21번 줄 → 위 − 줄. 버튼은 가운데 홈에 걸쳐 15 · 17번 줄: io14 → 17번 줄, 대각선 15번 줄 → 위 − 줄. 위쪽 GND → 아래 − 줄, 두 − 줄은 점퍼로. 가변저항은 2 · 3 · 4번 줄: 가운데 3번 줄 ← 아래 줄 io39, 4번 줄 ← 아래 줄 3V3 (두 선은 보드 바깥으로 돌아), 2번 줄 → 아래 − 줄",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 감성 스마트 무드등 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). 브레드보드는 보드 위. RGB LED 다리를 위 칸 d 의 17 · 19 · 21 · 23번 줄에(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 17 · 21 · 23번 줄에서 가운데 홈을 건너고, P27 칸 S 핀 → 17번 줄, P25 칸 S 핀 → 21번 줄, P26 칸 S 핀 → 23번 줄. 19번 줄 → 위 − 줄. 버튼은 가운데 홈에 걸쳐 12 · 14번 줄: P14 칸 S 핀 → 14번 줄, 대각선 12번 줄 → 위 − 줄. 전원 헤더 GND → 아래 − 줄, 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 아래 + 줄, 두 − 줄은 점퍼로. 가변저항은 26 · 27 · 28번 줄: 가운데 27번 줄 ← SVN(39) 칸 S 핀, 26번 줄 → − 줄, 28번 줄 → + 줄",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 감성 스마트 무드등 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). 브레드보드는 보드 위. RGB LED 다리를 위 칸 d 의 17 · 19 · 21 · 23번 줄에(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 17 · 21 · 23번 줄에서 가운데 홈을 건너고, P27 칸 S 핀 → 17번 줄, P25 칸 S 핀 → 21번 줄, P26 칸 S 핀 → 23번 줄. 19번 줄 → 위 − 줄. 버튼은 가운데 홈에 걸쳐 12 · 14번 줄: P14 칸 S 핀 → 14번 줄, 대각선 12번 줄 → 위 − 줄. 전원 헤더 GND → 브레드보드 왼쪽 바깥으로 올라가 위 − 줄, 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 아래 + 줄. 가변저항은 26 · 27 · 28번 줄: 가운데 27번 줄 ← SVN(39) 칸 S 핀, 26번 줄 → 위 줄 P34 칸 G 핀(검정 G 핀은 모두 GND), 28번 줄 → 아래 + 줄",
   devkit: "기본 보드(ESP32 DevKit 38핀) 감성 스마트 무드등 배선도: 브레드보드는 보드 위. RGB LED 다리를 위 칸 d 의 9 · 11 · 13 · 15번 줄에(빨강 · 가장 긴 다리 − · 초록 · 파랑), 220Ω 저항 셋이 9 · 13 · 15번 줄에서 가운데 홈을 건너고, D27 → 9번 줄, D25 → 13번 줄, D26 → 15번 줄. 11번 줄 → 위 − 줄. 버튼은 가운데 홈에 걸쳐 6 · 8번 줄: D14 → 8번 줄, 대각선 6번 줄 → 위 − 줄. GND → 아래 − 줄, 3V3 → 보드 바깥으로 돌아 아래 + 줄, 두 − 줄은 점퍼로. 가변저항은 17 · 18 · 19번 줄: 가운데 18번 줄 ← VN(39), 17번 줄 → + 줄, 19번 줄 → − 줄",
 };
 
