@@ -12,7 +12,7 @@ import { paintOled } from "./oled";
 import { sonarTargetFor } from "./diorama";
 import { useViewer, useViewerApi, type ViewerState } from "./store";
 import { MODULE, TEXT } from "./texts";
-import { LDR_MM, LdrGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody, TM1637_MM, Tm1637GlbBody } from "./moduleGlb";
+import { LDR_MM, LdrGlbBody, RGBMOD_MM, RgbModGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody, TM1637_MM, Tm1637GlbBody } from "./moduleGlb";
 import { TM_COLON, TM_DIGITS, TM_FACE_Z, tmCells } from "./tm1637Segments";
 
 /*
@@ -477,7 +477,7 @@ export function Module({ p, i, L }: P<"module">) {
     <>
       <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr"].includes(p.kind)}
         onPick={p.kind === "oled" ? () => { const s = api.getState(); s.set({ oledZoom: i, selected: null, hover: null }); s.invalidate(); } : undefined}>
-        {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} /> : (
+        {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} /> : p.kind === "rgbmod" ? <RgbModule p={p} i={i} L={L} zz={zz} /> : (
           <>
             <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
             <ModuleBase p={p} L={L} zz={zz} />
@@ -851,6 +851,60 @@ function Ldr({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) =>
         </group>
       )}
     </group>
+  );
+}
+
+/**
+ * RGB LED 모듈: 실물 모델(moduleGlb.tsx, SolidCraft)을 그림과 같은 배율(핀 간격 2.54mm = 그림 20)로 눕힌다 — 모델의 실크 핀 이름이 그림 핀 자리와 맞는다.
+ * 선이 꽂히는 핀은 그림 자리 그대로 기판 위로 올리고, 가운데 LED 몸통은 시뮬레이션의 R · G · B 세기를 섞은 색으로 빛난다.
+ * 모델을 받는 동안은 손으로 그린 모양
+ */
+function RgbModule({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+  const api = useViewerApi();
+  const face = p.side === "top" ? -1 : 1;
+  const s = p.w / RGBMOD_MM.w;
+  const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
+  // LED 가운데: 기판 가운데에서 핀 쪽으로 ledY
+  const lz = cz + face * RGBMOD_MM.ledY * s;
+  const { flange, body } = RGBMOD_MM;
+  const glass = useMemo(() => toonOwn({ color: "#f8f9fa", transparent: true, opacity: 0.9, emissive: "#ffffff", emissiveIntensity: 0.05 }), []);
+  const halo = useHalo("#ffffff");
+  const haloRef = useRef<THREE.Sprite>(null);
+  useEffect(() => () => glass.dispose(), [glass]);
+  useFrame(() => {
+    const st = api.getState();
+    const d = deviceOf(st, i, "rgb");
+    const o = outputs(st);
+    const ch = (pin?: number) => (o && pin !== undefined ? o.pins[pin] ?? 0 : 0);
+    const r = ch(d?.r), g = ch(d?.g), b = ch(d?.b);
+    const lit = Math.max(r, g, b);
+    const col = new THREE.Color(r, g, b);
+    glass.emissive.copy(lit > 0.01 ? col : new THREE.Color("#ffffff"));
+    glass.emissiveIntensity = lit > 0.01 ? 0.5 + 1.2 * lit : 0.05;
+    halo.color.copy(col);
+    if (haloRef.current) { haloRef.current.visible = lit > 0.01; haloRef.current.scale.setScalar(40 + 60 * lit); }
+    if (o) st.invalidate();
+  });
+  const xs = p.pins.map((q) => q.x);
+  const pad = Math.max(4, Math.min(14, 10.16 * s - (Math.max(...xs) - Math.min(...xs))));
+  return (
+    <>
+      <Suspense fallback={(
+        <>
+          <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
+          <ModuleBase p={p} L={L} zz={zz} />
+          <PinNames p={p} L={L} zz={zz} y={4.2} />
+        </>
+      )}>
+        <RgbModGlbBody x={cx} z={cz} face={face} s={s} />
+        {/* 핀 이름은 모델 기판에 실크로 찍혀 있다 — 그림 핀 이름은 겹치지 않게 뺀다 */}
+        <ModuleBase p={p} L={L} zz={zz} lift={RGBMOD_MM.pcbTop * s - 2} pad={pad} />
+      </Suspense>
+      <Cyl r={flange.r * s} h={(flange.z1 - flange.z0) * s} at={[cx, ((flange.z0 + flange.z1) / 2) * s, lz]} mat={glass} seg={32} />
+      <Cyl r={body.r * s} h={(body.z1 - flange.z1) * s} at={[cx, ((flange.z1 + body.z1) / 2) * s, lz]} mat={glass} seg={32} />
+      <Ball r={body.r * s} at={[cx, body.z1 * s, lz]} mat={glass} half />
+      <sprite ref={haloRef} material={halo} position={[cx, (body.z1 - 1) * s, lz]} visible={false} raycast={() => null} />
+    </>
   );
 }
 

@@ -176,6 +176,37 @@ export function tm1637(x, y, opt = {}) {
 }
 
 /**
+ * RGB LED 모듈 (kind "rgbmod", 공통 음극 · 4핀 R G B −). 검은 기판 가운데 5mm RGB LED, 색마다 저항이 기판에 들어 있어
+ * 브레드보드 · 220Ω 없이 보드 핀에 F-F 선으로 바로 꽂는다. − 핀은 세 LED 가 함께 쓰는 GND.
+ * 실물(선생님이 SolidCraft 로 모델링한 rgb_led_module.sc, 기판 18.5 × 20mm)과 같은 크기 비율: 핀 간격 2.54mm 를 그림 20 으로.
+ * 핀 순서는 고정이라, 부품 면을 위로 놓고 핀이 아래를 보면 왼→오 − B G R (실크 글자 "RGB" 가 바로 읽힘), 위를 보면 R G B −.
+ */
+export const RGBMOD = { w: 146, h: 158, firstPin: 43 };
+export function rgbModule(x, y, opt = {}) {
+  const side = opt.side ?? "bottom";
+  const { w, h, firstPin } = RGBMOD;
+  const pins = side === "top" ? ["R", "G", "B", "-"] : ["-", "B", "G", "R"];
+  const s = w / 18.5;
+  /** 모델 좌표(mm, 기판 가운데 원점, +y 가 핀 쪽) → 그림 */
+  const at = (mx, my) => (side === "top" ? { x: x + w / 2 + mx * s, y: y + h / 2 - my * s } : { x: x + w / 2 - mx * s, y: y + h / 2 + my * s });
+  const decor = () => {
+    const led = at(0, 0.5), out = [];
+    // 칩 저항 셋 (R1: −x 쪽, R2 · R3: +x 쪽) — 색마다 하나씩 기판에 들어 있는 저항
+    for (const [mx, my] of [[-6.3, 2], [6.3, 2], [6.3, -1.6]]) {
+      const c = at(mx, my);
+      out.push(`<rect x="${c.x - 5}" y="${c.y - 8}" width="10" height="16" rx="1.5" fill="#343a40" stroke="#adb5bd" stroke-width="1.5"/>`);
+    }
+    out.push(`<circle cx="${led.x}" cy="${led.y}" r="${2.9 * s}" fill="#e9ecef" stroke="#adb5bd" stroke-width="2"/>`);
+    out.push(`<circle cx="${led.x}" cy="${led.y}" r="${2.5 * s}" fill="#f8f9fa" stroke="#ced4da"/>`);
+    out.push(`<circle cx="${led.x - 6}" cy="${led.y - 4}" r="4.5" fill="#e03131" stroke="none"/><circle cx="${led.x + 6}" cy="${led.y - 4}" r="4.5" fill="#2f9e44" stroke="none"/><circle cx="${led.x}" cy="${led.y + 6}" r="4.5" fill="#1971c2" stroke="none"/>`);
+    const t = at(0, -6.5);
+    out.push(`<text x="${t.x}" y="${t.y}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#f8f9fa" stroke="none">RGB</text>`);
+    return out.join("");
+  };
+  return module({ kind: "rgbmod", x, y, w, h, color: "#212529", pins, side, firstPin, title: opt.title ?? "RGB LED 모듈", titleAt: opt.titleAt, decor });
+}
+
+/**
  * 릴레이 모듈 (kind "relay"). 한쪽 끝(side, 기본 아래)에 입력 핀 G · V · S, 반대쪽 끝에 나사 단자 COM · NO.
  * 입력 S 가 1 이면 안의 스위치가 붙어 COM 과 NO 가 이어진다. 두 쪽 핀을 모두 pins 로 기록한다(선이 꽂힐 수 있게).
  * opt.pins: 입력 핀 순서(왼→오), opt.terminals: 단자 순서(왼→오, 기본 COM · NO)

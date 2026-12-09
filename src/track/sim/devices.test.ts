@@ -19,6 +19,13 @@ describe("배선 장면 → 장치 (핀 번호)", () => {
       expect(photo, board).toEqual([expect.objectContaining({ pin: 34, brighterIsHigher: false })]);
     }
   });
+  it("5장 RGB LED 모듈은 R 27 · G 25 · B 26 (세 보드판 모두, − 는 GND)", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const scene = sceneFor("05-rgb-led", board)!;
+      expect(scene.parts.some((p) => p.type === "module" && p.kind === "rgbmod"), board).toBe(true);
+      expect(readDevices(scene).filter((d) => d.kind === "rgb"), board).toEqual([expect.objectContaining({ r: 27, g: 25, b: 26 })]);
+    }
+  });
   it("두 보드판의 장치 핀이 같다 (3D 장면이 있는 챕터 전부)", () => {
     for (const id of readdirSync(ROOT)) {
       const a = sceneFor(id, "plus"), b = sceneFor(id, "devkit");
