@@ -243,6 +243,8 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
           case "pir": if (s !== undefined) out.push({ kind: "pir", part, pin: s }); break;
           case "sound": if (s !== undefined) out.push({ kind: "sound", part, pin: s }); break;
           case "flame": if (s !== undefined) out.push({ kind: "flame", part, pin: s }); break;
+          // 조도 센서 모듈: 기판 안이 VCC — 10kΩ — AO — 포토레지스터 — GND 라 어두울수록 AO 가 크다
+          case "ldr": { const ao = pin("AO"); if (ao !== undefined) out.push({ kind: "photo", part, pin: ao, brighterIsHigher: false }); break; }
           case "soil": if (s !== undefined) out.push({ kind: "soil", part, pin: s }); break;
           case "water": if (s !== undefined) out.push({ kind: "water", part, pin: s }); break;
           case "relay": if (s !== undefined) out.push({ kind: "relay", part, pin: s }); break;
