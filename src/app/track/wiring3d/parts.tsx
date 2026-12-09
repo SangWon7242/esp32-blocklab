@@ -473,7 +473,7 @@ export function Module({ p, i, L }: P<"module">) {
   const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
   return (
     <>
-      <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame"].includes(p.kind)}
+      <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr"].includes(p.kind)}
         onPick={p.kind === "oled" ? () => { const s = api.getState(); s.set({ oledZoom: i, selected: null, hover: null }); s.invalidate(); } : undefined}>
         <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
         <ModuleBase p={p} L={L} zz={zz} />
@@ -508,6 +508,7 @@ function ModuleTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: numb
     case "pir": return <Ball r={23} at={[L.X(x + 38), 4, zz(y + 32)]} mat={toonOwn({ color: "#f8f9fa", transparent: true, opacity: 0.95 })} half />;
     case "sound": return <SoundMic p={p} i={i} L={L} zz={zz} />;
     case "flame": return <FlameEye p={p} L={L} zz={zz} />;
+    case "ldr": return <LdrTop p={p} i={i} L={L} zz={zz} />;
     case "ir": case "lm35": return (
       <>
         <Box size={[22, 16, 12]} at={[L.X(x + 38), 12, zz(y + 28)]} mat={toon(COLOR.plastic)} />
@@ -801,6 +802,43 @@ function Person({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) 
         </Part>
       </group>
     </>
+  );
+}
+
+/** 조도 센서 모듈 위: 파란 가변저항 · 비교 칩 · 끝의 포토레지스터. 누르면 손으로 가려 어둡게 한다 (시뮬레이션 covered) */
+function LdrTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+  const api = useViewerApi();
+  const [covered, setCovered] = useState(false);
+  const at = (k: number) => zz(p.side === "top" ? p.y + p.h * k : p.y + p.h * (1 - k));
+  const cx = L.X(p.x + p.w / 2);
+  const toggle = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 4) return;
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.covered[i] = !covered;
+    setCovered(!covered);
+    s.invalidate();
+  };
+  const skin = toon("#f1c27d");
+  return (
+    <group onClick={toggle}>
+      <Box size={[34, 10, 34]} at={[cx, 9, at(0.42)]} mat={toon("#4dabf7")} />
+      <Cyl r={9} h={2} at={[cx, 15, at(0.42)]} mat={toon(COLOR.white)} seg={20} />
+      <Box size={[16, 4, 18]} at={[L.X(p.x + p.w / 2 + 26), 6, at(0.62)]} mat={toon("#212529")} />
+      <Cyl r={11} h={5} at={[cx, 12, at(0.9)]} mat={toon("#ffe8cc")} seg={24} />
+      <Decal w={18} d={18} at={[cx, 14.7, at(0.9)]} px={128} paint={(g, w, h) => {
+        g.strokeStyle = "#c92a2a"; g.lineWidth = 11; g.lineJoin = "round"; g.beginPath();
+        [[0.15, 0.25], [0.35, 0.25], [0.35, 0.75], [0.6, 0.75], [0.6, 0.25], [0.85, 0.25], [0.85, 0.75]].forEach(([px, py], k) => (k ? g.lineTo(px * w, py * h) : g.moveTo(px * w, py * h)));
+        g.stroke();
+      }} />
+      {covered && (
+        <group position={[cx + 6, 30, at(0.9) + 4]} rotation={[0, 0.5, 0]}>
+          <Box size={[34, 9, 30]} at={[0, 0, 0]} mat={skin} />
+          {[-12, -4, 4, 12].map((dx) => <mesh key={dx} position={[dx, 0, -24]} rotation={[Math.PI / 2, 0, 0]} material={skin} castShadow><capsuleGeometry args={[3.6, 14, 4, 10]} /></mesh>)}
+          <mesh position={[19, 0, 4]} rotation={[0, 0, Math.PI / 2.4]} material={skin} castShadow><capsuleGeometry args={[3.8, 12, 4, 10]} /></mesh>
+        </group>
+      )}
+    </group>
   );
 }
 
