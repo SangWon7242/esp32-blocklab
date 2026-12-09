@@ -12,7 +12,7 @@ import { paintOled } from "./oled";
 import { sonarTargetFor } from "./diorama";
 import { useViewer, useViewerApi, type ViewerState } from "./store";
 import { MODULE, TEXT } from "./texts";
-import { SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody } from "./moduleGlb";
+import { LDR_MM, LdrGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody } from "./moduleGlb";
 
 /*
  * 부품 3D 모델과 그 움직임.
@@ -437,16 +437,16 @@ export function Servo({ p, i, L }: P<"servo">) {
 
 type Mod = Extract<Part3D, { type: "module" }>;
 
-/** 모듈 판 · 핀 받침 · 핀 · 핀 이름 (모든 모듈 공통) */
-function ModuleBase({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) {
+/** 모듈 판 · 핀 받침 · 핀 · 핀 이름 (모든 모듈 공통). lift: 판이 두꺼운 실물 모델이면 그만큼 올린다, pad: 받침이 양 끝 핀 밖으로 나오는 너비 */
+function ModuleBase({ p, L, zz, lift = 0, pad = 14 }: { p: Mod; L: Layout; zz: (y: number) => number; lift?: number; pad?: number }) {
   const edge = p.side === "bottom" ? p.y + p.h : p.y;
   const dir = p.side === "bottom" ? 1 : -1;
   const xs = p.pins.map((q) => q.x);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   return (
     <>
-      <Box size={[x1 - x0 + 14, 6, 7]} at={[L.X((x0 + x1) / 2), 5, zz(edge - dir * 4)]} mat={toon(COLOR.plastic)} />
-      {p.pins.map((q) => <Box key={q.name} size={[2.6, 2.6, 16]} at={[L.X(q.x), 5, zz(edge + dir * 6)]} mat={toon(COLOR.gold)} />)}
+      <Box size={[x1 - x0 + pad, 6, 7]} at={[L.X((x0 + x1) / 2), 5 + lift, zz(edge - dir * 4)]} mat={toon(COLOR.plastic)} />
+      {p.pins.map((q) => <Box key={q.name} size={[2.6, 2.6, 16]} at={[L.X(q.x), 5 + lift, zz(edge + dir * 6)]} mat={toon(COLOR.gold)} />)}
     </>
   );
 }
@@ -475,10 +475,14 @@ export function Module({ p, i, L }: P<"module">) {
     <>
       <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr"].includes(p.kind)}
         onPick={p.kind === "oled" ? () => { const s = api.getState(); s.set({ oledZoom: i, selected: null, hover: null }); s.invalidate(); } : undefined}>
-        <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
-        <ModuleBase p={p} L={L} zz={zz} />
-        <PinNames p={p} L={L} zz={zz} y={4.2} />
-        <ModuleTop p={p} i={i} L={L} zz={zz} />
+        {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} /> : (
+          <>
+            <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
+            <ModuleBase p={p} L={L} zz={zz} />
+            <PinNames p={p} L={L} zz={zz} y={4.2} />
+            <ModuleTop p={p} i={i} L={L} zz={zz} />
+          </>
+        )}
       </Part>
       {p.kind === "rfid" && <Cards p={p} L={L} zz={zz} />}
       {p.kind === "pir" && <Person p={p} L={L} zz={zz} />}
@@ -508,7 +512,6 @@ function ModuleTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: numb
     case "pir": return <Ball r={23} at={[L.X(x + 38), 4, zz(y + 32)]} mat={toonOwn({ color: "#f8f9fa", transparent: true, opacity: 0.95 })} half />;
     case "sound": return <SoundMic p={p} i={i} L={L} zz={zz} />;
     case "flame": return <FlameEye p={p} L={L} zz={zz} />;
-    case "ldr": return <LdrTop p={p} i={i} L={L} zz={zz} />;
     case "ir": case "lm35": return (
       <>
         <Box size={[22, 16, 12]} at={[L.X(x + 38), 12, zz(y + 28)]} mat={toon(COLOR.plastic)} />
@@ -805,12 +808,14 @@ function Person({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) 
   );
 }
 
-/** 조도 센서 모듈 위: 파란 가변저항 · 비교 칩 · 끝의 포토레지스터. 누르면 손으로 가려 어둡게 한다 (시뮬레이션 covered) */
-function LdrTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+/**
+ * 조도 센서 모듈: 실물 모델(moduleGlb.tsx, SolidCraft)의 기판 길이를 그림 판 길이(핀 쪽 끝 ~ 반대쪽 끝)에 맞춘다.
+ * 포토레지스터 머리는 실물처럼 판 끝 밖으로 나온다. 선이 꽂히는 핀 · 핀 이름은 그림 자리 그대로, 두꺼운 기판 위로 올린다.
+ * 누르면 손으로 가려 어둡게 한다 (시뮬레이션 covered). 모델을 받는 동안은 손으로 그린 모양
+ */
+function Ldr({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
   const api = useViewerApi();
   const [covered, setCovered] = useState(false);
-  const at = (k: number) => zz(p.side === "top" ? p.y + p.h * k : p.y + p.h * (1 - k));
-  const cx = L.X(p.x + p.w / 2);
   const toggle = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 4) return;
@@ -819,9 +824,43 @@ function LdrTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number)
     setCovered(!covered);
     s.invalidate();
   };
+  const face = p.side === "top" ? -1 : 1;
+  const s = p.h / LDR_MM.len;
+  const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
+  // 포토레지스터 머리: 기판 가운데에서 핀 반대쪽으로 headX
+  const headZ = cz - face * LDR_MM.headX * s, headTop = LDR_MM.headTop * s;
+  const pcbTop = LDR_MM.pcbTop * s;
+  // 받침이 기판 폭을 넘지 않게
+  const xs = p.pins.map((q) => q.x);
+  const pad = Math.max(4, Math.min(14, 14 * s - (Math.max(...xs) - Math.min(...xs))));
   const skin = toon("#f1c27d");
   return (
     <group onClick={toggle}>
+      <Suspense fallback={<LdrDrawn p={p} L={L} zz={zz} />}>
+        <LdrGlbBody x={cx} z={cz} face={face} s={s} />
+        <ModuleBase p={p} L={L} zz={zz} lift={pcbTop - 2} pad={pad} />
+        <PinNames p={p} L={L} zz={zz} y={pcbTop + 0.2} />
+      </Suspense>
+      {covered && (
+        <group position={[cx + 6, headTop + 16, headZ + 4]} rotation={[0, 0.5, 0]}>
+          <Box size={[34, 9, 30]} at={[0, 0, 0]} mat={skin} />
+          {[-12, -4, 4, 12].map((dx) => <mesh key={dx} position={[dx, 0, -24]} rotation={[Math.PI / 2, 0, 0]} material={skin} castShadow><capsuleGeometry args={[3.6, 14, 4, 10]} /></mesh>)}
+          <mesh position={[19, 0, 4]} rotation={[0, 0, Math.PI / 2.4]} material={skin} castShadow><capsuleGeometry args={[3.8, 12, 4, 10]} /></mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
+/** 모델을 받는 동안 보이는 손으로 그린 조도 센서 모듈: 판 · 파란 가변저항 · 비교 칩 · 끝의 포토레지스터 */
+function LdrDrawn({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) {
+  const at = (k: number) => zz(p.side === "top" ? p.y + p.h * k : p.y + p.h * (1 - k));
+  const cx = L.X(p.x + p.w / 2);
+  return (
+    <>
+      <Box size={[p.w, 4, p.h]} at={[cx, 2, zz(p.y + p.h / 2)]} mat={toon(p.color)} />
+      <ModuleBase p={p} L={L} zz={zz} />
+      <PinNames p={p} L={L} zz={zz} y={4.2} />
       <Box size={[34, 10, 34]} at={[cx, 9, at(0.42)]} mat={toon("#4dabf7")} />
       <Cyl r={9} h={2} at={[cx, 15, at(0.42)]} mat={toon(COLOR.white)} seg={20} />
       <Box size={[16, 4, 18]} at={[L.X(p.x + p.w / 2 + 26), 6, at(0.62)]} mat={toon("#212529")} />
@@ -831,14 +870,7 @@ function LdrTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number)
         [[0.15, 0.25], [0.35, 0.25], [0.35, 0.75], [0.6, 0.75], [0.6, 0.25], [0.85, 0.25], [0.85, 0.75]].forEach(([px, py], k) => (k ? g.lineTo(px * w, py * h) : g.moveTo(px * w, py * h)));
         g.stroke();
       }} />
-      {covered && (
-        <group position={[cx + 6, 30, at(0.9) + 4]} rotation={[0, 0.5, 0]}>
-          <Box size={[34, 9, 30]} at={[0, 0, 0]} mat={skin} />
-          {[-12, -4, 4, 12].map((dx) => <mesh key={dx} position={[dx, 0, -24]} rotation={[Math.PI / 2, 0, 0]} material={skin} castShadow><capsuleGeometry args={[3.6, 14, 4, 10]} /></mesh>)}
-          <mesh position={[19, 0, 4]} rotation={[0, 0, Math.PI / 2.4]} material={skin} castShadow><capsuleGeometry args={[3.8, 12, 4, 10]} /></mesh>
-        </group>
-      )}
-    </group>
+    </>
   );
 }
 
