@@ -75,7 +75,7 @@ export const DEVICE_TERMS: readonly { name: string; aliases: readonly string[]; 
   { name: "웹서버", aliases: ["웹", "web", "socket", "웹페이지"], code: /\bsocket\.socket\(|\bweb_start\(/ },
   { name: "부저", aliases: ["버저", "buzzer", "피에조", "멜로디"], code: /\bbuzzer\s*=\s*(?:Pin|PWM)\(/ },
   { name: "RGB LED", aliases: ["RGB", "삼색 LED"], code: /\b(?:red|rgb_r)\s*=\s*PWM\(/ },
-  { name: "7세그먼트", aliases: ["세븐 세그먼트", "디지털 튜브", "74HC595", "FND", "seven segment"], code: /\bseg7\b|\b74HC595\b|^si\s*=\s*Pin\(/im },
+  { name: "숫자 화면 (TM1637)", aliases: ["7세그먼트", "세븐 세그먼트", "TM1637", "FND", "seven segment", "4자리 숫자", "시계", "타이머", "초시계"], code: /\btm1637\b/i },
   { name: "빛 센서", aliases: ["밝기 센서", "조도 센서", "포토레지스터", "light"], code: /\blight\s*=\s*ADC\(/ },
   { name: "소리 센서", aliases: ["마이크", "박수", "sound"], code: /\bsound\s*=\s*ADC\(/ },
   { name: "가변 저항", aliases: ["다이얼", "포텐셔미터", "knob"], code: /\bknob\s*=\s*ADC\(/ },

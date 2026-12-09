@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sst-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="sst-title">타이머의 흐름: ① 시간 정하기 — a 버튼을 누를 때마다 10초 더하고, b 버튼을 누르면 시작. ② 1초 기다리고 남은 시간 total 을 1 줄이고 total // 60 은 분, total % 60 은 초로 보여 준다. ③ 0 이 되는 순간 부저가 울리고 다시 ① 로. 예: 75초는 75 // 60 = 1분, 75 % 60 = 15초라 01:15</title>
+<text x="40" y="44" font-size="17" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">타이머는 남은 시간을 초 하나(total)로 기억해요</text>
+<rect x="40" y="70" width="160" height="120" rx="12" fill="var(--card)"/>
+<text x="56" y="100" font-size="20" font-weight="700" text-anchor="start" fill="#fa5252" stroke="none">①</text>
+<text x="84" y="100" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">시간 정하기</text>
+<text x="56" y="134" font-size="14" text-anchor="start" fill="currentColor" stroke="none">a 누르면 +10초</text>
+<text x="56" y="160" font-size="14" text-anchor="start" fill="currentColor" stroke="none">b 누르면 시작</text>
+<rect x="240" y="70" width="160" height="120" rx="12" fill="var(--card)"/>
+<text x="256" y="100" font-size="20" font-weight="700" text-anchor="start" fill="#fa5252" stroke="none">②</text>
+<text x="284" y="100" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">1초마다 −1</text>
+<text x="256" y="134" font-size="14" text-anchor="start" fill="currentColor" stroke="none">total = total − 1</text>
+<text x="256" y="160" font-size="14" text-anchor="start" fill="currentColor" stroke="none">분:초로 보여 주기</text>
+<rect x="440" y="70" width="160" height="120" rx="12" fill="var(--card)"/>
+<text x="456" y="100" font-size="20" font-weight="700" text-anchor="start" fill="#fa5252" stroke="none">③</text>
+<text x="484" y="100" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">0 이 되면</text>
+<text x="456" y="134" font-size="14" text-anchor="start" fill="currentColor" stroke="none">부저 울리기</text>
+<text x="456" y="160" font-size="14" text-anchor="start" fill="currentColor" stroke="none">다시 ① 로</text>
+<path d="M204 130 H232 M224 122 L232 130 L224 138" stroke-width="2.5"/>
+<path d="M404 130 H432 M424 122 L432 130 L424 138" stroke-width="2.5"/>
+<path d="M520 194 V214 H120 V198 M112 206 L120 196 L128 206" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="40" y="258" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">몫과 나머지로 나누기</text>
+<rect x="40" y="272" width="330" height="70" rx="10" fill="var(--card)"/>
+<text x="56" y="300" font-size="15" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">75 // 60 = 1   → 분 (몫)</text>
+<text x="56" y="326" font-size="15" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">75 % 60 = 15  → 초 (나머지)</text>
+<rect x="410" y="252" width="176.4" height="100.8" rx="6.3" fill="#1c5fc9" stroke="currentColor"/>
+<circle cx="420.5" cy="262.5" r="5.9" fill="#f8f9fa" stroke="#adb5bd"/>
+<circle cx="420.5" cy="342.3" r="5.9" fill="#f8f9fa" stroke="#adb5bd"/>
+<circle cx="575.9" cy="262.5" r="5.9" fill="#f8f9fa" stroke="#adb5bd"/>
+<circle cx="575.9" cy="342.3" r="5.9" fill="#f8f9fa" stroke="#adb5bd"/>
+<rect x="437.3" y="273.0" width="111.3" height="58.8" rx="4" fill="#15181c" stroke="none"/>
+<path d="M444.5 286.4 L446.1 284.9 L456.2 284.9 L457.8 286.4 L456.2 288.0 L446.1 288.0 Z" fill="#fa5252" stroke="none"/>
+<path d="M444.5 302.4 L446.1 300.8 L456.2 300.8 L457.8 302.4 L456.2 304.0 L446.1 304.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M444.5 318.4 L446.1 316.8 L456.2 316.8 L457.8 318.4 L456.2 319.9 L446.1 319.9 Z" fill="#fa5252" stroke="none"/>
+<path d="M444.0 286.9 L445.6 288.5 L445.6 300.3 L444.0 301.9 L442.4 300.3 L442.4 288.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M458.3 286.9 L459.9 288.5 L459.9 300.3 L458.3 301.9 L456.7 300.3 L456.7 288.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M444.0 302.9 L445.6 304.5 L445.6 316.3 L444.0 317.9 L442.4 316.3 L442.4 304.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M458.3 302.9 L459.9 304.5 L459.9 316.3 L458.3 317.9 L456.7 316.3 L456.7 304.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M469.3 286.4 L470.9 284.9 L481.0 284.9 L482.6 286.4 L481.0 288.0 L470.9 288.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M469.3 302.4 L470.9 300.8 L481.0 300.8 L482.6 302.4 L481.0 304.0 L470.9 304.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M469.3 318.4 L470.9 316.8 L481.0 316.8 L482.6 318.4 L481.0 319.9 L470.9 319.9 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M468.8 286.9 L470.4 288.5 L470.4 300.3 L468.8 301.9 L467.2 300.3 L467.2 288.5 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M483.1 286.9 L484.7 288.5 L484.7 300.3 L483.1 301.9 L481.5 300.3 L481.5 288.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M468.8 302.9 L470.4 304.5 L470.4 316.3 L468.8 317.9 L467.2 316.3 L467.2 304.5 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M483.1 302.9 L484.7 304.5 L484.7 316.3 L483.1 317.9 L481.5 316.3 L481.5 304.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M499.5 286.4 L501.1 284.9 L511.2 284.9 L512.8 286.4 L511.2 288.0 L501.1 288.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M499.5 302.4 L501.1 300.8 L511.2 300.8 L512.8 302.4 L511.2 304.0 L501.1 304.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M499.5 318.4 L501.1 316.8 L511.2 316.8 L512.8 318.4 L511.2 319.9 L501.1 319.9 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M499.0 286.9 L500.6 288.5 L500.6 300.3 L499.0 301.9 L497.5 300.3 L497.5 288.5 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M513.3 286.9 L514.9 288.5 L514.9 300.3 L513.3 301.9 L511.7 300.3 L511.7 288.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M499.0 302.9 L500.6 304.5 L500.6 316.3 L499.0 317.9 L497.5 316.3 L497.5 304.5 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M513.3 302.9 L514.9 304.5 L514.9 316.3 L513.3 317.9 L511.7 316.3 L511.7 304.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M524.3 286.4 L525.9 284.9 L536.0 284.9 L537.6 286.4 L536.0 288.0 L525.9 288.0 Z" fill="#fa5252" stroke="none"/>
+<path d="M524.3 302.4 L525.9 300.8 L536.0 300.8 L537.6 302.4 L536.0 304.0 L525.9 304.0 Z" fill="#fa5252" stroke="none"/>
+<path d="M524.3 318.4 L525.9 316.8 L536.0 316.8 L537.6 318.4 L536.0 319.9 L525.9 319.9 Z" fill="#fa5252" stroke="none"/>
+<path d="M523.8 286.9 L525.4 288.5 L525.4 300.3 L523.8 301.9 L522.2 300.3 L522.2 288.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M538.1 286.9 L539.7 288.5 L539.7 300.3 L538.1 301.9 L536.5 300.3 L536.5 288.5 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M523.8 302.9 L525.4 304.5 L525.4 316.3 L523.8 317.9 L522.2 316.3 L522.2 304.5 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M538.1 302.9 L539.7 304.5 L539.7 316.3 L538.1 317.9 L536.5 316.3 L536.5 304.5 Z" fill="#fa5252" stroke="none"/>
+<circle cx="491.1" cy="294.4" r="2.3" fill="#fa5252" stroke="none"/><circle cx="491.1" cy="310.4" r="2.3" fill="#fa5252" stroke="none"/>
+</svg>

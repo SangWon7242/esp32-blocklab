@@ -52,7 +52,6 @@ export function partName(p: Part3D): string {
     case "servo": return "서보 모터";
     case "module": return p.title || "모듈";
     case "touch": return p.label && p.label.length > 2 ? p.label : `호일 패드${p.label ? ` ${p.label}` : ""}`;
-    case "seg7": return "7세그먼트";
     case "prop": return p.label ?? (p.kind === "battery" ? "건전지 상자" : "전원 플러그");
   }
 }
@@ -88,7 +87,7 @@ export function buildAssembly(scene: Scene3D): Assembly {
     switch (p.type) {
       case "led": return [p.a, p.c];
       case "resistor": case "buzzer": case "photo": case "tilt": return [p.a, p.b];
-      case "button": case "pot": case "rgb": case "irrx": case "seg7": return p.legs;
+      case "button": case "pot": case "rgb": case "irrx": return p.legs;
       case "dip": return holes.filter((q) => q.p.x >= p.l.x - 1 && q.p.x <= p.r.x + 1 && (Math.abs(q.p.y - p.l.y) < 1.5 || Math.abs(q.p.y - p.r.y) < 1.5)).map((q) => q.p);
       case "servo": return p.plug;
       case "module": return p.pins;

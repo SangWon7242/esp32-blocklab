@@ -166,30 +166,14 @@ describe("도우미와 같은 이름의 사용자 함수 블록이 있으면 그
   });
   const printText = (t: string): B => ({ type: "esp_print", inputs: { VALUE: { block: { type: "text", fields: { TEXT: t } } } } });
 
-  it("사용자 함수 hc595_shift(dat) + 7세그먼트 지우기: 지우기 블록은 그 함수를 부르고, 쓰지 않은 show_digit 은 만들지 않는다", () => {
+  it("매개변수 수가 다른 같은 이름 함수(show())는 도우미가 아니다: 명세 도우미를 show2 로 만들어 부른다 (실행 오류 없게)", () => {
+    const text = (t: string): B => ({ type: "text", fields: { TEXT: t } });
     const code = workspaceJsonToCode(workspace([
-      procWith("hc595_shift", ["dat"], [printText("x")]),
-      start([{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, { type: "dev_seg_clear" }]),
-    ], ["dat"]));
-    expect(code.match(/def hc595_shift\w*\(/g)).toEqual(["def hc595_shift("]);
-    expect(code).not.toContain("def show_digit");
-    expect(code).toMatch(/\nhc595_shift\(0\)\n$/);
-  });
-  it("사용자 함수 hc595_shift(dat) + 7세그먼트 숫자: show_digit 도우미만 만들고 그 몸통은 사용자 hc595_shift 를 부른다", () => {
-    const code = workspaceJsonToCode(workspace([
-      procWith("hc595_shift", ["dat"], [printText("x")]),
-      start([{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, { type: "dev_seg_digit", inputs: { N: { block: { type: "math_number", fields: { NUM: 3 } } } }, fields: { DOT: "False" } }]),
-    ], ["dat"]));
-    expect(code).toContain("\ndef show_digit(n, dot):\n    code = SEGCODE[n]\n    if dot:\n        code = code | 128\n    hc595_shift(code)\n");
-    expect(code.match(/def hc595_shift\w*\(/g)).toEqual(["def hc595_shift("]);
-  });
-  it("매개변수 수가 다른 같은 이름 함수(hc595_shift())는 도우미가 아니다: 명세 도우미를 hc595_shift2 로 만들어 부른다 (실행 오류 없게)", () => {
-    const code = workspaceJsonToCode(workspace([
-      proc("hc595_shift", []),
-      start([{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, { type: "dev_seg_clear" }, call("hc595_shift")]),
+      proc("show", []),
+      start([{ type: "esp_oled_setup", fields: { SCL: 22, SDA: 21 } }, { type: "esp_oled_show", inputs: { A: { block: text("a") }, B: { block: text("b") } } }, call("show")]),
     ]));
-    expect(code).toContain("\ndef hc595_shift2(dat):\n    rck.value(0)\n");
-    expect(code).toMatch(/\nhc595_shift2\(0\)\nhc595_shift\(\)\n$/);
+    expect(code).toContain("\ndef show2(a, b):\n    oled.fill(0)\n");
+    expect(code).toMatch(/\nshow2\("a", "b"\)\nshow\(\)\n$/);
   });
   it("사용자 함수 show(a, b) + OLED: 두 줄 보여주기는 그 show() 를 부르고 oled.show() 메서드 호출은 그대로", () => {
     const text = (t: string): B => ({ type: "text", fields: { TEXT: t } });

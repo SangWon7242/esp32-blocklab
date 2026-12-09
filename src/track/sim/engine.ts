@@ -72,8 +72,11 @@ export type Outputs = {
   /** 핀 → 부저 음 높이 Hz (0 이면 조용) */
   tone: Record<number, number>;
   oled: string[] | null;
-  /** 7세그먼트에 보이는 숫자 · 글자 (null 이면 꺼짐) */
-  seg7: string | null;
+  /**
+   * 숫자 화면(TM1637)에 보이는 네 칸. 가운데 점이 켜지면 둘째 칸 뒤에 ":" (예: "01:05" · "0105" · " End"), null 이면 꺼짐.
+   * 글자는 tm1637.py 의 글자표(0~9 · a~z · 빈칸 · -)로 그린다
+   */
+  tm: string | null;
   /** 시리얼 모니터 줄 (새것이 뒤) */
   serial: string[];
   /** 마지막으로 핀을 바꾼 때 (보드의 파란 LED 가 깜빡인다) */
@@ -116,7 +119,8 @@ export type Board = {
   /** 부저 음 (0 이면 끔) */
   tone: (pin: number, hz: number) => void;
   oled: (lines: string[]) => void;
-  seg7: (text: string | null) => void;
+  /** 숫자 화면에 보일 네 칸 (가운데 점은 ":", null 이면 끔) */
+  tm: (text: string | null) => void;
   print: (line: string) => void;
   /** 폰 화면에 보일 웹 페이지: 제목 · 단추(누르면 그 주소로 요청) · 글 */
   page: (title: string, buttons: { label: string; path: string }[], lines?: string[]) => void;
@@ -130,7 +134,7 @@ export type Behavior = (b: Board) => void;
 export const CARDS = { known: "0x6A2B9C11", unknown: "0x13F0C2AA" } as const;
 
 export class Simulator {
-  readonly outputs: Outputs = { pins: {}, servo: {}, tone: {}, oled: null, seg7: null, serial: [], activity: -1, phone: null };
+  readonly outputs: Outputs = { pins: {}, servo: {}, tone: {}, oled: null, tm: null, serial: [], activity: -1, phone: null };
   /** 이번 화면에서 읽은 값 (읽은 값 판) */
   readonly readings = new Map<string, string>();
   private t = 0;
@@ -149,7 +153,7 @@ export class Simulator {
   reset() {
     this.t = 0;
     this.state = {};
-    Object.assign(this.outputs, { pins: {}, servo: {}, tone: {}, oled: null, seg7: null, serial: [], activity: -1, phone: null });
+    Object.assign(this.outputs, { pins: {}, servo: {}, tone: {}, oled: null, tm: null, serial: [], activity: -1, phone: null });
     this.inputs.web.length = 0;
     this.inputs.keys.length = 0;
     this.inputs.ir.length = 0;
@@ -264,8 +268,8 @@ export class Simulator {
       oled: (lines) => {
         if (o.oled?.join("\n") !== lines.join("\n")) { o.oled = [...lines]; o.activity = sim.t; }
       },
-      seg7: (text) => {
-        if (o.seg7 !== text) { o.seg7 = text; o.activity = sim.t; }
+      tm: (text) => {
+        if (o.tm !== text) { o.tm = text; o.activity = sim.t; }
       },
       page: (title, buttons, lines = []) => {
         const next = { title, buttons, lines };

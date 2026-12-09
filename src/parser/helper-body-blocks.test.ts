@@ -5,7 +5,7 @@ import { codeToBlocks, normalizeCode } from "./index";
 import type { BlockJson } from "./types";
 
 /**
- * 장치 도우미 함수(get_distance·set_color·hc595_shift …)의 몸통이 모두 블록이 되도록 더한 블록:
+ * 장치 도우미 함수(get_distance·set_color …)의 몸통이 모두 블록이 되도록 더한 블록:
  * 비트 연산(& | >> <<), 마이크로초 시각(time.ticks_us), 걸린 시간(time.ticks_diff(a, b)), 자연로그(math.log),
  * 식을 내보내는 핀 쓰기(x.value(식)), RGB·모터 핀의 0~1023 세기(x.duty(식)).
  */

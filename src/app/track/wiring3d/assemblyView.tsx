@@ -49,7 +49,6 @@ export function partSpot(p: Part3D, L: Layout): { at: THREE.Vector3; r: number }
     case "servo": return box(p.x - 6, p.y, 96, 46, L.zIn({ y: p.y, h: 44 }));
     case "prop": return box(p.x, p.y, p.w, p.h, (y) => L.Z(y));
     case "touch": return box(p.pad.x, p.pad.y, p.pad.w, p.pad.h, (y) => L.Z(y));
-    case "seg7": return box(p.x, p.y, p.w, p.h, (y) => L.Z(y));
     case "led": return legs([p.a, p.c], 18);
     case "resistor": case "buzzer": case "photo": case "tilt": return legs([p.a, p.b], 14);
     case "dip": return legs([p.l, p.r], 16);

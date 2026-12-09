@@ -124,76 +124,64 @@ export const lcd: DeviceSpec = {
   values: [],
 };
 
-/** 표준 숫자 모양표 (0~9). 준비 줄과 패턴이 함께 쓴다 */
-const SEGCODE = ["0x3f", "0x06", "0x5b", "0x4f", "0x66", "0x6d", "0x7d", "0x07", "0x7f", "0x6f"];
-
-/** 74HC595 에 여덟 칸(dat 의 비트)을 밀어 넣고 내보내는 hc595_shift(dat) — 7세그먼트 블록들의 도우미 */
-export const HC595_SHIFT: HelperSpec = {
-  name: "hc595_shift", params: "dat",
-  body: [
-    "rck.value(0)",
-    "for bit in range(7, -1, -1):",
-    "  value = 1 & (dat >> bit)",
-    "  sck.value(0)",
-    "  si.value(value)",
-    "  sck.value(1)",
-    "rck.value(1)",
-  ],
-};
-
 /**
- * 숫자 n 의 모양(SEGCODE[n])을 보내고 dot 이 참이면 점 칸(128 = 0x80)도 켜는 show_digit(n, dot).
- * 몸통이 모두 블록이 되도록 조건식·16진수 대신 만약 블록과 | 로 쓴다 (6장 수업 파일과 같은 꼴).
+ * 숫자 화면 TM1637 (dev_tm_setup). 4자리 7세그먼트 + 가운데 점(:) 모듈. 이름 tm 고정, 보드 라이브러리 tm1637.py(mcauser, MIT).
+ * 숫자 · 분:초 · 글자 · 지우기 · 밝기는 tm 의 메서드를 그대로 부른다.
  */
-export const SHOW_DIGIT: HelperSpec = {
-  name: "show_digit", params: "n, dot",
-  body: ["code = SEGCODE[n]", "if dot:", "  code = code | 128", "hc595_shift(code)"],
-};
-
-/**
- * 7세그먼트 (dev_seg_setup). 74HC595 로 한 자리를 켠다. 이름 si/rck/sck/SEGCODE 고정. 숫자 블록이 show_digit(n, dot)·hc595_shift(dat)
- * 도우미를, 지우기 블록이 hc595_shift 를 부른다. si·rck·sck 줄은 출력 핀 1줄과 같은 꼴이라 레지스트리에서 pinOut 보다 앞에 둔다
- * (SEGCODE 표까지 넷이 연달아 있을 때만 접힌다).
- */
-export const seg7: DeviceSpec = {
-  id: "seg7", category: "display", label: "7세그먼트", toolboxOrder: 72, colour: "#0832bc",
+export const tm1637: DeviceSpec = {
+  id: "tm1637", category: "display", label: "숫자 화면 (TM1637)", toolboxOrder: 72, colour: "#0832bc",
   setup: {
-    blockType: "dev_seg_setup", message: "7세그먼트 준비하기 (SI 핀 %1, RCK 핀 %2, SCK 핀 %3)",
-    parts: [pinNo("SI", 5, "out"), pinNo("RCK", 23, "out"), pinNo("SCK", 18, "out")],
-    tooltip: "74HC595 의 세 핀(si·rck·sck)과 숫자 모양표 SEGCODE 를 준비합니다. 숫자는 7세그먼트 숫자 블록(show_digit(숫자, 점))으로 보여 줘요.",
-    lines: (v) => [
-      `si = Pin(${v.SI}, Pin.OUT)`, `rck = Pin(${v.RCK}, Pin.OUT)`, `sck = Pin(${v.SCK}, Pin.OUT)`,
-      `SEGCODE = [${SEGCODE.join(", ")}]`,
-    ],
-    kind: "seg7",
-    provides: () => ["si", "rck", "sck", "SEGCODE"],
+    blockType: "dev_tm_setup", message: "숫자 화면(TM1637) 준비하기 (CLK 핀 %1, DIO 핀 %2)",
+    parts: [pinNo("CLK", 18, "out"), pinNo("DIO", 19, "out")],
+    tooltip: "tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19)) — 네 자리 숫자 화면을 준비합니다.",
+    lines: (v) => [`tm = tm1637.TM1637(clk=Pin(${v.CLK}), dio=Pin(${v.DIO}))`],
+    kind: "tm1637",
+    provides: () => ["tm"],
     pattern: {
-      lines: [
-        /^si\s*=\s*Pin\(\s*(\d+)\s*,\s*Pin\.OUT\s*\)$/,
-        /^rck\s*=\s*Pin\(\s*(\d+)\s*,\s*Pin\.OUT\s*\)$/,
-        /^sck\s*=\s*Pin\(\s*(\d+)\s*,\s*Pin\.OUT\s*\)$/,
-        // 표준 표와 값이 똑같을 때만 (띄어쓰기는 무관). 고친 표를 접으면 표준 10칸으로 다시 만들어져 바뀐 값이 사라진다
-        new RegExp(String.raw`^SEGCODE\s*=\s*\[\s*${SEGCODE.join(String.raw`\s*,\s*`)}\s*\]$`),
-      ],
-      fields: ([a, b, c]) => (validPins(a[1], b[1], c[1]) ? { SI: a[1], RCK: b[1], SCK: c[1] } : null),
+      lines: [/^tm\s*=\s*tm1637\.TM1637\(\s*clk\s*=\s*Pin\(\s*(\d+)\s*\)\s*,\s*dio\s*=\s*Pin\(\s*(\d+)\s*\)\s*\)$/],
+      fields: ([m]) => (validPins(m[1], m[2]) ? { CLK: m[1], DIO: m[2] } : null),
     },
+    libFiles: ["tm1637.py"],
   },
   actions: [
     {
-      blockType: "dev_seg_digit", message: "7세그먼트에 숫자 %1 표시 (점 %2)",
-      parts: [numIn("N", 3), { kind: "dropdown", name: "DOT", options: [["끄기", "False"], ["켜기", "True"]] }],
-      tooltip: "show_digit(숫자, 점) — 0~9 한 자리를 보여 줍니다. 이 블록을 쓰면 hc595_shift·show_digit 함수가 함께 만들어집니다 (같은 이름의 함수 블록이 있으면 그것을 써요).",
-      code: (v) => `show_digit(${v.N}, ${v.DOT})`,
-      helpers: [HC595_SHIFT, SHOW_DIGIT],
-      pattern: { kind: "call", name: "show_digit", args: [null, ["False", "True"]] },
-      range: { N: { min: 0, max: 9, label: { ko: "숫자", en: "digit" } } },
+      blockType: "dev_tm_number", message: "숫자 화면에 숫자 %1 보이기",
+      parts: [numIn("N", 1234)],
+      tooltip: "tm.number(숫자) — -999 ~ 9999 를 오른쪽에 맞춰 보여 줍니다.",
+      code: (v) => `tm.number(${v.N})`,
+      pattern: { kind: "method", name: "number", args: [null], objName: "tm" },
+      range: { N: { min: -999, max: 9999, label: { ko: "숫자", en: "number" } } },
     },
     {
-      blockType: "dev_seg_clear", message: "7세그먼트 지우기", parts: [],
-      tooltip: "hc595_shift(0) — 모든 칸을 끕니다. 이 블록을 쓰면 hc595_shift 함수가 함께 만들어집니다.",
-      code: () => "hc595_shift(0)",
-      helpers: [HC595_SHIFT],
-      pattern: { kind: "call", name: "hc595_shift", args: [["0"]] },
+      blockType: "dev_tm_numbers", message: "숫자 화면에 %1 : %2 보이기 (가운데 점 %3)",
+      parts: [numIn("A", 12), numIn("B", 30), { kind: "dropdown", name: "COLON", options: [["켜기", "True"], ["끄기", "False"]] }],
+      tooltip: "tm.numbers(앞 두 자리, 뒤 두 자리, 가운데 점) — 분:초나 시:분처럼 두 자리 숫자 둘을 보여 줍니다. 한 자리면 앞에 0 을 붙여요 (5 → 05).",
+      code: (v) => `tm.numbers(${v.A}, ${v.B}, ${v.COLON})`,
+      pattern: { kind: "method", name: "numbers", args: [null, null, ["True", "False"]], objName: "tm" },
+      range: {
+        A: { min: 0, max: 99, label: { ko: "앞 두 자리", en: "left pair" } },
+        B: { min: 0, max: 99, label: { ko: "뒤 두 자리", en: "right pair" } },
+      },
+    },
+    {
+      blockType: "dev_tm_show", message: "숫자 화면에 글자 %1 보이기",
+      parts: [{ kind: "value", name: "TEXT", shadow: "End " }],
+      tooltip: "tm.show(글자) — 영문 · 숫자 · 빈칸 · - 를 네 칸까지 왼쪽부터 보여 줍니다.",
+      code: (v) => `tm.show(${v.TEXT})`,
+      pattern: { kind: "method", name: "show", args: [null], objName: "tm" },
+    },
+    {
+      blockType: "dev_tm_clear", message: "숫자 화면 지우기", parts: [],
+      tooltip: "tm.write([0, 0, 0, 0]) — 네 칸을 모두 끕니다.",
+      code: () => "tm.write([0, 0, 0, 0])",
+      pattern: { kind: "method", name: "write", args: [["[0, 0, 0, 0]"]], objName: "tm" },
+    },
+    {
+      blockType: "dev_tm_brightness", message: "숫자 화면 밝기 %1 (0~7)",
+      parts: [{ kind: "number", name: "LEVEL", default: 7, min: 0, max: 7 }],
+      tooltip: "tm.brightness(밝기) — 0(가장 어둡게) ~ 7(가장 밝게).",
+      code: (v) => `tm.brightness(${v.LEVEL})`,
+      pattern: { kind: "method", name: "brightness", args: [null], objName: "tm" },
     },
   ],
   values: [],

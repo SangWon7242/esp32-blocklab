@@ -1,7 +1,7 @@
 export type DeviceCategory = "pin" | "led" | "switch" | "sensor" | "sound" | "motor" | "display" | "input" | "net";
 
 /**
- * 핀의 쓰임 (계획 2B 검사용). out: 출력(LED·릴레이·부저·서보·PWM·모터·7세그먼트·trig),
+ * 핀의 쓰임 (계획 2B 검사용). out: 출력(LED·릴레이·부저·서보·PWM·모터·숫자 화면 CLK·DIO·trig),
  * in: 디지털 입력(버튼·틸트·PIR·echo·조이스틱 버튼·IR), adc: 아날로그 입력(ADC_PINS 중 하나여야),
  * bus: 양방향 데이터 선(I2C scl/sda, DHT11 한 선 데이터). 출력·버스 핀은 입력 전용 핀(34~39)을 쓸 수 없다.
  * touch: 내장 터치 패드 입력(TOUCH_PINS 중 하나여야, 계획 11).
@@ -119,8 +119,8 @@ export type ActionSpec = {
    */
   varKinds?: string[];
   /**
-   * 이 블록 코드가 부르는 짧은 도우미 함수 (예: esp_distance → get_distance(), dev_seg_digit → hc595_shift·show_digit).
-   * 부르는 것보다 먼저 정의할 것을 앞에 적는다 (show_digit 이 hc595_shift 를 부른다).
+   * 이 블록 코드가 부르는 짧은 도우미 함수 (예: esp_distance → get_distance(), esp_oled_show → show(a, b)).
+   * 부르는 것보다 먼저 정의할 것을 앞에 적는다 (도우미가 다른 도우미를 부르면 불리는 쪽이 앞).
    * - 생성기: 이 블록이 쓰이고 작업판에 같은 이름의 (켜진) 함수 정의 블록이 없을 때만 이 몸통으로 def 를 만든다 (블록만으로 만든
    *   프로그램도 돈다). 있으면 학생의 함수 블록이 그 정의다.
    * - 파서: 도우미 def 를 숨기지 않는다. 코드의 def 는 늘 함수 정의 블록이 되고, 이 블록의 호출 꼴은 그 도우미들이 모두

@@ -12,27 +12,12 @@ const OLED_SHOW_SETUP = [
 
 const LCD_SETUP = "lcd = lcd128_32(21, 22, 0, 0x3f)\nlcd.Init()\nlcd.Clear()";
 
-const SEG_SETUP = [
-  "si = Pin(5, Pin.OUT)", "rck = Pin(23, Pin.OUT)", "sck = Pin(18, Pin.OUT)",
-  "SEGCODE = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f]",
-  "", "",
-  "def hc595_shift(dat):",
-  "    rck.value(0)",
-  "    for bit in range(7, -1, -1):",
-  "        value = 1 & (dat >> bit)",
-  "        sck.value(0)",
-  "        si.value(value)",
-  "        sck.value(1)",
-  "    rck.value(1)",
-  "", "",
-  "def show_digit(n, dot):", "    code = SEGCODE[n]", "    if dot:", "        code = code | 128", "    hc595_shift(code)",
-  "", "",
-].join("\n");
+const TM_SETUP = "tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))\n";
 
 const OLED_TIP = "먼저 OLED 화면 준비 블록이 있어야 해요.";
 const BUFFER_TIP = "적고 그리는 블록은 보이지 않는 버퍼에만 그려요. 마지막에 'OLED 화면에 내보내기' 를 해야 화면에 나타나요.";
 const LCD_TIP = "먼저 LCD 준비 블록이 있어야 해요.";
-const SEG_TIP = "먼저 7세그먼트 준비 블록이 있어야 해요.";
+const TM_TIP = "먼저 숫자 화면(TM1637) 준비 블록이 있어야 해요.";
 
 /** 화면 카테고리 블록 설명 (src/devices/specs/display.ts) */
 export const displayContent: Record<string, BlockContent> = {
@@ -106,22 +91,34 @@ export const displayContent: Record<string, BlockContent> = {
     },
     tips: [LCD_TIP],
   },
-  dev_seg_setup: {
-    concept: "숫자 한 자리를 보여 주는 7세그먼트를 74HC595 칩으로 준비해요. 세 핀(si·rck·sck)으로 8칸의 켜짐·꺼짐을 차례로 밀어 넣습니다. 숫자 모양표 SEGCODE 도 함께 만들어지고, 숫자 표시 블록을 쓰면 hc595_shift·show_digit 함수가 함수 블록으로 생겨요.",
-    example: { title: "숫자 7 보여 주기", code: `${SEG_SETUP}show_digit(7, False)` },
-    tips: ["핀 이름(si, rck, sck)과 SEGCODE 표는 정해져 있어요. 바꾸면 코드를 블록으로 바꿀 때 이 블록으로 돌아오지 않아요."],
+  dev_tm_setup: {
+    concept: "네 자리 숫자와 가운데 점(:)을 보여 주는 숫자 화면(TM1637 모듈)을 준비해요. 선은 CLK · DIO 두 개면 되고, 화면을 다루는 tm 이 만들어져요. 보드에 tm1637.py 라이브러리가 함께 올라가요.",
+    example: { title: "1234 보여 주기", code: `${TM_SETUP}tm.number(1234)` },
+    tips: ["이름은 tm 으로 정해져 있어요.", "모듈의 VCC 는 3.3V, GND 는 GND 에 이어요."],
   },
-  dev_seg_digit: {
-    concept: "7세그먼트에 0~9 숫자 한 자리를 보여 줘요. 점을 켜기로 고르면 오른쪽 아래 점도 함께 켜집니다. 코드로는 show_digit(3, False) 예요.",
-    example: {
-      title: "0부터 9까지 세기",
-      code: `${SEG_SETUP}n = 0\nwhile n <= 9:\n    show_digit(n, False)\n    time.sleep(1)\n    n = n + 1`,
-    },
-    tips: [SEG_TIP, "숫자는 0~9 한 자리만 돼요. 10 이상을 주면 오류가 나요."],
+  dev_tm_number: {
+    concept: "숫자 하나를 오른쪽에 맞춰 보여 줘요. -999 부터 9999 까지 돼요. 코드로는 tm.number(42) 예요.",
+    example: { title: "0부터 9999까지 세기", code: `${TM_SETUP}n = 0\nwhile n <= 9999:\n    tm.number(n)\n    time.sleep(0.1)\n    n = n + 1` },
+    tips: [TM_TIP, "9999 보다 크면 9999 로, -999 보다 작으면 -999 로 보여요."],
   },
-  dev_seg_clear: {
-    concept: "7세그먼트의 모든 칸을 꺼요. 코드로는 hc595_shift(0) 이고, 8칸 모두에 0 을 밀어 넣습니다.",
-    example: { title: "숫자를 깜빡이기", code: `${SEG_SETUP}while True:\n    show_digit(8, True)\n    time.sleep(0.5)\n    hc595_shift(0)\n    time.sleep(0.5)` },
-    tips: [SEG_TIP],
+  dev_tm_numbers: {
+    concept: "두 자리 숫자 둘을 가운데 점(:)을 사이에 두고 보여 줘요. 분:초, 시:분을 보여 줄 때 써요. 한 자리 숫자는 앞에 0 이 붙어요 (1, 5 → 01:05). 코드로는 tm.numbers(1, 5, True) 예요.",
+    example: { title: "초시계", code: `${TM_SETUP}minute = 0\nsecond = 0\nwhile True:\n    tm.numbers(minute, second, True)\n    time.sleep(1)\n    second = second + 1\n    if second == 60:\n        second = 0\n        minute = minute + 1` },
+    tips: [TM_TIP, "가운데 점을 끄기로 고르면 점 없이 네 자리만 보여요. 켜기 · 끄기를 번갈아 하면 시계처럼 깜빡여요."],
+  },
+  dev_tm_show: {
+    concept: "글자를 왼쪽부터 네 칸까지 보여 줘요. 영문 · 숫자 · 빈칸 · - 를 쓸 수 있어요. 막대 일곱 개로 그리는 글자라 몇몇 글자(M, W, X)는 비슷한 모양으로 보여요. 네 칸을 다 채워 쓰세요 — 글자가 모자라면 남은 칸에 전에 있던 숫자가 그대로 남아요(빈칸으로 채우기: tm.show(\"End \")).",
+    example: { title: "글자 바꿔 보여 주기", code: `${TM_SETUP}while True:\n    tm.show("PLAY")\n    time.sleep(1)\n    tm.show("End ")\n    time.sleep(1)` },
+    tips: [TM_TIP, "한글과 . , 같은 기호는 보여 줄 수 없어요 (오류가 나요)."],
+  },
+  dev_tm_clear: {
+    concept: "네 칸과 가운데 점을 모두 꺼요. 코드로는 tm.write([0, 0, 0, 0]) 이고, 네 칸에 \"모두 꺼짐\"(0)을 보냅니다.",
+    example: { title: "숫자를 깜빡이기", code: `${TM_SETUP}while True:\n    tm.number(8888)\n    time.sleep(0.5)\n    tm.write([0, 0, 0, 0])\n    time.sleep(0.5)` },
+    tips: [TM_TIP],
+  },
+  dev_tm_brightness: {
+    concept: "숫자 화면의 밝기를 0(가장 어둡게)부터 7(가장 밝게)까지 정해요. 코드로는 tm.brightness(3) 예요.",
+    example: { title: "어둡게 · 밝게", code: `${TM_SETUP}tm.number(7)\nwhile True:\n    tm.brightness(1)\n    time.sleep(0.5)\n    tm.brightness(7)\n    time.sleep(0.5)` },
+    tips: [TM_TIP],
   },
 };

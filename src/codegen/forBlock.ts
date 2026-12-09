@@ -13,7 +13,7 @@ const ARITH: Record<string, [string, number]> = {
   MULTIPLY: ["*", Order.MULTIPLICATIVE], DIVIDE: ["/", Order.MULTIPLICATIVE],
   FLOORDIV: ["//", Order.MULTIPLICATIVE], MOD: ["%", Order.MULTIPLICATIVE],
   POW: ["**", Order.EXPONENTIATION],
-  // 비트 연산 (7세그먼트 hc595_shift 의 `1 & (dat >> bit)`). 파이썬 우선순위: 시프트 > & > |
+  // 비트 연산 (`1 & (dat >> bit)` 처럼 칸 하나를 꺼낼 때). 파이썬 우선순위: 시프트 > & > |
   BITAND: ["&", Order.BITWISE_AND], BITOR: ["|", Order.BITWISE_OR],
   RSHIFT: [">>", Order.BITWISE_SHIFT], LSHIFT: ["<<", Order.BITWISE_SHIFT],
 };

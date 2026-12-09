@@ -30,7 +30,7 @@ function markLeadingHelper(code: string, helpers: string[], gen: MicroPythonGene
   return h ? prefix + gen.helperCall(h) + rest.slice(h.length) : code;
 }
 
-/** 도우미 본문 안에서 같은 장치의 다른 도우미를 부르는 곳 (show_digit → hc595_shift) */
+/** 도우미 본문 안에서 같은 장치의 다른 도우미를 부르는 곳 (도우미 b 가 도우미 a 를 부르는 곳) */
 function markHelperCalls(line: string, helpers: string[], gen: MicroPythonGenerator): string {
   return helpers.reduce((l, name) => l.replace(new RegExp(String.raw`(?<![\w.])${name}\(`, "g"), `${gen.helperCall(name)}(`), line);
 }
@@ -52,7 +52,7 @@ function userHelperFunction(workspace: Blockly.Workspace, h: HelperSpec, needsVa
 
 /**
  * 장치 블록이 부르는 짧은 도우미 함수 정의 줄. 작업판에 그 도우미로 쓸 학생 함수 블록이 있으면 만들지 않고, 호출은 그 함수의
- * 코드 이름(변수와 겹쳐 바뀐 이름일 수 있다)을 쓴다. 도우미끼리 부르는 것(show_digit → hc595_shift)은 같은 장치의 같은 이름 도우미로 본다.
+ * 코드 이름(변수와 겹쳐 바뀐 이름일 수 있다)을 쓴다. 도우미끼리 부르는 것은 같은 장치의 같은 이름 도우미로 본다.
  * provideFunction_ 은 앞쪽 공백 2칸을 INDENT(4칸)로 바꾸므로 도우미 본문은 2칸 단위로 적는다
  */
 function provide(G: MicroPythonGenerator, block: Blockly.Block, h: HelperSpec, helpers: string[], needsValue: boolean): void {

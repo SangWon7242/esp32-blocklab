@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { noOutline } from "./materials";
@@ -81,6 +81,30 @@ export function LdrGlbBody({ x, z, face, s }: { x: number; z: number; face: 1 | 
       <group rotation={[-Math.PI / 2, 0, 0]} scale={s}>
         {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
       </group>
+    </group>
+  );
+}
+
+/** 숫자 화면 TM1637 (SolidCraft tm1637_display_module.sc 에서 내보냄) */
+export const TM1637_URL = `${BASE}tm1637_display_module.glb`;
+/**
+ * 숫자 화면 TM1637 모듈(mm): 기판 42 × 24 × 1.6, 기판 가운데가 원점(기판 밑면 z = 0). 4핀 ㄱ자 헤더는 +x 끝에서 옆으로 누워
+ * 끝이 x = 26.4, 높이 z ≈ 2.87 — 위(+y)부터 CLK DIO VCC GND (간격 2.54). 숫자 창 윗면 z = 8.8, 뒷면 부품(TM1637 칩)이 z = −2.45 까지.
+ * 「Segments」 몸체(획 28개 + 가운데 점)는 tm1637Segments.ts 의 획으로 따로 그려 켠다.
+ */
+export const TM1637_MM = { w: 42, back: 2.45, pinZ: 2.87, faceZ: 8.8 } as const;
+
+/**
+ * 숫자 화면 TM1637 기판 · 숫자 창 · 칩 · 헤더 · 핀(Segments 는 빼고). 기판 가운데 (x, z), 뒷면 부품이 바닥에 닿게 올려 눕힌다. s: 배율.
+ * children 은 모델 좌표(mm, Z 위) 그대로 같은 그룹에 둔다 (켜지는 획).
+ */
+export function Tm1637GlbBody({ x, z, s, children }: { x: number; z: number; s: number; children?: ReactNode }) {
+  const meshes = useGlbMeshes(TM1637_URL, (n) => n !== "Segments");
+  // 모델 z(위) → y, 모델 +y(CLK 쪽) → −z(그림 위), 모델 +x(핀) → +x
+  return (
+    <group position={[x, TM1637_MM.back * s, z]} rotation={[-Math.PI / 2, 0, 0]} scale={s}>
+      {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+      {children}
     </group>
   );
 }
