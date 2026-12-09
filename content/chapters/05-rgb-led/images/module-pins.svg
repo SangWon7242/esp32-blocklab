@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>RGB LED 모듈 살펴보기: 검은 기판 가운데에 RGB LED 하나, 둘레에 색마다 하나씩 작은 저항 세 개. 아래 끝 핀 네 개는 왼쪽부터 − · B · G · R. − 는 세 LED 가 함께 쓰는 GND, R · G · B 는 색마다 따로 받는 핀. 저항이 기판에 들어 있어 브레드보드와 220Ω 저항 없이 보드에 선으로 바로 꽂는다</title>
+  <!-- 제목 -->
+  <text x="32" y="44" font-size="22" font-weight="700" fill="currentColor" stroke="none">RGB LED 모듈 살펴보기</text>
+  <text x="32" y="70" font-size="15" fill="currentColor" fill-opacity="0.75" stroke="none">핀 이름은 기판에 적혀 있어요</text>
+  <!-- 기판 -->
+  <rect x="200" y="92" width="190" height="200" rx="12" fill="#212529" stroke="none"/>
+  <text x="295" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#f8f9fa" stroke="none">RGB</text>
+  <!-- 가운데 LED -->
+  <circle cx="295" cy="196" r="38" fill="#e9ecef" stroke="#adb5bd" stroke-width="2"/>
+  <circle cx="295" cy="196" r="32" fill="#f8f9fa" stroke="#ced4da" stroke-width="1.5"/>
+  <circle cx="285" cy="190" r="7" fill="#e03131" stroke="none"/>
+  <circle cx="305" cy="190" r="7" fill="#2f9e44" stroke="none"/>
+  <circle cx="295" cy="207" r="7" fill="#1971c2" stroke="none"/>
+  <!-- 칩 저항 셋 -->
+  <g fill="#343a40" stroke="#adb5bd" stroke-width="1.5">
+    <rect x="236" y="164" width="12" height="22" rx="2"/>
+    <rect x="342" y="164" width="12" height="22" rx="2"/>
+    <rect x="342" y="210" width="12" height="22" rx="2"/>
+  </g>
+  <!-- 핀 머리와 핀 -->
+  <rect x="246" y="262" width="98" height="22" rx="3" fill="#495057" stroke="none"/>
+  <g stroke="#adb5bd" stroke-width="5">
+    <path d="M258 284 V314"/><path d="M283 284 V314"/><path d="M308 284 V314"/><path d="M333 284 V314"/>
+  </g>
+  <g font-size="15" font-weight="700" stroke="none" text-anchor="middle">
+    <text x="258" y="254" fill="#f8f9fa">−</text>
+    <text x="283" y="254" fill="#74c0fc">B</text>
+    <text x="308" y="254" fill="#8ce99a">G</text>
+    <text x="333" y="254" fill="#ffa8a8">R</text>
+  </g>
+  <!-- 설명: LED -->
+  <path d="M410 150 H440" stroke-width="1.5"/>
+  <path d="M332 176 L410 150" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="448" y="146" font-size="15" font-weight="700" fill="currentColor" stroke="none">LED 하나</text>
+  <text x="448" y="166" font-size="13" fill="currentColor" fill-opacity="0.75" stroke="none">안에 빨강 · 초록 · 파랑</text>
+  <!-- 설명: 저항 -->
+  <path d="M360 222 L410 238 H440" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="448" y="234" font-size="15" font-weight="700" fill="currentColor" stroke="none">작은 저항 셋</text>
+  <text x="448" y="254" font-size="13" fill="currentColor" fill-opacity="0.75" stroke="none">색마다 하나씩 — 따로 안 달아요</text>
+  <!-- 설명: 핀 -->
+  <path d="M258 318 V332 H200" stroke-width="1.5"/>
+  <text x="32" y="328" font-size="15" font-weight="700" fill="currentColor" stroke="none">− 핀 = GND</text>
+  <text x="32" y="348" font-size="13" fill="currentColor" fill-opacity="0.75" stroke="none">세 LED 가 함께 써요</text>
+  <path d="M283 318 V332 H392 M308 318 V332 M333 318 V332" stroke-width="1.5"/>
+  <text x="400" y="328" font-size="15" font-weight="700" fill="currentColor" stroke="none">R · G · B 핀</text>
+  <text x="400" y="348" font-size="13" fill="currentColor" fill-opacity="0.75" stroke="none">색마다 따로 → 27 · 25 · 26번</text>
+</svg>

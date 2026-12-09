@@ -56,7 +56,7 @@ export function anchorsOf(scene: Scene3D, L: Layout): Anchor[] {
       case "module": {
         const info = MODULE[p.kind] ?? MODULE.generic;
         const zz = L.zIn(p);
-        add(p.title || info.name, info.text, p.color, new THREE.Vector3(L.X(p.x + p.w / 2), p.kind === "ultrasonic" ? 60 : p.kind === "tm1637" ? 64 : 12, zz(p.y + p.h / 2)));
+        add(p.title || info.name, info.text, p.color, new THREE.Vector3(L.X(p.x + p.w / 2), p.kind === "ultrasonic" ? 60 : p.kind === "tm1637" ? 64 : p.kind === "rgbmod" ? 104 : 12, zz(p.y + p.h / 2)));
         break;
       }
     }

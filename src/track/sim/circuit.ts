@@ -245,6 +245,8 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
           case "flame": if (s !== undefined) out.push({ kind: "flame", part, pin: s }); break;
           // 조도 센서 모듈: 기판 안이 VCC — 10kΩ — AO — 포토레지스터 — GND 라 어두울수록 AO 가 크다
           case "ldr": { const ao = pin("AO"); if (ao !== undefined) out.push({ kind: "photo", part, pin: ao, brighterIsHigher: false }); break; }
+          // RGB LED 모듈(공통 음극): R · G · B 핀 세기를 섞는다. − 는 GND
+          case "rgbmod": { const r = pin("R"), gg = pin("G"), b = pin("B"); if (r !== undefined || gg !== undefined || b !== undefined) out.push({ kind: "rgb", part, r, g: gg, b }); break; }
           case "soil": if (s !== undefined) out.push({ kind: "soil", part, pin: s }); break;
           case "water": if (s !== undefined) out.push({ kind: "water", part, pin: s }); break;
           case "relay": if (s !== undefined) out.push({ kind: "relay", part, pin: s }); break;

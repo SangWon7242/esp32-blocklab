@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
-  <title>책상 위 ESP32 보드에 이은 RGB LED 하나가 빨강·초록·파랑 빛을 섞어 빛나고, 그 위로 일곱 가지 색이 차례로 돌아가는 장면</title>
+  <title>책상 위 ESP32 보드에 선 네 가닥으로 이은 RGB LED 모듈 하나가 빨강·초록·파랑 빛을 섞어 빛나고, 그 위로 일곱 가지 색이 차례로 돌아가는 장면</title>
   <!-- 책상 -->
   <path d="M24 284 H616" stroke-width="3"/>
   <path d="M56 284 V346 M584 284 V346"/>
@@ -15,24 +15,25 @@
   <rect x="284" y="242" width="112" height="40" rx="6" fill="#00b6b1" fill-opacity="0.25"/>
   <rect x="278" y="256" width="10" height="14" rx="2" fill="var(--card)"/>
   <rect x="318" y="249" width="40" height="26" rx="3" fill="var(--card)"/>
-  <!-- 선 세 가닥 + GND -->
-  <path d="M388 250 C 410 250, 420 262, 448 262" stroke="#f59f00" stroke-width="3"/>
-  <path d="M388 258 C 412 258, 430 266, 470 264" stroke="#2f9e44" stroke-width="3"/>
-  <path d="M388 266 C 414 268, 440 270, 486 266" stroke="#1971c2" stroke-width="3"/>
-  <path d="M388 274 C 420 278, 450 276, 462 270" stroke-width="3"/>
-  <!-- 브레드보드 -->
-  <rect x="430" y="262" width="96" height="20" rx="4" fill="var(--muted)"/>
+  <!-- 선 세 가닥 + GND → 모듈 핀 -->
+  <path d="M388 250 C 410 250, 418 266, 440 266" stroke="#e03131" stroke-width="3"/>
+  <path d="M388 258 C 410 258, 420 270, 440 270" stroke="#2f9e44" stroke-width="3"/>
+  <path d="M388 266 C 412 266, 422 274, 440 274" stroke="#1971c2" stroke-width="3"/>
+  <path d="M388 274 C 412 276, 424 278, 440 278" stroke-width="3"/>
+  <!-- RGB LED 모듈: 검은 기판 · 왼쪽 끝 핀 머리 · 가운데 LED -->
+  <rect x="438" y="263" width="10" height="18" rx="2" fill="#212529" stroke="none"/>
+  <rect x="446" y="272" width="70" height="10" rx="3" fill="#212529" stroke="none"/>
+  <rect x="456" y="268" width="8" height="4" rx="1" fill="#495057" stroke="none"/>
+  <rect x="500" y="268" width="8" height="4" rx="1" fill="#495057" stroke="none"/>
   <!-- 섞이는 빛 -->
   <circle cx="462" cy="186" r="46" fill="#ff2d2d" fill-opacity="0.22" stroke="none"/>
   <circle cx="496" cy="186" r="46" fill="#22c55e" fill-opacity="0.22" stroke="none"/>
   <circle cx="479" cy="214" r="46" fill="#2f6bff" fill-opacity="0.22" stroke="none"/>
-  <!-- RGB LED (다리 4개) -->
-  <path d="M466 262 V232 M474 262 V226 M484 262 V232 M492 262 V232" stroke-width="2.5"/>
-  <path d="M462 232 H496 V226 H462 Z" fill="var(--card)" stroke-width="1.5"/>
-  <path d="M464 226 V206 A15 15 0 0 1 494 206 V226 Z" fill="var(--card)" stroke-width="1.5"/>
-  <circle cx="473" cy="212" r="4" fill="#ff2d2d" stroke="none"/>
-  <circle cx="485" cy="212" r="4" fill="#22c55e" stroke="none"/>
-  <circle cx="479" cy="221" r="4" fill="#2f6bff" stroke="none"/>
+  <path d="M462 272 H496 V266 H462 Z" fill="var(--card)" stroke-width="1.5"/>
+  <path d="M464 266 V236 A15 15 0 0 1 494 236 V266 Z" fill="var(--card)" stroke-width="1.5"/>
+  <circle cx="473" cy="244" r="4" fill="#ff2d2d" stroke="none"/>
+  <circle cx="485" cy="244" r="4" fill="#22c55e" stroke="none"/>
+  <circle cx="479" cy="253" r="4" fill="#2f6bff" stroke="none"/>
   <!-- 차례로 바뀌는 일곱 색 -->
   <path d="M330 118 C 380 52, 580 52, 628 118" stroke-width="1.5" stroke-dasharray="3 6" stroke-opacity="0.6"/>
   <g stroke-width="1.5">
