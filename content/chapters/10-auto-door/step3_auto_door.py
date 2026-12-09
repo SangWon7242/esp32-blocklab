@@ -1,4 +1,4 @@
-from machine import Pin, PWM, SoftI2C     # 화면을 쓰려고 SoftI2C 추가
+from machine import Pin, PWM, SoftI2C, time_pulse_us  # 화면을 쓰려고 SoftI2C 추가
 import ssd1306                            # OLED 설명서 펼치기
 import time
 
@@ -17,14 +17,12 @@ def get_distance():                       # 거리를 재는 함수
     trig.value(1)                         # 초음파 쏘기
     time.sleep_us(10)                     # 10마이크로초만
     trig.value(0)                         # 그만 쏘기
-    while not echo.value():               # 신호 시작까지 기다리기
-        pass
-    start = time.ticks_us()               # 시작 시간
-    while echo.value():                   # 메아리 올 때까지
-        pass
-    stop = time.ticks_us()                # 돌아온 시간
-    t = time.ticks_diff(stop, start) // 2  # 가는 시간만
-    return int(340 * t // 10000)          # cm 로 바꿔 알려 주기
+    t = time_pulse_us(echo, 1, 30000)     # 다녀온 시간 (0.03초까지만 기다리기)
+    if t < 0:                             # 메아리를 못 들었으면
+        cm = 999                          # 아주 멀다고 치기
+    else:                                 # 들었으면
+        cm = t // 58                      # 1cm 를 다녀오는 데 58마이크로초
+    return cm                             # 거리 알려 주기
 
 
 def show(a, b):                           # 두 줄을 화면에 띄우는 함수

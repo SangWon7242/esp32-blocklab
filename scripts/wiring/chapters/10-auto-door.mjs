@@ -1,5 +1,5 @@
 // 융합 F3 "다가가면 열리는 자동문" — 초음파(Trig 13 · Echo 12), OLED(I2C 21 · 22), 서보(4)
-// Echo 는 5V 신호라 작은 브레드보드 띠의 전압 나누기(1kΩ · 2kΩ, echo-divider.mjs)를 거쳐 12번으로.
+// Echo 는 5V 신호라 작은 브레드보드 띠의 전압 나누기(10kΩ 세 개, echo-divider.mjs)를 거쳐 12번으로.
 // 확장 보드 판: 서보가 P4 칸 V 줄(점퍼로 정하는 전압)을 쓰므로 이 수업은 점퍼를 5V 쪽으로 (두 그림 모두).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, note, svgDoc } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
@@ -11,7 +11,7 @@ import { dividerWires, echoDivider, echoRows } from "../echo-divider.mjs";
 // Echo 전압 나누기를 꽂는 작은 브레드보드 띠가 들어가며 보드와 그 아래 부품이 내려간 만큼
 const DY = 130;
 
-/* ───── ESP32 Plus: 모듈은 보드에 바로, Echo 만 작은 브레드보드(저항 둘)를 거친다 ───── */
+/* ───── ESP32 Plus: 모듈은 보드에 바로, Echo 만 작은 브레드보드(저항 셋)를 거친다 ───── */
 function plus(which) {
   const b = makePlus({ x: 96, y: 150 + DY });
   const parts = [], wires = [], used = [];
@@ -39,7 +39,7 @@ function plus(which) {
     used.push(sv.G, sv.V, sv.S);
     rows.push({ colors: [C.black, C.red], part: "OLED GND · VCC", to: "I2C GND · 5V" }, { colors: [C.blue, C.purple], part: "OLED SDA · SCL", to: "I2C SDA · SCL" }, { colors: [C.brown, C.red, C.orange], part: "서보 플러그", to: "io4 줄 G·V·S" });
   }
-  const table = connectionTable(462 + DY, "이렇게 꽂아요 — Echo 는 저항 둘을 거쳐 보드로", rows, "plus");
+  const table = connectionTable(462 + DY, "이렇게 꽂아요 — Echo 는 저항 셋을 거쳐 보드로", rows, "plus");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -63,7 +63,7 @@ function devkit(which) {
       { color: C.red, part: "초음파 VCC", to: vin.label }, { color: C.yellow, part: "초음파 Trig", to: trig.label },
       ...echoRows(div, { echoColor: C.green, pinColor: C.purple, gndColor: C.black, pinLabel: echo.label, gndLabel: "보드 GND" }),
     );
-    const table = connectionTable(402, "이렇게 꽂아요 — Echo 는 저항 둘을 거쳐 보드로", rows, "devkit");
+    const table = connectionTable(402, "이렇게 꽂아요 — Echo 는 저항 셋을 거쳐 보드로", rows, "devkit");
     return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
   }
   throw new Error("devkit() 은 ultra 만");
@@ -82,7 +82,7 @@ function devkitDoor() {
   const div = echoDivider(bb, 1, { sensorFrom: "above" });
   parts.push(bb.svg, ...div.svg, u.svg, note(bb.x + bb.w / 2, bb.y - 10, "브레드보드", "middle", 13));
   const vin = b.power("5V"), gndTop = b.power("GND", 0), trig = b.gpio(13), echo = b.gpio(12);
-  // 보드 VIN·GND → + − 줄, 초음파 VCC·GND → + − 줄, Trig → D13, Echo → 전압 나누기(1kΩ · 2kΩ) → D12
+  // 보드 VIN·GND → + − 줄, 초음파 VCC·GND → + − 줄, Trig → D13, Echo → 전압 나누기(10kΩ 세 개) → D12
   wires.push(mfWire(vin, r("+", 2), C.red), mfWire(gndTop, r("-", 3), C.black));
   wires.push(mfWire(u.pins.VCC, r("+", 4), C.red), mfWire(u.pins.GND, r("-", 8), C.black));
   wires.push(ffWire(u.pins.Trig, trig, C.yellow));
@@ -111,9 +111,9 @@ function devkitDoor() {
     { color: C.red, part: "VIN · 초음파 VCC · 서보 빨강", to: "+ 줄" },
     { color: C.black, part: "GND · 초음파 GND · 서보 갈색", to: "− 줄" },
     { color: C.yellow, part: "초음파 Trig", to: trig.label },
-    { color: C.green, part: "초음파 Echo", to: `작은 브레드보드 ${div.cols.echo}번 줄 → 1kΩ → ${div.cols.mid}번 줄` },
-    { color: C.purple, part: echo.label, to: `${div.cols.mid}번 줄 (1kΩ 과 2kΩ 사이)` },
-    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "− 줄" },
+    { color: C.green, part: "초음파 Echo", to: `작은 브레드보드 ${div.cols.echo}번 줄 → 10kΩ 두 개(나란히) → ${div.cols.mid}번 줄` },
+    { color: C.purple, part: echo.label, to: `${div.cols.mid}번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)` },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "− 줄" },
     { color: C.orange, part: "서보 주황(신호)", to: d4.label },
     { colors: [C.red, C.black], part: "OLED VCC · GND", to: "3V3 · GND" },
     { colors: [C.blue, C.purple], part: "OLED SDA · SCL", to: "D21 · D22" },
@@ -163,17 +163,17 @@ function expansion(which) {
     );
     bottom = 806;
   }
-  const table = connectionTable(bottom, "이렇게 꽂아요 — Echo 는 저항 둘을 거쳐 보드로", rows, b.legend);
+  const table = connectionTable(bottom, "이렇게 꽂아요 — Echo 는 저항 셋을 거쳐 보드로", rows, b.legend);
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
 const T = {
-  doorPlus: "자동문 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → 12번 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 보드 GND. OLED 화면 GND·VCC·SDA·SCL 은 보드 I2C 묶음의 GND·5V·SDA·SCL 에. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로 꽂기",
-  doorDevkit: "기본 보드(ESP32 DevKit 38핀) 자동문 배선도: 보드 VIN(5V)과 GND 를 브레드보드 + − 줄에 잇고, 초음파 센서 VCC 와 서보 빨강은 + 줄, 초음파 GND 와 서보 갈색은 − 줄. 초음파 Trig 는 D13. Echo 는 작은 브레드보드 7번 줄 → 1kΩ 저항 → 4번 줄 → D12, 4번 줄 → 2kΩ 저항 → 1번 줄 → − 줄. 서보 주황은 D4. OLED VCC 는 3V3, GND 는 GND, SDA 는 D21, SCL 은 D22",
-  ultraPlus: "초음파 센서 배선도(ESP32 Plus 확장 보드): VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → 12번 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 보드 GND",
-  doorExpansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 자동문 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → P12 칸 S 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 위 줄 SVP(36) 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로 꽂기",
-  ultraExpansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 초음파 센서 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → P12 칸 S 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 위 줄 SVP(36) 칸 G 핀(검정 G 핀은 모두 GND)",
-  ultraDevkit: "기본 보드(ESP32 DevKit 38핀) 초음파 센서 배선도: VCC 는 VIN(5V), Trig 는 D13 에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → 12번 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 보드 GND",
+  doorPlus: "자동문 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → 12번 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 보드 GND. OLED 화면 GND·VCC·SDA·SCL 은 보드 I2C 묶음의 GND·5V·SDA·SCL 에. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로 꽂기",
+  doorDevkit: "기본 보드(ESP32 DevKit 38핀) 자동문 배선도: 보드 VIN(5V)과 GND 를 브레드보드 + − 줄에 잇고, 초음파 센서 VCC 와 서보 빨강은 + 줄, 초음파 GND 와 서보 갈색은 − 줄. 초음파 Trig 는 D13. Echo 는 작은 브레드보드 7번 줄 → 10kΩ 저항 두 개(나란히) → 4번 줄 → D12, 4번 줄 → 10kΩ 저항 하나 → 1번 줄 → − 줄. 서보 주황은 D4. OLED VCC 는 3V3, GND 는 GND, SDA 는 D21, SCL 은 D22",
+  ultraPlus: "초음파 센서 배선도(ESP32 Plus 확장 보드): VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → 12번 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 보드 GND",
+  doorExpansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 자동문 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → P12 칸 S 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 위 줄 SVP(36) 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로 꽂기",
+  ultraExpansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 초음파 센서 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → P12 칸 S 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 위 줄 SVP(36) 칸 G 핀(검정 G 핀은 모두 GND)",
+  ultraDevkit: "기본 보드(ESP32 DevKit 38핀) 초음파 센서 배선도: VCC 는 VIN(5V), Trig 는 D13 에 F-F 듀폰선으로 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → 12번 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 보드 GND",
 };
 
 export default {

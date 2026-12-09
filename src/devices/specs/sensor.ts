@@ -1,10 +1,26 @@
 import type { DeviceSpec, HelperSpec } from "../types";
 import { adcLines, adcPatternLines, pinNo, validPins } from "./common";
 
-/** 초음파로 거리(cm)를 재는 get_distance() — 거리 블록(esp_distance)의 도우미 */
+/** 메아리 시간 재기: echo 핀이 켜져 있던 시간(µs). 0.03초 안에 메아리가 안 오면 음수(-1 · -2) */
+export const ECHO_TIME_CODE = "time_pulse_us(echo, 1, 30000)";
+
+/**
+ * 초음파로 거리(cm)를 재는 get_distance() — 거리 블록(esp_distance)의 도우미.
+ * ① 소리 쏘기 → ② 메아리 시간 재기(메아리 시간 블록, 0.03초까지만 기다려 멈추지 않는다) → ③ cm 로 바꾸기.
+ * 소리가 1cm 를 다녀오는 데 약 58µs 라 `t // 58` 이 cm. 못 들으면 999(아주 멀다): 수업 코드는 "가까우면" 움직여서
+ * 놓친 한 번에 문이 열리지 않게. 함수 중간의 return 은 블록이 없어 cm 에 담아 끝에서 돌려준다.
+ */
 export const GET_DISTANCE: HelperSpec = {
   name: "get_distance", params: "",
   body: [
+    "trig.value(1)", "time.sleep_us(10)", "trig.value(0)",
+    `t = ${ECHO_TIME_CODE}`,
+    "if t < 0:", "  cm = 999",
+    "else:", "  cm = t // 58",
+    "return cm",
+  ],
+  // 메아리를 끝없이 기다리던 예전 몸통 (신호를 한 번 놓치면 멈췄다). 저장된 학생 코드도 거리 블록으로 돌아온다
+  oldBodies: [[
     "trig.value(1)", "time.sleep_us(10)", "trig.value(0)",
     "while not echo.value():", "  pass",
     "start = time.ticks_us()",
@@ -12,7 +28,7 @@ export const GET_DISTANCE: HelperSpec = {
     "stop = time.ticks_us()",
     "t = time.ticks_diff(stop, start) // 2",
     "return int(340 * t // 10000)",
-  ],
+  ]],
 };
 
 /**
@@ -42,6 +58,13 @@ export const ultrasonic: DeviceSpec = {
       output: "Number",
       helpers: [GET_DISTANCE],
       pattern: { kind: "call", name: "get_distance", args: [] },
+    },
+    {
+      blockType: "esp_echo_time", message: "메아리 시간 재기 (µs)", parts: [],
+      tooltip: `${ECHO_TIME_CODE} — 소리를 쏜 뒤 메아리가 돌아오기까지 걸린 시간(µs). 0.03초까지만 기다리고, 못 들으면 0 보다 작은 수가 나와요.`,
+      code: () => ECHO_TIME_CODE,
+      output: "Number",
+      pattern: { kind: "expr", regex: /^time_pulse_us\(echo, 1, 30000\)$/ },
     },
   ],
 };

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1566" role="img" aria-labelledby="wsfx-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wsfx-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 안전 선풍기 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). 위 줄 P14 칸 S 핀 → 3번 줄, P27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, P25 → 11번 줄, P26 → 18번 줄, P33 → 25번 줄. 위 − 줄과 아래 − 줄은 점퍼로 잇고, 아래 − 줄 27번 칸 → 위 줄 P34 칸 G 핀(검정 G 핀은 모두 GND). 팬 모듈 G · V · IN+ → 위 줄 P13 칸 G · V · S, IN− → P12 칸 S 핀에 F-F 듀폰선으로 바로. 초음파 센서는 보드 아래: VCC · Trig → 아래 줄 P18 칸 V · S. Echo 는 저항 둘을 거친다: Echo → 작은 브레드보드 3번 줄 → 1kΩ 저항 → 6번 줄 → 아래 줄 P19 칸 S 핀, 6번 줄 → 2kΩ 저항 → 9번 줄 ← 초음파 GND · 아래 줄 P23 칸 G 핀</title>
+  <title id="wsfx-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 안전 선풍기 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). 위 줄 P14 칸 S 핀 → 3번 줄, P27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, P25 → 11번 줄, P26 → 18번 줄, P33 → 25번 줄. 위 − 줄과 아래 − 줄은 점퍼로 잇고, 아래 − 줄 27번 칸 → 위 줄 P34 칸 G 핀(검정 G 핀은 모두 GND). 팬 모듈 G · V · IN+ → 위 줄 P13 칸 G · V · S, IN− → P12 칸 S 핀에 F-F 듀폰선으로 바로. 초음파 센서는 보드 아래: VCC · Trig → 아래 줄 P18 칸 V · S. Echo 는 저항 셋을 거친다: Echo → 작은 브레드보드 3번 줄 → 10kΩ 저항 두 개(나란히) → 6번 줄 → 아래 줄 P19 칸 S 핀, 6번 줄 → 10kΩ 저항 하나 → 9번 줄 ← 초음파 GND · 아래 줄 P23 칸 G 핀</title>
   <polygon points="22,540 26,536 620,536 634,550 634,836 620,850 26,850 22,846" fill="#5f1fa3" stroke="#2e0b52" stroke-width="1.5" data-expansion-jumper="5V"/>
   <circle cx="116" cy="562" r="7.5" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
   <circle cx="116" cy="836" r="7" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
@@ -418,8 +418,9 @@
   <text x="476" y="992" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">1</text>
   <text x="540" y="892" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">5</text>
   <text x="540" y="992" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">5</text>
-  <path d="M508 942 L556 942" stroke="#868e96" stroke-width="2.5"/><rect x="517" y="936" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="523" y="936" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="529" y="936" width="3" height="12" fill="#212529" stroke="none"/><rect x="535" y="936" width="3" height="12" fill="#e03131" stroke="none"/><text x="532" y="927" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">1kΩ</text>
-  <path d="M556 926 L604 926" stroke="#868e96" stroke-width="2.5"/><rect x="565" y="920" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="571" y="920" width="3" height="12" fill="#e03131" stroke="none"/><rect x="577" y="920" width="3" height="12" fill="#212529" stroke="none"/><rect x="583" y="920" width="3" height="12" fill="#e03131" stroke="none"/><text x="580" y="911" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">2kΩ</text>
+  <path d="M508 942 L556 942" stroke="#868e96" stroke-width="2.5"/><rect x="517" y="936" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="523" y="936" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="529" y="936" width="3" height="12" fill="#212529" stroke="none"/><rect x="535" y="936" width="3" height="12" fill="#f76707" stroke="none"/><text x="532" y="927" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
+  <path d="M508 958 L556 958" stroke="#868e96" stroke-width="2.5"/><rect x="517" y="952" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="523" y="952" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="529" y="952" width="3" height="12" fill="#212529" stroke="none"/><rect x="535" y="952" width="3" height="12" fill="#f76707" stroke="none"/>
+  <path d="M556 926 L604 926" stroke="#868e96" stroke-width="2.5"/><rect x="565" y="920" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="571" y="920" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="577" y="920" width="3" height="12" fill="#212529" stroke="none"/><rect x="583" y="920" width="3" height="12" fill="#f76707" stroke="none"/><text x="580" y="911" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
   <rect x="230" y="1056" width="152" height="98" rx="7" fill="#2b8a3e" stroke="currentColor"/>
   <circle cx="266" cy="1090" r="25" fill="#ced4da" stroke="#495057"/><circle cx="266" cy="1090" r="11" fill="#495057" stroke="none"/><circle cx="346" cy="1090" r="25" fill="#ced4da" stroke="#495057"/><circle cx="346" cy="1090" r="11" fill="#495057" stroke="none"/>
   <path d="M276 1056 V1044" stroke="#adb5bd" stroke-width="3"/><text x="276" y="1062" transform="rotate(-90 276 1062)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
@@ -546,20 +547,20 @@
   <rect x="410" y="779.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <rect x="410" y="799.4" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <path d="M20 1188 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="20" y="1206" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 모듈은 보드에 바로, Echo 만 저항 둘을 거쳐요 (점퍼 5V)</text>
+  <text x="20" y="1206" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 모듈은 보드에 바로, Echo 만 저항 셋을 거쳐요 (점퍼 5V)</text>
   <rect x="16" y="1223" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1229 h24" stroke="#e03131" stroke-width="4"/>
   <path d="M20 1235 h24" stroke="#f59f00" stroke-width="4"/>
   <text x="54" y="1232" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 VCC · Trig</tspan> → 아래 줄 P18 칸 V · S</text>
   <rect x="16" y="1250" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1256 h24" stroke="#2f9e44" stroke-width="5"/>
-  <text x="54" y="1256" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 작은 브레드보드 3번 줄 → 1kΩ → 6번 줄</text>
+  <text x="54" y="1256" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 작은 브레드보드 3번 줄 → 10kΩ 두 개(나란히) → 6번 줄</text>
   <rect x="16" y="1274" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1280 h24" stroke="#8b5a2b" stroke-width="5"/>
-  <text x="54" y="1280" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">P19 칸 S 핀 (아래 줄)</tspan> → 작은 브레드보드 6번 줄 (1kΩ 과 2kΩ 사이)</text>
+  <text x="54" y="1280" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">P19 칸 S 핀 (아래 줄)</tspan> → 작은 브레드보드 6번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)</text>
   <rect x="16" y="1298" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1304 h24" stroke="#343a40" stroke-width="5"/>
-  <text x="54" y="1304" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 GND · 아래 줄 P23 칸 G 핀</tspan> → 작은 브레드보드 9번 줄 ← 2kΩ ← 6번 줄</text>
+  <text x="54" y="1304" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 GND · 아래 줄 P23 칸 G 핀</tspan> → 작은 브레드보드 9번 줄 ← 10kΩ 하나 ← 6번 줄</text>
   <rect x="16" y="1316" width="32" height="24" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1322 h24" stroke="#343a40" stroke-width="4"/>
   <path d="M20 1328 h24" stroke="#e03131" stroke-width="4"/>

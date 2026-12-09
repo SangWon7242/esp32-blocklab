@@ -70,12 +70,13 @@ export function matchSetupAt(texts: string[], i: number, ctx: ParseContext, inPl
   return null;
 }
 
-/** 도우미 본문을 비교용으로: 2칸 단위 들여쓰기를 뗀 줄 (파서의 bodyLines 와 같은 꼴) */
-const standardBody = (h: HelperSpec): string[] => h.body.map((l) => l.trim());
+/** 도우미 본문(지금 것과 예전 것들)을 비교용으로: 2칸 단위 들여쓰기를 뗀 줄 (파서의 bodyLines 와 같은 꼴) */
+const standardBodies = (h: HelperSpec): string[][] => [h.body, ...(h.oldBodies ?? [])].map((b) => b.map((l) => l.trim()));
 
-/** 최상위 def 가 이 도우미와 이름·매개변수(기본값까지 글자 그대로)·표준 본문까지 같은지 */
+/** 최상위 def 가 이 도우미와 이름·매개변수(기본값까지 글자 그대로)·표준 본문(예전 표준 몸통도)까지 같은지 */
 export function isStandardHelper(h: HelperSpec, def: { paramText: string; body: SyntaxNode | null } | undefined, ctx: ParseContext): boolean {
-  return !!def && !!def.body && def.paramText === compactParams(h.params) && isStandardBody(def.body, ctx, standardBody(h));
+  const body = def?.body;
+  return !!def && !!body && def.paramText === compactParams(h.params) && standardBodies(h).some((b) => isStandardBody(body, ctx, b));
 }
 
 /**
