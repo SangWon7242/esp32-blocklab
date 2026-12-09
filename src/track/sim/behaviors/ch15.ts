@@ -13,7 +13,7 @@ const behavior: Behavior = (b) => {
     const { temp, humidity } = b.dht();
     // DHT11 은 정수로 준다
     const t = Math.round(temp), h = Math.round(humidity);
-    const di = 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3;
+    const di = 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3; // discomfort(t, h)
     b.print(pyFloat(di));
     b.write(26, di >= 75);
   });

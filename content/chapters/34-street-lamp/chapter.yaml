@@ -207,6 +207,8 @@ parts:
           이제 세 부품을 한 기계로 묶어요. 활동 칸에는 밝기 LED(26번)와 OLED 준비 블록을 미리 깔아 두었어요. 단계 숫자 하나로 **OLED 글자**와 **LED 밝기**를 함께 정해 보세요.
 
           판정은 기능 체크리스트예요. 단계 계산 · 화면 글자 · 화면 순서 · LED 밝기 · 밝기 방향을 하나씩 봐요. 숫자는 내가 잰 값으로 바꿔도 괜찮아요.
+
+          LED 밝기는 `led.duty(power * 10)` 처럼 정해요. 퍼센트에 10을 곱하면 보드가 쓰는 세기(0~1000)가 돼요.
         todo:
           - 단계 글자 네 개를 어떻게 꺼낼지 정하기 (리스트 또는 갈림길)
           - 반복 안에 OLED 지우기 → 글자 적기 → 내보내기, LED 밝기 정하기 넣기
@@ -223,7 +225,7 @@ parts:
             fail: 반복할 때마다 화면이 바뀌려면 무엇을 어떤 순서로 해야 할까요? 지난 글자가 겹쳐 보이지 않나요?
           - codeMatches: '^\s+led\.duty\('
             fail: 단계가 바뀔 때 LED 밝기도 바뀌나요? 반복 안에서 밝기를 정하는 블록이 있나요?
-          - codeMatches: '\(0 - 100\)|\(3 - level\)|\[100, |100 - level|int\(100 \* 1023 / 100\)'
+          - codeMatches: '\(0 - 100\)|\(3 - level\)|\[100, |100 - level|led\.duty\(100 \* 10\)'
             fail: 깜깜할 때(DARK) LED 는 몇 % 여야 하나요? 단계 숫자가 커질수록 밝기는 커져야 할까요, 작아져야 할까요?
         answerCode: mission_street_lamp.py
 
@@ -336,7 +338,7 @@ parts:
                   level = ((light.read() - 3500) * (3 - 0) // (500 - 3500) + 0)
                   power = ((level - 0) * (100 - 0) // (3 - 0) + 0)
                   print(level, power)
-                  led.duty(int(power * 1023 / 100))
+                  led.duty(power * 10)
                   time.sleep(0.5)
             question: 단계 0(DARK)일 때 power 는 얼마가 나오나요? 단계 3 이면요? 가로등은 어두울수록 어떻게 되어야 할까요? 범위 바꾸기의 마지막 두 칸을 보세요
             rules:
@@ -380,7 +382,7 @@ parts:
           - ["0~3 안에 가두기", "min(max(level, 0), 3)"]
           - ["거꾸로 바꾸기 (0~3 → 100~0)", "((level - 0) * (0 - 100) // (3 - 0) + 100)"]
           - ["단계 번호로 글자 꺼내기", "names[level]"]
-          - ["LED 밝기를 power % 로", "led.duty(int(power * 1023 / 100))"]
+          - ["LED 밝기를 power % 로", "led.duty(power * 10)"]
         targetCode: design_street_lamp.py
 
       - id: reflect

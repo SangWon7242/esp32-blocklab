@@ -1,5 +1,5 @@
 # 챕터 S16 · 조이스틱 조종기 — 아두이노 기본 W07(조이스틱 X·Y·SW, 방향 판정, 숙제 "조이스틱으로 서보 제어"), W08(조이스틱 패턴은 선택). 형식 설명은 src/track/README.md
-# 18장(S15) 서보와 같은 꼴(4번, duty_u16 1638~8100), 13장(S10) 범위 바꾸기(calc_map)를 그대로 쓴다. 버튼 B 는 버튼 챕터(14번)와 겹치지 않게 26번
+# 18장(S15) 서보와 같은 꼴(4번, set_angle(servo, 각도) 도우미 · lib-v1.17.0), 13장(S10) 범위 바꾸기(calc_map)를 그대로 쓴다. 버튼 B 는 버튼 챕터(14번)와 겹치지 않게 26번
 id: 19-joystick
 order: 19
 track: sensor
@@ -249,11 +249,11 @@ parts:
             fail: 서보 주황 신호선은 몇 번 핀에 꽂았나요? 그 핀을 servo 라는 이름으로 준비했나요?
           - codeMatches: '\(\(rocker_x\.read\(\)\s*-\s*0\)\s*\*\s*\(180\s*-\s*0\)\s*//\s*\(4095\s*-\s*0\)\s*\+\s*0\)'
             fail: 조이스틱 X 값의 범위와 서보 각도의 범위는 각각 어디부터 어디까지인가요? 범위 바꾸기의 첫 칸에 조이스틱 X 값이 들어갔나요?
-          - codeMatches: '^\s+servo\.duty_u16\(1638\s*\+\s*angle\s*\*\s*6462\s*//\s*180\)$'
+          - codeMatches: '^\s+set_angle\(servo,\s*angle\)$'
             fail: 바꾼 각도를 서보에게 보냈나요? 서보 각도 블록의 칸에 무엇이 들어 있나요?
           - codeMatches: '^rocker_x\s*=\s*ADC\(Pin\(\d+\)\)[\s\S]*^servo\s*=\s*PWM\(Pin\(\d+\)\)'
             fail: 서보 준비와 조이스틱 준비는 어느 순서로 있나요? 둘 다 반복 밖에 있나요?
-          - codeMatches: '^\s+angle\s*=\s*.*rocker_x\.read\(\).*\n(\s*print\(.*\)\n)*\s+servo\.duty_u16\(1638\s*\+\s*angle\b'
+          - codeMatches: '^\s+angle\s*=\s*.*rocker_x\.read\(\).*\n(\s*print\(.*\)\n)*\s+set_angle\(servo,\s*angle\b'
             fail: 조이스틱 값을 바꿔 담은 이름과 서보에게 보내는 이름이 같나요? 담은 줄 바로 다음에 서보에게 보내나요?
           - codeMatches: '(?<![\s\S])(?![\s\S]*(print\(\s*x\s*,\s*y\s*\)|print\("Button"\)|^\s+time\.sleep\(0\.2\)))'
             fail: 반복 안에 처음 코드의 줄이 아직 남아 있지 않나요? 값을 찍던 줄과 0.2초 기다리던 줄을 찾아 보세요
@@ -317,17 +317,22 @@ parts:
               servo.freq(50)
               servo.duty_u16(1638)
 
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
+
+
               while True:
                   if button_z.value() == 0:
-                      servo.duty_u16(1638 + 200 * 6462 // 180)
+                      set_angle(servo, 200)
                   else:
-                      servo.duty_u16(1638 + 90 * 6462 // 180)
+                      set_angle(servo, 90)
                   time.sleep_ms(20)
             question: 서보 팔은 몇 도부터 몇 도까지 돌 수 있었나요? 200도를 보내면 서보 속에서 "목표 각도"와 "지금 각도"는 언제 같아질까요?
             rules:
-              - codeMatches: '(?<![\s\S])(?![\s\S]*1638\s*\+\s*(18[1-9]|19\d|[2-9]\d\d|\d{4,})\s*\*)'
+              - codeMatches: '(?<![\s\S])(?![\s\S]*set_angle\(servo,\s*(18[1-9]|19\d|[2-9]\d\d|\d{4,})\))'
                 fail: 각도 칸에 넣은 숫자가 서보가 갈 수 있는 범위 안에 있나요?
-              - codeMatches: '1638\s*\+\s*(1[0-7]\d|180)\s*\*\s*6462'
+              - codeMatches: 'set_angle\(servo,\s*(1[0-7]\d|180)\)'
                 fail: 손잡이를 누르면 팔을 크게 여는 줄까지 지우지는 않았나요? 서보가 가장 크게 돌 수 있는 각도는 몇 도예요?
           - title: "블록에 \"23번 핀은 아날로그 입력을 할 수 없어요\" 오류가 뜨고, 실행하면 ValueError 가 나요"
             code: |
@@ -387,7 +392,7 @@ parts:
           - ["아니고 X 값이 3000 보다 크면", "elif rocker_x.read() > 3000:"]
           - ["angle 을 1 줄인다", "angle = angle - 1"]
           - ["0 보다 작으면 0 으로 되돌린다", "if angle < 0: → angle = 0"]
-          - ["서보를 angle 도로 보낸다", "servo.duty_u16(1638 + angle * 6462 // 180)"]
+          - ["서보를 angle 도로 보낸다", "set_angle(servo, angle)"]
         targetCode: design_step_servo.py
 
       - id: reflect

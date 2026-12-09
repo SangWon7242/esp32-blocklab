@@ -11,9 +11,9 @@ blue.freq(1000)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 clicks = 0
@@ -26,15 +26,15 @@ while True:
         held = time.ticks_diff(time.ticks_ms(), start)
         time.sleep(0.05)
         if held >= 500:
-            set_color(0, 0, 255)
+            set_color(0, 0, 100)
             clicks = 0
         else:
             clicks = clicks + 1
             last = time.ticks_ms()
     if clicks > 0 and time.ticks_diff(time.ticks_ms(), last) > 400:
         if clicks == 1:
-            set_color(255, 0, 0)
+            set_color(100, 0, 0)
         else:
-            set_color(0, 255, 0)
+            set_color(0, 100, 0)
         clicks = 0
     time.sleep(0.01)

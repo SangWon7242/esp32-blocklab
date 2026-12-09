@@ -10,10 +10,10 @@ const RGB: [number, number, number] = [27, 25, 26];
 
 function onCard(b: Board, card: string) {
   b.print(`AI 가 본 카드: ${card}`);
-  if (card === "red") setColor(b, RGB, [255, 0, 0]);
-  else if (card === "green") setColor(b, RGB, [0, 255, 0]);
-  else if (card === "blue") setColor(b, RGB, [0, 0, 255]);
-  else if (card === "yellow") setColor(b, RGB, [255, 200, 0]);
+  if (card === "red") setColor(b, RGB, [100, 0, 0]);
+  else if (card === "green") setColor(b, RGB, [0, 100, 0]);
+  else if (card === "blue") setColor(b, RGB, [0, 0, 100]);
+  else if (card === "yellow") setColor(b, RGB, [100, 78, 0]);
   else if (card === "none") setColor(b, RGB, [0, 0, 0]);
 }
 

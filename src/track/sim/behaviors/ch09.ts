@@ -4,8 +4,8 @@ import { CARDS, once, type Behavior, type Board } from "../engine";
  * 9장 화면이 있는 출입문 — 미션 「닫히기까지 세기」(mission_countdown.py): 등록된 카드면 4번 서보(문)를 열고
  * OLED 에 OPEN · Close: 3 → 2 → 1 을 1초씩 보여 준 뒤 문을 닫는다. 모르는 카드면 DENIED 를 3초 보여 준다
  */
-const OPEN = 180; // duty_u16(8100)
-const CLOSE = 0; // duty_u16(1638)
+const OPEN = 180; // set_angle(servo, 180)
+const CLOSE = 0; // set_angle(servo, 0)
 
 /** time.sleep 이 든 덩어리: [할 일, 그 뒤 쉬는 초] 를 차례로 한다. 쉬는 동안은 true */
 type Step = [() => void, number];

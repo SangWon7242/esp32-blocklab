@@ -1,5 +1,12 @@
 import type { DeviceSpec, HelperSpec } from "../types";
-import { factor, isSingleOperand, unfactor, NO_SETUP_PATTERN, pinNo, validPins } from "./common";
+import { isSingleArg, NO_SETUP_PATTERN, pinNo, validPins } from "./common";
+
+/**
+ * 서보 각도 set_angle(servo, angle): 0도는 1638, 1도마다 36씩 더한 세기로 서보를 돌린다 — 서보 각도 · 문 블록의 도우미.
+ * 초4~6 이 읽기 쉽게 `duty_u16(1638 + angle * 6462 // 180)` · `duty_u16(8100)` 같은 숫자 대신 각도로 부른다 (lib-v1.17.0).
+ * 180도 = 1638 + 6480 = 8118 (예전 열림 8100 과 눈으로 같다).
+ */
+export const SET_ANGLE: HelperSpec = { name: "set_angle", params: "servo, angle", body: ["servo.duty_u16(1638 + angle * 36)"] };
 
 /** 서보 (esp_servo_setup). PWM 2줄보다 구체적인 3줄이라 레지스트리에서 pwm 보다 앞에 둔다 */
 export const servo: DeviceSpec = {
@@ -19,21 +26,23 @@ export const servo: DeviceSpec = {
   actions: [
     {
       blockType: "esp_servo_door", message: "%1 문 %2",
-      parts: [{ kind: "var", name: "VAR", default: "servo" }, { kind: "dropdown", name: "ACTION", options: [["열기", "8100"], ["닫기", "1638"]] }],
-      tooltip: "열기 = duty_u16(8100), 닫기 = duty_u16(1638)",
-      code: (v) => `${v.VAR}.duty_u16(${v.ACTION})`,
-      pattern: { kind: "method", name: "duty_u16", args: [["8100", "1638"]], objPart: "VAR" },
+      parts: [{ kind: "var", name: "VAR", default: "servo" }, { kind: "dropdown", name: "ACTION", options: [["열기", "180"], ["닫기", "0"]] }],
+      tooltip: "열기 = set_angle(servo, 180) 180도, 닫기 = set_angle(servo, 0) 0도",
+      code: (v) => `set_angle(${v.VAR}, ${v.ACTION})`,
+      helpers: [SET_ANGLE],
+      // set_angle(servo, 0) 은 0도로 돌리는 각도 블록으로 돌아온다 (각도 수업에서 「문 닫기」로 보이지 않게)
+      pattern: { kind: "none" },
     },
     {
       blockType: "dev_servo_angle", message: "%1 각도를 %2 도로",
       parts: [{ kind: "var", name: "VAR", default: "servo" }, { kind: "value", name: "ANGLE", check: "Number", shadow: 90 }],
-      tooltip: "0~180도를 duty_u16(1638~8100) 으로 바꿔 서보를 돌립니다.",
-      code: (v) => `${v.VAR}.duty_u16(1638 + ${factor(v.ANGLE)} * 6462 // 180)`,
-      // method 패턴(esp_pwm_duty)이면 계산 블록으로 풀린다. 1줄 lines 패턴으로 자기 블록으로 되돌린다
+      tooltip: "set_angle(servo, 90) — 서보를 0~180도 가운데 정한 각도로 돌립니다. 이 블록을 쓰면 각도를 서보 신호로 바꾸는 set_angle 함수가 함께 만들어져요.",
+      code: (v) => `set_angle(${v.VAR}, ${v.ANGLE})`,
+      helpers: [SET_ANGLE],
       pattern: {
         kind: "lines", objPart: "VAR", objKinds: ["servo"],
-        lines: [/^(\w+)\.duty_u16\(1638 \+ (.+) \* 6462 \/\/ 180\)$/],
-        values: ([m]) => (isSingleOperand(m[2]) ? { VAR: m[1], ANGLE: unfactor(m[2]) } : null),
+        lines: [/^set_angle\(\s*(\w+)\s*,\s*(.+?)\s*\)$/],
+        values: ([m]) => (isSingleArg(m[2]) ? { VAR: m[1], ANGLE: m[2] } : null),
       },
       range: { ANGLE: { min: 0, max: 180, label: { ko: "각도", en: "angle" } } },
     },

@@ -203,7 +203,7 @@ describe("레지스트리 불변식", () => {
       if (prev) expect(prev, `${s.blockType}: ${h.name}`).toEqual({ device: d.id, body });
       else seen.set(h.name, { device: d.id, body });
     }
-    expect(seen.size).toBe(11);
+    expect(seen.size).toBe(13); // + set_angle(서보) · discomfort(불쾌지수), lib-v1.17.0
   });
   it("도우미 몸통은 모두 블록이 되고(code 블록 없음) 그 장치 준비와 함께 글자 그대로 돌아온다", () => {
     for (const d of DEVICES) {

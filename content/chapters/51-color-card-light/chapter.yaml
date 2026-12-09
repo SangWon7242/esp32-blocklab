@@ -117,7 +117,7 @@ parts:
         expected: '실행하면 콘솔에 "AI 눈을 기다려요" 가 나오고 LED 는 꺼져 있어요. 카드 단추를 누를 때마다 콘솔에 "AI 가 본 카드: red" 처럼 찍히고 LED 가 그 색으로 바뀌어요.'
         codeNotes:
           - { line: 3, note: "5장처럼 빨강 27 · 초록 25 · 파랑 26 핀을 PWM 으로 준비해요 (3~8번 줄)" }
-          - { line: 11, note: "`set_color(r, g, b)`: 세 숫자(0~255)로 RGB LED 색을 정해요" }
+          - { line: 11, note: "`set_color(r, g, b)`: 밝기 세 숫자(0~100%)로 RGB LED 색을 정해요" }
           - { line: 17, note: "`on_card(card)`: 노트북이 카드를 알아볼 때마다 부르는 함수예요. `card` 에 카드 이름 글자가 들어와요" }
           - { line: 18, note: "어떤 카드가 왔는지 콘솔에 찍어요" }
           - { line: 19, note: "카드 이름이 \"red\" 이면 빨강으로 켜요. 보내는 글자와 한 글자도 달라서는 안 돼요" }
@@ -134,7 +134,7 @@ parts:
           image: images/pixel-numbers.svg
           caption: 사진의 작은 점 하나는 빨강 · 초록 · 파랑 세 숫자예요
         body: |
-          이제 진짜 AI 눈을 켤 차례예요. 그 전에 예측부터 해요. AI 에게 카메라 사진은 **숫자**예요. 점 하나마다 5장에서 쓴 빨강 · 초록 · 파랑 세 숫자(0~255)가 있어요.
+          이제 진짜 AI 눈을 켤 차례예요. 그 전에 예측부터 해요. AI 에게 카메라 사진은 **숫자**예요. 점 하나마다 빨강 · 초록 · 파랑 세 숫자가 있어요. 5장의 LED 밝기(0~100%)와 비슷한데, 카메라는 0~255 로 적어요.
 
           카드를 보여 주면 AI 는 그 숫자들을 볼 거예요. 무엇이 보일지, AI 에게 아무것도 가르치지 않으면 어떻게 될지 적어 보세요.
         todo:
@@ -209,13 +209,13 @@ parts:
           - AI 눈에서 노랑 카드를 3번 찰칵 가르치고 LED 확인하기
           - "**채점하기** 누르기"
         instructions: AI 가 노랑 카드를 알아보면 LED 가 노랑으로 켜지게 on_card 를 고치세요
-        hint: 노랑은 빨강 255 와 초록을 함께 켜요. 초록을 255 보다 조금 낮추면(200쯤) LED 에서 더 노랗게 보여요
+        hint: 노랑은 빨강 100 과 초록을 함께 켜요. 초록을 100 보다 조금 낮추면(80쯤) LED 에서 더 노랗게 보여요
         code: step1_on_card.py
         vision: { mode: camera, cards: [red, green, blue, yellow, none] }
         rules:
           - codeMatches: 'card\s*==\s*["'']yellow["'']'
             fail: AI 가 노랑을 알아보면 "yellow" 를 보내요. on_card 안에 그 글자를 견주는 줄이 있나요?
-          - codeMatches: 'card\s*==\s*["'']yellow["'']\s*:\s*\n\s+set_color\(\s*255\s*,\s*(1\d\d|2[0-5]\d)\s*,\s*0\s*\)'
+          - codeMatches: 'card\s*==\s*["'']yellow["'']\s*:\s*\n\s+set_color\(\s*100\s*,\s*([4-9]\d|100)\s*,\s*0\s*\)'
             fail: 노랑일 때 바로 아래 줄에서 어떤 색으로 켜나요? 노랑은 빨강과 초록 빛을 섞은 색이에요
         answerCode: mission1_yellow.py
 
@@ -286,7 +286,7 @@ parts:
         code: mission2_none.py
         vision: { mode: camera, cards: [red, green, blue, yellow, purple, none] }
         rules:
-          - codeMatches: 'card\s*==\s*["'']purple["'']\s*:\s*\n\s+set_color\(\s*(1\d\d|2[0-5]\d)\s*,\s*0\s*,\s*(1\d\d|2[0-5]\d)\s*\)'
+          - codeMatches: 'card\s*==\s*["'']purple["'']\s*:\s*\n\s+set_color\(\s*([4-9]\d|100)\s*,\s*0\s*,\s*([4-9]\d|100)\s*\)'
             fail: 보라일 때 바로 아래 줄의 세 숫자를 보세요. 보라는 어떤 두 빛을 섞을까요?
         answerCode: extra1_purple.py
 

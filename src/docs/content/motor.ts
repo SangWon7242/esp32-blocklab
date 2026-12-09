@@ -1,6 +1,6 @@
 import type { BlockContent } from "../types";
 
-const SERVO_SETUP = "servo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)";
+const SERVO_SETUP = "servo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)\n\n\ndef set_angle(servo, angle):\n    servo.duty_u16(1638 + angle * 36)\n\n";
 
 const MOTOR_SETUP = [
   "motor1a = PWM(Pin(13))", "motor1b = PWM(Pin(12))", "motor1a.freq(1000)", "motor1b.freq(1000)",
@@ -23,18 +23,18 @@ export const motorContent: Record<string, BlockContent> = {
     tips: ["서보는 전기를 많이 써요. 움직임이 이상하면 전원 선과 GND 선을 먼저 확인해요."],
   },
   esp_servo_door: {
-    concept: "서보를 문처럼 열거나 닫아요. 열기는 servo.duty_u16(8100) 으로 180도 쪽, 닫기는 servo.duty_u16(1638) 로 0도 쪽으로 돌립니다. 자동문이나 상자 뚜껑처럼 두 자리만 오갈 때 쓰기 좋아요.",
+    concept: "서보를 문처럼 열거나 닫아요. 열기는 set_angle(servo, 180) 으로 180도, 닫기는 set_angle(servo, 0) 으로 0도로 돌립니다. 자동문이나 상자 뚜껑처럼 두 자리만 오갈 때 쓰기 좋아요.",
     example: {
       title: "버튼을 누르면 문 열기",
-      code: `${SERVO_SETUP}\nbutton = Pin(14, Pin.IN, Pin.PULL_UP)\nwhile True:\n    if button.value() == 0:\n        servo.duty_u16(8100)\n        time.sleep(3)\n        servo.duty_u16(1638)\n    time.sleep(0.1)`,
+      code: `${SERVO_SETUP}\nbutton = Pin(14, Pin.IN, Pin.PULL_UP)\nwhile True:\n    if button.value() == 0:\n        set_angle(servo, 180)\n        time.sleep(3)\n        set_angle(servo, 0)\n    time.sleep(0.1)`,
     },
     tips: ["서보가 다 돌아갈 시간이 필요해요. 열고 닫는 사이에 기다리기를 넣어요."],
   },
   dev_servo_angle: {
-    concept: "서보를 0~180도 가운데 원하는 각도로 돌려요. 블록이 각도를 신호의 길이 1638~8100 으로 바꿔 servo.duty_u16(1638 + 90 * 6462 // 180) 같은 코드를 만듭니다. 변수를 끼우면 조금씩 돌아가게 할 수 있어요.",
+    concept: "서보를 0~180도 가운데 원하는 각도로 돌려요. 코드로는 set_angle(servo, 90) 이고, 블록을 쓰면 각도를 서보 신호로 바꾸는 set_angle 함수가 함께 만들어져요(0도는 1638, 1도마다 36씩 더해요). 변수를 끼우면 조금씩 돌아가게 할 수 있어요.",
     example: {
       title: "30도씩 천천히 돌리기",
-      code: `${SERVO_SETUP}\nangle = 0\nwhile angle <= 180:\n    servo.duty_u16(1638 + angle * 6462 // 180)\n    angle = angle + 30\n    time.sleep(0.5)`,
+      code: `${SERVO_SETUP}\nangle = 0\nwhile angle <= 180:\n    set_angle(servo, angle)\n    angle = angle + 30\n    time.sleep(0.5)`,
     },
     tips: ["각도는 0~180 사이로 정해요. 그 밖의 값을 주면 서보가 끝에 부딪혀 떨릴 수 있어요."],
   },

@@ -117,6 +117,12 @@ export const soil = adcSensor("soil", "토양 수분 센서", "토양 수분 센
 /** 수위 센서: 줄무늬 판이 물에 많이 잠길수록 값이 커진다 */
 export const water = adcSensor("water", "수위 센서", "수위 센서를", "water", 49, "#5c6c00");
 
+/**
+ * 불쾌지수 discomfort(t, h): 온도(℃) · 습도(%)로 기상청 불쾌지수를 셈한다 — 불쾌지수 블록의 도우미 (lib-v1.17.0).
+ * 초4~6 은 식을 외우지 않고 「불쾌지수(온도, 습도)」 블록 하나로 쓴다. 식은 함수 안에만 있다.
+ */
+export const DISCOMFORT: HelperSpec = { name: "discomfort", params: "t, h", body: ["return 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3"] };
+
 /** 온습도 센서 DHT11 (dev_dht_setup). measure() 로 잰 뒤 temperature()·humidity() 를 읽는다 */
 export const dht11: DeviceSpec = {
   id: "dht11", category: "sensor", label: "온습도(DHT11)", toolboxOrder: 47, colour: "#847500",
@@ -158,6 +164,15 @@ export const dht11: DeviceSpec = {
       code: (v) => `${v.VAR}.humidity()`,
       output: "Number",
       pattern: { kind: "method", name: "humidity", args: [], objPart: "VAR" },
+    },
+    {
+      blockType: "dev_discomfort", message: "불쾌지수 (온도 %1 습도 %2)",
+      parts: [{ kind: "value", name: "T", check: "Number", shadow: 25 }, { kind: "value", name: "H", check: "Number", shadow: 60 }],
+      tooltip: "discomfort(온도, 습도) — 온도(℃)와 습도(%)로 불쾌지수를 셉니다. 68 이상이면 불쾌하다고 느끼는 사람이 생기기 시작해요. 이 블록을 쓰면 계산하는 discomfort 함수가 함께 만들어져요.",
+      code: (v) => `discomfort(${v.T}, ${v.H})`,
+      output: "Number",
+      helpers: [DISCOMFORT],
+      pattern: { kind: "call", name: "discomfort", args: [null, null] },
     },
   ],
 };

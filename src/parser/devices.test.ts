@@ -19,9 +19,10 @@ describe("레지스트리 접기", () => {
     const b = body("servo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)\npwm = PWM(Pin(2))\npwm.freq(1000)\nled = Pin(26, Pin.OUT)\n");
     expect(b.map((x) => x.type)).toEqual(["esp_servo_setup", "esp_pwm_setup", "esp_pin_setup"]);
   });
-  it("메서드 패턴은 장치 종류를 본다: servo.duty_u16(8100) 은 문, pwm.duty_u16(8100) 은 세기", () => {
-    const b = body("servo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)\npwm = PWM(Pin(2))\npwm.freq(1000)\nservo.duty_u16(8100)\npwm.duty_u16(8100)\n");
-    expect(b.slice(2).map((x) => x.type)).toEqual(["esp_servo_door", "esp_pwm_duty"]);
+  it("서보 각도는 set_angle(servo, 각도) 꼴만 각도 블록, duty_u16(8100) 숫자는 서보든 PWM 이든 세기 블록 (lib-v1.17.0)", () => {
+    const b = body("servo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)\npwm = PWM(Pin(2))\npwm.freq(1000)\n\ndef set_angle(servo, angle):\n    servo.duty_u16(1638 + angle * 36)\n\nset_angle(servo, 180)\nservo.duty_u16(8100)\npwm.duty_u16(8100)\n");
+    // 도우미 def 는 따로 함수 블록이라 본문에는 없다
+    expect(b.slice(2).map((x) => x.type)).toEqual(["dev_servo_angle", "esp_pwm_duty", "esp_pwm_duty"]);
   });
   it("도우미 def 가 없어도 준비는 접힌다 (도우미 def 는 따로 함수 블록)", () => {
     const withHelper = "trig = Pin(13, Pin.OUT)\necho = Pin(12, Pin.IN)\n\ndef get_distance():\n    trig.value(1)\n    time.sleep_us(10)\n    trig.value(0)\n    while not echo.value():\n        pass\n    start = time.ticks_us()\n    while echo.value():\n        pass\n    stop = time.ticks_us()\n    t = time.ticks_diff(stop, start) // 2\n    return int(340 * t // 10000)\n\nprint(get_distance())\n";

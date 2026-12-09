@@ -151,20 +151,21 @@ describe("23 · 24장 버튼", () => {
       run(sim, sec);
       sim.inputs.pressed[btn.part] = false;
     };
+    const duty = () => rgb(sim).map((v) => Math.round((v ?? 0) * 1023)); // 밝기 100% → duty 1000
     run(sim, 0.2);
     press(0.8);
     run(sim, 0.2);
-    expect(rgb(sim)).toEqual([0, 0, 1]);
+    expect(duty()).toEqual([0, 0, 1000]);
     press(0.1);
     run(sim, 0.2);
-    expect(rgb(sim)).toEqual([0, 0, 1]); // 0.4초가 지나기 전에는 아직
+    expect(duty()).toEqual([0, 0, 1000]); // 0.4초가 지나기 전에는 아직
     run(sim, 0.4);
-    expect(rgb(sim)).toEqual([1, 0, 0]);
+    expect(duty()).toEqual([1000, 0, 0]);
     press(0.1);
     run(sim, 0.15);
     press(0.1);
     run(sim, 0.7);
-    expect(rgb(sim)).toEqual([0, 1, 0]);
+    expect(duty()).toEqual([0, 1000, 0]);
   });
 
   it("24장: 버튼을 누를 때마다 2번 LED 가 켜졌다 꺼졌다 바뀐다", () => {

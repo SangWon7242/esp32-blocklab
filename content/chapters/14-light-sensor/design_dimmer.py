@@ -10,5 +10,5 @@ led.freq(1000)
 while True:
     level = ((light.read() - 0) * (100 - 0) // (4095 - 0) + 0)
     print(level)
-    led.duty(int(level * 1023 / 100))
+    led.duty(level * 10)  # 퍼센트에 10을 곱하면 보드가 쓰는 세기(0~1000)
     time.sleep(0.2)

@@ -17,7 +17,7 @@ while True:
     value = light.read()
     level = ((value - 3500) * (3 - 0) // (500 - 3500) + 0)
     power = ((level - 0) * (0 - 100) // (3 - 0) + 100)
-    led.duty(int(power * 1023 / 100))
+    led.duty(power * 10)  # 퍼센트에 10을 곱하면 보드가 쓰는 세기(0~1000)
     total = total + power
     count = count + 1
     oled.fill(0)

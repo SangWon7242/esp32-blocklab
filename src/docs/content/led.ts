@@ -4,7 +4,7 @@ const RGB_SETUP = [
   "red = PWM(Pin(27))", "green = PWM(Pin(25))", "blue = PWM(Pin(26))",
   "red.freq(1000)", "green.freq(1000)", "blue.freq(1000)",
   "", "",
-  "def set_color(r, g, b):", "    red.duty(r * 1023 // 255)", "    green.duty(g * 1023 // 255)", "    blue.duty(b * 1023 // 255)",
+  "def set_color(r, g, b):", "    red.duty(r * 10)", "    green.duty(g * 10)", "    blue.duty(b * 10)",
   "", "",
 ].join("\n");
 
@@ -29,14 +29,14 @@ export const ledContent: Record<string, BlockContent> = {
   },
   dev_led_pwm_setup: {
     concept: "밝기를 조절할 수 있는 LED 를 준비해요. 핀을 PWM 으로 만들고 주파수를 1000Hz 로 정해서 밝기 블록과 세기 블록을 쓸 수 있게 합니다.",
-    example: { title: "LED 를 30% 밝기로 켜기", code: `${LED_PWM_SETUP}\nled.duty(int(30 * 1023 / 100))` },
+    example: { title: "LED 를 30% 밝기로 켜기", code: `${LED_PWM_SETUP}\nled.duty(30 * 10)` },
     tips: ["이름을 led 로 시작하게 지어야 코드를 블록으로 바꿀 때 이 블록으로 돌아와요."],
   },
   dev_led_brightness: {
-    concept: "LED 밝기를 0~100 퍼센트로 정해요. 블록이 퍼센트를 0~1023 세기로 바꿔서 led.duty(int(50 * 1023 / 100)) 같은 코드를 만듭니다. 0 이면 꺼지고 100 이면 가장 밝아요.",
+    concept: "LED 밝기를 0~100 퍼센트로 정해요. 블록이 퍼센트에 10을 곱해 세기(0~1000)로 바꾼 led.duty(50 * 10) 같은 코드를 만듭니다. 0 이면 꺼지고 100 이면 가장 밝아요.",
     example: {
       title: "어둡게, 밝게 번갈아 켜기",
-      code: `${LED_PWM_SETUP}\nwhile True:\n    led.duty(int(10 * 1023 / 100))\n    time.sleep(1)\n    led.duty(int(100 * 1023 / 100))\n    time.sleep(1)`,
+      code: `${LED_PWM_SETUP}\nwhile True:\n    led.duty(10 * 10)\n    time.sleep(1)\n    led.duty(100 * 10)\n    time.sleep(1)`,
     },
   },
   dev_pwm_duty10: {
@@ -49,23 +49,23 @@ export const ledContent: Record<string, BlockContent> = {
   },
   dev_rgb_setup: {
     concept: "빨강·초록·파랑 세 핀으로 RGB LED 를 준비해요. 세 빛의 세기를 섞어 여러 색을 만들며, 색 블록을 쓰면 색을 정하는 set_color(r, g, b) 함수가 함께 만들어집니다. 이름은 red, green, blue 로 정해져 있어요.",
-    example: { title: "빨강, 파랑 차례로 켜기", code: `${RGB_SETUP}set_color(255, 0, 0)\ntime.sleep(1)\nset_color(0, 0, 255)` },
+    example: { title: "빨강, 파랑 차례로 켜기", code: `${RGB_SETUP}set_color(100, 0, 0)\ntime.sleep(1)\nset_color(0, 0, 100)` },
   },
   dev_rgb_colour: {
-    concept: "색 고르기 칸에서 고른 색으로 RGB LED 를 켜요. 고른 색을 빨강·초록·파랑 세 수(0~255)로 바꿔 set_color(255, 105, 180) 처럼 부릅니다.",
-    example: { title: "분홍색으로 켜기", code: `${RGB_SETUP}set_color(255, 105, 180)` },
+    concept: "색 고르기 칸에서 고른 색으로 RGB LED 를 켜요. 고른 색을 빨강·초록·파랑 세 밝기(0~100%)로 바꿔 set_color(100, 41, 71) 처럼 부릅니다.",
+    example: { title: "분홍색으로 켜기", code: `${RGB_SETUP}set_color(100, 41, 71)` },
     tips: ["먼저 RGB LED 준비 블록이 있어야 해요."],
   },
   dev_rgb_set: {
-    concept: "빨강·초록·파랑 세기를 0~255 수로 직접 정해요. 셋 다 255 면 흰색, 셋 다 0 이면 꺼집니다. 변수나 계산 블록을 끼우면 색이 조금씩 바뀌게 할 수도 있어요.",
+    concept: "빨강·초록·파랑 밝기를 0~100(%) 수로 직접 정해요. 셋 다 100 이면 흰색, 셋 다 0 이면 꺼집니다. 변수나 계산 블록을 끼우면 색이 조금씩 바뀌게 할 수도 있어요.",
     example: {
       title: "파랑에서 빨강으로 바뀌기",
-      code: `${RGB_SETUP}level = 0\nwhile level <= 255:\n    set_color(level, 0, 255 - level)\n    level = level + 51\n    time.sleep(0.5)`,
+      code: `${RGB_SETUP}level = 0\nwhile level <= 100:\n    set_color(level, 0, 100 - level)\n    level = level + 20\n    time.sleep(0.5)`,
     },
   },
   dev_rgb_off: {
     concept: "RGB LED 를 꺼요. 코드로는 set_color(0, 0, 0) 이고, 세 빛을 모두 0 으로 만듭니다.",
-    example: { title: "초록으로 1초 켰다 끄기", code: `${RGB_SETUP}set_color(0, 255, 0)\ntime.sleep(1)\nset_color(0, 0, 0)` },
+    example: { title: "초록으로 1초 켰다 끄기", code: `${RGB_SETUP}set_color(0, 100, 0)\ntime.sleep(1)\nset_color(0, 0, 0)` },
     tips: ["코드를 블록으로 바꾸면 검은색 RGB 색 블록으로 돌아와요. 뜻은 같아요."],
   },
   dev_flow_setup: {

@@ -38,11 +38,11 @@ describe("2 · 4 · 5 · 6 · 7장 동작 (출력)", () => {
     const sim = simOf("05-rgb-led", [{ kind: "rgb", part: 0, r: 27, g: 25, b: 26 }]);
     const rgb = () => [27, 25, 26].map((p) => Math.round((sim.outputs.pins[p] ?? 0) * 1023));
     run(sim, 0.2);
-    expect(rgb()).toEqual([1023, 0, 0]);
+    expect(rgb()).toEqual([1000, 0, 0]); // 밝기 100% × 10
     run(sim, 0.5);
-    expect(rgb()).toEqual([1023, 513, 0]);
+    expect(rgb()).toEqual([1000, 500, 0]);
     run(sim, 1.5);
-    expect(rgb()).toEqual([0, 0, 1023]);
+    expect(rgb()).toEqual([0, 0, 1000]);
   });
 
   it("6장: 3 · 2 · 1 · 0 을 보인 뒤 꺼진다", () => {

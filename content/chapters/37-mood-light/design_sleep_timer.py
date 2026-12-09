@@ -14,32 +14,32 @@ knob.width(ADC.WIDTH_12BIT)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 def knob_color():
     value = knob.read()
     if value < 800:
-        set_color(255, 0, 0)
+        set_color(100, 0, 0)
     elif value < 1600:
-        set_color(0, 255, 0)
+        set_color(0, 100, 0)
     elif value < 2400:
-        set_color(0, 0, 255)
+        set_color(0, 0, 100)
     elif value < 3200:
-        set_color(255, 0, 255)
+        set_color(100, 0, 100)
     else:
-        set_color(255, 255, 255)
+        set_color(100, 100, 100)
 
 
 def web_color(name):
     if name == "red":
-        set_color(255, 0, 0)
+        set_color(100, 0, 0)
     elif name == "green":
-        set_color(0, 255, 0)
+        set_color(0, 100, 0)
     elif name == "blue":
-        set_color(0, 0, 255)
+        set_color(0, 0, 100)
 
 
 ip = wifi_connect("MyWiFi", "12345678")

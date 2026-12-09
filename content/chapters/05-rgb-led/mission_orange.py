@@ -10,11 +10,11 @@ blue.freq(1000)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 while True:
-    set_color(255, 128, 0)  # 빨강 가득, 초록 절반, 파랑 0 = 주황
+    set_color(100, 50, 0)  # 빨강 가득, 초록 절반, 파랑 0 = 주황
     time.sleep(1)

@@ -16,7 +16,7 @@ while True:
     level = ((value - 3500) * (3 - 0) // (500 - 3500) + 0)
     level = min(max(level, 0), 3)
     power = ((level - 0) * (0 - 100) // (3 - 0) + 100)
-    led.duty(int(power * 1023 / 100))
+    led.duty(power * 10)  # 퍼센트에 10을 곱하면 보드가 쓰는 세기(0~1000)
     oled.fill(0)
     oled.text(names[level], 0, 0)
     oled.text("LED " + str(power) + "%", 0, 20)

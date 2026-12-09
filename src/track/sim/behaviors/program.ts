@@ -74,7 +74,7 @@ export function* webAccept(b: Board, polls: string[], every = 2): Generator<numb
   }
 }
 
-/** set_color(r, g, b): RGB LED 세 핀을 0~255 로 (duty = 값 × 1023 // 255) */
+/** set_color(r, g, b): RGB LED 세 핀을 밝기 0~100(%) 로 (duty = 값 × 10, lib-v1.17.0) */
 export function setColor(b: Board, pins: [number, number, number], rgb: [number, number, number]) {
-  pins.forEach((pin, k) => b.pwm(pin, idiv(rgb[k] * 1023, 255) / 1023));
+  pins.forEach((pin, k) => b.pwm(pin, (rgb[k] * 10) / 1023));
 }

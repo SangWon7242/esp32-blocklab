@@ -5,7 +5,7 @@ const behavior: Behavior = (b) => {
   every(b, 0.2, () => {
     const level = Math.floor((b.adc(34) * 100) / 4095);
     b.print(String(level));
-    b.pwm(26, Math.trunc((level * 1023) / 100) / 1023);
+    b.pwm(26, (level * 10) / 1023); // led.duty(level * 10)
   });
 };
 export default behavior;
