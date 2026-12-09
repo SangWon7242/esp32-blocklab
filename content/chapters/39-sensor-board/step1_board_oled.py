@@ -3,7 +3,7 @@ import ssd1306
 import time
 import dht
 
-light = ADC(Pin(34))  # 조도: 포토레지스터와 10kΩ 사이 줄 → 34번. 뒤에 WiFi 를 쓸 거라 아날로그는 32~39번
+light = ADC(Pin(34))  # 조도 센서 모듈 AO → 34번. 뒤에 WiFi 를 쓸 거라 아날로그는 32~39번
 light.atten(ADC.ATTN_11DB)
 light.width(ADC.WIDTH_12BIT)
 sound = ADC(Pin(35))  # 소리 센서 S → 35번

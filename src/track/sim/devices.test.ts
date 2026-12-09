@@ -13,6 +13,12 @@ describe("배선 장면 → 장치 (핀 번호)", () => {
     expect(d17.find((d) => d.kind === "ultrasonic")).toMatchObject({ trig: 13, echo: 12 });
     expect(d17.find((d) => d.kind === "led")).toMatchObject({ pin: 26 });
   });
+  it("14장 조도 센서 모듈은 AO → 34번, 어두울수록 값이 크다 (세 보드판 모두)", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const photo = readDevices(sceneFor("14-light-sensor", board)!).filter((d) => d.kind === "photo");
+      expect(photo, board).toEqual([expect.objectContaining({ pin: 34, brighterIsHigher: false })]);
+    }
+  });
   it("두 보드판의 장치 핀이 같다 (3D 장면이 있는 챕터 전부)", () => {
     for (const id of readdirSync(ROOT)) {
       const a = sceneFor(id, "plus"), b = sceneFor(id, "devkit");

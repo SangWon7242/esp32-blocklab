@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { noOutline } from "./materials";
 
 /*
- * 모듈 실물 모델 — 선생님이 다시 모델링한 HC-SR04 초음파 센서 · SG90 서보 (public/blocklab/models/, mm, Z 위).
+ * 모듈 실물 모델 — 선생님이 다시 모델링한 HC-SR04 초음파 센서 · SG90 서보 · 조도 센서 모듈 (public/blocklab/models/, mm, Z 위).
  * 모델은 한 번 받아 두고 화면마다 메시를 복제한다. 자리 · 세우기 · 움직임(서보 팔)은 부르는 쪽(parts.tsx)이 정한다.
  */
 const BASE = `${import.meta.env.BASE_URL ?? "/"}blocklab/models/`;
@@ -15,6 +15,16 @@ export const SERVO_URL = `${BASE}sg90_servo.glb`;
 export const SONAR_MM = { w: 45, pinEdge: -10, eyeY: 0.5, canTop: 13.6 } as const;
 /** SG90 (mm): 몸통 길이 32.2, 축 가운데 x = 5.2, 축 윗면 z = 29.9, 선이 나오는 높이 z = 4 */
 export const SERVO_MM = { len: 32.2, shaftX: 5.2, shaftTop: 29.9, wireZ: 4 } as const;
+
+/** 조도 센서 모듈 (SolidCraft ldr_light_sensor_module.sc 에서 내보냄) */
+export const LDR_URL = `${BASE}ldr_light_sensor_module.glb`;
+/**
+ * 조도 센서 모듈(LM393 · 4핀, mm): 기판 32 × 14 × 1.6, 기판 가운데가 원점. 핀(ㄱ자 헤더)은 −x 끝, 포토레지스터는 +x 끝에서 바깥으로.
+ * 포토레지스터 머리 가운데 x = 20.45, 윗면 z = 6.75.
+ * 부품 자리는 실물과 같다: 핀을 왼쪽으로 놓으면 위(+y)부터 AO DO GND VCC — DO LED · LM393 은 AO 쪽, PWR LED · 가변저항은 VCC 쪽.
+ * 앞 · 뒤 실크 글자(핀 이름 AO DO GND VCC, DO-LED, PWR-LED 등)와 뒷면 납땜 자국이 있다. 핀 · 다리 끝은 뒷면 아래로 0.8mm 까지
+ */
+export const LDR_MM = { len: 32, pcbTop: 1.6, headX: 20.45, headTop: 6.75 } as const;
 
 /** 모델의 메시를 이름 조건으로 골라 복제(외곽선 끔) */
 function useGlbMeshes(url: string, keep: (name: string) => boolean) {
@@ -54,6 +64,23 @@ export function SonarGlbBody({ cx, pinEdgeZ, grow, s }: { cx: number; pinEdgeZ: 
   return (
     <group position={[cx, 0, c]} rotation={[grow > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 0]} scale={[s, s, grow > 0 ? s : -s]}>
       {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+    </group>
+  );
+}
+
+/**
+ * 조도 센서 모듈 기판 · 부품 · 포토레지스터(헤더 · 핀은 빼고 — 선이 꽂히는 핀은 parts.tsx 의 ModuleBase 가 그린다).
+ * 기판 가운데 (x, z), 바닥에 눕힌다. face: 핀이 향하는 쪽 (−1: −z 쪽 = 그림 위, 1: +z 쪽 = 그림 아래), s: 배율
+ */
+export function LdrGlbBody({ x, z, face, s }: { x: number; z: number; face: 1 | -1; s: number }) {
+  // three 는 이름의 빈칸을 _ 로 바꾼다
+  const meshes = useGlbMeshes(LDR_URL, (n) => !/^(Pin[ _]|Header[ _]housing)/.test(n));
+  // 모델 z(위) → y, 모델 −x(핀 쪽) → face 쪽 z
+  return (
+    <group position={[x, 0, z]} rotation={[0, face < 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+      <group rotation={[-Math.PI / 2, 0, 0]} scale={s}>
+        {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+      </group>
     </group>
   );
 }

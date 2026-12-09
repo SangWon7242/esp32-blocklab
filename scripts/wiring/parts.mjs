@@ -115,6 +115,29 @@ export function sensor3(x, y, kind, opt = {}) {
 }
 
 /**
+ * 조도 센서 모듈 (kind "ldr", LM393 비교기 · 4핀 VCC GND DO AO). 파란 판 한쪽 끝에 핀, 반대쪽 끝에 포토레지스터.
+ * 기판 안에 "VCC — 10kΩ — AO — 포토레지스터 — GND" 가 들어 있어 **어두울수록 AO 값이 커진다**.
+ * DO · 파란 가변저항은 기준 넘김(디지털)용이라 이 수업들에선 쓰지 않는다.
+ * 실물 핀 순서는 고정이라, 부품 면을 위로 놓고 핀이 위를 보면 왼→오 VCC GND DO AO, 아래를 보면 AO DO GND VCC.
+ */
+export function ldrModule(x, y, opt = {}) {
+  const side = opt.side ?? "bottom";
+  const w = 84, h = 150;
+  const pins = side === "top" ? ["VCC", "GND", "DO", "AO"] : ["AO", "DO", "GND", "VCC"];
+  /** 핀 쪽에서 k(0~1) 만큼 들어간 y */
+  const at = (k) => (side === "top" ? y + h * k : y + h * (1 - k));
+  const decor = (x0) => {
+    const cx = x0 + w / 2;
+    const pot = `<rect x="${cx - 17}" y="${at(0.42) - 17}" width="34" height="34" rx="4" fill="#4dabf7" stroke="#1864ab"/><circle cx="${cx}" cy="${at(0.42)}" r="9" fill="#f8f9fa" stroke="#1864ab"/><path d="M${cx - 5} ${at(0.42)} h10 M${cx} ${at(0.42) - 5} v10" stroke="#1864ab" stroke-width="2.4"/>`;
+    const chip = `<rect x="${cx + 18}" y="${at(0.62) - 9}" width="16" height="18" rx="2" fill="#212529" stroke="none"/>`;
+    const leds = [0.27, 0.6].map((k) => `<rect x="${x0 + 9}" y="${at(k) - 4}" width="9" height="8" rx="2" fill="#e9ecef" stroke="#adb5bd"/>`).join("");
+    const ldr = `<path d="M${cx - 5} ${at(0.8)} V${at(0.9)} M${cx + 5} ${at(0.8)} V${at(0.9)}" stroke="#adb5bd" stroke-width="2"/><circle cx="${cx}" cy="${at(0.9)}" r="11" fill="#ffe8cc" stroke="#e8590c"/><path d="M${cx - 7} ${at(0.9) - 4} h4 v8 h4 v-8 h4 v8" stroke="#c92a2a" stroke-width="1.6"/>`;
+    return pot + chip + leds + ldr;
+  };
+  return module({ kind: "ldr", x, y, w, h, color: "#1864ab", pins, side, firstPin: 12, title: opt.title ?? "조도 센서 모듈", titleAt: opt.titleAt, decor });
+}
+
+/**
  * 릴레이 모듈 (kind "relay"). 한쪽 끝(side, 기본 아래)에 입력 핀 G · V · S, 반대쪽 끝에 나사 단자 COM · NO.
  * 입력 S 가 1 이면 안의 스위치가 붙어 COM 과 NO 가 이어진다. 두 쪽 핀을 모두 pins 로 기록한다(선이 꽂힐 수 있게).
  * opt.pins: 입력 핀 순서(왼→오), opt.terminals: 단자 순서(왼→오, 기본 COM · NO)

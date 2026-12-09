@@ -68,6 +68,7 @@ export const MODULE: Record<string, { name: string; text: string }> = {
   dht: { name: "온습도 센서", text: "주변의 온도와 습도를 재요." },
   pir: { name: "PIR 센서", text: "사람 몸에서 나오는 열의 움직임을 느껴요." },
   sound: { name: "소리 센서", text: "소리가 크면 값이 커지는 작은 마이크예요." },
+  ldr: { name: "조도 센서 모듈", text: "끝에 달린 포토레지스터가 빛을 느껴요. 어두울수록 AO 값이 커져요. DO 핀과 파란 가변저항은 이번에 쓰지 않아요." },
   flame: { name: "불꽃 센서", text: "불꽃에서 나오는 빛을 느껴요." },
   ir: { name: "IR 수신 모듈", text: "리모컨이 쏘는 눈에 안 보이는 빛을 받아요." },
   lm35: { name: "온도 센서", text: "온도를 전기의 세기로 바꿔 알려 줘요." },
