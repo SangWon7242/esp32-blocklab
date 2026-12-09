@@ -810,7 +810,7 @@ function Person({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) 
 
 /**
  * 조도 센서 모듈: 실물 모델(moduleGlb.tsx, SolidCraft)의 기판 길이를 그림 판 길이(핀 쪽 끝 ~ 반대쪽 끝)에 맞춘다.
- * 포토레지스터 머리는 실물처럼 판 끝 밖으로 나온다. 선이 꽂히는 핀 · 핀 이름은 그림 자리 그대로, 두꺼운 기판 위로 올린다.
+ * 포토레지스터 머리는 실물처럼 판 끝 밖으로 나온다. 선이 꽂히는 핀은 그림 자리 그대로 두꺼운 기판 위로 올리고, 핀 이름은 모델의 실크 글자를 쓴다.
  * 누르면 손으로 가려 어둡게 한다 (시뮬레이션 covered). 모델을 받는 동안은 손으로 그린 모양
  */
 function Ldr({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
@@ -838,8 +838,8 @@ function Ldr({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) =>
     <group onClick={toggle}>
       <Suspense fallback={<LdrDrawn p={p} L={L} zz={zz} />}>
         <LdrGlbBody x={cx} z={cz} face={face} s={s} />
+        {/* 핀 이름은 모델 기판에 실크로 찍혀 있다(실물 순서) — 그림 핀 이름은 겹치지 않게 뺀다 */}
         <ModuleBase p={p} L={L} zz={zz} lift={pcbTop - 2} pad={pad} />
-        <PinNames p={p} L={L} zz={zz} y={pcbTop + 0.2} />
       </Suspense>
       {covered && (
         <group position={[cx + 6, headTop + 16, headZ + 4]} rotation={[0, 0.5, 0]}>

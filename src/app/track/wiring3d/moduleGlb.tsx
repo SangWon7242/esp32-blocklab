@@ -22,7 +22,7 @@ export const LDR_URL = `${BASE}ldr_light_sensor_module.glb`;
  * 조도 센서 모듈(LM393 · 4핀, mm): 기판 32 × 14 × 1.6, 기판 가운데가 원점. 핀(ㄱ자 헤더)은 −x 끝, 포토레지스터는 +x 끝에서 바깥으로.
  * 포토레지스터 머리 가운데 x = 20.45, 윗면 z = 6.75.
  * 부품 자리는 실물과 같다: 핀을 왼쪽으로 놓으면 위(+y)부터 AO DO GND VCC — DO LED · LM393 은 AO 쪽, PWR LED · 가변저항은 VCC 쪽.
- * 뒷면(z < 0)으로 나온 핀 · 다리는 없다(실물처럼 기판 밑면에서 끝난다)
+ * 앞 · 뒤 실크 글자(핀 이름 AO DO GND VCC, DO-LED, PWR-LED 등)와 뒷면 납땜 자국이 있다. 핀 · 다리 끝은 뒷면 아래로 0.8mm 까지
  */
 export const LDR_MM = { len: 32, pcbTop: 1.6, headX: 20.45, headTop: 6.75 } as const;
 
