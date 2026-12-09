@@ -83,9 +83,9 @@ function devkit() {
   return svgDoc("wbuk", T.devkit, compose(b.draw(used), [bb.svg, ...circ.svg, ...div.svg, u.svg], wires, [table.svg]), table.bottom);
 }
 
-/* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 5V ───── */
+/* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼는 평소대로 3.3V — 초음파 VCC 는 점퍼와 상관없는 5V 칸 S, 빨강 V 줄은 쓰지 않는다 ───── */
 function expansion() {
-  const b = makeExpansion({ x: 22, y: 280, jumper: "5V" });
+  const b = makeExpansion({ x: 22, y: 280 });
   const u = ultrasonic(40, 20, { titleAt: { x: 206, y: 34, anchor: "start" } });
   const bb = breadboard({ x: 250, y: 100, cols: 14, half: "bottom" });
   const div = echoDivider(bb, 1, { order: "echo-first", sensorFrom: "above" });
@@ -104,7 +104,7 @@ function expansion() {
     mmWire(bb.hole(L.cathode, "i"), bb.hole(div.cols.gnd, "i"), C.black, [], "line"),
   ];
   const rows = [
-    { color: C.red, part: "초음파 VCC", to: "위 줄 5V 칸 S" }, { color: C.yellow, part: "초음파 Trig", to: `${t.Trig.label} 칸 S` },
+    { color: C.red, part: "초음파 VCC", to: "위 줄 5V 칸 S (점퍼와 상관없이 늘 5V)" }, { color: C.yellow, part: "초음파 Trig", to: `${t.Trig.label} 칸 S` },
     ...echoRows(div, { echoColor: C.green, pinColor: C.purple, gndColor: C.black, pinLabel: `${t.Echo.label} 칸 S`, gndLabel: `위 줄 ${t.GND.label} 핀` }),
     { color: C.blue, part: `${sig.label} 칸 S`, to: `${L.sig}번 줄 → 220Ω 저항 → ${L.anode}번 줄 LED 긴 다리(+)` },
     { color: C.black, part: `LED 짧은 다리(−) ${L.cathode}번 줄`, to: `점퍼선 → ${div.cols.gnd}번 줄 (GND 줄)` },
@@ -116,7 +116,7 @@ function expansion() {
 }
 
 const T = {
-  expansion: (d, L, g) => `확장 보드(ESP32 38핀 확장 보드 + DevKit) 초음파 거리 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 ← 초음파 GND · 위 줄 ${g.label} 핀(검정 G 핀은 모두 GND). 경고 LED 는 같은 브레드보드에: P26 칸 S 핀 → ${L.sig}번 줄 → 220Ω 저항 → ${L.anode}번 줄 LED 긴 다리(+), 짧은 다리(−) ${L.cathode}번 줄 → 점퍼선 → ${d.gnd}번 줄`,
+  expansion: (d, L, g) => `확장 보드(ESP32 38핀 확장 보드 + DevKit) 초음파 거리 배선도: JUMP 점퍼는 평소대로 3.3V. 초음파 센서 VCC 는 점퍼와 상관없이 늘 5V 인 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo → 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 ← 초음파 GND · 위 줄 ${g.label} 핀(검정 G 핀은 모두 GND). 경고 LED 는 같은 브레드보드에: P26 칸 S 핀 → ${L.sig}번 줄 → 220Ω 저항 → ${L.anode}번 줄 LED 긴 다리(+), 짧은 다리(−) ${L.cathode}번 줄 → 점퍼선 → ${d.gnd}번 줄`,
   plus: "초음파 거리 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 7번 줄 → 1kΩ 저항 → 4번 줄 → io12, 4번 줄 → 2kΩ 저항 → 1번 줄 ← 초음파 GND · 보드 GND. 경고 LED 는 보드 위 브레드보드에: io26 → 9번 줄 → 220Ω 저항 → 15번 줄 LED 긴 다리(+), 짧은 다리(−) 16번 줄 → io26 기둥 맨 아래 G 핀",
   devkit: "기본 보드(ESP32 DevKit 38핀) 초음파 거리 배선도: 초음파 센서 VCC 는 VIN(5V), Trig 는 D13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 19번 줄 → 1kΩ 저항 → 16번 줄 → D12, 16번 줄 → 2kΩ 저항 → 13번 줄 ← 초음파 GND · GND(위 줄). 경고 LED 는 보드 위 브레드보드에: D26 → 3번 줄 → 220Ω 저항 → 8번 줄 LED 긴 다리(+), 짧은 다리(−) 9번 줄 → 아래 줄 GND",
 };
