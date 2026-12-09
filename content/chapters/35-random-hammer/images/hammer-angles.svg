@@ -32,7 +32,7 @@
   <text x="30" y="88" font-size="13" fill="currentColor" stroke="none">180° 로</text>
   <!-- 각도와 신호 -->
   <g font-size="13" fill="currentColor" stroke="none" opacity="0.85">
-    <text x="410" y="150">각도 → 서보 신호</text>
-    <text x="410" y="168">1638 + 각도 × 6462 // 180</text>
+    <text x="410" y="150">각도만 쓰면 돼요</text>
+    <text x="410" y="168">set_angle(servo, 90)</text>
   </g>
 </svg>

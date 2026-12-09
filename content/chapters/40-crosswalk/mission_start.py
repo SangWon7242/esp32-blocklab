@@ -17,10 +17,14 @@ servo.freq(50)
 servo.duty_u16(1638)
 
 
-def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+def set_color(r, g, b):  # 밝기 0~100(%)에 10을 곱하면 보드가 쓰는 세기(0~1000)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
+
+
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
 
 
 def get_distance():

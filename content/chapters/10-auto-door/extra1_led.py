@@ -17,6 +17,10 @@ i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 oled = ssd1306.SSD1306_I2C(128, 64, i2c)
 
 
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)     # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
 def get_distance():
     trig.value(1)
     time.sleep_us(10)
@@ -43,11 +47,11 @@ while True:
     d = get_distance()
     if d < 15:
         show("DOOR OPEN", "Welcome")
-        servo.duty_u16(8100)              # 문 열기
+        set_angle(servo, 180)             # 문 열기
         led.value(1)                      # ★ 문이 열리면 LED 켜기
         time.sleep(3)
         show("DOOR CLOSE", "Bye~")
-        servo.duty_u16(1638)              # 문 닫기
+        set_angle(servo, 0)               # 문 닫기
         led.value(0)                      # ★ 문이 닫히면 LED 끄기
         time.sleep(1)
         show("AUTO DOOR", "Come closer")

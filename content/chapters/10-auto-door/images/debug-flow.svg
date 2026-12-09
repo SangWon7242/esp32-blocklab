@@ -34,6 +34,6 @@
   <path d="M282 290 H348" marker-end="url(#df-arrow)"/>
   <rect x="358" y="260" width="250" height="60" rx="10" fill="var(--card)" stroke="#c92a2a" stroke-width="3"/>
   <text x="482" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">servo 줄부터</text>
-  <text x="482" y="308" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">duty_u16 숫자 두 개 비교</text>
+  <text x="482" y="308" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">set_angle 각도 두 개 비교</text>
   <text x="320" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">2분 혼자 해 보고, 그래도 안 되면 선생님을 불러요</text>
 </svg>

@@ -194,11 +194,12 @@ describe("31~44 · 90장 동작", () => {
       { kind: "ultrasonic", part: 2, trig: 13, echo: 12 },
       { kind: "servo", part: 3, pin: 4 },
     ]);
+    const duty = (p: number) => Math.round((sim.outputs.pins[p] ?? 0) * 1023); // 밝기 100% → duty 1000
     run(sim, 2.5);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.servo[4]]).toEqual([1, 0, 0]);
+    expect([duty(27), duty(25), sim.outputs.servo[4]]).toEqual([1000, 0, 0]);
     sim.inputs.distance[2] = 5;
     expect(seen(sim, 1, () => sim.outputs.tone[16])).toContain(1000);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.servo[4]]).toEqual([0, 1, 90]);
+    expect([duty(27), duty(25), sim.outputs.servo[4]]).toEqual([0, 1000, 90]);
     expect(sim.outputs.serial.at(-1)).toMatch(/^[45] cm$/);
   });
 

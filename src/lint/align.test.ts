@@ -26,14 +26,14 @@ describe("alignLines", () => {
       const [s] = linesOf(source, text);
       expect(aligned.get(g), text).toBe(s);
     }
-    // 같은 글의 줄은 앞에서부터 차례로 짝짓는다 (준비 줄의 닫기 → 반복 안의 닫기)
-    const genOpen = linesOf(generated, "servo.duty_u16(8100)");
-    const srcOpen = linesOf(source, "servo.duty_u16(8100)");
-    expect(genOpen.map((g) => aligned.get(g))).toEqual(srcOpen);
-    const genClose = linesOf(generated, "servo.duty_u16(1638)");
-    const srcClose = linesOf(source, "servo.duty_u16(1638)");
-    expect(srcClose).toHaveLength(2);
-    expect(genClose.map((g) => aligned.get(g))).toEqual(srcClose);
+    for (const text of ["set_angle(servo, 180)", "set_angle(servo, 0)"]) {
+      expect(linesOf(generated, text).map((g) => aligned.get(g)), text).toEqual(linesOf(source, text));
+    }
+    // 같은 글의 줄은 앞에서부터 차례로 짝짓는다 (반복 앞의 대기 화면 → 반복 안의 대기 화면)
+    const wait = 'show("AUTO DOOR", "Come closer")';
+    const srcWait = linesOf(source, wait);
+    expect(srcWait).toHaveLength(2);
+    expect(linesOf(generated, wait).map((g) => aligned.get(g))).toEqual(srcWait);
   });
 
   it("짝지은 줄은 글이 같고, 원문의 주석·빈 줄은 짝이 없다", () => {

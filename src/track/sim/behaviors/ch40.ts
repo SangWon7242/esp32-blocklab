@@ -16,13 +16,13 @@ const behavior: Behavior = program(function* (b) {
     const d = Math.floor(b.distance(13));
     b.print(`${d} cm`);
     if (d < 10) {
-      setColor(b, RGB, [0, 255, 0]);
+      setColor(b, RGB, [0, 100, 0]);
       b.servo(4, 90);
       b.tone(16, 1000);
       yield 0.3;
       b.tone(16, 0);
     } else {
-      setColor(b, RGB, [255, 0, 0]);
+      setColor(b, RGB, [100, 0, 0]);
       b.servo(4, 0);
       b.tone(16, 0);
     }

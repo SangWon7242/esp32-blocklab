@@ -86,10 +86,10 @@ describe("챕터 1 코드 모양", () => {
 });
 
 describe("챕터 10 코드 모양", () => {
-  it("step3_auto_door: 초음파·서보·OLED 준비, 거리·두 줄 보여주기 블록이 만드는 도우미 def, if, 문자 합치기", () => {
+  it("step3_auto_door: 초음파·서보·OLED 준비, 거리·두 줄 보여주기·문 블록이 만드는 도우미 def, if, 문자 합치기", () => {
     const d = "d";
     const show = (a: B, b: B): B => ({ type: "esp_oled_show", inputs: { A: { block: a }, B: { block: b } } });
-    const door = (action: "8100" | "1638"): B => ({ type: "esp_servo_door", fields: { VAR: { id: "var_servo" }, ACTION: action } });
+    const door = (action: "180" | "0"): B => ({ type: "esp_servo_door", fields: { VAR: { id: "var_servo" }, ACTION: action } });
     const code = workspaceJsonToCode(
       program(
         [
@@ -107,7 +107,7 @@ describe("챕터 10 코드 모양", () => {
                 DO0: {
                   block: chain([
                     show(str("DOOR OPEN"), { type: "calc_concat", inputs: { A: { block: { type: "calc_str", inputs: { X: { block: varGet(d) } } } }, B: { block: str(" cm") } } }),
-                    door("8100"), wait(3), show(str("DOOR CLOSE"), str("Bye~")), door("1638"), wait(1), show(str("AUTO DOOR"), str("Come closer")),
+                    door("180"), wait(3), show(str("DOOR CLOSE"), str("Bye~")), door("0"), wait(1), show(str("AUTO DOOR"), str("Come closer")),
                   ]),
                 },
               },
@@ -153,16 +153,20 @@ describe("챕터 10 코드 모양", () => {
         "    return cm",
         "",
         "",
+        "def set_angle(servo, angle):",
+        "    servo.duty_u16(1638 + angle * 36)",
+        "",
+        "",
         "time.sleep(2)",
         'show("AUTO DOOR", "Come closer")',
         "while True:",
         "    d = get_distance()",
         "    if d < 15:",
         '        show("DOOR OPEN", str(d) + " cm")',
-        "        servo.duty_u16(8100)",
+        "        set_angle(servo, 180)",
         "        time.sleep(3)",
         '        show("DOOR CLOSE", "Bye~")',
-        "        servo.duty_u16(1638)",
+        "        set_angle(servo, 0)",
         "        time.sleep(1)",
         '        show("AUTO DOOR", "Come closer")',
         "    time.sleep_ms(300)",
