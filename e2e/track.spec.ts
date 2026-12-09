@@ -85,8 +85,8 @@ test("읽기 체크: 틀리면 힌트, 고쳐서 맞히면 완료", async ({ pag
   const q0 = page.getByTestId("readcheck-q-0");
   await expect(page.getByRole("button", { name: "확인" })).toBeDisabled();
   await q0.getByLabel("echo").check();
-  await page.getByTestId("readcheck-q-1").getByRole("textbox").fill("2");
-  await page.getByTestId("readcheck-q-2").getByRole("textbox").fill("2");
+  await page.getByTestId("readcheck-q-1").getByRole("textbox").fill("999");
+  await page.getByTestId("readcheck-q-2").getByRole("textbox").fill("10");
   await page.getByRole("button", { name: "확인" }).click();
 
   await expect(q0).toContainText("다시 생각해 보세요");
