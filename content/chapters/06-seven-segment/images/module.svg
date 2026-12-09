@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="ssm-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="ssm-title">숫자 화면의 원리: 숫자 한 칸은 막대 a~g 일곱 개로 그린다. 숫자 3 은 a b c d g 를 켠다. 모듈 뒤 TM1637 칩이 네 칸의 막대 28개와 가운데 점을 대신 켜고, 보드는 CLK(18번) · DIO(19번) 두 선으로 어느 칸에 무엇을 켤지 보낸다. tm.numbers(12, 30, True) 는 12:30 을 보여 준다</title>
+<text x="40" y="44" font-size="17" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">숫자 한 칸 = 막대 7개</text>
+<rect x="40" y="62" width="170" height="236" rx="12" fill="#15181c" stroke="none"/>
+<path d="M90.5 96.0 L98.0 88.5 L152.0 88.5 L159.5 96.0 L152.0 103.5 L98.0 103.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M90.5 180.0 L98.0 172.5 L152.0 172.5 L159.5 180.0 L152.0 187.5 L98.0 187.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M90.5 264.0 L98.0 256.5 L152.0 256.5 L159.5 264.0 L152.0 271.5 L98.0 271.5 Z" fill="#fa5252" stroke="none"/>
+<path d="M90.0 96.5 L97.5 104.0 L97.5 172.0 L90.0 179.5 L82.5 172.0 L82.5 104.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M160.0 96.5 L167.5 104.0 L167.5 172.0 L160.0 179.5 L152.5 172.0 L152.5 104.0 Z" fill="#fa5252" stroke="none"/>
+<path d="M90.0 180.5 L97.5 188.0 L97.5 256.0 L90.0 263.5 L82.5 256.0 L82.5 188.0 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M160.0 180.5 L167.5 188.0 L167.5 256.0 L160.0 263.5 L152.5 256.0 L152.5 188.0 Z" fill="#fa5252" stroke="none"/>
+<text x="125" y="82" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">a</text>
+<text x="176" y="138" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">b</text>
+<text x="176" y="224" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">c</text>
+<text x="125" y="286" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">d</text>
+<text x="74" y="224" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">e</text>
+<text x="74" y="138" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">f</text>
+<text x="125" y="166" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">g</text>
+<text x="125" y="322" font-size="14" text-anchor="middle" fill="currentColor" stroke="none">숫자 3 = a · b · c · d · g 켜기</text>
+<text x="250" y="44" font-size="17" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">숫자 화면 = 칸 4개 + 가운데 점</text>
+<rect x="250" y="62" width="260.4" height="148.8" rx="9.3" fill="#1c5fc9" stroke="currentColor"/>
+<circle cx="265.5" cy="77.5" r="8.7" fill="#f8f9fa" stroke="#adb5bd"/>
+<circle cx="265.5" cy="195.3" r="8.7" fill="#f8f9fa" stroke="#adb5bd"/>
+<circle cx="494.9" cy="77.5" r="8.7" fill="#f8f9fa" stroke="#adb5bd"/>
+<circle cx="494.9" cy="195.3" r="8.7" fill="#f8f9fa" stroke="#adb5bd"/>
+<rect x="290.3" y="93.0" width="164.3" height="86.8" rx="4" fill="#15181c" stroke="none"/>
+<path d="M300.7 112.8 L303.0 110.5 L318.5 110.5 L320.8 112.8 L318.5 115.2 L303.0 115.2 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M300.7 136.4 L303.0 134.1 L318.5 134.1 L320.8 136.4 L318.5 138.7 L303.0 138.7 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M300.7 160.0 L303.0 157.6 L318.5 157.6 L320.8 160.0 L318.5 162.3 L303.0 162.3 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M300.2 113.3 L302.5 115.7 L302.5 133.6 L300.2 135.9 L297.9 133.6 L297.9 115.7 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M321.3 113.3 L323.6 115.7 L323.6 133.6 L321.3 135.9 L319.0 133.6 L319.0 115.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M300.2 136.9 L302.5 139.2 L302.5 157.1 L300.2 159.5 L297.9 157.1 L297.9 139.2 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M321.3 136.9 L323.6 139.2 L323.6 157.1 L321.3 159.5 L319.0 157.1 L319.0 139.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M337.3 112.8 L339.6 110.5 L355.1 110.5 L357.4 112.8 L355.1 115.2 L339.6 115.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M337.3 136.4 L339.6 134.1 L355.1 134.1 L357.4 136.4 L355.1 138.7 L339.6 138.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M337.3 160.0 L339.6 157.6 L355.1 157.6 L357.4 160.0 L355.1 162.3 L339.6 162.3 Z" fill="#fa5252" stroke="none"/>
+<path d="M336.8 113.3 L339.1 115.7 L339.1 133.6 L336.8 135.9 L334.5 133.6 L334.5 115.7 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M357.9 113.3 L360.2 115.7 L360.2 133.6 L357.9 135.9 L355.6 133.6 L355.6 115.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M336.8 136.9 L339.1 139.2 L339.1 157.1 L336.8 159.5 L334.5 157.1 L334.5 139.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M357.9 136.9 L360.2 139.2 L360.2 157.1 L357.9 159.5 L355.6 157.1 L355.6 139.2 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M381.9 112.8 L384.3 110.5 L399.7 110.5 L402.0 112.8 L399.7 115.2 L384.3 115.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M381.9 136.4 L384.3 134.1 L399.7 134.1 L402.0 136.4 L399.7 138.7 L384.3 138.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M381.9 160.0 L384.3 157.6 L399.7 157.6 L402.0 160.0 L399.7 162.3 L384.3 162.3 Z" fill="#fa5252" stroke="none"/>
+<path d="M381.4 113.3 L383.8 115.7 L383.8 133.6 L381.4 135.9 L379.1 133.6 L379.1 115.7 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M402.5 113.3 L404.8 115.7 L404.8 133.6 L402.5 135.9 L400.2 133.6 L400.2 115.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M381.4 136.9 L383.8 139.2 L383.8 157.1 L381.4 159.5 L379.1 157.1 L379.1 139.2 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M402.5 136.9 L404.8 139.2 L404.8 157.1 L402.5 159.5 L400.2 157.1 L400.2 139.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M418.5 112.8 L420.8 110.5 L436.3 110.5 L438.6 112.8 L436.3 115.2 L420.8 115.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M418.5 136.4 L420.8 134.1 L436.3 134.1 L438.6 136.4 L436.3 138.7 L420.8 138.7 Z" fill="#868e96" fill-opacity="0.22" stroke="none"/>
+<path d="M418.5 160.0 L420.8 157.6 L436.3 157.6 L438.6 160.0 L436.3 162.3 L420.8 162.3 Z" fill="#fa5252" stroke="none"/>
+<path d="M418.0 113.3 L420.3 115.7 L420.3 133.6 L418.0 135.9 L415.7 133.6 L415.7 115.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M439.1 113.3 L441.4 115.7 L441.4 133.6 L439.1 135.9 L436.8 133.6 L436.8 115.7 Z" fill="#fa5252" stroke="none"/>
+<path d="M418.0 136.9 L420.3 139.2 L420.3 157.1 L418.0 159.5 L415.7 157.1 L415.7 139.2 Z" fill="#fa5252" stroke="none"/>
+<path d="M439.1 136.9 L441.4 139.2 L441.4 157.1 L439.1 159.5 L436.8 157.1 L436.8 139.2 Z" fill="#fa5252" stroke="none"/>
+<circle cx="369.7" cy="124.6" r="3.4" fill="#fa5252" stroke="none"/><circle cx="369.7" cy="148.2" r="3.4" fill="#fa5252" stroke="none"/>
+<rect x="486.4" y="104.9" width="15.7" height="63.0" fill="#212529" stroke="none"/>
+<path d="M502.2 112.8 H543.9" stroke="#d4a72c" stroke-width="3"/>
+<text x="481.9" y="116.8" font-size="12" font-weight="700" text-anchor="end" fill="#ffffff" stroke="none">CLK</text>
+<path d="M502.2 128.5 H543.9" stroke="#d4a72c" stroke-width="3"/>
+<text x="481.9" y="132.5" font-size="12" font-weight="700" text-anchor="end" fill="#ffffff" stroke="none">DIO</text>
+<path d="M502.2 144.3 H543.9" stroke="#d4a72c" stroke-width="3"/>
+<text x="481.9" y="148.3" font-size="12" font-weight="700" text-anchor="end" fill="#ffffff" stroke="none">VCC</text>
+<path d="M502.2 160.0 H543.9" stroke="#d4a72c" stroke-width="3"/>
+<text x="481.9" y="164.0" font-size="12" font-weight="700" text-anchor="end" fill="#ffffff" stroke="none">GND</text>
+<rect x="250" y="248" width="120" height="64" rx="8" fill="var(--card)"/>
+<text x="310" y="274" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">ESP32</text>
+<text x="310" y="296" font-size="13" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">18번 · 19번</text>
+<path d="M543.9 112.8 H559.9 V258 H370" stroke="#1971c2" stroke-width="3.5"/>
+<path d="M543.9 128.5 H567.9 V270 H370" stroke="#7048e8" stroke-width="3.5"/>
+<text x="392" y="232" font-size="13" font-weight="700" text-anchor="start" fill="#1971c2" stroke="none">CLK = 박자</text>
+<text x="474" y="232" font-size="13" font-weight="700" text-anchor="start" fill="#7048e8" stroke="none">DIO = 데이터</text>
+<rect x="250" y="322" width="330" height="30" rx="8" fill="var(--card)"/>
+<text x="262" y="342" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">tm.numbers(12, 30, True)  →  12:30</text>
+</svg>

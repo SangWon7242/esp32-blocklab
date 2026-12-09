@@ -94,6 +94,9 @@ export function siteLayout(room: { w: number; d: number }): Layout {
 /** HC-SR04 실물 모델(mm): 판 폭 · 핀 쪽 가장자리에서 눈 가운데까지 · 판에서 눈 앞면까지 (moduleGlb.tsx 의 SONAR_MM 과 같은 값) */
 const SONAR_W_MM = 45, SONAR_EYE_MM = 10.5, SONAR_FRONT_MM = 13.6;
 
+/** 숫자 화면 TM1637 실물 모델(mm): 판 폭 · 바닥에서 옆으로 누운 핀까지 (moduleGlb.tsx 의 TM1637_MM 의 w · back + pinZ) */
+const TM_W_MM = 42, TM_PIN_MM = 2.45 + 2.87;
+
 /** 현장 모형과 회로 사이 틈 (그림 px) */
 const DIORAMA_GAP = 90;
 
@@ -115,7 +118,11 @@ export function makeLayout(scene: Scene3D, diorama?: { w: number; d: number }): 
   const stretch = (y: number) => (!band || y <= band.y0 ? y : y >= band.y0 + band.h ? y + (band.F - 1) * band.h : band.y0 + (y - band.y0) * band.F);
   const unstretch = (y: number) => (!band || y <= band.y0 ? y : y >= band.y0 + band.h * band.F ? y - (band.F - 1) * band.h : band.y0 + (y - band.y0) / band.F);
   const owners = scene.parts.flatMap((p) => {
-    if (p.type === "module") return [{ x: p.x - 2, y: p.y - 18, w: p.w + 4, h: p.h + 36, dz: stretch(p.y + p.h / 2) - (p.y + p.h / 2) }];
+    if (p.type === "module") {
+      const dz = stretch(p.y + p.h / 2) - (p.y + p.h / 2);
+      // 핀이 옆(오른쪽)으로 누운 모듈(숫자 화면 TM1637)은 핀 끝까지
+      return [p.side === "right" ? { x: p.x - 2, y: p.y - 4, w: p.w + 44, h: p.h + 8, dz } : { x: p.x - 2, y: p.y - 18, w: p.w + 4, h: p.h + 36, dz }];
+    }
     if (p.type === "servo") {
       const dz = stretch(p.y + 22) - (p.y + 22);
       return [{ x: p.x - 8, y: p.y - 4, w: 84, h: 52, dz }, ...(p.plugBox ? [{ x: p.plugBox.x - 2, y: p.plugBox.y - 2, w: p.plugBox.w + 4, h: p.plugBox.h + 4, dz }] : [])];
@@ -135,7 +142,7 @@ export function makeLayout(scene: Scene3D, diorama?: { w: number; d: number }): 
   const rects: Rect[] = [
     ...scene.boards,
     ...scene.breadboards,
-    ...scene.parts.flatMap((p) => (p.type === "module" ? [{ x: p.x, y: p.y - 14, w: p.w, h: p.h + 28 }] : p.type === "servo" ? [{ x: p.x - 46, y: p.y, w: 158, h: 54 }] : p.type === "touch" ? [p.pad] : p.type === "prop" ? [p] : [])),
+    ...scene.parts.flatMap((p) => (p.type === "module" ? [p.side === "right" ? { x: p.x, y: p.y, w: p.w + 36, h: p.h } : { x: p.x, y: p.y - 14, w: p.w, h: p.h + 28 }] : p.type === "servo" ? [{ x: p.x - 46, y: p.y, w: 158, h: 54 }] : p.type === "touch" ? [p.pad] : p.type === "prop" ? [p] : [])),
   ];
   const minX = Math.min(...rects.map((r) => r.x)), maxX = Math.max(...rects.map((r) => r.x + r.w));
   const minY = Math.min(...rects.map((r) => stretch(r.y))), maxY = Math.max(...rects.map((r) => stretch(r.y + r.h)));
@@ -154,7 +161,8 @@ export function makeLayout(scene: Scene3D, diorama?: { w: number; d: number }): 
   // 꽂는 높이: 모듈 핀 끝 · 서보 플러그 구멍
   const pads: { x: number; y: number; top: number }[] = [];
   for (const p of scene.parts) {
-    if (p.type === "module") for (const q of p.pins) pads.push({ x: q.x, y: q.y, top: 0 });
+    // 숫자 화면 TM1637: 옆으로 누운 핀이 바닥에서 (뒷면 부품 + 핀 높이) 만큼 떠 있다 — 선 머리(높이 14)가 핀 끝을 감싸게
+    if (p.type === "module") for (const q of p.pins) pads.push({ x: q.x, y: q.y, top: p.kind === "tm1637" ? TM_PIN_MM * (p.w / TM_W_MM) - 7 : 0 });
     if (p.type === "servo" && !p.onBoard && p.plugBox) for (const q of p.plug) pads.push({ x: q.x, y: q.y, top: 8 });
   }
   const topAt = (p: Pt) => {

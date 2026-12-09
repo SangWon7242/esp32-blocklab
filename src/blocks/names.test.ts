@@ -37,14 +37,14 @@ describe("장치 준비가 고정해서 만드는 이름", () => {
         names.push(...s.provides(v).filter((n) => !varValues.includes(n)), ...(s.libNames ?? []));
       }
     }
-    expect(names).toEqual(expect.arrayContaining(["ntc", "rocker_x", "SEGCODE", "pins", "rc522", "trig", "web_send", "card_uid"]));
+    expect(names).toEqual(expect.arrayContaining(["ntc", "rocker_x", "tm", "pins", "rc522", "trig", "web_send", "card_uid"]));
     for (const n of names) {
       expect(isValidPythonName(n), n).toBe(false);
       expect(isValidPythonName(n, "function"), n).toBe(false);
     }
   });
   it("장치 도우미 이름(get_distance·stop·show …)은 함수 이름으로는 되고 변수 이름으로는 안 된다", () => {
-    expect(HELPER_NAMES).toEqual(expect.arrayContaining(["get_distance", "set_color", "forward", "backward", "stop", "show", "flow_leds", "hc595_shift", "show_digit", "ntc_temperature", "lm35_temperature"]));
+    expect(HELPER_NAMES).toEqual(expect.arrayContaining(["get_distance", "set_color", "forward", "backward", "stop", "show", "flow_leds", "ntc_temperature", "lm35_temperature"]));
     for (const n of HELPER_NAMES) {
       expect(isValidPythonName(n, "function"), n).toBe(true);
       expect(isValidPythonName(n), n).toBe(false);

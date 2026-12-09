@@ -17,6 +17,7 @@ ESP32 에 함께 올려야 하는 장치 라이브러리 파일입니다. 블록
 | --- | --- | --- |
 | `ssd1306.py` | OLED (`esp_oled_setup`) | SSD1306 OLED 드라이버 (`import ssd1306`) |
 | `gfx.py` | — | 도형 그리기 도우미. 지금 블록은 쓰지 않지만 같은 묶음이라 함께 둡니다 |
+| `tm1637.py` | 숫자 화면 TM1637 (`dev_tm_setup`) | 4자리 7세그먼트 숫자 화면 드라이버 (`import tm1637`) — `number` · `numbers` · `show` · `brightness` · `write` |
 | `lcd128_32.py` | LCD 128×32 (`dev_lcd_setup`) | LCD 드라이버 (`from lcd128_32 import lcd128_32`) |
 | `lcd128_32_fonts.py` | LCD 128×32 (`dev_lcd_setup`) | LCD 글꼴 (`import lcd128_32_fonts`) |
 | `mfrc522_i2c.py` | RFID (`dev_rfid_setup`) | MFRC522 RFID 리더 (I2C) (`from mfrc522_i2c import mfrc522`) |
@@ -31,6 +32,7 @@ ESP32 에 함께 올려야 하는 장치 라이브러리 파일입니다. 블록
 
 - `blocklab_net.py`·`blocklab_rfid.py`: 블록랩 저장소의 코드입니다. 함수 이름 목록은 `src/devices/specs/net.ts`(NET_LIB_NAMES)·
   `src/devices/specs/input.ts`(RFID_LIB_NAMES)와 같아야 합니다 (`net.test.ts`·`input.test.ts` 가 확인합니다).
+- `tm1637.py`: Mike Causer 의 micropython-tm1637(https://github.com/mcauser/micropython-tm1637, MIT 라이선스, 머리말에 전문) 드라이버를 옮겨 적은 것입니다(2026-12-09).
 - `gfx.py`: 파일 머리말에 MIT License 라고 적혀 있습니다 (Adafruit GFX 를 옮긴 것, Tony DiCola).
 - `ssd1306.py`: MicroPython 공식 저장소(micropython-lib, MIT 라이선스)의 SSD1306 드라이버입니다(2026-10-14 교체).
   Keyestudio 판은 framebuf 를 상속하지 않아 `line`/`rect` 가 없었고, 그래서 선·네모 블록이 보드에서 AttributeError 를 냈습니다.

@@ -67,10 +67,6 @@ describe("장치 카테고리의 도우미 \"함수 만들기\" 블록", () => {
     expect(tSet?.type).toBe("variables_set");
     expect(tSet?.inputs?.VALUE?.block?.type).toBe("esp_echo_time");
   });
-  it("7세그먼트는 hc595_shift 다음 show_digit (부르는 것보다 먼저 정의)", () => {
-    const names = items("화면").flatMap((i) => (i.kind === "block" && i.type.startsWith("procedures_def") ? [(i.fields as { NAME: string }).NAME] : []));
-    expect(names.filter((n) => n === "hc595_shift" || n === "show_digit")).toEqual(["hc595_shift", "show_digit"]);
-  });
 });
 
 describe("툴박스 순서 (toolboxOrder)", () => {
@@ -83,7 +79,7 @@ describe("툴박스 순서 (toolboxOrder)", () => {
       "센서": ["조도 센서", "가변저항", "소리 센서", "불꽃 센서", "온도(서미스터)", "온도(LM35)", "초음파 센서", "온습도(DHT11)", "토양 수분 센서", "수위 센서"],
       "소리": ["능동 부저", "수동 부저(음)"],
       "모터": ["서보 모터", "DC 모터", "릴레이"],
-      "화면": ["OLED", "LCD 128×32", "7세그먼트"],
+      "화면": ["OLED", "LCD 128×32", "숫자 화면 (TM1637)"],
       "입력장치": ["RFID", "키패드", "IR 리모컨"],
       "통신": ["WiFi", "웹서버"],
     });
@@ -117,7 +113,7 @@ describe("계획 2B 검사용 메타데이터", () => {
     }
     expect(requiredKinds(findActionByBlock("dev_led_blink")!)).toEqual(["pin"]);
     expect(requiredKinds(findActionByBlock("dev_beeper_note")!)).toEqual(["beeper"]);
-    expect(requiredKinds(findActionByBlock("esp_pin_write")!)).toEqual(["pin", "ultrasonic", "tilt", "pir", "seg7"]);
+    expect(requiredKinds(findActionByBlock("esp_pin_write")!)).toEqual(["pin", "ultrasonic", "tilt", "pir"]);
     // 아날로그 값 블록은 아날로그 핀과 아날로그 센서 여섯의 변수를 모두 받는다
     expect(requiredKinds(findValueByBlock("dev_adc_read")!)).toEqual(["adc", "light", "knob", "sound", "flame", "soil", "water"]);
     expect(requiredKinds(findValueByBlock("dev_light_value")!)).toEqual(["light"]);
@@ -203,7 +199,7 @@ describe("레지스트리 불변식", () => {
       if (prev) expect(prev, `${s.blockType}: ${h.name}`).toEqual({ device: d.id, body });
       else seen.set(h.name, { device: d.id, body });
     }
-    expect(seen.size).toBe(13); // + set_angle(서보) · discomfort(불쾌지수), lib-v1.17.0
+    expect(seen.size).toBe(11); // 7세그먼트 hc595_shift · show_digit 은 TM1637 로 바꾸며 뺐다. + set_angle(서보) · discomfort(불쾌지수), lib-v1.17.0
   });
   it("도우미 몸통은 모두 블록이 되고(code 블록 없음) 그 장치 준비와 함께 글자 그대로 돌아온다", () => {
     for (const d of DEVICES) {

@@ -12,7 +12,8 @@ import { paintOled } from "./oled";
 import { sonarTargetFor } from "./diorama";
 import { useViewer, useViewerApi, type ViewerState } from "./store";
 import { MODULE, TEXT } from "./texts";
-import { LDR_MM, LdrGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody } from "./moduleGlb";
+import { LDR_MM, LdrGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody, TM1637_MM, Tm1637GlbBody } from "./moduleGlb";
+import { TM_COLON, TM_DIGITS, TM_FACE_Z, tmCells } from "./tm1637Segments";
 
 /*
  * 부품 3D 모델과 그 움직임.
@@ -470,6 +471,7 @@ export function Module({ p, i, L }: P<"module">) {
   const name = p.title || info.name;
   const zz = L.zIn(p);
   if (p.kind === "ultrasonic") return <Ultrasonic p={p} i={i} L={L} zz={zz} name={name} text={info.text} />;
+  if (p.kind === "tm1637") return <Tm1637 p={p} i={i} L={L} zz={zz} name={name} text={info.text} />;
   const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
   return (
     <>
@@ -1122,56 +1124,66 @@ export function Touch({ p, i, L }: P<"touch">) {
   );
 }
 
-/* ───────────── 7세그먼트 (출력 글자대로 획이 켜진다) ───────────── */
+/* ───────────── 숫자 화면 TM1637 (출력 글자대로 획이 켜진다) ───────────── */
 
-/** 획 a~g 가 켜지는 글자 */
-const SEG: Record<string, string> = {
-  "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg", "7": "abc", "8": "abcdefg", "9": "abcdfg",
-  A: "abcefg", b: "cdefg", C: "adef", d: "bcdeg", E: "adefg", F: "aefg", "-": "g", " ": "",
-};
+/** 획 하나의 평면 모양 (모델 mm, 숫자 창 윗면 위) */
+function polyGeometry(pts: [number, number][]) {
+  const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+  return new THREE.ShapeGeometry(shape);
+}
 
-export function Seg7({ p, i, L }: P<"seg7">) {
+/**
+ * 숫자 화면 TM1637: SolidCraft 모델(기판 · 숫자 창 · 칩 · ㄱ자 핀)에 획 28개와 가운데 점 둘을 따로 얹어,
+ * 시뮬레이션이 쓴 네 칸(outputs.tm, 예: "01:05")대로 켠다. 그림의 판 폭(42mm)에 맞춘 배율이라 핀 끝이 선 끝과 맞는다.
+ */
+function Tm1637({ p, i, L, zz, name, text }: { p: Mod; i: number; L: Layout; zz: (y: number) => number; name: string; text: string }) {
   const api = useViewerApi();
-  const { x, y, w, h } = p;
-  const cx = L.X(x + w / 2), cz = L.Zp({ x: x + w / 2, y: y + h / 2 });
-  const d = h * L.F;
-  const on = useMemo(() => toonOwn({ color: "#ff6b6b", emissive: "#ff2d2d", emissiveIntensity: 1.6, outline: false }), []);
-  const off = toon("#4a2626", { outline: false });
-  const segs = useRef<Record<string, THREE.Mesh | null>>({});
-  useEffect(() => () => on.dispose(), [on]);
-  // 획 자리 (몸통 가운데 기준, 몸통 폭 w · 깊이 d 에 맞춰): [가로?, x, z]
-  const sw = w * 0.42, sd = d * 0.34;
-  const layout: Record<string, [boolean, number, number]> = {
-    a: [true, 0, -sd], g: [true, 0, 0], d: [true, 0, sd],
-    f: [false, -sw / 2, -sd / 2], b: [false, sw / 2, -sd / 2], e: [false, -sw / 2, sd / 2], c: [false, sw / 2, sd / 2],
-  };
+  const s = p.w / TM1637_MM.w;
+  const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
+  const on = useMemo(() => toonOwn({ color: "#f03e3e", emissive: "#e00000", emissiveIntensity: 0.9, outline: false }), []);
+  const off = useMemo(() => toonOwn({ color: "#3b3438", outline: false }), []);
+  const geos = useMemo(() => ({
+    digits: TM_DIGITS.map((d) => SEG_KEYS.map((k) => polyGeometry(d[k]))),
+    dot: new THREE.CircleGeometry(TM_COLON.r, 16),
+  }), []);
+  useEffect(() => () => { on.dispose(); off.dispose(); geos.digits.flat().forEach((g) => g.dispose()); geos.dot.dispose(); }, [on, off, geos]);
+  const segs = useRef<(THREE.Mesh | null)[][]>([[], [], [], []]);
+  const dots = useRef<(THREE.Mesh | null)[]>([]);
+  const last = useRef<string | null>("");
   useFrame(() => {
-    const s = api.getState();
-    // 마지막 글자 하나 (+ 뒤에 점이 붙으면 소수점 dp 도 켠다)
-    const text = (s.running && s.sim?.outputs.seg7) || "";
-    const dp = text.endsWith(".");
-    const ch = dp ? text.slice(-2, -1) : text.slice(-1);
-    const lit = (SEG[ch] ?? "") + (dp ? "p" : "");
-    for (const k of [...Object.keys(layout), "p"]) {
-      const m = segs.current[k];
-      if (m) m.material = lit.includes(k) ? on : off;
-    }
+    const st = api.getState();
+    const t = (st.running && st.sim?.outputs.tm) || null;
+    if (t === last.current) return;
+    last.current = t;
+    const { cells, colon } = tmCells(t);
+    segs.current.forEach((row, d) => row.forEach((m, k) => { if (m) m.material = cells[d] & (1 << k) ? on : off; }));
+    dots.current.forEach((m) => { if (m) m.material = colon ? on : off; });
+    st.invalidate();
   });
+  const zFace = TM_FACE_Z + 0.04;
   return (
-    <Part id={`part${i}`} label="7세그먼트" text="막대 일곱 개(a~g)를 켜고 꺼서 숫자를 보여 줘요. 칩이 보드 대신 막대를 켜 줘요.">
-      {p.legs.map((q, k) => <LegUp key={k} p={q} h={4} L={L} />)}
-      <Box size={[w, 14, d]} at={[cx, BB_H + 9, cz]} mat={toon("#212529")} />
-      <mesh ref={(m) => { segs.current.p = m; }} position={[cx + sw / 2 + 7, BB_H + 16.3, cz + sd + 2]} material={off}>
-        <cylinderGeometry args={[2.6, 2.6, 0.8, 12]} />
-      </mesh>
-      {Object.entries(layout).map(([k, [horiz, dx, dz]]) => (
-        <mesh key={k} ref={(m) => { segs.current[k] = m; }} position={[cx + dx, BB_H + 16.3, cz + dz]} material={off}>
-          <boxGeometry args={horiz ? [sw * 0.8, 0.8, 5] : [5, 0.8, sd * 0.8]} />
-        </mesh>
-      ))}
+    <Part id={`part${i}`} label={name} text={text}>
+      <Suspense fallback={(
+        <>
+          <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
+          <Box size={[30 * s, 7 * s, 14 * s]} at={[cx + 1.3 * s, 4 + 3.5 * s, cz]} mat={toon("#15181c")} />
+          <ModuleBase p={{ ...p, side: "top" }} L={L} zz={zz} />
+        </>
+      )}>
+        <Tm1637GlbBody x={cx} z={cz} s={s}>
+          {geos.digits.map((row, d) => row.map((g, k) => (
+            <mesh key={`${d}${k}`} ref={(m) => { segs.current[d][k] = m; }} geometry={g} material={off} position={[0, 0, zFace]} />
+          )))}
+          {TM_COLON.dots.map(([x, y], k) => (
+            <mesh key={k} ref={(m) => { dots.current[k] = m; }} geometry={geos.dot} material={off} position={[x, y, zFace]} />
+          ))}
+        </Tm1637GlbBody>
+      </Suspense>
     </Part>
   );
 }
+
+const SEG_KEYS = ["a", "b", "c", "d", "e", "f", "g"] as const;
 
 /* ───────────── 책상 위 소품: 건전지 상자 · 전원 플러그 · 물통과 펌프 ───────────── */
 

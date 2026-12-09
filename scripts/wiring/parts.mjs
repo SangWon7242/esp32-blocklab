@@ -138,6 +138,44 @@ export function ldrModule(x, y, opt = {}) {
 }
 
 /**
+ * 숫자 화면 TM1637 (kind "tm1637", 4자리 7세그먼트 + 가운데 점). 실물 판 42 × 24mm 를 k 배(px/mm)로, 핀은 오른쪽으로 누운 ㄱ자 헤더.
+ * 핀 자리는 SolidCraft 모델(tm1637_display_module.glb)과 같다: 위부터 CLK · DIO · VCC · GND, 간격 2.54mm, 끝은 판 가운데에서 +26.4mm.
+ * 3D(parts.tsx Tm1637)는 판 가운데 · 배율(w / 42)을 이 그림에서 다시 구해 모델을 놓는다. 선은 ffSideWire 로 핀 끝에 옆에서 씌운다.
+ */
+export function tm1637(x, y, opt = {}) {
+  const k = opt.k ?? 5.5;
+  const w = 42 * k, h = 24 * k;
+  const X = (mm) => x + (mm + 21) * k, Y = (mm) => y + (12 - mm) * k;
+  const color = "#1c5fc9";
+  const out = [`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${1.5 * k}" fill="${color}" stroke="currentColor"/>`];
+  for (const [mx, my] of [[-18.5, 9.5], [-18.5, -9.5], [18.5, 9.5], [18.5, -9.5]]) out.push(`<circle cx="${X(mx)}" cy="${Y(my)}" r="${1.4 * k}" fill="#f8f9fa" stroke="#adb5bd"/>`);
+  // 숫자 창: 그림에서는 핀 이름 자리를 비우려고 실물(−13.75 ~ 16.35mm)보다 오른쪽을 조금 줄인다
+  out.push(`<rect x="${X(-14.5)}" y="${Y(7)}" width="${26.5 * k}" height="${14 * k}" rx="3" fill="#15181c" stroke="none"/>`);
+  const seg = (cx, cy, dw, dh) => {
+    const t = 0.7 * k, hw = dw / 2, hh = dh / 2;
+    const bar = (x0, y0, x1, y1) => `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="#495057" stroke-width="${t}"/>`;
+    return [bar(cx - hw, cy - hh, cx + hw, cy - hh), bar(cx - hw, cy, cx + hw, cy), bar(cx - hw, cy + hh, cx + hw, cy + hh),
+      bar(cx - hw, cy - hh, cx - hw, cy + hh), bar(cx + hw, cy - hh, cx + hw, cy + hh)].join("");
+  };
+  [-11.2, -5.3, 1.9, 7.8].forEach((mx) => out.push(seg(X(mx), Y(0), 3.2 * k, 7.6 * k)));
+  out.push(`<circle cx="${X(-1.7)}" cy="${Y(1.9)}" r="${0.5 * k}" fill="#495057" stroke="none"/><circle cx="${X(-1.7)}" cy="${Y(-1.9)}" r="${0.5 * k}" fill="#495057" stroke="none"/>`);
+  // 핀 받침(검정) · ㄱ자 핀 · 핀 이름(판 위 흰 글자)
+  out.push(`<rect x="${X(17.13)}" y="${Y(5.08)}" width="${2.54 * k}" height="${10.16 * k}" fill="#212529" stroke="none"/>`);
+  const names = [["CLK", 3.81], ["DIO", 1.27], ["VCC", -1.27], ["GND", -3.81]];
+  const at = {};
+  for (const [n, my] of names) {
+    at[n] = { x: X(26.4), y: Y(my) };
+    out.push(`<path d="M${X(19.67)} ${Y(my)} H${X(26.4)}" stroke="#d4a72c" stroke-width="3"/>`);
+    out.push(`<text x="${X(16.6)}" y="${Y(my)}" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">${n}</text>`);
+  }
+  const title = opt.title ?? "숫자 화면 (TM1637)";
+  const t = opt.titleAt ?? { x: x + w / 2, y: y - 14, anchor: "middle" };
+  out.push(name(t.x, t.y, title, t.anchor ?? "middle"));
+  rec("parts", { type: "module", kind: "tm1637", x, y, w, h, color, side: "right", title, pins: names.map(([n]) => ({ name: n, ...pt(at[n]) })) });
+  return { svg: mark(out.join("\n  ")), pins: at, w, h };
+}
+
+/**
  * 릴레이 모듈 (kind "relay"). 한쪽 끝(side, 기본 아래)에 입력 핀 G · V · S, 반대쪽 끝에 나사 단자 COM · NO.
  * 입력 S 가 1 이면 안의 스위치가 붙어 COM 과 NO 가 이어진다. 두 쪽 핀을 모두 pins 로 기록한다(선이 꽂힐 수 있게).
  * opt.pins: 입력 핀 순서(왼→오), opt.terminals: 단자 순서(왼→오, 기본 COM · NO)

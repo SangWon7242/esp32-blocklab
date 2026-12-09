@@ -45,16 +45,49 @@ describe("2 · 4 · 5 · 6 · 7장 동작 (출력)", () => {
     expect(rgb()).toEqual([0, 0, 1000]);
   });
 
-  it("6장: 3 · 2 · 1 · 0 을 보인 뒤 꺼진다", () => {
-    const sim = simOf("06-seven-segment", [{ kind: "seg7", part: 0 }]);
-    run(sim, 0.5);
-    expect(sim.outputs.seg7).toBe("3");
-    run(sim, 1);
-    expect(sim.outputs.seg7).toBe("2");
-    run(sim, 2);
-    expect(sim.outputs.seg7).toBe("0.");
-    run(sim, 2);
-    expect(sim.outputs.seg7).toBeNull();
+  it("6장: a 로 10초씩 더하고 b 로 시작, 0 이 되면 부저가 세 번, 두 버튼을 함께 누르면 0:00", () => {
+    const sim = simFor("06-seven-segment");
+    expect(sim.devices.some((d) => d.kind === "tm1637")).toBe(true);
+    const btn = (pin: number) => sim.devices.find((d) => d.kind === "button" && d.pin === pin)!.part;
+    const press = (pin: number, sec = 0.1) => { sim.inputs.pressed[btn(pin)] = true; run(sim, sec); sim.inputs.pressed[btn(pin)] = false; };
+    run(sim, 0.2);
+    expect(sim.outputs.tm).toBe("00:00");
+    press(14);
+    run(sim, 0.4);
+    press(14);
+    run(sim, 0.4);
+    expect(sim.outputs.tm).toBe("00:20");
+    press(27);
+    run(sim, 1.2);
+    expect(sim.outputs.tm).toBe("00:19");
+    run(sim, 18);
+    expect(sim.outputs.tm).toBe("00:01");
+    // 0 이 되는 순간부터 부저가 세 번 울리고 그친다
+    for (let k = 0; k < 40 && sim.outputs.tm !== "00:00"; k++) run(sim, 0.05);
+    expect(sim.outputs.tm).toBe("00:00");
+    expect(sim.outputs.tone[25]).toBe(880);
+    let beeps = 1, prev = 880;
+    for (let k = 0; k < 60; k++) {
+      run(sim, 0.05);
+      const now = sim.outputs.tone[25] ?? 0;
+      if (now === 880 && prev !== 880) beeps++;
+      prev = now;
+    }
+    expect(beeps).toBe(3);
+    expect(sim.outputs.tone[25]).toBe(0);
+    // 다시 30초 → 시작 → 두 버튼을 함께 누르면 소리 없이 0:00
+    for (let k = 0; k < 3; k++) { press(14); run(sim, 0.4); }
+    expect(sim.outputs.tm).toBe("00:30");
+    press(27);
+    run(sim, 2.2);
+    expect(sim.outputs.tm).toBe("00:28");
+    sim.inputs.pressed[btn(14)] = true;
+    sim.inputs.pressed[btn(27)] = true;
+    run(sim, 1.1);
+    sim.inputs.pressed[btn(14)] = false;
+    sim.inputs.pressed[btn(27)] = false;
+    expect(sim.outputs.tm).toBe("00:00");
+    expect(sim.outputs.tone[25] ?? 0).toBe(0);
   });
 
   it("7장: 약하게 → 세게 → 멈춤 → 거꾸로 → 멈춤", () => {

@@ -8,6 +8,7 @@ const callsAny = (names: string[]) => new RegExp(String.raw`(?<![\w.])(?:${names
 /** 생성 코드에 이 꼴이 보이면 이 import 줄이 필요하다. rank: machine 0 → ssd1306 1 → time 2 → 그 밖 3 */
 export const IMPORT_RULES: ImportRule[] = [
   { when: /\bssd1306\./, line: "import ssd1306", rank: 1 },
+  { when: /\btm1637\./, line: "import tm1637", rank: 1 },
   { when: /\btime\./, line: "import time", rank: 2 },
   { when: /\bdht\./, line: "import dht", rank: 3 },
   { when: /\bmath\./, line: "import math", rank: 3 },

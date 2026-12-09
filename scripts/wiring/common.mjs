@@ -48,11 +48,13 @@ export function wirePath(from, to, via = [], style = "vv") {
   return d;
 }
 
-/** 선 끝 모양: "f" 구멍 머리(핀에 씌움) · "m" 핀 끝(구멍에 꽂음) */
+/** 선 끝 모양: "f" 구멍 머리(핀에 씌움) · "fh" 옆으로 누운 핀에 씌운 구멍 머리(숫자 화면 TM1637 처럼 핀이 옆으로 나온 모듈) · "m" 핀 끝(구멍에 꽂음) */
 const end = (p, kind, color) =>
   kind === "m"
     ? `<rect x="${p.x - 4}" y="${p.y - 9}" width="8" height="12" rx="1.5" fill="#212529" stroke="${color}" stroke-width="2"/><rect x="${p.x - 1.5}" y="${p.y - 2}" width="3" height="5" fill="#ced4da" stroke="none"/>`
-    : `<rect x="${p.x - 6}" y="${p.y - 8}" width="12" height="16" rx="2" fill="#212529" stroke="${color}" stroke-width="2.5"/>`;
+    : kind === "fh"
+      ? `<rect x="${p.x - 4}" y="${p.y - 5.5}" width="16" height="11" rx="2" fill="#212529" stroke="${color}" stroke-width="2.5"/>`
+      : `<rect x="${p.x - 6}" y="${p.y - 8}" width="12" height="16" rx="2" fill="#212529" stroke="${color}" stroke-width="2.5"/>`;
 
 /**
  * 듀폰선 하나. ends = [시작 끝, 끝 끝] 각각 "f"(구멍) 또는 "m"(핀).
@@ -60,11 +62,13 @@ const end = (p, kind, color) =>
  * 흰 테두리로 검은 보드 위에서도 보인다.
  */
 export function wire(from, to, color, { via = [], style = "vv", ends = ["f", "f"] } = {}) {
-  rec("wires", { from: pt(from), to: pt(to), color, ends });
+  rec("wires", { from: pt(from), to: pt(to), color, ends: ends.map((e) => (e === "fh" ? "f" : e)) });
   const d = wirePath(from, to, via, style);
   return mark(`<path d="${d}" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="${d}" stroke="${color}" stroke-width="4"/>\n  ${end(from, ends[0], color)}${end(to, ends[1], color)}`);
 }
 export const ffWire = (from, to, color, via = [], style = "vv") => wire(from, to, color, { via, style, ends: ["f", "f"] });
+/** 옆으로 누운 모듈 핀(from, 숫자 화면 TM1637) → 보드 핀 (F-F) */
+export const ffSideWire = (from, to, color, via = [], style = "orth") => wire(from, to, color, { via, style, ends: ["fh", "f"] });
 /** 보드 핀(구멍 머리) → 브레드보드 구멍(핀 끝) */
 export const mfWire = (boardPin, hole, color, via = [], style = "vv") => wire(boardPin, hole, color, { via, style, ends: ["f", "m"] });
 /** 브레드보드 구멍 ↔ 구멍 (점퍼선 M-M) */

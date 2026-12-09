@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { forever, fromCode, num, toCode, type B } from "../testkit";
-import { DEVICES } from "../registry";
 import { isGeneratedImport } from "../imports";
 import { collectImports } from "@/codegen/imports";
 
@@ -156,89 +155,39 @@ describe("LCD 128×32 (dev_lcd_setup)", () => {
   });
 });
 
-describe("7세그먼트 (dev_seg_setup)", () => {
+describe("숫자 화면 TM1637 (dev_tm_setup)", () => {
   const code = [
     "from machine import Pin",
+    "import tm1637",
     "",
-    "si = Pin(5, Pin.OUT)",
-    "rck = Pin(23, Pin.OUT)",
-    "sck = Pin(18, Pin.OUT)",
-    "SEGCODE = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f]",
+    "tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))",
     "",
-    "",
-    "def hc595_shift(dat):",
-    "    rck.value(0)",
-    "    for bit in range(7, -1, -1):",
-    "        value = 1 & (dat >> bit)",
-    "        sck.value(0)",
-    "        si.value(value)",
-    "        sck.value(1)",
-    "    rck.value(1)",
-    "",
-    "",
-    "def show_digit(n, dot):",
-    "    code = SEGCODE[n]",
-    "    if dot:",
-    "        code = code | 128",
-    "    hc595_shift(code)",
-    "",
-    "",
-    "show_digit(3, False)",
-    "show_digit(7, True)",
-    "hc595_shift(0)",
+    "tm.number(1234)",
+    "tm.numbers(1, 5, True)",
+    'tm.show("End")',
+    "tm.brightness(3)",
+    "tm.write([0, 0, 0, 0])",
     "",
   ].join("\n");
-  const digit = (n: number, dot: string) => withInputs("dev_seg_digit", { N: num(n) }, { DOT: dot });
-  const blocks: B[] = [{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, digit(3, "False"), digit(7, "True"), { type: "dev_seg_clear" }];
-
-  it("핀 3줄, SEGCODE, 숫자 블록이 만드는 hc595_shift·show_digit 도우미 (부르는 것보다 먼저)", () => {
+  const blocks: B[] = [
+    { type: "dev_tm_setup", fields: { CLK: 18, DIO: 19 } },
+    withInputs("dev_tm_number", { N: num(1234) }),
+    withInputs("dev_tm_numbers", { A: num(1), B: num(5) }, { COLON: "True" }),
+    withInputs("dev_tm_show", { TEXT: text("End") }),
+    { type: "dev_tm_brightness", fields: { LEVEL: 3 } },
+    { type: "dev_tm_clear" },
+  ];
+  it("준비 한 줄 + import tm1637, 숫자 · 분:초 · 글자 · 밝기 · 지우기", () => {
     expect(toCode(blocks)).toBe(code);
   });
-  it("왕복: 같은 블록들 + 도우미 def 둘은 함수 블록, unparsed 0", () => {
+  it("왕복: 같은 블록들, unparsed 0", () => {
     const r = fromCode(code);
-    expect(r.tops).toEqual(["procedures_defnoreturn", "procedures_defnoreturn", "start_program"]);
-    expect(r.types).toEqual(["dev_seg_setup", "dev_seg_digit", "math_number", "dev_seg_digit", "math_number", "dev_seg_clear"]);
-    expect(r.body[0].fields).toEqual({ SI: 5, RCK: 23, SCK: 18 });
-    expect(r.body[2].fields).toEqual({ DOT: "True" });
+    expect(r.types).toEqual(["dev_tm_setup", "dev_tm_number", "math_number", "dev_tm_numbers", "math_number", "math_number", "dev_tm_show", "text", "dev_tm_brightness", "dev_tm_clear"]);
     expect(r.unparsed).toEqual([]);
     expect(r.code).toBe(code);
   });
-  it("도우미가 표준 꼴이 아니면 숫자·지우기는 학생 함수 호출 블록 (준비는 그대로 접힌다)", () => {
-    const src = code.replace("range(7, -1, -1)", "range(8)");
-    const r = fromCode(src);
-    expect(r.types[0]).toBe("dev_seg_setup");
-    expect(r.types).not.toContain("dev_seg_digit");
-    expect(r.types).not.toContain("dev_seg_clear");
-    expect(r.types).toContain("procedures_callnoreturn");
-    expect(r.code).toBe(src);
-  });
-  describe("SEGCODE 표를 고치면(13칸) 7세그먼트 준비로 접지 않는다 (핀 셋 + 리스트 만들기)", () => {
-    const table = "SEGCODE = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f, 0x77, 0x7c, 0x39]";
-    const standard = "SEGCODE = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f]";
-    it("함수 정의 뒤에 둔 고친 표는 글자 그대로 왕복한다", () => {
-      const edited = code.replace(standard + "\n", "").replace("\n\nshow_digit(3, False)", `\n\n${table}\nshow_digit(3, False)`);
-      const r = fromCode(edited);
-      expect(r.types).not.toContain("dev_seg_setup");
-      expect(r.types.slice(0, 3)).toEqual(["esp_pin_setup", "esp_pin_setup", "esp_pin_setup"]);
-      expect(r.types).toContain("list_create_from");
-      expect(r.code).toBe(edited);
-    });
-    it("준비 줄 자리에서 고친 표도 사라지지 않는다 (문장은 함수 정의 뒤로 옮겨지고, 그다음부터는 글자 그대로)", () => {
-      const r = fromCode(code.replace(standard, table));
-      expect(r.types).not.toContain("dev_seg_setup");
-      expect(r.code).toContain(table + "\n");
-      expect(r.code).not.toContain(standard);
-      expect(fromCode(r.code).code).toBe(r.code);
-    });
-  });
-  it("SEGCODE 표가 표준이면 띄어쓰기가 달라도 접는다", () => {
-    const r = fromCode(code.replace("SEGCODE = [0x3f, 0x06,", "SEGCODE=[ 0x3f,0x06 ,"));
-    expect(r.types[0]).toBe("dev_seg_setup");
-    expect(r.code).toBe(code);
-  });
-  it("7세그먼트 선언이 출력 핀 선언보다 앞에 있다", () => {
-    const ids = DEVICES.map((d) => d.id);
-    expect(ids.indexOf("seg7")).toBeLessThan(ids.indexOf("pin_out"));
+  it("import tm1637 은 생성기가 다시 만드는 줄이다", () => {
+    expect(isGeneratedImport("import tm1637")).toBe(true);
   });
 });
 
