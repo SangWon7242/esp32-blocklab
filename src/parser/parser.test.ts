@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workspaceJsonToCode } from "@/codegen";
-import { codeToBlocks } from "./index";
+import { codeToBlocks, normalizeCode } from "./index";
 import type { BlockJson } from "./types";
 
 function parse(code: string) {
@@ -36,26 +36,30 @@ describe("설정 패턴", () => {
     expect(b.map((x) => x.type)).toEqual(["esp_pwm_setup", "esp_pwm_duty"]);
     expect(b[0].fields).toEqual({ VAR: { id: "var_pwm" }, PIN: 2, FREQ: 1000 });
   });
-  it("시간 제한이 있는 표준 get_distance: 몸통이 모두 블록이고, 호출은 거리 블록이다", () => {
+  it("메아리 시간 블록을 쓰는 표준 get_distance: 몸통이 모두 블록이고, 호출은 거리 블록이다", () => {
     const src = [
-      "import time", "", "trig = Pin(13, Pin.OUT)", "echo = Pin(12, Pin.IN)", "",
+      "from machine import Pin, time_pulse_us", "import time", "", "trig = Pin(13, Pin.OUT)", "echo = Pin(12, Pin.IN)", "",
       "def get_distance():", "    trig.value(1)", "    time.sleep_us(10)", "    trig.value(0)",
-      "    cm = 999", "    wait = time.ticks_us()",
-      "    while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:", "        pass",
-      "    if echo.value():", "        start = time.ticks_us()",
-      "        while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:", "            pass",
-      "        stop = time.ticks_us()", "        t = time.ticks_diff(stop, start) // 2", "        cm = int(340 * t // 10000)",
+      "    t = time_pulse_us(echo, 1, 30000)",
+      "    if t < 0:", "        cm = 999", "    else:", "        cm = t // 58",
       "    return cm", "",
       "d = get_distance()", "",
     ].join("\n");
     const r = codeToBlocks(src);
     if (!r.ok) throw new Error(r.error.message);
     expect(r.unparsed).toEqual([]);
+    expect(normalizeCode(workspaceJsonToCode(r.json))).toEqual(normalizeCode(src));
     const b = body(src);
     expect(b.map((x) => x.type)).toEqual(["esp_ultrasonic_setup", "variables_set"]);
     expect(b[1].inputs?.VALUE?.block?.type).toBe("esp_distance");
+    expect(JSON.stringify(r.json)).toContain('"type":"esp_echo_time"');
   });
-  it("표준 get_distance 가 있으면 초음파 준비, 호출은 거리 블록, def 는 함수 정의 블록으로 보인다 (시간 제한이 없던 예전 몸통도)", () => {
+  it("메아리 시간 블록은 초음파 준비가 있을 때만, 숫자가 다르면 코드로 남는다", () => {
+    expect(JSON.stringify(codeToBlocks("trig = Pin(13, Pin.OUT)\necho = Pin(12, Pin.IN)\nt = time_pulse_us(echo, 1, 30000)\n"))).toContain("esp_echo_time");
+    const other = codeToBlocks("trig = Pin(13, Pin.OUT)\necho = Pin(12, Pin.IN)\nt = time_pulse_us(echo, 1, 5000)\n");
+    expect(JSON.stringify(other)).not.toContain("esp_echo_time");
+  });
+  it("표준 get_distance 가 있으면 초음파 준비, 호출은 거리 블록, def 는 함수 정의 블록으로 보인다 (메아리를 끝없이 기다리던 예전 몸통도)", () => {
     const src = [
       "trig = Pin(13, Pin.OUT)", "echo = Pin(12, Pin.IN)", "",
       "def get_distance():", "    trig.value(1)", "    time.sleep_us(10)", "    trig.value(0)",

@@ -20,15 +20,9 @@ export const ULTRASONIC_SETUP = [
   "", "",
   "def get_distance():",
   "    trig.value(1)", "    time.sleep_us(10)", "    trig.value(0)",
-  "    cm = 999",
-  "    wait = time.ticks_us()",
-  "    while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:", "        pass",
-  "    if echo.value():",
-  "        start = time.ticks_us()",
-  "        while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:", "            pass",
-  "        stop = time.ticks_us()",
-  "        t = time.ticks_diff(stop, start) // 2",
-  "        cm = int(340 * t // 10000)",
+  "    t = time_pulse_us(echo, 1, 30000)",
+  "    if t < 0:", "        cm = 999",
+  "    else:", "        cm = t // 58",
   "    return cm",
   "", "",
 ].join("\n");
@@ -135,7 +129,7 @@ export const sensorContent: Record<string, BlockContent> = {
   esp_ultrasonic_setup: {
     concept: "초음파 거리 센서를 준비해요. trig 핀으로 짧은 초음파를 쏘고, echo 핀으로 되돌아오는 데 걸린 시간을 재요. 거리 블록을 쓰면 그 시간을 거리(cm)로 바꾸는 get_distance() 함수가 함께 만들어집니다. 핀 이름은 trig, echo 로 정해져 있어요.",
     example: { title: "거리를 0.5초마다 출력하기", code: `${ULTRASONIC_SETUP}while True:\n    print(get_distance())\n    time.sleep(0.5)` },
-    tips: ["get_distance() 는 메아리를 0.03초까지만 기다려요. 그 안에 못 들으면 999 (아주 멀다)를 돌려줘요. 999 만 계속 나오면 echo 선과 5V 전원을 먼저 확인해요."],
+    tips: ["get_distance() 는 메아리를 0.03초까지만 기다려요. 못 들으면 999 (아주 멀다)를 돌려줘요. 999 만 계속 나오면 echo 선과 저항, 5V 전원을 먼저 확인해요."],
   },
   esp_distance: {
     concept: "초음파 센서로 앞에 있는 물체까지의 거리를 cm 로 재서 알려 줘요. 코드로는 get_distance() 이고, 소리의 빠르기(초속 340m)로 왕복 시간을 거리로 바꿉니다. 출력하거나 만약 블록의 비교에 끼워 써요.",
@@ -144,6 +138,14 @@ export const sensorContent: Record<string, BlockContent> = {
       code: `led = Pin(26, Pin.OUT)\n${ULTRASONIC_SETUP}while True:\n    if get_distance() < 10:\n        led.value(1)\n    else:\n        led.value(0)\n    time.sleep(0.2)`,
     },
     tips: ["먼저 초음파 센서 준비 블록이 있어야 해요.", "2cm 보다 가깝거나 아주 먼 물체는 잘 재지 못해요. 결과는 소수점 없는 정수예요."],
+  },
+  esp_echo_time: {
+    concept: "초음파를 쏜 뒤 메아리가 돌아오기까지 걸린 시간을 마이크로초(µs, 백만분의 1초)로 재요. 0.03초까지만 기다리고, 그 안에 메아리를 못 들으면 0 보다 작은 수가 나와요. 코드로는 time_pulse_us(echo, 1, 30000) 예요. 소리는 1cm 를 다녀오는 데 약 58µs 가 걸려서, 이 시간을 58 로 나누면 거리(cm)가 돼요.",
+    example: {
+      title: "메아리 시간으로 거리 재기",
+      code: `trig = Pin(13, Pin.OUT)\necho = Pin(12, Pin.IN)\nwhile True:\n    trig.value(1)\n    time.sleep_us(10)\n    trig.value(0)\n    t = time_pulse_us(echo, 1, 30000)\n    if t < 0:\n        print("no echo")\n    else:\n        print(t // 58)\n    time.sleep(0.5)`,
+    },
+    tips: ["먼저 trig 를 10마이크로초만 켰다 꺼서 소리를 쏜 다음에 재요.", "0 보다 작은 수가 계속 나오면 메아리를 못 듣는 거예요. echo 선과 저항, 5V 전원을 확인해요."],
   },
   dev_dht_setup: {
     concept: "DHT11 온습도 센서를 핀 하나에 준비하고 이름을 붙여요. 한 선으로 센서와 신호를 주고받으며 온도와 습도를 함께 잽니다. 코드로는 dht11 = dht.DHT11(Pin(13)) 이에요.",

@@ -17,26 +17,25 @@ materials:
   - { name: HC-SR04 초음파 센서, note: "VCC · Trig · Echo · GND 네 핀. USB 를 뺀 채, GND 선부터" }
   - { name: 서보 모터, note: "문 역할. 갈색 G(−) · 빨강 V(+) · 주황 S(신호, 4번 핀)" }
   - { name: OLED 0.96" (SSD1306), note: "SDA 21 · SCL 22. 보드에 ssd1306.py 를 먼저 올려 두기" }
-  - { name: 1kΩ 저항, note: "갈색-검정-빨강 띠. 초음파 Echo 줄에" }
-  - { name: 2kΩ 저항, note: "빨강-검정-빨강 띠. Echo 가운데 줄과 GND 사이" }
-  - { name: 브레드보드, board: plus, note: "저항 둘을 꽂아요. 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요" }
+  - { name: 10kΩ 저항 3개, note: "갈색-검정-주황 띠. 둘은 Echo 줄과 가운데 줄 사이에 나란히, 하나는 가운데 줄과 GND 줄 사이" }
+  - { name: 브레드보드, board: plus, note: "저항 셋을 꽂아요. 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요" }
   - { name: F-F 듀폰선 6가닥, board: plus, note: "양쪽 끝이 구멍인 선. 모듈 핀과 보드 핀에 바로 씌워요 (초음파 VCC · Trig, OLED 4). 서보는 플러그째 꽂아요" }
   - { name: M-F 듀폰선 4가닥, board: plus, note: "한쪽은 핀, 한쪽은 구멍인 선. 초음파 Echo · GND, 보드 12번 핀 · GND 를 브레드보드로" }
-  - { name: 브레드보드, board: devkit, note: "+ − 줄로 5V(VIN) 하나를 초음파와 서보가 나눠 쓰고, 저항 둘로 초음파 Echo 신호를 3.3V 로 낮춰요" }
+  - { name: 브레드보드, board: devkit, note: "+ − 줄로 5V(VIN) 하나를 초음파와 서보가 나눠 쓰고, 저항 셋로 초음파 Echo 신호를 3.3V 로 낮춰요" }
   - { name: F-F 듀폰선 5가닥, board: devkit, note: "초음파 Trig, OLED 네 핀을 보드 핀에 바로" }
   - { name: M-F 듀폰선 7가닥, board: devkit, note: "보드 VIN · GND, 초음파 VCC · GND 를 + − 줄로, 4번 핀을 서보 주황으로, 초음파 Echo 와 12번 핀을 저항 줄로" }
-  - { name: 점퍼선(M-M) 3가닥, board: devkit, note: "서보 빨강 · 갈색을 + − 줄로, 2kΩ 저항 끝 줄을 − 줄로" }
+  - { name: 점퍼선(M-M) 3가닥, board: devkit, note: "서보 빨강 · 갈색을 + − 줄로, 10kΩ 하나의 끝 줄을 − 줄로" }
   - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. 이번 수업은 JUMP 점퍼를 5V 쪽으로 옮겨요 — 서보가 V 줄 전기를 써요. 끝나면 3.3V 로" }
-  - { name: 브레드보드, board: expansion, note: "저항 둘을 꽂아요. 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요" }
+  - { name: 브레드보드, board: expansion, note: "저항 셋을 꽂아요. 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요" }
   - { name: F-F 듀폰선 6가닥, board: expansion, note: "초음파 VCC → 위 줄 5V 칸 S 핀 · Trig → P13 칸 S 핀, OLED 네 핀 → I2C 헤더. 서보는 플러그째 P4 칸에 꽂아요" }
   - { name: M-F 듀폰선 4가닥, board: expansion, note: "초음파 Echo · GND, P12 칸 S 핀 · 위 줄 SVP(36) 칸 G 핀을 브레드보드로" }
   - { name: (추가 미션) LED · 220Ω 저항, note: "LED 는 저항과 함께 브레드보드에 꽂아요. 챕터 1 배선과 같아요" }
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-door.svg
-  caption: "초음파 VCC → 5V · Trig → 13 은 보드에 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → 12번 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 보드 GND. OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL, 서보 플러그 → ANALOG io4 줄 (갈색 G · 빨강 V · 주황 S)"
-  captionDevkit: "보드 VIN(5V) · GND 를 브레드보드 + − 줄에 잇고 초음파 VCC · 서보 빨강은 + 줄, 초음파 GND · 서보 갈색은 − 줄에. 초음파 Trig → D13. Echo → 작은 브레드보드 7번 줄 → 1kΩ 저항 → 4번 줄 → D12, 4번 줄 → 2kΩ 저항 → 1번 줄 → − 줄. 서보 주황 → D4, OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22"
-  captionExpansion: "JUMP 점퍼는 5V 쪽. 초음파 VCC → 위 줄 5V 칸 S · Trig → P13 칸 S 는 보드에 바로. Echo → 작은 브레드보드 2번 줄 → 1kΩ 저항 → 5번 줄 → P12 칸 S, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 위 줄 SVP(36) 칸 G 핀(검정 G 핀은 모두 GND). OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22, 서보 플러그 → 아래 줄 P4 칸 (갈색 G · 빨강 V · 주황 S)"
+  caption: "초음파 VCC → 5V · Trig → 13 은 보드에 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → 12번 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 보드 GND. OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL, 서보 플러그 → ANALOG io4 줄 (갈색 G · 빨강 V · 주황 S)"
+  captionDevkit: "보드 VIN(5V) · GND 를 브레드보드 + − 줄에 잇고 초음파 VCC · 서보 빨강은 + 줄, 초음파 GND · 서보 갈색은 − 줄에. 초음파 Trig → D13. Echo → 작은 브레드보드 7번 줄 → 10kΩ 저항 두 개(나란히) → 4번 줄 → D12, 4번 줄 → 10kΩ 저항 하나 → 1번 줄 → − 줄. 서보 주황 → D4, OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22"
+  captionExpansion: "JUMP 점퍼는 5V 쪽. 초음파 VCC → 위 줄 5V 칸 S · Trig → P13 칸 S 는 보드에 바로. Echo → 작은 브레드보드 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → P12 칸 S, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 위 줄 SVP(36) 칸 G 핀(검정 G 핀은 모두 GND). OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22, 서보 플러그 → 아래 줄 P4 칸 (갈색 G · 빨강 V · 주황 S)"
 principle:
   image: images/ultrasonic-principle.svg
   body: |
@@ -44,7 +43,7 @@ principle:
 
     - **Trig** 핀에 10마이크로초 동안 1(HIGH)을 주면 센서가 소리를 쏘아요
     - **Echo** 핀은 소리가 갔다가 돌아올 때까지 1 로 켜져 있어요. 그 시간이 **왕복 시간**이에요
-    - 소리는 1초에 약 340m 를 가요. 왕복 시간의 **절반**에 소리 빠르기를 곱하면 물체까지의 거리가 나와요 (거리 = 340 × 시간 ÷ 2)
+    - 소리는 1초에 약 340m 를 가요. 1cm 를 갔다가 돌아오는 데 약 **58마이크로초**가 걸려서, 왕복 시간을 58 로 나누면 물체까지의 거리(cm)가 나와요
 why: [led-resistor, motor-capacitor, echo-divider]
 goals:
   content: 초음파로 잰 거리를 if 로 판단해 서보(문)와 OLED(화면)를 함께 제어한다
@@ -122,17 +121,17 @@ parts:
         minutes: 5
         scene:
           image: images/wiring-ultrasonic.svg
-          caption: "보드 위쪽 한 줄의 글자를 읽어요: 5V · GND 옆에 18 19 23 5 13 12. VCC · Trig 는 바로, Echo 는 2번 줄 → 1kΩ → 5번 줄 → 12번, 5번 줄 → 2kΩ → 8번 줄(초음파 GND · 보드 GND)"
-          captionDevkit: "보드 위 줄의 글자를 읽어요: VIN · GND · D13 · D12. VCC · Trig 는 바로, Echo 는 2번 줄 → 1kΩ → 5번 줄 → D12, 5번 줄 → 2kΩ → 8번 줄(초음파 GND · 보드 GND)"
-          captionExpansion: "보드 위 줄의 칸 이름을 읽어요: 5V · P13 · P12 · SVP. VCC · Trig 는 그 칸 S 핀에 바로, Echo 는 2번 줄 → 1kΩ → 5번 줄 → P12 칸 S, 5번 줄 → 2kΩ → 8번 줄(초음파 GND · 위 줄 SVP(36) 칸 G 핀, 검정 G 핀은 모두 GND)"
+          caption: "보드 위쪽 한 줄의 글자를 읽어요: 5V · GND 옆에 18 19 23 5 13 12. VCC · Trig 는 바로, Echo 는 2번 줄 → 10kΩ 두 개 → 5번 줄 → 12번, 5번 줄 → 10kΩ 하나 → 8번 줄(초음파 GND · 보드 GND)"
+          captionDevkit: "보드 위 줄의 글자를 읽어요: VIN · GND · D13 · D12. VCC · Trig 는 바로, Echo 는 2번 줄 → 10kΩ 두 개 → 5번 줄 → D12, 5번 줄 → 10kΩ 하나 → 8번 줄(초음파 GND · 보드 GND)"
+          captionExpansion: "보드 위 줄의 칸 이름을 읽어요: 5V · P13 · P12 · SVP. VCC · Trig 는 그 칸 S 핀에 바로, Echo 는 2번 줄 → 10kΩ 두 개 → 5번 줄 → P12 칸 S, 5번 줄 → 10kΩ 하나 → 8번 줄(초음파 GND · 위 줄 SVP(36) 칸 G 핀, 검정 G 핀은 모두 GND)"
         body: |
-          이제 센서를 보드에 이어요. VCC → 5V(기본 보드는 `VIN`), Trig → `13`번은 F-F 듀폰선(양쪽 끝이 구멍인 선)으로 **바로** 이어요. Echo 는 센서가 5V 로 대답하는데 보드 핀은 3.3V 까지만 받아서, 브레드보드의 **저항 둘(1kΩ · 2kΩ)** 을 거쳐 `12`번으로 가요. 초음파 GND 와 보드 `GND` 는 2kΩ 저항 끝 줄에서 만나요. 보드 핀 옆에 적힌 글자를 손가락으로 짚으며 그림 아래 표처럼 찾아요.
+          이제 센서를 보드에 이어요. VCC → 5V(기본 보드는 `VIN`), Trig → `13`번은 F-F 듀폰선(양쪽 끝이 구멍인 선)으로 **바로** 이어요. Echo 는 센서가 5V 로 대답하는데 보드 핀은 3.3V 까지만 받아서, 브레드보드의 **저항 셋(10kΩ 3개)** 을 거쳐 `12`번으로 가요. 초음파 GND 와 보드 `GND` 는 10kΩ 하나의 끝 줄에서 만나요. 보드 핀 옆에 적힌 글자를 손가락으로 짚으며 그림 아래 표처럼 찾아요.
 
           **USB 를 뺀 상태에서** 꽂고, **GND 선을 가장 먼저** 꽂아요. 다 꽂으면 짝에게 "검사관"이 되어 달라고 해요.
 
           실행한 뒤에는 손을 센서 앞에서 앞뒤로 움직여 보세요. 창에 찍히는 숫자가 따라 바뀌나요? 아까 적은 예측과 비교해 봐요.
         todo:
-          - USB 를 뺀 채 VCC → 5V · Trig → 13번은 바로, Echo 와 GND 는 그림처럼 브레드보드의 저항 둘을 거쳐 12번 · GND 로 잇기
+          - USB 를 뺀 채 VCC → 5V · Trig → 13번은 바로, Echo 와 GND 는 그림처럼 브레드보드의 저항 셋을 거쳐 12번 · GND 로 잇기
           - "**보드 연결** → **실행** 누르기"
           - 손을 움직이며 숫자를 보고, 예측과 비교하기
         code: step1_distance.py
@@ -141,11 +140,10 @@ parts:
           - { line: 4, note: "13번 핀(Trig)을 내보내는 핀으로 정하고 `trig` 라고 이름 붙여요" }
           - { line: 5, note: "12번 핀(Echo)을 받아들이는(입력) 핀으로 정하고 `echo` 라고 이름 붙여요" }
           - { line: 9, note: "Trig 에 1 을 주고 10마이크로초 뒤 0 으로 돌리면 센서가 소리를 쏘아요" }
-          - { line: 18, note: "Echo 가 1 이 된 순간의 시각(마이크로초)을 `start` 에 적어 둬요" }
-          - { line: 22, note: "Echo 가 0 으로 돌아온 순간의 시각을 `stop` 에 적어 둬요" }
-          - { line: 23, note: "`ticks_diff` 로 두 시각의 차이(왕복 시간)를 구하고 `// 2` 로 절반만 남겨요" }
-          - { line: 24, note: "소리 빠르기 340m/s 를 곱하고 단위를 바꿔 cm 로 돌려줘요" }
-          - { line: 31, note: "거리를 재서 숫자와 `cm` 를 창에 찍어요" }
+          - { line: 12, note: "`time_pulse_us` 가 Echo 가 켜져 있던 시간(소리가 다녀온 시간, 마이크로초)을 재서 `t` 에 담아요. 0.03초까지만 기다려요" }
+          - { line: 13, note: "메아리를 못 들으면 `t` 가 0 보다 작아요. 그때는 999(아주 멀다)로 정해요" }
+          - { line: 16, note: "다녀온 시간을 58 로 나눠 cm 로 바꿔요. 소리는 1cm 를 갔다 오는 데 약 58마이크로초가 걸려요" }
+          - { line: 23, note: "거리를 재서 숫자와 `cm` 를 창에 찍어요" }
 
       - id: readcheck1
         type: readcheck
@@ -163,14 +161,14 @@ parts:
         code: step1_distance.py
         codeNotes:
           - { line: 8, note: "`def get_distance():` 거리를 재서 cm 로 알려 주는 함수를 만들어요" }
-          - { line: 15, note: "`while not echo.value() and …: pass` Echo 가 1 이 될 때까지 기다려요. 0.03초가 지나도 안 되면 그만 기다리고 999(아주 멀다)를 돌려줘요" }
-          - { line: 24, note: "소리 빠르기 340m/s 를 곱하고 단위를 바꿔 cm 로 돌려줘요" }
-          - { line: 28, note: "센서가 깨어날 시간 2초를 기다려요" }
-          - { line: 31, note: "거리를 재서 숫자와 `cm` 를 창에 찍어요" }
+          - { line: 12, note: "`t = time_pulse_us(echo, 1, 30000)` 메아리가 돌아오기까지 걸린 시간을 재요 (0.03초까지만)" }
+          - { line: 16, note: "다녀온 시간 ÷ 58 = 거리(cm)" }
+          - { line: 20, note: "센서가 깨어날 시간 2초를 기다려요" }
+          - { line: 23, note: "거리를 재서 숫자와 `cm` 를 창에 찍어요" }
         questions:
           - { kind: choice, q: "소리를 쏘는 핀은 둘 중 어느 것인가요? (몇 번 핀인지도 코드에서 찾아보세요)", options: ["trig", "echo"], answer: 0, hint: "trig 는 trigger(방아쇠)" }
-          - { kind: number, q: "get_distance 함수 안에서 시간을 적어 두는 줄은 몇 개인가요?", answer: 3 }
-          - { kind: number, q: "t = time.ticks_diff(stop, start) // 2 줄에서 // 2 를 지우면 찍히는 숫자는 지금의 몇 배가 될까요?", answer: 2 }
+          - { kind: number, q: "메아리를 못 들었을 때 get_distance 가 돌려주는 수는 얼마인가요?", answer: 999 }
+          - { kind: number, q: "메아리가 580마이크로초 만에 돌아왔어요(t = 580). cm 는 얼마가 될까요?", answer: 10, hint: "cm = t // 58" }
 
       - id: mission1
         type: mission
@@ -297,11 +295,11 @@ parts:
           - { line: 8, note: "4번 핀의 서보를 문으로 써요 (50Hz, 처음엔 닫기)" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22번, SDA 21번)을 정해요" }
           - { line: 16, note: "`def get_distance():` 1부에서 만든 거리 재는 함수 그대로예요" }
-          - { line: 36, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
-          - { line: 44, note: "처음 대기 화면을 띄워요" }
-          - { line: 47, note: "거리를 재서 `d` 에 담아요" }
-          - { line: 48, note: "`if d < 15:` 15cm 보다 가까울 때만 아래 들여 쓴 줄들을 실행해요" }
-          - { line: 50, note: "`duty_u16(8100)`: 문을 열어요" }
+          - { line: 28, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
+          - { line: 36, note: "처음 대기 화면을 띄워요" }
+          - { line: 39, note: "거리를 재서 `d` 에 담아요" }
+          - { line: 40, note: "`if d < 15:` 15cm 보다 가까울 때만 아래 들여 쓴 줄들을 실행해요" }
+          - { line: 42, note: "`duty_u16(8100)`: 문을 열어요" }
 
       - id: readcheck2
         type: readcheck
@@ -321,8 +319,8 @@ parts:
           - { line: 8, note: "4번 핀의 서보를 문으로 써요 (50Hz, 처음엔 닫기)" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22번, SDA 21번)을 정해요" }
           - { line: 16, note: "`def get_distance():` 1부에서 만든 거리 재는 함수 그대로예요" }
-          - { line: 36, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
-          - { line: 47, note: "거리를 재서 `d` 에 담아요" }
+          - { line: 28, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
+          - { line: 39, note: "거리를 재서 `d` 에 담아요" }
         questions:
           - { kind: number, q: "문이 열려 있는 시간은 몇 초인가요? (어느 줄을 보면 알 수 있는지도 찾아보세요)", answer: 3 }
           - { kind: number, q: "문이 한 번 열렸다 닫히는 동안 show() 는 몇 번 불리나요?", answer: 3, hint: "열릴 때·닫힐 때·대기 화면" }

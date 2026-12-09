@@ -2,7 +2,7 @@
 # 열리는 거리는 15cm, 닫히는 거리는 25cm 로 다르게 잡습니다.
 # 둘 다 15로 하면 15cm 근처에서 열림·닫힘이 번갈아 바뀌어 문이 떨립니다.
 
-from machine import Pin, PWM, SoftI2C
+from machine import Pin, PWM, SoftI2C, time_pulse_us
 import ssd1306
 import time
 
@@ -21,17 +21,11 @@ def get_distance():
     trig.value(1)
     time.sleep_us(10)
     trig.value(0)
-    cm = 999
-    wait = time.ticks_us()
-    while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
-        pass
-    if echo.value():
-        start = time.ticks_us()
-        while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
-            pass
-        stop = time.ticks_us()
-        t = time.ticks_diff(stop, start) // 2
-        cm = int(340 * t // 10000)
+    t = time_pulse_us(echo, 1, 30000)
+    if t < 0:
+        cm = 999
+    else:
+        cm = t // 58
     return cm
 
 

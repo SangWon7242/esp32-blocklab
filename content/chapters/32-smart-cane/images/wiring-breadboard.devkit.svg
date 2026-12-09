@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1072" role="img" aria-labelledby="wsck-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wsck-title">기본 보드(ESP32 DevKit 38핀) 스마트 지팡이 배선도: 초음파 센서 VCC · GND · Trig 는 VIN · GND · D13 에 F-F 듀폰선으로 바로. 브레드보드는 보드 위. Echo → 2번 줄 → 1kΩ 저항 → 5번 줄 → D12, 5번 줄 → 2kΩ 저항 → 8번 줄 → − 줄. 3V3 · GND(아래 줄) → 보드 왼쪽 바깥으로 돌아 + 줄 · − 줄. D14 → 12번 줄, 10kΩ 저항 9~12번 줄(9번 → + 줄), 틸트 스위치 12 · 14번 줄(14번 → − 줄). D26 → 19번 줄 → 220Ω → 16번 줄 LED 긴 다리, 짧은 다리 15번 줄 → − 줄. D25 → 22번 줄 수동 부저 + 다리, − 다리 20번 줄 → − 줄. VP(36) → 26번 줄, 10kΩ 저항 23~26번 줄(23번 → + 줄), 포토레지스터 26 · 28번 줄(28번 → − 줄)</title>
+  <title id="wsck-title">기본 보드(ESP32 DevKit 38핀) 스마트 지팡이 배선도: 초음파 센서 VCC · GND · Trig 는 VIN · GND · D13 에 F-F 듀폰선으로 바로. 브레드보드는 보드 위. Echo → 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → D12, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 → − 줄. 3V3 · GND(아래 줄) → 보드 왼쪽 바깥으로 돌아 + 줄 · − 줄. D14 → 12번 줄, 10kΩ 저항 9~12번 줄(9번 → + 줄), 틸트 스위치 12 · 14번 줄(14번 → − 줄). D26 → 19번 줄 → 220Ω → 16번 줄 LED 긴 다리, 짧은 다리 15번 줄 → − 줄. D25 → 22번 줄 수동 부저 + 다리, − 다리 20번 줄 → − 줄. VP(36) → 26번 줄, 10kΩ 저항 23~26번 줄(23번 → + 줄), 포토레지스터 26 · 28번 줄(28번 → − 줄)</title>
   <rect x="112" y="508" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
   <rect x="96" y="561" width="34" height="36" rx="6" stroke="#868e96" fill="#cfd4da"/>
   <rect x="98" y="572" width="6" height="14" rx="3" fill="#1b1b1f"/>
@@ -184,8 +184,9 @@
   <path d="M318 112 L318 136" stroke="#868e96" stroke-width="2.5"/><path d="M302 112 L302 136" stroke="#868e96" stroke-width="2.5"/><path d="M318 112 H302" stroke="#868e96" stroke-width="2.5"/><circle cx="310" cy="106" r="14" fill="#e03131" stroke="#343a40" stroke-width="2"/><circle cx="305" cy="101" r="4" fill="#ffffff" fill-opacity="0.7" stroke="none"/><text x="327" y="126" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#c92a2a" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">+</text>
   <path d="M430 168 L478 168" stroke="#868e96" stroke-width="2.5"/><rect x="439" y="162" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="445" y="162" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="451" y="162" width="3" height="12" fill="#212529" stroke="none"/><rect x="457" y="162" width="3" height="12" fill="#f76707" stroke="none"/><text x="454" y="153" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
   <path d="M478 112 L478 136" stroke="#868e96" stroke-width="2.5"/><path d="M510 112 L510 136" stroke="#868e96" stroke-width="2.5"/><circle cx="494" cy="112" r="12" fill="#ffe8cc" stroke="#e8590c"/><path d="M487 108 h4 v8 h4 v-8 h4 v8" stroke="#c92a2a" stroke-width="1.6"/>
-  <path d="M94 168 L142 168" stroke="#868e96" stroke-width="2.5"/><rect x="103" y="162" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="109" y="162" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="115" y="162" width="3" height="12" fill="#212529" stroke="none"/><rect x="121" y="162" width="3" height="12" fill="#e03131" stroke="none"/><text x="118" y="153" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">1kΩ</text>
-  <path d="M142 152 L190 152" stroke="#868e96" stroke-width="2.5"/><rect x="151" y="146" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="157" y="146" width="3" height="12" fill="#e03131" stroke="none"/><rect x="163" y="146" width="3" height="12" fill="#212529" stroke="none"/><rect x="169" y="146" width="3" height="12" fill="#e03131" stroke="none"/><text x="166" y="137" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">2kΩ</text>
+  <path d="M94 168 L142 168" stroke="#868e96" stroke-width="2.5"/><rect x="103" y="162" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="109" y="162" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="115" y="162" width="3" height="12" fill="#212529" stroke="none"/><rect x="121" y="162" width="3" height="12" fill="#f76707" stroke="none"/><text x="118" y="153" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
+  <path d="M94 184 L142 184" stroke="#868e96" stroke-width="2.5"/><rect x="103" y="178" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="109" y="178" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="115" y="178" width="3" height="12" fill="#212529" stroke="none"/><rect x="121" y="178" width="3" height="12" fill="#f76707" stroke="none"/>
+  <path d="M142 152 L190 152" stroke="#868e96" stroke-width="2.5"/><rect x="151" y="146" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="157" y="146" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="163" y="146" width="3" height="12" fill="#212529" stroke="none"/><rect x="169" y="146" width="3" height="12" fill="#f76707" stroke="none"/><text x="166" y="137" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
   <rect x="30" y="326" width="152" height="98" rx="7" fill="#2b8a3e" stroke="currentColor"/>
   <circle cx="66" cy="360" r="25" fill="#ced4da" stroke="#495057"/><circle cx="66" cy="360" r="11" fill="#495057" stroke="none"/><circle cx="146" cy="360" r="25" fill="#ced4da" stroke="#495057"/><circle cx="146" cy="360" r="11" fill="#495057" stroke="none"/>
   <path d="M76 424 V436" stroke="#adb5bd" stroke-width="3"/><text x="76" y="418" transform="rotate(-90 76 418)" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
@@ -281,7 +282,7 @@
   <rect x="334" y="510" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
   <rect x="466" y="510" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
   <path d="M20 694 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="20" y="712" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 보드로</text>
+  <text x="20" y="712" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 보드로</text>
   <rect x="16" y="729" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 735 h24" stroke="#e03131" stroke-width="4"/>
   <path d="M20 741 h24" stroke="#343a40" stroke-width="4"/>
@@ -291,13 +292,13 @@
   <text x="54" y="762" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Trig</tspan> → D13 (보드에 바로)</text>
   <rect x="16" y="780" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 786 h24" stroke="#2f9e44" stroke-width="5"/>
-  <text x="54" y="786" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 2번 줄 → 1kΩ → 5번 줄</text>
+  <text x="54" y="786" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 2번 줄 → 10kΩ 두 개(나란히) → 5번 줄</text>
   <rect x="16" y="804" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 810 h24" stroke="#d6336c" stroke-width="5"/>
-  <text x="54" y="810" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D12</tspan> → 5번 줄 (1kΩ 과 2kΩ 사이)</text>
+  <text x="54" y="810" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D12</tspan> → 5번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)</text>
   <rect x="16" y="828" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 834 h24" stroke="#343a40" stroke-width="5"/>
-  <text x="54" y="834" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">5번 줄 → 2kΩ → 8번 줄</tspan> → − 줄</text>
+  <text x="54" y="834" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">5번 줄 → 10kΩ 하나 → 8번 줄</tspan> → − 줄</text>
   <rect x="16" y="849" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 855 h24" stroke="#e03131" stroke-width="4"/>
   <path d="M20 861 h24" stroke="#343a40" stroke-width="4"/>

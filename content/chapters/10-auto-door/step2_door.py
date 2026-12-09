@@ -1,4 +1,4 @@
-from machine import Pin, PWM              # 서보를 쓰려고 PWM 도 추가
+from machine import Pin, PWM, time_pulse_us  # 서보를 쓰려고 PWM 도 추가
 import time
 
 trig = Pin(13, Pin.OUT)                   # 초음파를 쏘는 핀
@@ -13,17 +13,11 @@ def get_distance():                       # ① 에서 만든 함수 그대로
     trig.value(1)
     time.sleep_us(10)
     trig.value(0)
-    cm = 999
-    wait = time.ticks_us()
-    while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
-        pass
-    if echo.value():
-        start = time.ticks_us()
-        while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
-            pass
-        stop = time.ticks_us()
-        t = time.ticks_diff(stop, start) // 2
-        cm = int(340 * t // 10000)
+    t = time_pulse_us(echo, 1, 30000)
+    if t < 0:
+        cm = 999
+    else:
+        cm = t // 58
     return cm
 
 

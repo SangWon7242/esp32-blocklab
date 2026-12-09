@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1194" role="img" aria-labelledby="wrhx-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wrhx-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 복불복 랜덤 망치 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 위 칸의 저항 둘을 거친다: Echo → 2번 줄 → 1kΩ 저항 → 5번 줄 → P12 칸 S 핀, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 11 · 13번 줄에 꽂고, P14 칸 S 핀 → 13번 줄(버튼 한쪽 다리), P14 칸 G 핀 → 11번 줄(같은 쪽 다른 다리)</title>
+  <title id="wrhx-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 복불복 랜덤 망치 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 위 칸의 저항 셋을 거친다: Echo → 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → P12 칸 S 핀, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 11 · 13번 줄에 꽂고, P14 칸 S 핀 → 13번 줄(버튼 한쪽 다리), P14 칸 G 핀 → 11번 줄(같은 쪽 다른 다리)</title>
   <polygon points="22,366 26,362 620,362 634,376 634,662 620,676 26,676 22,672" fill="#5f1fa3" stroke="#2e0b52" stroke-width="1.5" data-expansion-jumper="5V"/>
   <circle cx="116" cy="388" r="7.5" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
   <circle cx="116" cy="662" r="7" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
@@ -359,8 +359,9 @@
   <text x="472" y="280" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">5</text>
   <text x="552" y="86" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">10</text>
   <text x="552" y="280" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">10</text>
-  <path d="M424 136 L472 136" stroke="#868e96" stroke-width="2.5"/><rect x="433" y="130" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="439" y="130" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="445" y="130" width="3" height="12" fill="#212529" stroke="none"/><rect x="451" y="130" width="3" height="12" fill="#e03131" stroke="none"/><text x="448" y="121" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">1kΩ</text>
-  <path d="M472 152 L520 152" stroke="#868e96" stroke-width="2.5"/><rect x="481" y="146" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="487" y="146" width="3" height="12" fill="#e03131" stroke="none"/><rect x="493" y="146" width="3" height="12" fill="#212529" stroke="none"/><rect x="499" y="146" width="3" height="12" fill="#e03131" stroke="none"/><text x="496" y="137" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">2kΩ</text>
+  <path d="M424 136 L472 136" stroke="#868e96" stroke-width="2.5"/><rect x="433" y="130" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="439" y="130" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="445" y="130" width="3" height="12" fill="#212529" stroke="none"/><rect x="451" y="130" width="3" height="12" fill="#f76707" stroke="none"/>
+  <path d="M424 120 L472 120" stroke="#868e96" stroke-width="2.5"/><rect x="433" y="114" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="439" y="114" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="445" y="114" width="3" height="12" fill="#212529" stroke="none"/><rect x="451" y="114" width="3" height="12" fill="#f76707" stroke="none"/><text x="448" y="105" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
+  <path d="M472 152 L520 152" stroke="#868e96" stroke-width="2.5"/><rect x="481" y="146" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="487" y="146" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="493" y="146" width="3" height="12" fill="#212529" stroke="none"/><rect x="499" y="146" width="3" height="12" fill="#f76707" stroke="none"/><text x="496" y="137" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
   <rect x="565" y="165" width="6" height="6" fill="#868e96" stroke="none"/><rect x="597" y="165" width="6" height="6" fill="#868e96" stroke="none"/><rect x="565" y="195" width="6" height="6" fill="#868e96" stroke="none"/><rect x="597" y="195" width="6" height="6" fill="#868e96" stroke="none"/><rect x="563" y="162" width="42" height="42" rx="4" fill="#343a40" stroke="#343a40" stroke-width="2"/><circle cx="584" cy="183" r="13" fill="#ced4da" stroke="#495057"/>
   <rect x="150" y="20" width="152" height="98" rx="7" fill="#2b8a3e" stroke="currentColor"/>
   <circle cx="186" cy="54" r="25" fill="#ced4da" stroke="#495057"/><circle cx="186" cy="54" r="11" fill="#495057" stroke="none"/><circle cx="266" cy="54" r="25" fill="#ced4da" stroke="#495057"/><circle cx="266" cy="54" r="11" fill="#495057" stroke="none"/>
@@ -479,7 +480,7 @@
   <rect x="164" y="605.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <rect x="184" y="605.6" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <path d="M20 888 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="20" y="906" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 버튼과 저항 둘만 브레드보드, 나머지는 보드에 바로</text>
+  <text x="20" y="906" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 버튼과 저항 셋만 브레드보드, 나머지는 보드에 바로</text>
   <rect x="16" y="926" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 932 h24" stroke="#e03131" stroke-width="5"/>
   <text x="54" y="932" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 VCC</tspan> → 위 줄 5V 칸 S</text>
@@ -488,13 +489,13 @@
   <text x="54" y="956" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Trig</tspan> → P13 칸 S</text>
   <rect x="16" y="974" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 980 h24" stroke="#2f9e44" stroke-width="5"/>
-  <text x="54" y="980" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 2번 줄 → 1kΩ → 5번 줄</text>
+  <text x="54" y="980" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 2번 줄 → 10kΩ 두 개(나란히) → 5번 줄</text>
   <rect x="16" y="998" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1004 h24" stroke="#7048e8" stroke-width="5"/>
-  <text x="54" y="1004" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">P12 칸 S</tspan> → 5번 줄 (1kΩ 과 2kΩ 사이)</text>
+  <text x="54" y="1004" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">P12 칸 S</tspan> → 5번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)</text>
   <rect x="16" y="1022" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1028 h24" stroke="#343a40" stroke-width="5"/>
-  <text x="54" y="1028" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 GND · P12 칸 G</tspan> → 8번 줄 ← 2kΩ ← 5번 줄 (검정 G 는 모두 GND)</text>
+  <text x="54" y="1028" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 GND · P12 칸 G</tspan> → 8번 줄 ← 10kΩ 하나 ← 5번 줄 (검정 G 는 모두 GND)</text>
   <rect x="16" y="1043" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1049 h24" stroke="#343a40" stroke-width="4"/>
   <path d="M20 1055 h24" stroke="#e03131" stroke-width="4"/>

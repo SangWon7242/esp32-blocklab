@@ -21,7 +21,7 @@ teacherNotes: |
   **안전·전원**
   - 서보는 전류를 많이 써서 USB 전원만으로는 ESP32 가 다시 켜지는(리셋) 일이 생깁니다. 망치가 움직일 때 출력 창이 끊기고 처음부터 다시 찍히면 전원 부족이에요. 서보 빨강 선은 **5V 외부 전원**(건전지 팩·전원 모듈)에 잇고 GND 는 보드와 함께 묶으세요.
   - 배선은 USB 를 뺀 채로. 서보 혼을 손으로 억지로 돌리지 않게 합니다.
-  - 초음파 Echo 는 5V 신호이고 ESP32 핀은 3.3V 까지만 받습니다. 그래서 1kΩ · 2kΩ 저항으로 전압을 나눠(약 3.3V) 12번 핀에 잇습니다. Echo 선을 12번 핀에 바로 꽂지 않게 살펴 주세요.
+  - 초음파 Echo 는 5V 신호이고 ESP32 핀은 3.3V 까지만 받습니다. 그래서 10kΩ 저항 셋으로 전압을 나눠(약 3.3V) 12번 핀에 잇습니다. Echo 선을 12번 핀에 바로 꽂지 않게 살펴 주세요.
   - 망치는 종이컵·나무젓가락만. 쇠붙이·무거운 것을 달지 않습니다.
 
   **시간** 1부(문제 ~ 연습 미션 35분) / 2부(완성 기계 ~ 성찰 45분, 추가 미션 5분). 1부 끝에 공작(망치 만들기)을 숙제나 미술 시간으로 돌려도 됩니다. 원본 W05 의 앱(시작·종료·망치 버튼)은 버튼 하나와 OLED 화면으로 바꾸었고, 웹 앱 버전은 앱 단계 챕터에서 다룹니다.
@@ -34,20 +34,19 @@ cover: images/cover.svg
 materials:
   - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
   - { name: 버튼(푸시 버튼), note: 다리가 네 개. 브레드보드 가운데 홈에 걸쳐 꽂아요 }
-  - { name: HC-SR04 초음파 센서, note: "핀 4개: VCC · Trig · Echo · GND. Echo 는 브레드보드의 저항 둘을 거쳐 보드로 가요" }
+  - { name: HC-SR04 초음파 센서, note: "핀 4개: VCC · Trig · Echo · GND. Echo 는 브레드보드의 저항 셋을 거쳐 보드로 가요" }
   - { name: 서보 모터(SG90), note: "망치를 움직여요. 갈색 GND · 빨강 5V · 주황 신호(4번)" }
   - { name: OLED 화면 (128×64), note: "2부에서 WIN · FAIL 을 띄워요. 핀 4개: GND · VCC · SCL · SDA" }
-  - { name: 1kΩ 저항, note: "갈색-검정-빨강 띠. 초음파 Echo 줄에" }
-  - { name: 2kΩ 저항, note: "빨강-검정-빨강 띠. Echo 가운데 줄과 GND 사이" }
-  - { name: 브레드보드, board: plus, note: "버튼과 저항 둘을 꽂아요. 저항 둘은 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요. OLED · 서보는 보드에 바로" }
+  - { name: 10kΩ 저항 3개, note: "갈색-검정-주황 띠. 둘은 Echo 줄과 가운데 줄 사이에 나란히, 하나는 가운데 줄과 GND 줄 사이" }
+  - { name: 브레드보드, board: plus, note: "버튼과 저항 셋을 꽂아요. 저항 셋은 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요. OLED · 서보는 보드에 바로" }
   - { name: F-F 듀폰선 7가닥, board: plus, note: "양쪽 끝이 구멍인 선. 초음파 VCC · GND · Trig 3 · OLED 4 핀을 보드 핀에 바로. 서보는 플러그째 ANALOG io4 줄에" }
   - { name: M-F 듀폰선 5가닥, board: plus, note: "한쪽은 핀, 한쪽은 구멍인 선. 초음파 Echo, 보드 io12 · io12 기둥 G 를 저항 줄에, 보드 io14 · io14 기둥 G 를 버튼 두 다리 줄에" }
-  - { name: 브레드보드, board: devkit, note: "+ 줄은 VIN(5V), − 줄은 GND. 초음파와 서보가 나눠 쓰고, 버튼도 꽂아요. 저항 둘로 초음파 Echo 신호를 3.3V 로 낮춰요" }
+  - { name: 브레드보드, board: devkit, note: "+ 줄은 VIN(5V), − 줄은 GND. 초음파와 서보가 나눠 쓰고, 버튼도 꽂아요. 저항 셋로 초음파 Echo 신호를 3.3V 로 낮춰요" }
   - { name: F-F 듀폰선 5가닥, board: devkit, note: "초음파 Trig, OLED 네 핀을 보드 핀에 바로" }
   - { name: M-F 듀폰선 8가닥, board: devkit, note: "VIN · GND · 초음파 VCC · GND → + − 줄, D14 → 버튼, D4 → 서보 주황, 초음파 Echo 와 D12 → 저항 줄" }
-  - { name: 점퍼선(M-M) 4가닥, board: devkit, note: "서보 빨강 · 갈색 → + − 줄, 버튼 대각선 다리 → − 줄, 2kΩ 저항 끝 줄 → − 줄" }
+  - { name: 점퍼선(M-M) 4가닥, board: devkit, note: "서보 빨강 · 갈색 → + − 줄, 버튼 대각선 다리 → − 줄, 10kΩ 하나의 끝 줄 → − 줄" }
   - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. 이번 수업은 JUMP 점퍼를 5V 쪽으로 옮겨요 — 서보가 V 줄 전기를 써요. 끝나면 3.3V 로" }
-  - { name: 브레드보드, board: expansion, note: "위 칸에 저항 둘(초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요), 아래 칸에 버튼. OLED · 서보는 보드에 바로" }
+  - { name: 브레드보드, board: expansion, note: "위 칸에 저항 셋(초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요), 아래 칸에 버튼. OLED · 서보는 보드에 바로" }
   - { name: F-F 듀폰선 6가닥, board: expansion, note: "초음파 VCC → 위 줄 5V 칸 S · Trig → P13 칸 S, OLED 네 핀 → I2C 헤더. 서보는 플러그째 아래 줄 P4 칸에" }
   - { name: M-F 듀폰선 6가닥, board: expansion, note: "초음파 Echo · GND, P12 칸 S · G → 저항 줄(검정 G 핀은 모두 GND), P14 칸 S · G → 버튼 두 다리 줄" }
   - { name: 종이컵 · 나무젓가락 · 테이프 · 박스지, note: "망치와 서보 받침을 만들어요. 종이컵을 젓가락 끝에 거꾸로 붙이면 망치" }
@@ -57,9 +56,9 @@ materials:
   - { name: USB 선, note: 배선할 때는 빼 두기. 서보가 많으면 5V 외부 전원도 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "초음파 VCC → 5V · GND → GND · Trig → io13 (위쪽 한 줄)은 보드에 바로 꽂아요. Echo 는 브레드보드 f~j 칸의 3번 줄 → 1kΩ 저항 → 6번 줄 → io12, 6번 줄 → 2kΩ 저항 → 9번 줄 → io12 기둥 G. OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL, 서보 플러그 → ANALOG io4 줄 (갈색 G · 빨강 V · 주황 S). 버튼은 브레드보드 가운데 홈에 걸쳐 11 · 13번 줄에: io14 → 13번 줄, 대각선 다리 11번 줄 → io14 기둥 G"
-  captionDevkit: "보드 VIN(5V) · GND 를 브레드보드 + − 줄에 잇고, 초음파 VCC · 서보 빨강은 + 줄, 초음파 GND · 서보 갈색은 − 줄에. 초음파 Trig → D13. Echo 는 a~e 칸의 12번 줄 → 1kΩ 저항 → 15번 줄 → D12, 15번 줄 → 2kΩ 저항 → 18번 줄 → − 줄. 서보 주황 → D4. 버튼은 가운데 홈에 걸쳐 8 · 10번 줄: D14 → 8번 줄, 대각선 다리 10번 줄 → − 줄. OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22"
-  captionExpansion: "JUMP 점퍼는 5V 쪽. 초음파 VCC → 위 줄 5V 칸 S · Trig → P13 칸 S 는 보드에 바로. Echo 는 위 칸(a~e)의 2번 줄 → 1kΩ 저항 → 5번 줄 → P12 칸 S, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). 서보 플러그 → 아래 줄 P4 칸 (갈색 G · 빨강 V · 주황 S). 버튼은 가운데 홈에 걸쳐 11 · 13번 줄: P14 칸 S → 13번 줄, P14 칸 G → 11번 줄. OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22"
+  caption: "초음파 VCC → 5V · GND → GND · Trig → io13 (위쪽 한 줄)은 보드에 바로 꽂아요. Echo 는 브레드보드 f~j 칸의 3번 줄 → 10kΩ 저항 두 개(나란히) → 6번 줄 → io12, 6번 줄 → 10kΩ 저항 하나 → 9번 줄 → io12 기둥 G. OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL, 서보 플러그 → ANALOG io4 줄 (갈색 G · 빨강 V · 주황 S). 버튼은 브레드보드 가운데 홈에 걸쳐 11 · 13번 줄에: io14 → 13번 줄, 대각선 다리 11번 줄 → io14 기둥 G"
+  captionDevkit: "보드 VIN(5V) · GND 를 브레드보드 + − 줄에 잇고, 초음파 VCC · 서보 빨강은 + 줄, 초음파 GND · 서보 갈색은 − 줄에. 초음파 Trig → D13. Echo 는 a~e 칸의 12번 줄 → 10kΩ 저항 두 개(나란히) → 15번 줄 → D12, 15번 줄 → 10kΩ 저항 하나 → 18번 줄 → − 줄. 서보 주황 → D4. 버튼은 가운데 홈에 걸쳐 8 · 10번 줄: D14 → 8번 줄, 대각선 다리 10번 줄 → − 줄. OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22"
+  captionExpansion: "JUMP 점퍼는 5V 쪽. 초음파 VCC → 위 줄 5V 칸 S · Trig → P13 칸 S 는 보드에 바로. Echo 는 위 칸(a~e)의 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → P12 칸 S, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). 서보 플러그 → 아래 줄 P4 칸 (갈색 G · 빨강 V · 주황 S). 버튼은 가운데 홈에 걸쳐 11 · 13번 줄: P14 칸 S → 13번 줄, P14 칸 G → 11번 줄. OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22"
 principle:
   image: images/relative-frequency.svg
   body: |
@@ -234,11 +233,11 @@ parts:
           image: images/game-flow.svg
           caption: 버튼 눌림 그리고 20cm 이하일 때만 뽑고 친다. 들어 올리는 줄은 늘 지나가는 자리에
         body: |
-          이제 배선도대로 초음파 센서 · 서보 · OLED 를 더 꽂고, 서보 혼에 종이컵 망치를 붙여요. 초음파 Echo 는 센서가 5V 로 대답하는데 보드 핀은 3.3V 까지만 받아서, 브레드보드의 **저항 둘(1kΩ · 2kΩ)** 을 거쳐 `12`번으로 가요. 이 코드는 S14 의 `get_distance()`, F3 자동문의 `show()` 를 그대로 가져왔어요.
+          이제 배선도대로 초음파 센서 · 서보 · OLED 를 더 꽂고, 서보 혼에 종이컵 망치를 붙여요. 초음파 Echo 는 센서가 5V 로 대답하는데 보드 핀은 3.3V 까지만 받아서, 브레드보드의 **저항 셋(10kΩ 3개)** 을 거쳐 `12`번으로 가요. 이 코드는 S14 의 `get_distance()`, F3 자동문의 `show()` 를 그대로 가져왔어요.
 
           손을 센서 앞 20cm 안에 넣고 버튼을 눌러 보세요. 손을 빼고 누르면 어떻게 되나요? 망치가 180° 로 다시 올라가는 줄이 if **밖**에 있는 것도 찾아봐요.
         todo:
-          - USB 를 뺀 채 배선도대로 초음파 · 저항 둘 · OLED · 서보 꽂기
+          - USB 를 뺀 채 배선도대로 초음파 · 저항 셋 · OLED · 서보 꽂기
           - 실행하고, 손을 넣고 누를 때와 빼고 누를 때를 비교하기
           - 망치가 50° 에서 손(종이컵)에 살짝 닿는지 받침 높이 맞추기
         code: step2_hammer.py
@@ -253,16 +252,16 @@ parts:
           - { line: 8, note: "4번 핀의 서보를 준비해요. 준비 줄 끝(10번 줄)에서 한 번 0° 로 가요" }
           - { line: 11, note: "14번 핀 버튼" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22, SDA 21)을 정해요 (12~13번 줄)" }
-          - { line: 16, note: "거리를 재서 cm 로 알려 주는 함수. 돌아온 시간을 2 로 나눠요(29번 줄)" }
-          - { line: 34, note: "화면을 지우고 두 줄을 띄우는 함수" }
-          - { line: 44, note: "바퀴마다 거리를 재서 `d` 에 담아요" }
-          - { line: 45, note: "버튼을 눌렀고(`== 0`) **그리고**(`and`) 손이 20cm 안일 때만 들여 쓴 줄을 해요" }
-          - { line: 46, note: "1 과 2 중 하나를 뽑아요" }
-          - { line: 49, note: "당첨: 망치를 90° 까지만 내려 손 위에서 멈춰요" }
-          - { line: 52, note: "꽝: 망치를 50° 까지 내려 손을 콩!" }
-          - { line: 53, note: "1초 동안 그 자리에 둬요" }
-          - { line: 55, note: "if 밖이라 바퀴마다 지나가요. 망치를 180° 로 들어 올려 둬요" }
-          - { line: 56, note: "0.1초마다 다시 처음부터" }
+          - { line: 16, note: "거리를 재서 cm 로 알려 주는 함수. 다녀온 시간을 58 로 나눠요(24번 줄)" }
+          - { line: 28, note: "화면을 지우고 두 줄을 띄우는 함수" }
+          - { line: 38, note: "바퀴마다 거리를 재서 `d` 에 담아요" }
+          - { line: 39, note: "버튼을 눌렀고(`== 0`) **그리고**(`and`) 손이 20cm 안일 때만 들여 쓴 줄을 해요" }
+          - { line: 40, note: "1 과 2 중 하나를 뽑아요" }
+          - { line: 43, note: "당첨: 망치를 90° 까지만 내려 손 위에서 멈춰요" }
+          - { line: 46, note: "꽝: 망치를 50° 까지 내려 손을 콩!" }
+          - { line: 47, note: "1초 동안 그 자리에 둬요" }
+          - { line: 49, note: "if 밖이라 바퀴마다 지나가요. 망치를 180° 로 들어 올려 둬요" }
+          - { line: 50, note: "0.1초마다 다시 처음부터" }
 
       - id: readcheck2
         type: readcheck
@@ -280,14 +279,14 @@ parts:
           - 세 문제에 답하고 **확인** 누르기
         code: step2_hammer.py
         questions:
-          - { kind: choice, q: "손이 30cm 에 있을 때 버튼을 누르면?", options: ["망치가 90° 로 내려온다", "망치가 50° 로 내려온다", "망치는 180° 그대로, 화면도 그대로", "화면에 WIN 이 뜬다"], answer: 2, hint: "41번 줄의 두 조건은 모두 참이어야 해요" }
+          - { kind: choice, q: "손이 30cm 에 있을 때 버튼을 누르면?", options: ["망치가 90° 로 내려온다", "망치가 50° 로 내려온다", "망치는 180° 그대로, 화면도 그대로", "화면에 WIN 이 뜬다"], answer: 2, hint: "39번 줄의 두 조건은 모두 참이어야 해요" }
           - { kind: number, q: "꽝일 때 망치는 몇 도까지 내려오나요?", answer: 50 }
-          - { kind: line, q: "망치를 180도로 들어 올리는 줄의 줄 번호를 클릭하세요", answer: 55 }
+          - { kind: line, q: "망치를 180도로 들어 올리는 줄의 줄 번호를 클릭하세요", answer: 49 }
         codeNotes:
-          - { line: 44, note: "바퀴마다 거리를 새로 재요" }
-          - { line: 45, note: "`and` 는 두 조건이 **모두** 참일 때만 참이에요" }
-          - { line: 47, note: "안쪽 if: 뽑은 수가 1 일 때" }
-          - { line: 53, note: "망치를 그 자리에 1초 둬요" }
+          - { line: 38, note: "바퀴마다 거리를 새로 재요" }
+          - { line: 39, note: "`and` 는 두 조건이 **모두** 참일 때만 참이에요" }
+          - { line: 41, note: "안쪽 if: 뽑은 수가 1 일 때" }
+          - { line: 47, note: "망치를 그 자리에 1초 둬요" }
 
       - id: mission
         type: mission
@@ -361,7 +360,7 @@ parts:
         symptoms:
           - title: 처음 켜면 망치가 0° 쪽에 누워 있어요. 한 번 치기 전에는 올라오지 않아요
             code: |
-              from machine import Pin, PWM
+              from machine import Pin, PWM, time_pulse_us
               import time
               import random
 
@@ -377,17 +376,11 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  cm = 999
-                  wait = time.ticks_us()
-                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
-                      pass
-                  if echo.value():
-                      start = time.ticks_us()
-                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
-                          pass
-                      stop = time.ticks_us()
-                      t = time.ticks_diff(stop, start) // 2
-                      cm = int(340 * t // 10000)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
                   return cm
 
 
@@ -411,7 +404,7 @@ parts:
                 fail: 들어 올리는 줄의 들여쓰기를 보세요. 이 줄이 if 안에 있으면 언제만 실행될까요? 흐름 그림에서 이 칸은 어디에 있었나요?
           - title: 손을 15cm 에 두고 눌러도 망치가 꿈쩍 안 해요. 출력 창 거리가 자로 잰 값의 두 배예요
             code: |
-              from machine import Pin, PWM
+              from machine import Pin, PWM, time_pulse_us
               import time
               import random
 
@@ -427,17 +420,11 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  cm = 999
-                  wait = time.ticks_us()
-                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
-                      pass
-                  if echo.value():
-                      start = time.ticks_us()
-                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
-                          pass
-                      stop = time.ticks_us()
-                      t = time.ticks_diff(stop, start) // 2
-                      cm = int(340 * t // 10000)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
                   return cm
 
 
@@ -454,13 +441,13 @@ parts:
                       time.sleep(1)
                   servo.duty_u16(1638 + 180 * 6462 // 180)
                   time.sleep_ms(100)
-            question: 소리가 손까지 갔다가 돌아온 길은 손까지 거리의 몇 배일까요? `get_distance()` 가 이미 절반으로 나눴는데, d 에 담기 전에 무엇을 또 했나요?
+            question: 소리가 손까지 갔다가 돌아온 길은 손까지 거리의 몇 배일까요? `get_distance()` 가 이미 왕복을 생각해 58 로 나눴는데, d 에 담기 전에 무엇을 또 했나요?
             rules:
               - codeMatches: '^\s+d = get_distance\(\)$'
                 fail: 출력 창의 숫자가 자로 잰 거리와 같아졌나요? d 에 담는 값에서 무엇을 빼야 할까요?
           - title: 세 번에 한 번쯤은 버튼을 눌러도 망치가 그대로예요. 그때 출력 창에는 3 이 찍혀요
             code: |
-              from machine import Pin, PWM
+              from machine import Pin, PWM, time_pulse_us
               import time
               import random
 
@@ -476,17 +463,11 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  cm = 999
-                  wait = time.ticks_us()
-                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
-                      pass
-                  if echo.value():
-                      start = time.ticks_us()
-                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
-                          pass
-                      stop = time.ticks_us()
-                      t = time.ticks_diff(stop, start) // 2
-                      cm = int(340 * t // 10000)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
                   return cm
 
 

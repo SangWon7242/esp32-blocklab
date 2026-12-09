@@ -1,28 +1,35 @@
 // 초음파 Echo 전압 나누기: HC-SR04 의 Echo 는 5V 신호인데 ESP32 핀은 3.3V 까지만 받는다.
-// Echo → 1kΩ → (가운데 = 보드 핀) → 2kΩ → GND 로 이으면 가운데가 5V × 2/3 ≈ 3.3V 가 된다.
-// 브레드보드 아래 칸(f~j) 세 줄을 쓴다: Echo 줄 · 가운데 줄 · GND 줄 (step 칸 간격).
+// 같은 10kΩ 저항 세 개로: Echo → 10kΩ 두 개를 나란히(= 5kΩ) → (가운데 = 보드 핀) → 10kΩ → GND.
+// 가운데가 5V × 10 / (5 + 10) ≈ 3.3V 가 된다 (예전 1kΩ · 2kΩ 과 같은 비율 1 : 2).
+// 나란히 꽂으면 저항 셋이 브레드보드 세 줄(Echo 줄 · 가운데 줄 · GND 줄)에 들어간다 (줄을 하나 더 쓰지 않는다).
+// 브레드보드 아래 칸(f~j) 세 줄을 쓴다 (step 칸 간격).
 //   Echo 줄 j: 센서 Echo 선      가운데 줄 j: 보드 핀 선      GND 줄 i: 센서 GND 선, j: 보드 GND 선
-//   1kΩ: Echo 줄 h ~ 가운데 줄 h      2kΩ: 가운데 줄 g ~ GND 줄 g
+//   10kΩ 둘: Echo 줄 h ~ 가운데 줄 h, Echo 줄 i ~ 가운데 줄 i      10kΩ 하나: 가운데 줄 g ~ GND 줄 g
 import { COLORS as C, mfWire } from "./common.mjs";
 import { resistor } from "./parts.mjs";
 
-const ONE_K = ["#8b5a2b", "#212529", "#e03131"];
-const TWO_K = ["#e03131", "#212529", "#e03131"];
+/** 10kΩ 색 띠: 갈색-검정-주황 */
+const TEN_K = ["#8b5a2b", "#212529", "#f76707"];
 
 /**
  * k: 가장 왼쪽 줄. order: "gnd-first"(왼→오 GND · 가운데 · Echo, 기본) 또는 "echo-first".
  * half: "bottom"(f~j, 선이 아래에서) · "top"(a~e, 선이 위에서).
  * sensorFrom: "above" 이면 센서 선(Echo · 초음파 GND)은 맨 위 칸(f)에 — 센서가 브레드보드 위, 보드가 아래일 때.
+ * pairRow: 나란히 둔 두 번째 10kΩ 의 칸 (기본 bottom "i" · top "b"). 이 자리를 다른 것이 쓰는 그림만 준다.
  * 반환 { svg[], holes: { echo, pin, gndSensor, gndBoard }, cols: { echo, mid, gnd } }
  */
-export function echoDivider(bb, k, { step = 3, order = "gnd-first", half = "bottom", sensorFrom } = {}) {
+export function echoDivider(bb, k, { step = 3, order = "gnd-first", half = "bottom", sensorFrom, pairRow } = {}) {
   const [a, mid, c] = [k, k + step, k + 2 * step];
   const cols = order === "gnd-first" ? { gnd: a, mid, echo: c } : { echo: a, mid, gnd: c };
-  const R = half === "bottom" ? { r1: "h", r2: "g", near: "i", edge: "j" } : { r1: "c", r2: "d", near: "b", edge: "a" };
+  const R = half === "bottom" ? { r1: "h", pair: "i", r2: "g", near: "i", edge: "j" } : { r1: "c", pair: "b", r2: "d", near: "b", edge: "a" };
+  const pair = pairRow ?? R.pair;
   [cols.echo, cols.mid, cols.gnd].forEach((col) => bb.tint(col, half));
+  // 글자는 나란한 두 저항 중 위쪽 하나에만 (아래쪽 글자는 위 저항에, 긴 글자는 옆 10kΩ 글자에 겹친다)
+  const pairOnTop = bb.hole(cols.echo, pair).y < bb.hole(cols.echo, R.r1).y;
   const svg = [
-    resistor(bb.hole(cols.echo, R.r1), bb.hole(cols.mid, R.r1), { bands: ONE_K, label: "1kΩ" }).svg,
-    resistor(bb.hole(cols.mid, R.r2), bb.hole(cols.gnd, R.r2), { bands: TWO_K, label: "2kΩ" }).svg,
+    resistor(bb.hole(cols.echo, R.r1), bb.hole(cols.mid, R.r1), { bands: TEN_K, label: "10kΩ", drawLabel: !pairOnTop }).svg,
+    resistor(bb.hole(cols.echo, pair), bb.hole(cols.mid, pair), { bands: TEN_K, label: "10kΩ", drawLabel: pairOnTop }).svg,
+    resistor(bb.hole(cols.mid, R.r2), bb.hole(cols.gnd, R.r2), { bands: TEN_K, label: "10kΩ" }).svg,
   ];
   return {
     svg,
@@ -33,12 +40,16 @@ export function echoDivider(bb, k, { step = 3, order = "gnd-first", half = "bott
   };
 }
 
+/** 연결 표에 쓰는 저항 이름 */
+export const PAIR = "10kΩ 두 개(나란히)";
+export const SINGLE = "10kΩ 하나";
+
 /** 연결 표의 줄 (색은 그림의 선과 같게). pinColor: 가운데 줄 → 보드 핀 선의 색 */
 export function echoRows(div, { echoColor, pinColor, gndColor, pinLabel, gndLabel }) {
   return [
-    { color: echoColor, part: "초음파 Echo", to: `${div.cols.echo}번 줄 → 1kΩ → ${div.cols.mid}번 줄` },
-    { color: pinColor, part: pinLabel, to: `${div.cols.mid}번 줄 (1kΩ 과 2kΩ 사이)` },
-    { color: gndColor, part: `초음파 GND · ${gndLabel}`, to: `${div.cols.gnd}번 줄 ← 2kΩ ← ${div.cols.mid}번 줄` },
+    { color: echoColor, part: "초음파 Echo", to: `${div.cols.echo}번 줄 → ${PAIR} → ${div.cols.mid}번 줄` },
+    { color: pinColor, part: pinLabel, to: `${div.cols.mid}번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)` },
+    { color: gndColor, part: `초음파 GND · ${gndLabel}`, to: `${div.cols.gnd}번 줄 ← ${SINGLE} ← ${div.cols.mid}번 줄` },
   ];
 }
 

@@ -391,7 +391,8 @@ export function led(anode, cathode, color = "#e03131", { up = true, label = true
 }
 
 /** 저항 (두 구멍 사이, 가로 또는 세로). bands: 색 띠 (220Ω: 빨 빨 갈) */
-export function resistor(a, b, { bands = ["#e03131", "#e03131", "#8b5a2b"], label } = {}) {
+/** drawLabel: false 면 글자는 그림에 쓰지 않고 3D 기록(조립 단계 이름)에만 남긴다 */
+export function resistor(a, b, { bands = ["#e03131", "#e03131", "#8b5a2b"], label, drawLabel = true } = {}) {
   rec("parts", { type: "resistor", a: pt(a), b: pt(b), bands, label });
   const horiz = Math.abs(a.y - b.y) < 1;
   const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
@@ -404,7 +405,7 @@ export function resistor(a, b, { bands = ["#e03131", "#e03131", "#8b5a2b"], labe
     const o = -9 + i * 6;
     out.push(horiz ? `<rect x="${cx + o}" y="${cy - th / 2}" width="3" height="${th}" fill="${c}" stroke="none"/>` : `<rect x="${cx - th / 2}" y="${cy + o}" width="${th}" height="3" fill="${c}" stroke="none"/>`);
   });
-  if (label) out.push(`<text x="${horiz ? cx : cx + 12}" y="${horiz ? cy - 15 : cy}" text-anchor="${horiz ? "middle" : "start"}" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">${label}</text>`);
+  if (label && drawLabel) out.push(`<text x="${horiz ? cx : cx + 12}" y="${horiz ? cy - 15 : cy}" text-anchor="${horiz ? "middle" : "start"}" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">${label}</text>`);
   return { svg: mark(out.join("")) };
 }
 

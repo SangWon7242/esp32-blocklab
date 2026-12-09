@@ -1,7 +1,7 @@
 // 융합 F4 "안전 선풍기" — 팬(130 모터) 모듈 IN+ 13 · IN− 12, 초음파 Trig 18 · Echo 19(5V),
 // 버튼 A 14 · 버튼 B 27 (풀업: 한쪽 다리 → 핀, 대각선 다리 → GND, 누르면 0), LED 1 · 2 · 3 = 25 · 26 · 33 (220Ω 셋).
-// 초음파 Echo 는 5V 신호라 전압 나누기(Echo → 1kΩ → 가운데 줄 = 보드 19번 핀 → 2kΩ → GND)를 거친다.
-// 저항 둘은 맨 위 브레드보드 위 칸(a~e)의 빈 세 줄에 꽂고(b · c 칸), GND 줄은 위 − 줄로 점퍼.
+// 초음파 Echo 는 5V 신호라 전압 나누기(Echo → 10kΩ 두 개(나란히) → 가운데 줄 = 보드 19번 핀 → 10kΩ 하나 → GND)를 거친다.
+// 저항 셋은 맨 위 브레드보드 위 칸(a~e)의 빈 세 줄에 꽂고(a · b · c 칸), GND 줄은 위 − 줄로 점퍼.
 // 센서 Echo 선과 보드 핀 선은 아래에서 올라와 가운데 홈 바로 위 e 칸에 꽂는다(아래 칸 f~j 는 다른 줄이다).
 // 두 보드 모두 버튼 · LED 브레드보드를 맨 위에 두고, 신호선은 계단처럼 꺾어 보드 핀으로 내려온다.
 // Plus: 초음파 VCC · GND · Trig 는 위 줄 5V · GND · io18 에 바로, 팬 IN+ · IN− 는 io13 · io12,
@@ -49,12 +49,12 @@ function railLink(bb, col = 1) {
 
 /**
  * Echo 전압 나누기를 맨 위 브레드보드 위 칸(a~e)의 빈 세 줄에 (k 가 가장 왼쪽 줄).
- * 저항은 echoDivider 의 자리(c · d 칸)보다 한 칸씩 올려 b · c 칸에 — 버튼 몸통 · LED 머리에 닿지 않게.
+ * 저항은 echoDivider 의 자리(b · c · d 칸)보다 한 칸씩 올려 a · b · c 칸에 — 버튼 몸통 · LED 머리에 닿지 않게.
  * GND 줄은 a 칸 → 위 − 줄 점퍼. 센서 Echo 선 · 보드 핀 선은 아래에서 올라와 홈 바로 위 e 칸에 꽂는다.
  */
 function divider(bb, k, opts = {}) {
   const lifted = { hole: (c, r) => bb.hole(c, { c: "b", d: "c" }[r] ?? r), tint: bb.tint };
-  const div = echoDivider(lifted, k, { ...opts, half: "top" });
+  const div = echoDivider(lifted, k, { ...opts, half: "top", pairRow: "a" });
   const { echo, mid, gnd } = div.cols;
   return {
     ...div,
@@ -73,7 +73,7 @@ function dividerRows(div, pinLabel) {
   return [
     { ...echoRow, to: `a~e 칸 ${echoRow.to}` },
     { ...pinRow, to: `a~e 칸 ${pinRow.to}` },
-    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "위 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "위 − 줄 (점퍼)" },
   ];
 }
 
@@ -154,7 +154,7 @@ function plus() {
     { color: C.black, part: "LED 짧은 다리 16 · 23 · 30번 줄", to: "아래 − 줄 (위 − 줄과 점퍼로)" },
     { color: C.black, part: "아래 − 줄", to: "아래 줄 GND (보드 바깥으로 돌아)" },
   ];
-  const table = connectionTable(Y + 366, "이렇게 꽂아요 — 모듈은 보드에 바로, Echo 만 저항 둘을 거쳐요", rows, "plus");
+  const table = connectionTable(Y + 366, "이렇게 꽂아요 — 모듈은 보드에 바로, Echo 만 저항 셋을 거쳐요", rows, "plus");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -223,7 +223,7 @@ function devkit() {
     { color: C.black, part: "LED 짧은 다리 16 · 23 · 30번 줄", to: "아래 − 줄 (위 − 줄과 점퍼로)" },
     { color: C.black, part: "브레드보드 아래 − 줄", to: "띠 − 줄 (왼쪽 바깥 점퍼)" },
   ];
-  const table = connectionTable(bot + 226, "이렇게 꽂아요 — 5V 는 + − 줄 띠로 나눠 쓰고, Echo 는 저항 둘을 거쳐요", rows, "devkit");
+  const table = connectionTable(bot + 226, "이렇게 꽂아요 — 5V 는 + − 줄 띠로 나눠 쓰고, Echo 는 저항 셋을 거쳐요", rows, "devkit");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -236,7 +236,7 @@ const columnRun = (from, pin, color, { lane, x }) => wire(from, pin, color, { vi
  *   아래 − 줄 27번 칸 → 바로 아래 위 줄 G 핀 한 선(검정 G 핀은 모두 GND).
  * 팬: 브레드보드와 보드 사이, P13 칸 왼쪽 위. G · V · IN+ → P13 칸 G · V · S, IN− → P12 칸 S (V 줄 = 점퍼 5V).
  * 초음파: 보드 아래(핀이 위로). VCC · Trig → 아래 줄 P18 칸 V · S, Echo · GND → 작은 브레드보드의 전압 나누기
- *   (Echo → 1kΩ → 가운데 줄 → P19 칸 S, 가운데 줄 → 2kΩ → GND 줄 ← 가까운 아래 줄 G 핀). 보드 핀 선은 위(f)로, 센서 선은 아래(j)로 꽂는다.
+ *   (Echo → 10kΩ 두 개(나란히) → 가운데 줄 → P19 칸 S, 가운데 줄 → 10kΩ 하나 → GND 줄 ← 가까운 아래 줄 G 핀). 보드 핀 선은 위(f)로, 센서 선은 아래(j)로 꽂는다.
  * 점퍼 메모는 왼쪽(오른쪽 메모 자리를 P18 · P19 · G 선이 지나가서).
  */
 function expansion() {
@@ -307,13 +307,13 @@ function expansion() {
     { color: C.black, part: "LED 짧은 다리 16 · 23 · 30번 줄", to: "아래 − 줄 (위 − 줄과 점퍼로)" },
     { color: C.black, part: "아래 − 줄 27번 칸", to: `위 줄 ${gH.label} 핀 (검정 G 는 모두 GND)` },
   ];
-  const table = connectionTable(u.pins.GND.y + 12 + 98 + 34, "이렇게 꽂아요 — 모듈은 보드에 바로, Echo 만 저항 둘을 거쳐요 (점퍼 5V)", rows, b.legend);
+  const table = connectionTable(u.pins.GND.y + 12 + 98 + 34, "이렇게 꽂아요 — 모듈은 보드에 바로, Echo 만 저항 셋을 거쳐요 (점퍼 5V)", rows, b.legend);
   return { body: compose(b.draw(used, { note: "left" }), parts, wires, [table.svg]), height: table.bottom, div: div.cols, g: { top: gH.label, bot: gB.label } };
 }
 
 const T = {
-  plus: "안전 선풍기 배선도(ESP32 Plus 확장 보드): 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). io14 → 3번 줄, io27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, io25 → 11번 줄, io26 → 18번 줄, 아래 줄 io33 → 보드 오른쪽 바깥으로 돌아 25번 줄. 위 − 줄과 아래 − 줄은 점퍼로 잇고, 아래 − 줄 → 보드 오른쪽 바깥으로 돌아 아래 줄 GND. 초음파 센서 VCC · GND · Trig → 위 줄 5V · GND · io18, 팬 모듈 IN+ · IN− → io13 · io12, 팬 G · V → io12 와 io14 사이 빈 틈으로 내려 I2C 묶음 GND · 5V 에 F-F 듀폰선으로 바로. 초음파 Echo 는 저항 둘을 거친다: Echo → 브레드보드 a~e 칸 1번 줄 → 1kΩ 저항 → 6번 줄 → io19, 6번 줄 → 2kΩ 저항 → 11번 줄 → 위 − 줄. 배터리 홀더(AA 6개)는 외부 전원 단자에",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 안전 선풍기 배선도: 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). D14 → 3번 줄, D27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, D25 → 11번 줄, D26 → 18번 줄, D33 → 25번 줄. 보드 위 왼쪽에 + − 줄 띠: VIN → + 줄, GND → − 줄, 팬 모듈 G · V → 띠 − · + 줄, 팬 IN+ · IN− → D13 · D12. 브레드보드 아래 − 줄 ↔ 띠 − 줄. 초음파 센서는 보드 아래: Trig → D18, GND → 아래 줄 GND, VCC → 보드 왼쪽 바깥으로 돌아 띠 + 줄. 초음파 Echo 는 저항 둘을 거친다: Echo → 브레드보드 a~e 칸 24번 줄 → 1kΩ 저항 → 21번 줄 → D19(아래 줄), 21번 줄 → 2kΩ 저항 → 18번 줄 → 위 − 줄. Echo 선과 D19 선은 보드 오른쪽 바깥으로 돌아 올라간다",
+  plus: "안전 선풍기 배선도(ESP32 Plus 확장 보드): 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). io14 → 3번 줄, io27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, io25 → 11번 줄, io26 → 18번 줄, 아래 줄 io33 → 보드 오른쪽 바깥으로 돌아 25번 줄. 위 − 줄과 아래 − 줄은 점퍼로 잇고, 아래 − 줄 → 보드 오른쪽 바깥으로 돌아 아래 줄 GND. 초음파 센서 VCC · GND · Trig → 위 줄 5V · GND · io18, 팬 모듈 IN+ · IN− → io13 · io12, 팬 G · V → io12 와 io14 사이 빈 틈으로 내려 I2C 묶음 GND · 5V 에 F-F 듀폰선으로 바로. 초음파 Echo 는 저항 셋을 거친다: Echo → 브레드보드 a~e 칸 1번 줄 → 10kΩ 저항 두 개(나란히) → 6번 줄 → io19, 6번 줄 → 10kΩ 저항 하나 → 11번 줄 → 위 − 줄. 배터리 홀더(AA 6개)는 외부 전원 단자에",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 안전 선풍기 배선도: 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). D14 → 3번 줄, D27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, D25 → 11번 줄, D26 → 18번 줄, D33 → 25번 줄. 보드 위 왼쪽에 + − 줄 띠: VIN → + 줄, GND → − 줄, 팬 모듈 G · V → 띠 − · + 줄, 팬 IN+ · IN− → D13 · D12. 브레드보드 아래 − 줄 ↔ 띠 − 줄. 초음파 센서는 보드 아래: Trig → D18, GND → 아래 줄 GND, VCC → 보드 왼쪽 바깥으로 돌아 띠 + 줄. 초음파 Echo 는 저항 셋을 거친다: Echo → 브레드보드 a~e 칸 24번 줄 → 10kΩ 저항 두 개(나란히) → 21번 줄 → D19(아래 줄), 21번 줄 → 10kΩ 저항 하나 → 18번 줄 → 위 − 줄. Echo 선과 D19 선은 보드 오른쪽 바깥으로 돌아 올라간다",
 };
 
 export default {
@@ -322,7 +322,7 @@ export default {
     devkit: () => { const r = devkit(); return svgDoc("wsfk", T.devkit, r.body, r.height); },
     expansion: () => {
       const r = expansion(), d = r.div;
-      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 안전 선풍기 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). 위 줄 P14 칸 S 핀 → 3번 줄, P27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, P25 → 11번 줄, P26 → 18번 줄, P33 → 25번 줄. 위 − 줄과 아래 − 줄은 점퍼로 잇고, 아래 − 줄 27번 칸 → 위 줄 ${r.g.top} 핀(검정 G 핀은 모두 GND). 팬 모듈 G · V · IN+ → 위 줄 P13 칸 G · V · S, IN− → P12 칸 S 핀에 F-F 듀폰선으로 바로. 초음파 센서는 보드 아래: VCC · Trig → 아래 줄 P18 칸 V · S. Echo 는 저항 둘을 거친다: Echo → 작은 브레드보드 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → 아래 줄 P19 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 ← 초음파 GND · 아래 줄 ${r.g.bot} 핀`;
+      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 안전 선풍기 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 맨 위 브레드보드에 버튼 A(3 · 5번 줄)와 버튼 B(7 · 9번 줄), LED 1 · 2 · 3(11 · 18 · 25번 줄에서 220Ω 저항 → 15 · 22 · 29번 줄 긴 다리, 짧은 다리 16 · 23 · 30번 줄 → 아래 − 줄). 위 줄 P14 칸 S 핀 → 3번 줄, P27 → 7번 줄, 버튼 대각선 5 · 9번 줄 → 위 − 줄, P25 → 11번 줄, P26 → 18번 줄, P33 → 25번 줄. 위 − 줄과 아래 − 줄은 점퍼로 잇고, 아래 − 줄 27번 칸 → 위 줄 ${r.g.top} 핀(검정 G 핀은 모두 GND). 팬 모듈 G · V · IN+ → 위 줄 P13 칸 G · V · S, IN− → P12 칸 S 핀에 F-F 듀폰선으로 바로. 초음파 센서는 보드 아래: VCC · Trig → 아래 줄 P18 칸 V · S. Echo 는 저항 셋을 거친다: Echo → 작은 브레드보드 ${d.echo}번 줄 → 10kΩ 저항 두 개(나란히) → ${d.mid}번 줄 → 아래 줄 P19 칸 S 핀, ${d.mid}번 줄 → 10kΩ 저항 하나 → ${d.gnd}번 줄 ← 초음파 GND · 아래 줄 ${r.g.bot} 핀`;
       return svgDoc("wsfx", title, r.body, r.height);
     },
   },
