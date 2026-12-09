@@ -143,7 +143,7 @@ describe("코드 지도: 블록 id ↔ 줄", () => {
     const show: B = { type: "esp_print", id: "p", inputs: { VALUE: { block: { type: "esp_distance", id: "dist" } } } };
     const { code, map } = workspaceJsonToCodeWithMap(program([us, show]));
     const def = lineOf(code, "def get_distance():");
-    const ret = lineOf(code, "return int(340 * t // 10000)");
+    const ret = lineOf(code, "return cm");
     expect(map.blockToLines.us).toEqual([lineOf(code, "trig = Pin(13, Pin.OUT)"), lineOf(code, "echo = Pin(12, Pin.IN)")]);
     expect(map.blockToLines.dist).toEqual(range(def, ret));
     expect(map.blockToLines.p).toEqual([lineOf(code, "print(get_distance())")]);

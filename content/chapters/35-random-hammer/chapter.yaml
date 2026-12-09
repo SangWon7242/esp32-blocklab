@@ -253,16 +253,16 @@ parts:
           - { line: 8, note: "4번 핀의 서보를 준비해요. 준비 줄 끝(10번 줄)에서 한 번 0° 로 가요" }
           - { line: 11, note: "14번 핀 버튼" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22, SDA 21)을 정해요 (12~13번 줄)" }
-          - { line: 16, note: "거리를 재서 cm 로 알려 주는 함수. 돌아온 시간을 2 로 나눠요(26번 줄)" }
-          - { line: 30, note: "화면을 지우고 두 줄을 띄우는 함수" }
-          - { line: 40, note: "바퀴마다 거리를 재서 `d` 에 담아요" }
-          - { line: 41, note: "버튼을 눌렀고(`== 0`) **그리고**(`and`) 손이 20cm 안일 때만 들여 쓴 줄을 해요" }
-          - { line: 42, note: "1 과 2 중 하나를 뽑아요" }
-          - { line: 45, note: "당첨: 망치를 90° 까지만 내려 손 위에서 멈춰요" }
-          - { line: 48, note: "꽝: 망치를 50° 까지 내려 손을 콩!" }
-          - { line: 49, note: "1초 동안 그 자리에 둬요" }
-          - { line: 51, note: "if 밖이라 바퀴마다 지나가요. 망치를 180° 로 들어 올려 둬요" }
-          - { line: 52, note: "0.1초마다 다시 처음부터" }
+          - { line: 16, note: "거리를 재서 cm 로 알려 주는 함수. 돌아온 시간을 2 로 나눠요(29번 줄)" }
+          - { line: 34, note: "화면을 지우고 두 줄을 띄우는 함수" }
+          - { line: 44, note: "바퀴마다 거리를 재서 `d` 에 담아요" }
+          - { line: 45, note: "버튼을 눌렀고(`== 0`) **그리고**(`and`) 손이 20cm 안일 때만 들여 쓴 줄을 해요" }
+          - { line: 46, note: "1 과 2 중 하나를 뽑아요" }
+          - { line: 49, note: "당첨: 망치를 90° 까지만 내려 손 위에서 멈춰요" }
+          - { line: 52, note: "꽝: 망치를 50° 까지 내려 손을 콩!" }
+          - { line: 53, note: "1초 동안 그 자리에 둬요" }
+          - { line: 55, note: "if 밖이라 바퀴마다 지나가요. 망치를 180° 로 들어 올려 둬요" }
+          - { line: 56, note: "0.1초마다 다시 처음부터" }
 
       - id: readcheck2
         type: readcheck
@@ -282,12 +282,12 @@ parts:
         questions:
           - { kind: choice, q: "손이 30cm 에 있을 때 버튼을 누르면?", options: ["망치가 90° 로 내려온다", "망치가 50° 로 내려온다", "망치는 180° 그대로, 화면도 그대로", "화면에 WIN 이 뜬다"], answer: 2, hint: "41번 줄의 두 조건은 모두 참이어야 해요" }
           - { kind: number, q: "꽝일 때 망치는 몇 도까지 내려오나요?", answer: 50 }
-          - { kind: line, q: "망치를 180도로 들어 올리는 줄의 줄 번호를 클릭하세요", answer: 51 }
+          - { kind: line, q: "망치를 180도로 들어 올리는 줄의 줄 번호를 클릭하세요", answer: 55 }
         codeNotes:
-          - { line: 40, note: "바퀴마다 거리를 새로 재요" }
-          - { line: 41, note: "`and` 는 두 조건이 **모두** 참일 때만 참이에요" }
-          - { line: 43, note: "안쪽 if: 뽑은 수가 1 일 때" }
-          - { line: 49, note: "망치를 그 자리에 1초 둬요" }
+          - { line: 44, note: "바퀴마다 거리를 새로 재요" }
+          - { line: 45, note: "`and` 는 두 조건이 **모두** 참일 때만 참이에요" }
+          - { line: 47, note: "안쪽 if: 뽑은 수가 1 일 때" }
+          - { line: 53, note: "망치를 그 자리에 1초 둬요" }
 
       - id: mission
         type: mission
@@ -377,14 +377,18 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  while not echo.value():
+                  cm = 999
+                  wait = time.ticks_us()
+                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
                       pass
-                  start = time.ticks_us()
-                  while echo.value():
-                      pass
-                  stop = time.ticks_us()
-                  t = time.ticks_diff(stop, start) // 2
-                  return int(340 * t // 10000)
+                  if echo.value():
+                      start = time.ticks_us()
+                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
+                          pass
+                      stop = time.ticks_us()
+                      t = time.ticks_diff(stop, start) // 2
+                      cm = int(340 * t // 10000)
+                  return cm
 
 
               time.sleep(2)
@@ -423,14 +427,18 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  while not echo.value():
+                  cm = 999
+                  wait = time.ticks_us()
+                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
                       pass
-                  start = time.ticks_us()
-                  while echo.value():
-                      pass
-                  stop = time.ticks_us()
-                  t = time.ticks_diff(stop, start) // 2
-                  return int(340 * t // 10000)
+                  if echo.value():
+                      start = time.ticks_us()
+                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
+                          pass
+                      stop = time.ticks_us()
+                      t = time.ticks_diff(stop, start) // 2
+                      cm = int(340 * t // 10000)
+                  return cm
 
 
               time.sleep(2)
@@ -468,14 +476,18 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  while not echo.value():
+                  cm = 999
+                  wait = time.ticks_us()
+                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
                       pass
-                  start = time.ticks_us()
-                  while echo.value():
-                      pass
-                  stop = time.ticks_us()
-                  t = time.ticks_diff(stop, start) // 2
-                  return int(340 * t // 10000)
+                  if echo.value():
+                      start = time.ticks_us()
+                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
+                          pass
+                      stop = time.ticks_us()
+                      t = time.ticks_diff(stop, start) // 2
+                      cm = int(340 * t // 10000)
+                  return cm
 
 
               time.sleep(2)

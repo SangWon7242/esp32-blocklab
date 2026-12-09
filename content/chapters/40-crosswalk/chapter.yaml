@@ -25,7 +25,7 @@ teacherNotes: |
   - **전원 · 안전** 초음파 VCC 와 서보 빨강 선은 꼭 **5V** 에 꽂게 하세요(3V3 이면 값이 튀거나 팔이 떨려요). ESP32 Plus 확장 보드는 초음파 VCC 를 위 한 줄 5V 에, 서보 플러그를 ANALOG io4 줄에 바로 꽂고, 기본 보드(DevKit)는 5V 핀이 VIN 하나라 VIN · 초음파 VCC · 서보 빨강을 브레드보드 + 줄에 모아요. 초음파 Echo 는 5V 신호이고 ESP32 핀은 3.3V 까지만 받으므로 1kΩ · 2kΩ 저항으로 전압을 나눠(약 3.3V) 12번 핀에 이어요. 서보가 움직일 때 보드가 다시 켜지면 USB 선을 바꾸거나 서보 전원을 따로 줍니다. 배선은 USB 를 뺀 채, GND 선부터.
   - **두 보드** 초음파 Trig 는 두 보드 모두 F-F 듀폰선으로 보드에 바로, Echo 는 브레드보드의 저항 둘(1kΩ · 2kΩ)을 거쳐 12번 핀으로 가요. RGB LED · 저항 · 부저도 브레드보드에 꽂아요. 브레드보드 열 번호는 보드마다 달라서 그림 아래 설명을 따라요.
   - **RGB 색 순서** 가장 긴 다리가 GND, 순서는 빨강 · GND · 초록 · 파랑(S5). 초록과 빨강이 바뀌어 보이면 25 · 27 선이 바뀐 거예요.
-  - **멈춘 것처럼 보일 때** Echo 선이 빠지면 `while not echo.value():` 에서 끝없이 기다려요(S14 디버깅 1). 정지 버튼을 누르고 선을 확인합니다.
+  - **999 만 나올 때** Echo 선이 빠지면 `get_distance()` 가 메아리를 0.03초 기다리다 못 듣고 999(아주 멀다)를 돌려줘요(S14 디버깅 1). 선을 확인합니다.
   - **메이킹** 종이컵이나 박스지로 신호등 기둥(RGB LED 를 컵 안에)과 차단기 팔(서보 혼에 빨대 · 막대)을 만들어 횡단보도 모형을 꾸미면 평가 발표가 재미있어져요.
   - **디버깅 2개** 증상 1은 비교 방향이 반대(`d > 10`), 증상 2는 else 쪽에 서보를 0도로 되돌리는 줄이 없어요. 둘 다 빨간 글씨(에러)는 뜨지 않고 움직임만 이상해요.
 
@@ -177,14 +177,14 @@ parts:
           - { line: 4, note: "RGB 의 빨강 다리(27번)를 밝기 조절(PWM) 핀으로 준비하고 `red` 라고 불러요. 초록 25 · 파랑 26 도 같아요 (4~9번 줄)" }
           - { line: 10, note: "초음파 Trig 13번은 내보내는 핀, Echo 12번은 받아들이는 핀이에요 (10~11번 줄)" }
           - { line: 14, note: "`set_color(r, g, b)`: 0~255 세 숫자를 0~1023 으로 바꿔 세 다리에 보내는 함수 (S5)" }
-          - { line: 20, note: "`get_distance()`: 소리를 쏘고 메아리가 돌아온 시간으로 cm 를 돌려주는 함수 (S14, 20~31번 줄)" }
-          - { line: 34, note: "센서가 깨어날 시간 2초를 기다려요" }
-          - { line: 36, note: "거리를 한 번 재서 `d` 에 담아요. 출력과 판단에 같은 숫자를 써요" }
-          - { line: 37, note: "거리와 `cm` 를 창에 찍어요. 기준이 맞는지 눈으로 확인하는 디버깅 창이에요" }
-          - { line: 38, note: "`d < 10` 이 참이면(가까우면) 바로 다음 줄, 거짓이면 `else:` 다음 줄로" }
-          - { line: 39, note: "초록불 (빨강 0, 초록 255, 파랑 0)" }
-          - { line: 41, note: "빨간불 (빨강 255, 초록 0, 파랑 0)" }
-          - { line: 42, note: "0.3초(300ms) 쉬고 다시 재요" }
+          - { line: 20, note: "`get_distance()`: 소리를 쏘고 메아리가 돌아온 시간으로 cm 를 돌려주는 함수 (S14, 20~35번 줄)" }
+          - { line: 38, note: "센서가 깨어날 시간 2초를 기다려요" }
+          - { line: 40, note: "거리를 한 번 재서 `d` 에 담아요. 출력과 판단에 같은 숫자를 써요" }
+          - { line: 41, note: "거리와 `cm` 를 창에 찍어요. 기준이 맞는지 눈으로 확인하는 디버깅 창이에요" }
+          - { line: 42, note: "`d < 10` 이 참이면(가까우면) 바로 다음 줄, 거짓이면 `else:` 다음 줄로" }
+          - { line: 43, note: "초록불 (빨강 0, 초록 255, 파랑 0)" }
+          - { line: 45, note: "빨간불 (빨강 255, 초록 0, 파랑 0)" }
+          - { line: 46, note: "0.3초(300ms) 쉬고 다시 재요" }
 
       - id: readcheck
         type: readcheck
@@ -206,13 +206,13 @@ parts:
           - { kind: choice, q: "핀 표 읽기: 초음파 센서의 메아리를 듣는 Echo 선은 몇 번 핀인가요?", options: ["12번", "13번", "16번"], answer: 0, hint: "echo = Pin(...) 괄호 안 숫자" }
           - { kind: choice, q: "trig = Pin(13, Pin.OUT) 줄의 뜻은?", options: ["13번 핀을 내보내는(출력) 핀으로 준비하고 trig 라고 부른다", "13번 핀에 1 을 보내 소리를 쏜다", "13번 핀의 값을 읽어 trig 에 담는다"], answer: 0, hint: "Pin.OUT 은 내보내는 핀, Pin.IN 은 받아들이는 핀" }
           - { kind: choice, q: "print(d, \"cm\") 로 거리를 창에 찍어 두는 까닭은?", options: ["오류를 찾고 원인을 알아내 고치기(디버깅) 위해 보드 속 숫자를 보려고", "소리를 내려고", "서보를 돌리려고"], answer: 0, hint: "숫자가 보이면 기준 10 이 맞는지 바로 알 수 있어요" }
-          - { kind: line, q: "거리를 10 과 비교해 가깝다 · 멀다를 가르는 줄의 번호를 클릭하세요", answer: 38 }
+          - { kind: line, q: "거리를 10 과 비교해 가깝다 · 멀다를 가르는 줄의 번호를 클릭하세요", answer: 42 }
         codeNotes:
           - { line: 4, note: "RGB 빨강 다리 27번을 PWM 으로 준비해요" }
           - { line: 11, note: "메아리를 듣는 핀은 받아들이는(입력) 핀이에요" }
-          - { line: 31, note: "소리 빠르기 340 을 곱하고 10000 으로 나눠 cm 로 바꿔 돌려줘요" }
-          - { line: 36, note: "거리를 `d` 에 담아요" }
-          - { line: 37, note: "`d` 와 글자 `cm` 를 함께 찍어요" }
+          - { line: 34, note: "소리 빠르기 340 을 곱하고 10000 으로 나눠 cm 로 바꿔 돌려줘요" }
+          - { line: 40, note: "거리를 `d` 에 담아요" }
+          - { line: 41, note: "`d` 와 글자 `cm` 를 함께 찍어요" }
 
       - id: mission
         type: mission
@@ -264,13 +264,13 @@ parts:
         questions:
           - { kind: choice, q: "servo.duty_u16(1638 + 90 * 6462 // 180) 의 식은 무엇을 하나요?", options: ["각도 90 을 0~180 범위에서 신호 길이 1638~8100 범위로 바꿔 서보에 보낸다", "90초 동안 기다린다", "90번 핀을 켠다"], answer: 0, hint: "1638 은 0도, 1638 + 6462 = 8100 은 180도" }
           - { kind: number, q: "건너라는 소리의 높이는 몇 Hz 인가요?", answer: 1000, hint: "if 갈래의 beeper.freq(...) 괄호 안" }
-          - { kind: line, q: "보행자가 멀 때(else 갈래) 소리를 멈추는 줄의 번호를 클릭하세요", answer: 54 }
+          - { kind: line, q: "보행자가 멀 때(else 갈래) 소리를 멈추는 줄의 번호를 클릭하세요", answer: 58 }
         codeNotes:
           - { line: 15, note: "서보를 4번 핀에 준비하고 1초 50번 신호, 처음엔 0도(1638)예요 (15~17번 줄)" }
-          - { line: 43, note: "기능 1: 거리 출력" }
-          - { line: 46, note: "기능 5: 차단기를 90도로" }
-          - { line: 48, note: "기능 4: `duty(512)` 가 소리를 켜요. 0.3초 뒤 50번 줄이 꺼요" }
-          - { line: 53, note: "기능 5: 차단기를 0도로 되돌려요" }
+          - { line: 47, note: "기능 1: 거리 출력" }
+          - { line: 50, note: "기능 5: 차단기를 90도로" }
+          - { line: 52, note: "기능 4: `duty(512)` 가 소리를 켜요. 0.3초 뒤 54번 줄이 꺼요" }
+          - { line: 57, note: "기능 5: 차단기를 0도로 되돌려요" }
 
       - id: debug
         type: debug
@@ -313,14 +313,18 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  while not echo.value():
+                  cm = 999
+                  wait = time.ticks_us()
+                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
                       pass
-                  start = time.ticks_us()
-                  while echo.value():
-                      pass
-                  stop = time.ticks_us()
-                  t = time.ticks_diff(stop, start) // 2
-                  return int(340 * t // 10000)
+                  if echo.value():
+                      start = time.ticks_us()
+                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
+                          pass
+                      stop = time.ticks_us()
+                      t = time.ticks_diff(stop, start) // 2
+                      cm = int(340 * t // 10000)
+                  return cm
 
 
               time.sleep(2)
@@ -364,14 +368,18 @@ parts:
                   trig.value(1)
                   time.sleep_us(10)
                   trig.value(0)
-                  while not echo.value():
+                  cm = 999
+                  wait = time.ticks_us()
+                  while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
                       pass
-                  start = time.ticks_us()
-                  while echo.value():
-                      pass
-                  stop = time.ticks_us()
-                  t = time.ticks_diff(stop, start) // 2
-                  return int(340 * t // 10000)
+                  if echo.value():
+                      start = time.ticks_us()
+                      while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
+                          pass
+                      stop = time.ticks_us()
+                      t = time.ticks_diff(stop, start) // 2
+                      cm = int(340 * t // 10000)
+                  return cm
 
 
               time.sleep(2)

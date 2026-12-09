@@ -20,12 +20,16 @@ export const ULTRASONIC_SETUP = [
   "", "",
   "def get_distance():",
   "    trig.value(1)", "    time.sleep_us(10)", "    trig.value(0)",
-  "    while not echo.value():", "        pass",
-  "    start = time.ticks_us()",
-  "    while echo.value():", "        pass",
-  "    stop = time.ticks_us()",
-  "    t = time.ticks_diff(stop, start) // 2",
-  "    return int(340 * t // 10000)",
+  "    cm = 999",
+  "    wait = time.ticks_us()",
+  "    while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:", "        pass",
+  "    if echo.value():",
+  "        start = time.ticks_us()",
+  "        while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:", "            pass",
+  "        stop = time.ticks_us()",
+  "        t = time.ticks_diff(stop, start) // 2",
+  "        cm = int(340 * t // 10000)",
+  "    return cm",
   "", "",
 ].join("\n");
 
@@ -131,7 +135,7 @@ export const sensorContent: Record<string, BlockContent> = {
   esp_ultrasonic_setup: {
     concept: "초음파 거리 센서를 준비해요. trig 핀으로 짧은 초음파를 쏘고, echo 핀으로 되돌아오는 데 걸린 시간을 재요. 거리 블록을 쓰면 그 시간을 거리(cm)로 바꾸는 get_distance() 함수가 함께 만들어집니다. 핀 이름은 trig, echo 로 정해져 있어요.",
     example: { title: "거리를 0.5초마다 출력하기", code: `${ULTRASONIC_SETUP}while True:\n    print(get_distance())\n    time.sleep(0.5)` },
-    tips: ["echo 선이 빠져 있으면 get_distance() 가 메아리를 끝없이 기다려서 프로그램이 멈춘 것처럼 보여요. 선을 먼저 확인해요."],
+    tips: ["get_distance() 는 메아리를 0.03초까지만 기다려요. 그 안에 못 들으면 999 (아주 멀다)를 돌려줘요. 999 만 계속 나오면 echo 선과 5V 전원을 먼저 확인해요."],
   },
   esp_distance: {
     concept: "초음파 센서로 앞에 있는 물체까지의 거리를 cm 로 재서 알려 줘요. 코드로는 get_distance() 이고, 소리의 빠르기(초속 340m)로 왕복 시간을 거리로 바꿉니다. 출력하거나 만약 블록의 비교에 끼워 써요.",

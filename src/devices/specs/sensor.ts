@@ -1,10 +1,28 @@
 import type { DeviceSpec, HelperSpec } from "../types";
 import { adcLines, adcPatternLines, pinNo, validPins } from "./common";
 
-/** 초음파로 거리(cm)를 재는 get_distance() — 거리 블록(esp_distance)의 도우미 */
+/**
+ * 초음파로 거리(cm)를 재는 get_distance() — 거리 블록(esp_distance)의 도우미.
+ * 메아리를 기다리는 두 반복은 0.03초까지만 기다린다: 신호를 한 번 놓치거나 Echo 선이 빠져도 멈추지 않고 999(아주 멀다)를 돌려준다.
+ * 함수 중간의 return 은 블록이 없어서 cm 에 담아 끝에서 한 번 돌려준다.
+ */
 export const GET_DISTANCE: HelperSpec = {
   name: "get_distance", params: "",
   body: [
+    "trig.value(1)", "time.sleep_us(10)", "trig.value(0)",
+    "cm = 999",
+    "wait = time.ticks_us()",
+    "while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:", "  pass",
+    "if echo.value():",
+    "  start = time.ticks_us()",
+    "  while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:", "    pass",
+    "  stop = time.ticks_us()",
+    "  t = time.ticks_diff(stop, start) // 2",
+    "  cm = int(340 * t // 10000)",
+    "return cm",
+  ],
+  // 시간 제한이 없던 몸통 (신호를 놓치면 끝없이 기다렸다)
+  oldBodies: [[
     "trig.value(1)", "time.sleep_us(10)", "trig.value(0)",
     "while not echo.value():", "  pass",
     "start = time.ticks_us()",
@@ -12,7 +30,7 @@ export const GET_DISTANCE: HelperSpec = {
     "stop = time.ticks_us()",
     "t = time.ticks_diff(stop, start) // 2",
     "return int(340 * t // 10000)",
-  ],
+  ]],
 };
 
 /**

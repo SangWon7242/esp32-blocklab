@@ -10,14 +10,18 @@ def get_distance():
     trig.value(1)
     time.sleep_us(10)
     trig.value(0)
-    while not echo.value():
+    cm = 999
+    wait = time.ticks_us()
+    while not echo.value() and time.ticks_diff(time.ticks_us(), wait) < 30000:
         pass
-    start = time.ticks_us()
-    while echo.value():
-        pass
-    stop = time.ticks_us()
-    t = time.ticks_diff(stop, start) // 2
-    return int(340 * t // 10000)
+    if echo.value():
+        start = time.ticks_us()
+        while echo.value() and time.ticks_diff(time.ticks_us(), start) < 30000:
+            pass
+        stop = time.ticks_us()
+        t = time.ticks_diff(stop, start) // 2
+        cm = int(340 * t // 10000)
+    return cm
 
 
 time.sleep(2)

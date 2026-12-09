@@ -52,7 +52,13 @@ export type ActionPattern =
   | { kind: "lines"; lines: RegExp[]; values: (m: RegExpExecArray[]) => Values | null; objPart?: string; objKinds?: string[] }
   | { kind: "expr"; regex: RegExp; objPart?: string; objKinds?: string[]; values?: (m: RegExpExecArray) => Values | null };
 
-export type HelperSpec = { name: string; params: string; body: string[] /* 2칸 단위 들여쓰기 */ };
+export type HelperSpec = {
+  name: string;
+  params: string;
+  body: string[] /* 2칸 단위 들여쓰기 */;
+  /** 예전 표준 몸통들: 저장된 학생 코드에 남은 이 몸통도 장치 블록으로 돌아온다 (생성은 늘 body) */
+  oldBodies?: string[][];
+};
 
 export type SetupSpec = {
   blockType: string;

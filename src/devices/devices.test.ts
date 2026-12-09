@@ -61,7 +61,7 @@ describe("장치 카테고리의 도우미 \"함수 만들기\" 블록", () => {
     const def = sensor[at + 3] as { fields: unknown; inputs: Record<string, { block?: { type: string; fields?: unknown } }> };
     expect(def.fields).toEqual({ NAME: "get_distance" });
     expect(def.inputs.STACK.block).toMatchObject({ type: "esp_pin_write", fields: { VAR: { id: "var_trig", name: "trig" }, VALUE: "1" } });
-    expect(def.inputs.RETURN.block?.type).toBe("calc_int");
+    expect(def.inputs.RETURN.block).toMatchObject({ type: "variables_get", fields: { VAR: { name: "cm" } } });
   });
   it("7세그먼트는 hc595_shift 다음 show_digit (부르는 것보다 먼저 정의)", () => {
     const names = items("화면").flatMap((i) => (i.kind === "block" && i.type.startsWith("procedures_def") ? [(i.fields as { NAME: string }).NAME] : []));

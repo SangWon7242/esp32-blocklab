@@ -173,12 +173,12 @@ parts:
           - { line: 4, note: "13번 핀(Trig)은 소리를 쏘고, 5번 줄의 12번 핀(Echo)은 메아리를 들어요" }
           - { line: 6, note: "25번 핀의 수동 부저를 준비해요. 처음에는 조용히(`duty(0)`)" }
           - { line: 11, note: "`def get_distance():` 거리를 재서 cm 로 돌려주는 함수예요 (S14 와 같아요)" }
-          - { line: 25, note: "센서가 깨어날 시간 2초를 기다려요" }
-          - { line: 27, note: "거리를 재서 `d` 에 담아요" }
-          - { line: 29, note: "`d < 30`: 30cm 보다 가까울 때만 들여 쓴 줄들을 실행해요" }
-          - { line: 30, note: "30~33번 줄: 880 Hz 로 0.1초 울리고 멈춰요 (부저 음 블록 하나)" }
-          - { line: 34, note: "삐와 삐 사이를 0.3초 쉬어요. 거리와 상관없이 늘 같아요" }
-          - { line: 35, note: "0.1초 쉬고 다시 재요" }
+          - { line: 29, note: "센서가 깨어날 시간 2초를 기다려요" }
+          - { line: 31, note: "거리를 재서 `d` 에 담아요" }
+          - { line: 33, note: "`d < 30`: 30cm 보다 가까울 때만 들여 쓴 줄들을 실행해요" }
+          - { line: 34, note: "34~37번 줄: 880 Hz 로 0.1초 울리고 멈춰요 (부저 음 블록 하나)" }
+          - { line: 38, note: "삐와 삐 사이를 0.3초 쉬어요. 거리와 상관없이 늘 같아요" }
+          - { line: 39, note: "0.1초 쉬고 다시 재요" }
 
       - id: readcheck
         type: readcheck
@@ -196,13 +196,13 @@ parts:
         codeNotes:
           - { line: 6, note: "수동 부저를 25번 핀에 준비해요" }
           - { line: 11, note: "거리를 재는 함수를 만들어요" }
-          - { line: 27, note: "잰 거리를 `d` 에 담아요" }
-          - { line: 31, note: "부저를 울리기 시작해요" }
-          - { line: 33, note: "부저를 멈춰요" }
+          - { line: 31, note: "잰 거리를 `d` 에 담아요" }
+          - { line: 35, note: "부저를 울리기 시작해요" }
+          - { line: 37, note: "부저를 멈춰요" }
         questions:
           - { kind: number, q: "몇 cm 보다 가까울 때 삐 소리가 나나요?", answer: 30 }
           - { kind: choice, q: "삐 소리의 높이(Hz)를 정하는 줄은 어느 것인가요?", options: ["beeper.freq(880)", "beeper.duty(512)", "time.sleep(0.1)"], answer: 0, hint: "freq 는 frequency(진동수)" }
-          - { kind: line, q: "삐와 삐 사이에 쉬는 시간을 정하는 줄을 클릭하세요", answer: 34 }
+          - { kind: line, q: "삐와 삐 사이에 쉬는 시간을 정하는 줄을 클릭하세요", answer: 38 }
 
   - id: part2
     title: 2부 · 세 기능을 함수로 나누기
@@ -226,10 +226,10 @@ parts:
           - { line: 9, note: "26번 핀에 LED 를 준비해요. 밤에 다른 사람이 지팡이를 볼 수 있게 해요" }
           - { line: 10, note: "36번 핀에 조도 센서를 준비해요 (10~12번 줄, 값은 0~4095)" }
           - { line: 13, note: "14번 핀에 틸트 스위치를 준비해요. 누우면 1" }
-          - { line: 30, note: "`def check_distance():` 1부의 거리 판단을 함수 하나로 옮겼어요" }
-          - { line: 41, note: "`def check_light():` 빛 값이 기준 2500 보다 크면(어두우면) LED 를 켜요" }
-          - { line: 48, note: "`def check_tilt():` 지팡이가 누우면 출력 칸에 알려요" }
-          - { line: 54, note: "반복에서는 세 함수를 차례로 부르고(55~57번 줄) 0.1초 쉬어요" }
+          - { line: 34, note: "`def check_distance():` 1부의 거리 판단을 함수 하나로 옮겼어요" }
+          - { line: 45, note: "`def check_light():` 빛 값이 기준 2500 보다 크면(어두우면) LED 를 켜요" }
+          - { line: 52, note: "`def check_tilt():` 지팡이가 누우면 출력 칸에 알려요" }
+          - { line: 58, note: "반복에서는 세 함수를 차례로 부르고(59~61번 줄) 0.1초 쉬어요" }
 
       - id: readcheck2
         type: readcheck
@@ -247,14 +247,14 @@ parts:
         code: step2_cane_functions.py
         codeNotes:
           - { line: 16, note: "거리를 재는 함수를 만들어요" }
-          - { line: 30, note: "거리를 판단하는 함수를 만들어요" }
-          - { line: 41, note: "빛을 판단하는 함수를 만들어요" }
-          - { line: 48, note: "기울기를 판단하는 함수를 만들어요" }
-          - { line: 53, note: "센서가 깨어날 시간 2초를 기다려요" }
+          - { line: 34, note: "거리를 판단하는 함수를 만들어요" }
+          - { line: 45, note: "빛을 판단하는 함수를 만들어요" }
+          - { line: 52, note: "기울기를 판단하는 함수를 만들어요" }
+          - { line: 57, note: "센서가 깨어날 시간 2초를 기다려요" }
         questions:
           - { kind: number, q: "while True: 안에서 함수를 부르는 줄은 몇 줄인가요?", answer: 3 }
           - { kind: choice, q: "check_light 함수가 LED 를 켜는 때는 언제인가요?", options: ["빛 값이 2500 보다 클 때", "빛 값이 2500 보다 작을 때", "지팡이가 누웠을 때"], answer: 0, hint: "if 줄의 부등호 방향을 봐요" }
-          - { kind: line, q: "지팡이가 누웠는지 묻는 줄을 클릭하세요", answer: 49 }
+          - { kind: line, q: "지팡이가 누웠는지 묻는 줄을 클릭하세요", answer: 53 }
 
       - id: mission
         type: mission
