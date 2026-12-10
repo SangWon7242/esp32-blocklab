@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import { codeToBlocks } from "@/parser";
 import { getChapter, type LoadedChapter } from "./content";
 import { judge } from "./judge";
-import {
-  applyPinMap, carriedPinMap, chapterPinBaseline, invertPinMap, judgeCodeOf, pinChanges, replacePins, resolvePinMap,
-} from "./pinCarry";
+import { applyPinMap, carriedPinMap, chapterPinBaseline, invertPinMap, judgeCodeOf, pinChanges, replacePins, resolvePinMap, newPartChanges, missionJudgeMap } from "./pinCarry";
 import type { StepRecord } from "./progress";
 import type { StepOf } from "./schema";
 
@@ -112,10 +110,8 @@ describe("carriedPinMap — 앞 단계 기록으로 핀 바꿈 표", () => {
 });
 
 describe("judgeCodeOf — 판정은 거꾸로 표로 원래 핀 번호로 되돌려서", () => {
-  it("미션 판정이 바꾼 핀 때문에 떨어지지 않는다 (07-fan 의 PWM(Pin(13)) 규칙)", () => {
-    const fan = chapter("07-fan");
-    const mission = fan.parts.flatMap((p) => p.steps).find((s) => s.type === "mission" && s.rules.some((r) => "codeMatches" in r && r.codeMatches.includes("Pin\\(\\s*13"))) as StepOf<"mission">;
-    const rule = mission.rules.filter((r) => "codeMatches" in r && r.codeMatches.includes("Pin\\(\\s*13"));
+  it("미션 판정이 바꾼 핀 때문에 떨어지지 않는다 (PWM(Pin(13)) 처럼 번호를 적은 규칙)", () => {
+    const rule = [{ codeMatches: "PWM\\(\\s*Pin\\(\\s*13\\s*\\)", fail: "13번 PWM" }];
     const code = "from machine import Pin, PWM\nfan = PWM(Pin(15))\n";
     expect(judge(rule, { code }).pass).toBe(false);
     expect(judge(rule, { code: judgeCodeOf(code, new Map([[13, 15]])) }).pass).toBe(true);
@@ -161,5 +157,40 @@ describe("이어 받은 시작 코드도 블록으로 바뀐다 (unparsed 0)", (
     expect(after.ok).toBe(true);
     if (before.ok && after.ok) expect(after.unparsed.length).toBe(before.unparsed.length);
     if (after.ok) expect(after.unparsed).toHaveLength(0);
+  });
+});
+
+describe("미션에서 새로 꽂은 부품 — 정답 코드와 견줘 학생 번호를 배운다 (17장 경고 LED 26)", () => {
+  const ultra = () => chapter("17-ultrasonic");
+  const missionOf = (c: LoadedChapter) => c.parts.flatMap((p) => p.steps).find((s) => s.id === "mission") as StepOf<"mission">;
+  const led27 = (c: LoadedChapter) => c.files["mission_near_led.py"].replace("led = Pin(26, Pin.OUT)", "led = Pin(27, Pin.OUT)");
+
+  it("newPartChanges: 시작 코드에 없던 led 만 배운다 (trig · echo 는 시작 코드 몫)", () => {
+    const c = ultra();
+    const edited = led27(c).replace("trig = Pin(13,", "trig = Pin(5,");
+    expect([...newPartChanges(c.files["step1_distance.py"], c.files["mission_near_led.py"], edited)]).toEqual([[26, 27]]);
+  });
+
+  it("미션을 27번 LED 로 마치면 다음 단계(설계)로 26 → 27 이 이어진다", () => {
+    const c = ultra();
+    const map = carriedPinMap(c, { mission: rec({ program: { code: led27(c) } }) }, "design");
+    expect([...map]).toEqual([[26, 27]]);
+    expect(applyPinMap(c.files["design_parking.py"], map).code).toContain("led = Pin(27, Pin.OUT)");
+  });
+
+  it("missionJudgeMap: 미션 규칙이 정답 코드의 핀 번호를 적어도 학생 번호로 통과 (06 처럼 새 버튼)", () => {
+    const c = ultra();
+    const step = { ...missionOf(c), rules: [{ codeMatches: "^led = Pin\\(26, Pin\\.OUT\\)", fail: "26번 LED" }] };
+    const code = led27(c);
+    expect(judge(step.rules, { code }).pass).toBe(false);
+    const map = missionJudgeMap(step, c.files, undefined, code);
+    expect([...map]).toEqual([[26, 27]]);
+    expect(judge(step.rules, { code: judgeCodeOf(code, map, c.files[step.code!]) }).pass).toBe(true);
+  });
+
+  it("17장 미션 · 설계 · 디버깅 규칙에 LED 26 만 받는 규칙은 없다", () => {
+    const c = ultra();
+    const step = missionOf(c);
+    expect(judge(step.rules, { code: led27(c) }, c.files).pass).toBe(true);
   });
 });

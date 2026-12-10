@@ -216,6 +216,15 @@ export const DebugStep = z.object({
   type: z.literal("debug"),
   symptoms: z.array(z.object({
     title: z.string().min(1),
+    /**
+     * 살펴볼 곳 (선택): 무엇에 대한 증상인지 학생이 바로 알게. where 는 선(wire)인지 코드(code)인지,
+     * label 은 증상 탭에 붙는 짧은 이름("Echo 핀 번호"), text 는 증상 카드의 한 줄 안내
+     */
+    focus: z.object({
+      where: z.enum(["wire", "code"]),
+      label: z.string().min(1),
+      text: z.string().min(1),
+    }).strict().optional(),
     /** 고장 난 코드 조각 (파일 이름이 아니라 코드 그대로) */
     code: z.string().min(1),
     question: z.string().min(1),
@@ -245,6 +254,16 @@ export const ReflectStep = z.object({
   type: z.literal("reflect"),
   /** 줄별 "이 줄은 ___" 을 쓸 완성 코드 */
   lineExplain: FileRef,
+  /**
+   * 설명 조각 퍼즐 (선택). 있으면 "한 줄씩 내 말로" 를 직접 쓰기 대신 조각을 끌어다 맞춘다 (src/track/linePuzzle.ts).
+   * from~to 줄(1부터, to 를 빼면 한 줄)에 맞는 설명. given 이면 보기로 미리 채워 둔다
+   */
+  lineCards: z.array(z.object({
+    from: z.number().int().min(1),
+    to: z.number().int().min(1).optional(),
+    text: z.string().min(1),
+    given: z.boolean().optional(),
+  }).strict()).min(2).refine((cards) => new Set(cards.map((c) => c.text)).size === cards.length, "설명 조각 글이 겹칩니다").optional(),
   prompts: z.array(z.string().min(1)).length(4),
 }).strict();
 

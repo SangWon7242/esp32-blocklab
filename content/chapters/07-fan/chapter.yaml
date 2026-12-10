@@ -286,8 +286,8 @@ parts:
         hint: 2장에서 밝기를 정할 때 쓴 duty(...) 를 떠올려 보세요. 약한 바람과 센 바람은 숫자가 달라야 해요
         code: extra1_one_way.py
         rules:
-          - codeMatches: 'PWM\(\s*Pin\(\s*13\s*\)'
-            fail: IN+ 쪽(13번) 핀을 세기를 바꿀 수 있는 PWM 핀으로 준비했나요?
+          - codeMatches: 'PWM\(\s*Pin\(\s*\d+\s*\)'
+            fail: IN+ 쪽(보통 13번) 핀을 세기를 바꿀 수 있는 PWM 핀으로 준비했나요?
           - codeMatches: '^ +(?:motor1a\.duty|forward)\(\s*([1-9]\d*)\s*\)[\s\S]*^ +(?:motor1a\.duty|forward)\(\s*(?!\1\s*\))[1-9]\d*\s*\)'
             fail: 약한 바람과 센 바람, 세기를 두 가지로 다르게 정했나요?
           - codeMatches: '^while True:'

@@ -22,7 +22,7 @@ time.sleep(2)
 while True:
     d = get_distance()
     print(d, "cm")
-    if d < 10:
+    if d < 15:
         led.value(1)
     elif d < 30:
         led.value(1)
@@ -30,4 +30,4 @@ while True:
         led.value(0)
     else:
         led.value(0)
-    time.sleep_ms(300)
+    time.sleep_ms(500)

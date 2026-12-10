@@ -29,8 +29,10 @@ export type ReadCheckInput = {
   results?: (boolean | null)[];
 };
 export type ReflectInput = {
-  /** 줄 번호(1부터) → "이 줄은 ___" */
+  /** 줄 번호(1부터) → "이 줄은 ___" (설명 조각 퍼즐이면 그 묶음 첫 줄 → 놓은 조각 글) */
   lines?: Record<string, string>;
+  /** 설명 조각 퍼즐: 확인해서 맞은 묶음의 첫 줄 번호들 (맞은 조각은 그 자리에 고정) */
+  checkedLines?: number[];
   prompts?: string[];
   /** "내 설명 점검 받기" AI 결과 */
   ai?: SavedAiReview;
