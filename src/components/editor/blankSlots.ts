@@ -34,7 +34,16 @@ export function blankSlots(state: EditorState, startCode: string): Slot[] {
 }
 
 class SlotWidget extends WidgetType {
-  constructor(readonly line: number, readonly text: string | null, readonly active: boolean) { super(); }
+  readonly line: number;
+  readonly text: string | null;
+  readonly active: boolean;
+
+  constructor(line: number, text: string | null, active: boolean) {
+    super();
+    this.line = line;
+    this.text = text;
+    this.active = active;
+  }
 
   eq(o: SlotWidget) { return o.line === this.line && o.text === this.text && o.active === this.active; }
 
