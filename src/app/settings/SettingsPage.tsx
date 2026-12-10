@@ -10,6 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { REWRITE_LEVELS, REWRITE_LEVEL_NAME, isRewriteLevel } from "@/track/rewrite";
 import { CODE_FONT_TEXT, CodeFontSizeAdjuster } from "@/components/editor/CodeFontSize";
 import { DEFAULT_MODEL } from "@/ai/claude";
 import { useHost } from "@/host/HostContext";
@@ -107,6 +109,27 @@ export function SettingsPage() {
                 <p className="mt-1 text-sm text-muted-foreground">보드가 없어도 자유 코딩에서 실행해 볼 수 있게 가짜 장치를 씁니다. 자유 코딩 화면을 다시 열면 적용돼요.</p>
               </div>
               <Switch id="fake-board" checked={settings.fakeBoard} onCheckedChange={(v) => updateSettings({ fakeBoard: v })} />
+            </div>
+            <div className="space-y-2">
+              <div>
+                <Label id="rewrite-level-label">코드로 다시 쓰기</Label>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  모든 챕터의 성찰 앞에서, 성찰에서 설명할 코드를 블록 없이 코드로 다시 씁니다. 학생 단계에 맞춰 고르세요.
+                </p>
+              </div>
+              <RadioGroup
+                value={settings.rewriteLevel}
+                onValueChange={(v) => isRewriteLevel(v) && updateSettings({ rewriteLevel: v })}
+                aria-labelledby="rewrite-level-label"
+                className="flex flex-wrap gap-4"
+              >
+                {REWRITE_LEVELS.map((lv) => (
+                  <div key={lv} className="flex items-center gap-2">
+                    <RadioGroupItem value={lv} id={`rewrite-${lv}`} />
+                    <Label htmlFor={`rewrite-${lv}`} className="font-normal">{REWRITE_LEVEL_NAME[lv]}</Label>
+                  </div>
+                ))}
+              </RadioGroup>
             </div>
           </CardContent>
         </Card>

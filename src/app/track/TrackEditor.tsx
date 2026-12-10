@@ -25,6 +25,8 @@ type Props = {
   onRunEnd?(result: RunEndResult, output: string): void;
   /** 설계 조립: 블록 모드 고정, 떨어진 블록 경고 없음 */
   assemblyMode?: boolean;
+  /** 코드로 다시 쓰기: 코드만 (블록 패널 · 탭 막음) */
+  codeOnly?: boolean;
   /** 높이를 줄인다 */
   compact?: boolean;
   /** 넓은 화면(lg)에서 남은 높이를 채운다 (부모가 flex 열이어야 한다). 좁은 화면은 정해진 높이 */
@@ -39,7 +41,7 @@ type Props = {
  * "보드에 저장"만 숨기고, 가짜 보드(호스트 설정 fakeBoard; 체험판은 ?device=fake 도 여기에 섞는다)를 따른다.
  * 열람 모드면 편집기 대신 저장한 코드를 읽기 전용으로 보여 준다.
  */
-export function TrackEditor({ initialCode, initialBlocks, assemblyMode, onProgram, onRunEnd, compact, fill, track, ref }: Props) {
+export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly, onProgram, onRunEnd, compact, fill, track, ref }: Props) {
   const { fakeBoard: fake } = useSettings();
   const readOnly = useReadOnly();
   const inner = useRef<EditorWorkbenchHandle>(null);
@@ -91,7 +93,7 @@ export function TrackEditor({ initialCode, initialBlocks, assemblyMode, onProgra
       )}
       data-testid="track-editor"
     >
-      <EditorWorkbench ref={inner} initialCode={initialCode} initialBlocks={initialBlocks} assemblyMode={assemblyMode} fake={fake} hideSave onProgram={onChange} onRunEnd={onRunEnd} actions={actions} toolbox={toolboxForTrack(track)} />
+      <EditorWorkbench ref={inner} initialCode={initialCode} initialBlocks={initialBlocks} assemblyMode={assemblyMode} codeOnly={codeOnly} fake={fake} hideSave onProgram={onChange} onRunEnd={onRunEnd} actions={actions} toolbox={toolboxForTrack(track)} />
     </div>
   );
 }

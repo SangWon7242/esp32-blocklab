@@ -92,6 +92,8 @@ export type EditorWorkbenchProps = {
    * "떨어진 블록"(orphan) 경고를 내지 않는다. 판정이 블록 조립만 보게 한다.
    */
   assemblyMode?: boolean;
+  /** 코드로 다시 쓰기 (lib-v1.22.0): 코드 모드 고정, 블록 패널 · 블록 탭을 막는다 */
+  codeOnly?: boolean;
   /** 코드·블록이 바뀔 때 */
   onProgram?(program: EditorProgram): void;
   /** 실행이 끝날 때: 결과(오류면 Traceback)와 그 실행의 보드 출력(stdout), 실행한 코드 */
@@ -122,7 +124,7 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
 }: EditorWorkbenchProps) {
   const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
@@ -130,7 +132,7 @@ export function EditorWorkbench({
   const [state, dispatch] = useReducer(
     editorReducer,
     null,
-    () => (initialBlocks ? initialEditorStateFromBlocks(initialBlocks) : initialEditorState(initialCode, assemblyMode ? "blocks" : initialSource)),
+    () => (initialBlocks ? initialEditorStateFromBlocks(initialBlocks) : initialEditorState(initialCode, assemblyMode ? "blocks" : codeOnly ? "code" : initialSource)),
   );
   const blocklyRef = useRef<BlocklyHandle>(null);
   const debounceRef = useRef<number | undefined>(undefined);
@@ -149,7 +151,7 @@ export function EditorWorkbench({
   const narrow = useIsNarrow();
   const narrowRef = useRef(narrow);
   narrowRef.current = narrow;
-  const [panels, setPanels] = useState<Panels>(INITIAL_PANELS);
+  const [panels, setPanels] = useState<Panels>(codeOnly ? { blocks: false, code: true, bottom: false } : INITIAL_PANELS);
   const [bottomTab, setBottomTab] = useState<BottomTab>("problems");
   const blocksPanelRef = usePanelRef();
   const codePanelRef = usePanelRef();
@@ -368,6 +370,7 @@ export function EditorWorkbench({
   const switchSource = (source: Source) => {
     if (source === sourceRef.current) return;
     if (assemblyMode && source === "code") return;
+    if (codeOnly && source === "blocks") return;
     const current = flushPendingCode();
     if (source === "blocks" && current.parseError) {
       // 블록으로 가면 마지막 성공 블록의 코드로 덮인다. 코드 모드에 머물고 오류 줄은 그대로 강조한다.
@@ -385,7 +388,7 @@ export function EditorWorkbench({
   const [docRequest, setDocRequest] = useState<BlockDocRequest | null>(null);
   const doc = useMemo(() => (docRequest ? findDoc(docRequest.type) : undefined), [docRequest]);
   /** 예시를 작업판에 싣는 것은 자유 코딩에서만 (트랙 단계·설계 조립은 정해진 작업판이 있다) */
-  const canOpenExample = !hideSave && !assemblyMode;
+  const canOpenExample = !hideSave && !assemblyMode && !codeOnly;
 
   /**
    * 예시 프로그램을 작업판에 싣는다: initialCode 처럼 코드 → 블록(loadCode)으로 바꿔 작업판에 올리고,
@@ -449,12 +452,12 @@ export function EditorWorkbench({
         <Tabs value={state.source} onValueChange={(v) => switchSource(v as Source)}>
           <TabsList>
             {/* 아주 좁은 화면(sm 미만)은 아이콘만 — 머리줄에 보드 단추와 「작품으로 저장」이 다 들어가게. 이름은 화면 읽기 프로그램에 남는다 */}
-            <TabsTrigger value="blocks"><Blocks className="size-4" /><span className="max-sm:sr-only">블록</span></TabsTrigger>
+            <TabsTrigger value="blocks" disabled={codeOnly} title={codeOnly ? "이번에는 블록 없이 코드로만 써요" : undefined}><Blocks className="size-4" /><span className="max-sm:sr-only">블록</span></TabsTrigger>
             <TabsTrigger value="code" disabled={assemblyMode} title={assemblyMode ? "조립은 블록으로만 해요" : undefined}><Code2 className="size-4" /><span className="max-sm:sr-only">코드</span></TabsTrigger>
           </TabsList>
         </Tabs>
         <span className="hidden truncate text-sm text-muted-foreground lg:inline">
-          {assemblyMode ? "블록을 이어 붙이면 코드가 바로 바뀝니다" : codeMode ? "코드를 고치면 블록이 따라옵니다" : "블록을 놓으면 코드가 바로 바뀝니다"}
+          {assemblyMode ? "블록을 이어 붙이면 코드가 바로 바뀝니다" : codeOnly ? "블록 없이 코드로만 써요" : codeMode ? "코드를 고치면 블록이 따라옵니다" : "블록을 놓으면 코드가 바로 바뀝니다"}
         </span>
         <div className="ml-auto flex items-center gap-2">
           {actions}
@@ -525,7 +528,7 @@ export function EditorWorkbench({
         >
           <div className={cn("flex h-full min-h-0 flex-col", !showCode && "hidden")}>
             <div className="flex h-9 shrink-0 items-center gap-2 overflow-hidden border-b px-3 text-sm whitespace-nowrap">
-              {!narrow && !panels.blocks && <PanelToggle label="블록 패널 펼치기" icon={PanelLeftOpen} text="블록" onClick={() => setSidePanel("blocks", true)} />}
+              {!narrow && !codeOnly && !panels.blocks && <PanelToggle label="블록 패널 펼치기" icon={PanelLeftOpen} text="블록" onClick={() => setSidePanel("blocks", true)} />}
               <span className="font-medium">main.py</span>
               {unconvertedCount > 0 && (
                 <Tooltip>
@@ -544,7 +547,7 @@ export function EditorWorkbench({
               )}
               <div className="ml-auto flex shrink-0 items-center gap-1">
                 <CodeFontSizeButton />
-                {!narrow && <PanelToggle label="코드 패널 접기" icon={PanelRightClose} onClick={() => setSidePanel("code", false)} />}
+                {!narrow && !codeOnly && <PanelToggle label="코드 패널 접기" icon={PanelRightClose} onClick={() => setSidePanel("code", false)} />}
               </div>
             </div>
             <div className="min-h-0 flex-1">

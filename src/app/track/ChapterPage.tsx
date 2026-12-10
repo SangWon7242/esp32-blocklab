@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Box, Cable, CheckCircle2, ChevronDown, Circle, Clock, Hourglass, Image as ImageIcon, Lightbulb, ListOrdered, Loader2, Lock, NotebookPen, Package, Target,
 } from "lucide-react";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { figureCaption, materialsForBoard } from "@/track/board";
 import { getChapter, loadChapters, type LoadedChapter } from "@/track/content";
 import { allSteps, stepStates, type StepState } from "@/track/gating";
+import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
 import type { Step } from "@/track/schema";
 import { TRACK_NAME } from "@/track/tracks";
 import { canShow3D, hasScene3D } from "@/track/wiring3d";
@@ -63,11 +64,14 @@ type PanelId = "steps" | "intro" | "wiring" | "principle";
 export function ChapterPage({ chapterId }: { chapterId: string }) {
   const { nav, mode } = useHost();
   const slots = useHostSlots();
-  const chapter = getChapter(chapterId);
   const progress = useProgress();
   const records = useChapterRecords(chapterId);
-  const { teacherMode, explainGate } = useSettings();
+  const { teacherMode, explainGate, rewriteLevel } = useSettings();
   const review = mode === "review";
+  // 「코드로 다시 쓰기」 단계를 학생 단계에 맞춰 성찰 앞에 붙인다 (src/track/rewrite.ts)
+  const base = getChapter(chapterId);
+  const level = rewriteLevelFor(rewriteLevel, records, review);
+  const chapter = useMemo(() => base && withRewrite(base, level, records), [base, level, records]);
   const board = useBoardChoice();
   const [panel, setPanel] = useState<PanelId>("steps");
   const [view, setView] = useState<"3d" | "picture">("3d");

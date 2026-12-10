@@ -98,6 +98,8 @@ export const RuleSchema = z.union([
     fail,
   }).strict(),
   z.object({ blocks: BlocksRule, fail }).strict(),
+  /** 코드로 다시 쓰기(src/track/rewrite.ts): 그 파일과 줄 꼴이 같은가. 주석 · 공백 · 숫자 · 문자열 안 · import 순서는 보지 않는다. 실패하면 처음 달라지는 줄 번호를 덧붙인다 */
+  z.object({ rewriteOf: z.object({ file: FileRef }).strict(), fail }).strict(),
 ]);
 export type Rule = z.infer<typeof RuleSchema>;
 
@@ -203,6 +205,8 @@ export const MissionStep = z.object({
   /** 시작 코드(code)가 이미 규칙을 모두 통과하는 미션임을 밝힌다 (content 테스트의 "시작 코드는 한 규칙은 실패" 보호에서 예외) */
   startPasses: z.boolean().optional(),
   vision: VisionSchema.optional(),
+  /** 화면 · 서버가 붙이는 「코드로 다시 쓰기」 단계(rewrite.ts withRewrite)의 단계. 있으면 편집기는 코드만 (YAML 에는 적지 않는다) */
+  rewrite: z.enum(["blank", "direct"]).optional(),
 }).strict();
 
 /** debug 는 mission 의 변형: 증상마다 고장 코드(글로 직접 적음)와 질문, 그 증상을 고친 코드에 걸 규칙 */

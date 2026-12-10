@@ -16,6 +16,7 @@ import {
 import { getChapter, type LoadedChapter } from "@/track/content";
 import { gradeBlanks } from "@/track/design";
 import { allSteps } from "@/track/gating";
+import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
 import type { StepRecord } from "@/track/progress";
 import type { ReadQuestion, Step, StepOf } from "@/track/schema";
 import { ANALYSIS_BOX_LABEL, isSkipped } from "@/track/snapshot";
@@ -33,7 +34,8 @@ export const EMPTY_TEXT = "(비어 있음)";
 type Props = { chapterId: string; records: Record<string, StepRecord> };
 
 export function ChapterReviewView({ chapterId, records }: Props) {
-  const chapter = getChapter(chapterId);
+  const base = getChapter(chapterId);
+  const chapter = base && withRewrite(base, rewriteLevelFor(undefined, records, true), records);
   if (!chapter) return <p className="p-4 text-sm text-muted-foreground" data-testid="chapter-review-missing">없는 챕터예요: {chapterId}</p>;
   const steps = allSteps(chapter);
   const done = steps.filter((s) => records[s.id]?.status === "done").length;

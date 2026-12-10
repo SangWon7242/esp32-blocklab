@@ -121,6 +121,7 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
       <TrackEditor
         fill
         track={chapter.track}
+        codeOnly={step.rewrite !== undefined}
         ref={editor}
         initialCode={initial}
         onProgram={(code, blocksJson) => update((cur) => onEditedProgram(cur, { code, blocksJson }))}

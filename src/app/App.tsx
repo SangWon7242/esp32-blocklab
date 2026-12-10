@@ -65,8 +65,8 @@ function DemoHost({ children }: { children: ReactNode }) {
   const deviceFake = searchParams.get("device") === "fake";
 
   const settings = useMemo<SettingsSource>(
-    () => ({ teacherMode: local.teacherMode, fakeBoard: local.fakeBoard || deviceFake, explainGate: local.explainGate }),
-    [local.teacherMode, local.fakeBoard, local.explainGate, deviceFake],
+    () => ({ teacherMode: local.teacherMode, fakeBoard: local.fakeBoard || deviceFake, explainGate: local.explainGate, rewriteLevel: local.rewriteLevel }),
+    [local.teacherMode, local.fakeBoard, local.explainGate, local.rewriteLevel, deviceFake],
   );
   const ai = useMemo(() => (local.claudeApiKey ? claudeClient(local.claudeApiKey, local.claudeModel) : undefined), [local.claudeApiKey, local.claudeModel]);
   const nav = useMemo<Navigator>(

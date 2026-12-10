@@ -15,6 +15,7 @@ import { figureCaption, materialsForBoard } from "@/track/board";
 import { awaitingExplain, canComplete, isEditorStep, type MissionInput } from "@/track/completion";
 import { getChapter, type LoadedChapter } from "@/track/content";
 import { allSteps, stepStates } from "@/track/gating";
+import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
 import { carriedPinMap } from "@/track/pinCarry";
 import type { ProgressStore, StepRecord } from "@/track/progress";
 import type { Step } from "@/track/schema";
@@ -55,10 +56,12 @@ export const LOCKED_MESSAGE = "앞 단계를 먼저 끝내 주세요";
  */
 export function StepPage({ chapterId, stepId }: { chapterId: string; stepId: string }) {
   const { nav, mode, store } = useHost();
-  const chapter = getChapter(chapterId);
   const records = useChapterRecords(chapterId);
-  const { teacherMode, explainGate } = useSettings();
+  const { teacherMode, explainGate, rewriteLevel } = useSettings();
   const review = mode === "review";
+  const base = getChapter(chapterId);
+  const level = rewriteLevelFor(rewriteLevel, records, review);
+  const chapter = useMemo(() => base && withRewrite(base, level, records), [base, level, records]);
 
   const steps = chapter ? allSteps(chapter) : [];
   const index = steps.findIndex((s) => s.id === stepId);

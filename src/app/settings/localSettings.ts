@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULT_MODEL } from "@/ai/claude";
+import { isRewriteLevel, type RewriteLevel } from "@/track/rewrite";
 
 /*
  * 체험판 설정 소스: 이 기기(브라우저)에만 남는다. 진행 기록(esp32-blocklab:v1)과 따로 둔다.
@@ -14,13 +15,15 @@ export type LocalSettings = {
   fakeBoard: boolean;
   /** 1분 설명 관문: 미션·디버깅은 판정 통과 뒤 교사가 "설명 확인"을 눌러야 완료된다 */
   explainGate: boolean;
+  /** 「코드로 다시 쓰기」 단계: 끄기 · 빈칸 · 직접 (src/track/rewrite.ts) */
+  rewriteLevel: RewriteLevel;
   /** 교사용 Claude API 키 (이 브라우저에만 저장, 비어 있으면 AI 점검 버튼을 숨긴다) */
   claudeApiKey: string;
   /** AI 점검 모델 */
   claudeModel: string;
 };
 
-const DEFAULTS: LocalSettings = { teacherMode: false, fakeBoard: false, explainGate: false, claudeApiKey: "", claudeModel: DEFAULT_MODEL };
+const DEFAULTS: LocalSettings = { teacherMode: false, fakeBoard: false, explainGate: false, rewriteLevel: "blank", claudeApiKey: "", claudeModel: DEFAULT_MODEL };
 
 function read(): LocalSettings {
   try {
@@ -31,6 +34,7 @@ function read(): LocalSettings {
       teacherMode: data.teacherMode === true,
       fakeBoard: data.fakeBoard === true,
       explainGate: data.explainGate === true,
+      rewriteLevel: isRewriteLevel(data.rewriteLevel) ? data.rewriteLevel : DEFAULTS.rewriteLevel,
       claudeApiKey: typeof data.claudeApiKey === "string" ? data.claudeApiKey : "",
       claudeModel: typeof data.claudeModel === "string" && data.claudeModel.trim() ? data.claudeModel : DEFAULT_MODEL,
     };
