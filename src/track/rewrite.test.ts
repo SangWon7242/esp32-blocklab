@@ -171,7 +171,7 @@ describe("withRewrite", () => {
         expect(judge(step.rules, { code: ch.files[step.answerCode!] }, ch.files).pass, `${base.id} 정답`).toBe(true);
         const start = judge(step.rules, { code: ch.files[REWRITE_START_FILE] }, ch.files);
         expect(start.pass, `${base.id} ${level} 시작 코드`).toBe(false);
-        expect(start.failures[0]).toMatch(level === "blank" ? /빈칸\(____\)이 \d+개 남았어요/ : /\d+번째 줄부터 다시 봐요$/);
+        expect(start.failures[0]).toMatch(level === "blank" ? /빈칸이 \d+개 남았어요/ : /\d+번째 줄부터 다시 봐요$/);
       }
     }
   });

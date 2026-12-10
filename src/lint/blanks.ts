@@ -21,7 +21,7 @@ export function blankLines(code: string): number[] {
 }
 
 /** 빈칸이 남았다는 안내 (문법 오류 대신) */
-export const blankMessage = (count: number) => `빈칸(${BLANK})이 ${count}개 남았어요. 보기에서 알맞은 코드 조각을 골라 채워 보세요.`;
+export const blankMessage = (count: number) => `빈칸이 ${count}개 남았어요. 보기에서 알맞은 코드 조각을 골라 채워 보세요.`;
 
 /** 문제 패널에 보일 빈칸 안내 하나 (첫 빈칸 줄) */
 export function blankIssue(lines: readonly number[]): Issue {

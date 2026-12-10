@@ -101,6 +101,8 @@ export type EditorWorkbenchProps = {
   codeOnly?: boolean;
   /** 보기 조각(CODE_DROP_TYPE)을 코드 패널에 놓았을 때 그 줄과 글 (「코드로 다시 쓰기」 빈칸) */
   onCodeDrop?(line: number, text: string): void;
+  /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드 (코드 패널이 ____ 를 점선 빈칸으로 그린다) */
+  blankStart?: string;
   /**
    * 지금 코드를 기다리지 않고 바로 (코드 패널에 치거나 되돌릴 때마다, 그 밖의 변경은 반영된 뒤).
    * 「코드로 다시 쓰기」 보기 조각의 「썼음」 표시가 Ctrl+Z 를 바로 따라가게 한다
@@ -136,7 +138,7 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onCodeDrop, onCodeInput, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onCodeDrop, blankStart, onCodeInput, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
 }: EditorWorkbenchProps) {
   const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
@@ -327,7 +329,7 @@ export function EditorWorkbench({
       // 「코드로 다시 쓰기」 빈칸(____)이 남았으면 보드에 올리지 않는다 (문법 오류보다 먼저 알린다)
       const blanks = current.source === "code" ? blankLines(current.code).length : 0;
       if (blanks) {
-        toast.info(`빈칸(____) ${blanks}개를 모두 채운 뒤에 실행해요`, { id: "blank-device" });
+        toast.info(`빈칸 ${blanks}개를 모두 채운 뒤에 실행해요`, { id: "blank-device" });
         return null;
       }
       // 코드 모드 문법 오류: 보드도 SyntaxError 만 낼 것이고 검사가 이미 콘솔에 보여 준다
@@ -594,6 +596,7 @@ export function EditorWorkbench({
                 onChange={onCodeChange}
                 errorLine={blanks.length ? null : state.parseError?.line ?? null}
                 onCodeDrop={onCodeDrop}
+                blankStart={blankStart}
                 apiRef={codeApiRef}
                 highlightLines={highlightLines}
                 onLineClick={onLineClick}

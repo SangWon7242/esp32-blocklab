@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { codeFontSize, CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR, CODE_LINE_HEIGHT, useCodeFontSize } from "@/host/codeFontSize";
 import { createEchoGuard } from "./echoGuard";
 import { pinCommentFollow } from "./pinCommentFollow";
+import { blankSlotsExtension } from "./blankSlots";
 
 type Props = {
   value: string;
@@ -26,6 +27,8 @@ type Props = {
   minFontSize?: number;
   /** CODE_DROP_TYPE 조각을 편집기에 놓았을 때 그 줄(1부터)과 글 (「코드로 다시 쓰기」 보기 조각). 없으면 보통 끌어 놓기 */
   onCodeDrop?: (line: number, text: string) => void;
+  /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드. 있으면 ____ 를 점선 빈칸으로 그린다 (blankSlots.ts) */
+  blankStart?: string;
   /** 커서 줄 읽기 · 한 줄 바꾸기 (보기 조각 채우기) */
   apiRef?: Ref<CodePanelApi>;
   className?: string;
@@ -102,11 +105,12 @@ const theme = EditorView.theme({
 /** 학생이 고른 글자 크기 (px). 기본 테마의 CSS 변수보다 앞선다 */
 const fontSizeTheme = (px: number) => EditorView.theme({ "&": { fontSize: `${px}px` } });
 
-export function CodePanel({ value, readOnly, onChange, errorLine = null, highlightLines = NO_HIGHLIGHTS, onLineClick, minFontSize = 0, onCodeDrop, apiRef, className }: Props) {
+export function CodePanel({ value, readOnly, onChange, errorLine = null, highlightLines = NO_HIGHLIGHTS, onLineClick, minFontSize = 0, onCodeDrop, blankStart, apiRef, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const readOnlyComp = useRef(new Compartment());
   const fontSizeComp = useRef(new Compartment());
+  const blankComp = useRef(new Compartment());
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const onLineClickRef = useRef(onLineClick);
@@ -133,6 +137,8 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
       } else {
         view.dispatch({ selection: { anchor: 0 } });
       }
+      // 보기 조각을 누르거나 끌어 넣은 뒤 Ctrl+Z 가 바로 편집기로 가게
+      view.focus();
     },
   }), []);
   /** 편집기가 보낸 글. 늦게 돌아온 메아리로 문서를 덮어 막 친 글자를 지우지 않게 한다 */
@@ -162,6 +168,7 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
       syntaxHighlighting(defaultHighlightStyle), keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
       readOnlyComp.current.of(EditorState.readOnly.of(readOnly)),
       errorLineField, highlightField, theme, fontSizeComp.current.of(fontSizeTheme(Math.max(minFontSize, codeFontSize()))),
+      blankComp.current.of(blankStart === undefined ? [] : blankSlotsExtension(blankStart)),
       // 보기 조각(CODE_DROP_TYPE)을 놓으면 그 줄을 알린다. 다른 끌어 놓기(글 · 파일)는 편집기 기본대로
       EditorView.domEventHandlers({
         dragover(event, view) {
@@ -193,6 +200,13 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
     // value 는 아래 effect 가 따로 맞춘다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const firstBlankStart = useRef(blankStart);
+  useEffect(() => {
+    if (firstBlankStart.current === blankStart) return;
+    firstBlankStart.current = blankStart;
+    viewRef.current?.dispatch({ effects: blankComp.current.reconfigure(blankStart === undefined ? [] : blankSlotsExtension(blankStart)) });
+  }, [blankStart]);
 
   useEffect(() => {
     const view = viewRef.current;

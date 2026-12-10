@@ -29,6 +29,8 @@ type Props = {
   codeOnly?: boolean;
   /** 보기 조각을 코드 패널에 놓았을 때 (「코드로 다시 쓰기」 빈칸) */
   onCodeDrop?(line: number, text: string): void;
+  /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드 (____ 를 점선 빈칸으로) */
+  blankStart?: string;
   /** 지금 코드를 기다리지 않고 바로 (EditorWorkbench onCodeInput) */
   onCodeInput?(code: string): void;
   /** 높이를 줄인다 */
@@ -45,7 +47,7 @@ type Props = {
  * "보드에 저장"만 숨기고, 가짜 보드(호스트 설정 fakeBoard; 체험판은 ?device=fake 도 여기에 섞는다)를 따른다.
  * 열람 모드면 편집기 대신 저장한 코드를 읽기 전용으로 보여 준다.
  */
-export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly, onCodeDrop, onCodeInput, onProgram, onRunEnd, compact, fill, track, ref }: Props) {
+export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly, onCodeDrop, blankStart, onCodeInput, onProgram, onRunEnd, compact, fill, track, ref }: Props) {
   const { fakeBoard: fake } = useSettings();
   const readOnly = useReadOnly();
   const inner = useRef<EditorWorkbenchHandle>(null);
@@ -104,7 +106,7 @@ export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly
       )}
       data-testid="track-editor"
     >
-      <EditorWorkbench ref={inner} initialCode={initialCode} initialBlocks={initialBlocks} assemblyMode={assemblyMode} codeOnly={codeOnly} onCodeDrop={onCodeDrop} onCodeInput={onCodeInput} fake={fake} hideSave onProgram={onChange} onRunEnd={onRunEnd} actions={actions} toolbox={toolboxForTrack(track)} />
+      <EditorWorkbench ref={inner} initialCode={initialCode} initialBlocks={initialBlocks} assemblyMode={assemblyMode} codeOnly={codeOnly} onCodeDrop={onCodeDrop} blankStart={blankStart} onCodeInput={onCodeInput} fake={fake} hideSave onProgram={onChange} onRunEnd={onRunEnd} actions={actions} toolbox={toolboxForTrack(track)} />
     </div>
   );
 }

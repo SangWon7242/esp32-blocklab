@@ -154,3 +154,40 @@ test("코드로 다시 쓰기 빈칸: 보기 조각을 넣고 바로 Ctrl+Z 로 
   await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(0);
   await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total}개`);
 });
+
+test("코드로 다시 쓰기 빈칸: ____ 대신 점선 빈칸 — 끌어 넣기 · 고른 칸에 넣기 · 눌러 빼기", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:settings", JSON.stringify({ rewriteLevel: "blank", fakeBoard: true })));
+  await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design"]));
+  await page.goto("/#/track/17-ultrasonic/rewrite");
+  const chips = page.getByTestId("blank-choice");
+  await expect(chips.first()).toBeVisible();
+  const total = await chips.count();
+  const slots = page.getByTestId("code-blank");
+  await expect(slots).toHaveCount(total);
+  // 밑줄 글자는 화면에 보이지 않는다
+  await expect(page.locator(".cm-content")).not.toContainText("____");
+
+  // 조각을 두 번째 빈칸으로 끌어 넣는다
+  const second = slots.nth(1);
+  const secondLabel = await second.getAttribute("aria-label");
+  await chips.first().dragTo(second);
+  const placed = page.getByRole("button", { name: secondLabel!, exact: true });
+  await expect(placed).toHaveAttribute("data-filled", "true");
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
+
+  // 마지막 빈칸을 고른 뒤 조각을 누르면 그 칸에 들어간다
+  const last = slots.last();
+  const lastLabel = await last.getAttribute("aria-label");
+  await last.click();
+  await expect(page.getByRole("button", { name: lastLabel!, exact: true })).toHaveAttribute("data-active", "true");
+  await page.locator("[data-testid=blank-choice]:not([data-used])").first().click();
+  await expect(page.getByRole("button", { name: lastLabel!, exact: true })).toHaveAttribute("data-filled", "true");
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(2);
+
+  // 넣은 조각을 누르면 빠진다
+  await placed.click();
+  await expect(placed).not.toHaveAttribute("data-filled", "true");
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
+  await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total - 1}개`);
+  await shot(page, "9-rewrite-slots");
+});
