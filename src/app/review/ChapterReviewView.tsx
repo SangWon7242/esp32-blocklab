@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { puzzleSlots } from "@/track/linePuzzle";
+import { puzzleSlots, usesPuzzle } from "@/track/linePuzzle";
 import { BadgeCheck, Check, CheckCircle2, Circle, CircleDashed, SkipForward, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -355,7 +355,7 @@ function ReflectReview({ chapter, step, input }: { chapter: LoadedChapter; step:
   const lines = input.lines ?? {};
   const written = explainableLines(code).filter((n) => (lines[n] ?? "").trim());
   // 설명 조각 퍼즐이면 묶음마다 맞춘 조각과 맞음 여부
-  const slots = step.lineCards ? puzzleSlots(step.lineCards).filter((s) => !s.given) : null;
+  const slots = usesPuzzle(step.lineCards, lines) ? puzzleSlots(step.lineCards).filter((s) => !s.given) : null;
   const checked = new Set(input.checkedLines ?? []);
   return (
     <div className="space-y-4">

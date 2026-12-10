@@ -442,14 +442,35 @@ parts:
           image: images/cover.svg
           caption: 우리 반 출입문 화면에는 어떤 말을 띄우고 싶나요?
         body: |
-          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 "이 줄은 ___" 을 채우고, 아래 네 질문에 답해요.
+          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 아래 네 질문에 답해요.
 
           기록 틀: **막힌 곳 → 내가 해 본 것 → 결국 원인은 → 다음엔 여기부터 본다**. 다 쓰면 짝에게 1분 동안 설명해 보세요.
         todo:
-          - 줄마다 "이 줄은 ___" 채우기 (할 수 있는 만큼)
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 질문에 답하기
           - 짝에게 1분 동안 설명하기
         lineExplain: step3_access_display.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 두 선(I2C) 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면 도구 ssd1306 을 가져와요", given: true }
+          - { from: 3, text: "기다리기에 쓰는 시간 기능을 가져와요", given: true }
+          - { from: 4, text: "RFID 리더 도구 mfrc522 를 가져와요", given: true }
+          - { from: 5, text: "카드 읽기 함수 card_present · card_uid 를 가져와요", given: true }
+          - { from: 7, text: "OLED 가 쓸 두 선(SCL 22번, SDA 21번)을 i2c 로 준비해요" }
+          - { from: 8, text: "128 × 64 OLED 화면을 oled 로 준비해요" }
+          - { from: 9, to: 11, text: "4번 핀의 서보를 준비하고 처음엔 0도로 둬요", given: true }
+          - { from: 12, to: 13, text: "같은 22 · 21번 선에 RFID 리더를 이름표 0x28 로 준비하고 켜요" }
+          - { from: 16, to: 17, text: "각도를 서보가 알아듣는 신호로 바꾸는 함수 set_angle 을 만들어요", given: true }
+          - { from: 20, text: "두 줄 안내를 띄우는 함수 show 를 만들어요" }
+          - { from: 21, to: 24, text: "화면을 지우고 a 는 (0, 20), b 는 (0, 36) 에 적어 화면으로 보내요", given: true }
+          - { from: 27, text: "들여보낼 카드 번호를 allowed 목록에 적어 둬요" }
+          - { from: 28, text: "맨 처음 대기 화면을 띄워요" }
+          - { from: 29, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 30, text: "카드가 와서 번호를 읽었을 때만 아래를 해요" }
+          - { from: 31, text: "읽은 카드 번호를 uid 에 담아요" }
+          - { from: 32, to: 34, text: "번호가 allowed 안에 있으면 통과 화면을 띄우고 문을 열어요" }
+          - { from: 35, to: 37, text: "아니면 거부 화면을 띄우고 문을 닫아요" }
+          - { from: 38, to: 39, text: "결과를 3초 보여 준 뒤 다시 대기 화면으로 돌아가요" }
         prompts:
           - 오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요?
           - oled.text 와 oled.show() 를 왜 따로 나눠 두었을까요? 한 줄씩 바로 보여 주면 무엇이 불편할까요?

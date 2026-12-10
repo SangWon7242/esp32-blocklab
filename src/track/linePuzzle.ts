@@ -33,6 +33,29 @@ export function puzzleProblems(cards: readonly LineCard[], code: string): string
   return out;
 }
 
+/** 어느 칸에도 들지 않은 코드 줄 (빈 줄 · 주석만 있는 줄은 빼고). 퍼즐은 칸만 그리므로 빠진 줄은 화면에 안 보인다 */
+export function uncoveredLines(cards: readonly LineCard[], code: string): number[] {
+  const slots = puzzleSlots(cards);
+  return code
+    .replace(/\n$/, "")
+    .split("\n")
+    .flatMap((line, i) => {
+      const t = line.trim();
+      const n = i + 1;
+      return !t || t.startsWith("#") || slots.some((s) => s.from <= n && n <= s.to) ? [] : [n];
+    });
+}
+
+/**
+ * 퍼즐을 쓸지: 조각이 있고, 퍼즐이 생기기 전에 직접 써 둔 줄 설명(조각 글이 아닌 글)이 없을 때.
+ * 이미 직접 쓴 학생은 예전 쓰기 칸을 그대로 보여 줘 쓴 글을 잃지 않게 한다.
+ */
+export function usesPuzzle(cards: readonly LineCard[] | undefined, lines: Readonly<Record<string | number, string>> | undefined): cards is readonly LineCard[] {
+  if (!cards) return false;
+  const texts = new Set(cards.map((c) => c.text));
+  return Object.values(lines ?? {}).every((t) => !t.trim() || texts.has(t));
+}
+
 /** 꾸러미 순서: 정답 순서와 다르게 섞는다 (seed 로 늘 같은 순서 — 다시 그려도 조각이 뛰지 않게) */
 export function shuffledCards(slots: readonly PuzzleSlot[], seed: string): string[] {
   const texts = slots.filter((s) => !s.given).map((s) => s.text);

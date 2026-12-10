@@ -413,14 +413,41 @@ parts:
         minutes: 5
         scene: { image: images/cover.svg, caption: "오늘 만든 자동문, 학교 어디에 달면 좋을까요?" }
         body: |
-          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 "이 줄은 ___" 을 채우고, 아래 네 질문에 답해요.
+          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 아래 네 질문에 답해요.
 
           기록 틀: **막힌 곳 → 내가 해 본 것 → 결국 원인은 → 다음엔 여기부터 본다**. 다 쓰면 짝이나 선생님에게 1분 동안 설명해 보세요.
         todo:
-          - 줄마다 "이 줄은 ___" 채우기
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 질문에 답하기
           - 짝에게 1분 동안 설명하기
         lineExplain: step3_auto_door.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 화면 선(SoftI2C) · 메아리 시간 재기 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면 설명서(ssd1306)를 가져와요", given: true }
+          - { from: 3, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 5, to: 6, text: "13번은 초음파를 쏘는 핀(trig), 12번은 메아리를 듣는 핀(echo)으로 준비해요" }
+          - { from: 8, to: 10, text: "4번 핀의 서보를 문으로 준비하고(50Hz) 처음엔 닫아 둬요" }
+          - { from: 12, text: "OLED 화면이 쓸 두 선(SCL 22번, SDA 21번)을 정해요" }
+          - { from: 13, text: "128x64 크기 화면을 oled 로 준비해요", given: true }
+          - { from: 16, text: "각도만 주면 서보(문)를 돌려 주는 함수 set_angle 을 만들어요", given: true }
+          - { from: 17, text: "각도(0~180)를 서보가 알아듣는 신호로 바꿔 보내요", given: true }
+          - { from: 20, text: "거리를 재서 알려 주는 함수 get_distance 를 만들어요", given: true }
+          - { from: 21, to: 23, text: "초음파를 아주 짧게(10마이크로초) 쏘아요", given: true }
+          - { from: 24, text: "메아리가 돌아올 때까지 걸린 시간을 재서 t 에 담아요", given: true }
+          - { from: 25, to: 28, text: "못 들었으면 999(아주 멀다), 들었으면 58 로 나눠 cm 로 바꿔요", given: true }
+          - { from: 29, text: "잰 거리를 알려 줘요(돌려줘요)", given: true }
+          - { from: 32, text: "두 줄을 화면에 띄우는 함수 show 를 만들어요", given: true }
+          - { from: 33, to: 36, text: "화면을 지우고 a, b 두 줄을 적은 뒤 화면에 나타내요", given: true }
+          - { from: 39, text: "센서가 깨어나도록 2초 기다려요" }
+          - { from: 40, text: "시작할 때 대기 화면(AUTO DOOR)을 띄워요" }
+          - { from: 42, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 43, text: "거리를 재서 d 에 담아요" }
+          - { from: 44, text: "d 가 15 보다 작으면(가까우면) 아래 줄들을 해요" }
+          - { from: 45, text: "화면에 DOOR OPEN 과 지금 거리를 띄워요" }
+          - { from: 46, to: 47, text: "문을 180도로 열고 3초 열어 둬요" }
+          - { from: 48, to: 50, text: "DOOR CLOSE 를 띄우고 문을 0도로 닫은 뒤 1초 쉬어요" }
+          - { from: 51, text: "다시 대기 화면(Come closer)으로 돌아가요" }
+          - { from: 52, text: "0.3초마다 다시 거리를 재요" }
         prompts:
           - 오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요?
           - 15 라는 숫자를 왜 그 값으로 정했나요? 30이면 무엇이 달라지나요?

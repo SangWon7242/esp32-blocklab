@@ -550,14 +550,40 @@ parts:
           image: images/relative-frequency.svg
           caption: 우리 반 기록을 모으면 상대도수는 몇에 가까워졌나요?
         body: |
-          먼저 미션 코드의 줄마다 "이 줄은 ___"을 내 말로 채우고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+          먼저 미션 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
 
           수학 시간과 이어 보면, 모둠별 20번 · 50번 결과와 반 전체 합계를 표로 정리해 상대도수를 구하고, 횟수가 늘수록 1/2 에 가까워지는지 꺾은선 그래프로 그려 볼 수 있어요. 1/3 기계로 30번 해서 당첨이 10번 안팎인지도 비교해 봐요.
         todo:
-          - 코드 줄마다 "이 줄은 ___" 한 문장씩 쓰기 (할 수 있는 만큼)
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 칸을 모두 채우기
           - 짝에게 1분 동안 설명하기
         lineExplain: mission_three_tries.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 화면 선 · 메아리 시간 재기 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면을 다루는 ssd1306 기능을 가져와요", given: true }
+          - { from: 3, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 4, text: "무작위 수를 뽑는 random 기능을 가져와요", given: true }
+          - { from: 6, to: 7, text: "초음파 센서를 13번(trig) · 12번(echo) 핀으로 준비해요", given: true }
+          - { from: 8, to: 10, text: "4번 핀의 서보를 준비하고 처음에 0° 로 보내요", given: true }
+          - { from: 11, text: "14번 핀을 풀업 버튼으로 준비해요", given: true }
+          - { from: 12, to: 13, text: "OLED 화면을 SCL 22 · SDA 21 선으로 준비해요", given: true }
+          - { from: 16, to: 17, text: "각도를 서보가 알아듣는 신호로 바꾸는 함수 set_angle 을 만들어요", given: true }
+          - { from: 20, to: 29, text: "거리를 재서 cm 로 알려 주는 함수 get_distance 를 만들어요", given: true }
+          - { from: 32, to: 36, text: "화면을 지우고 두 줄을 띄우는 함수 show 를 만들어요", given: true }
+          - { from: 39, text: "센서가 깨어나도록 2초 기다려요", given: true }
+          - { from: 40, text: "친 횟수 count 를 0 에서 시작해요" }
+          - { from: 41, text: "화면에 HAMMER 와 3 tries 를 띄워요" }
+          - { from: 42, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 43, text: "거리를 재서 d 에 담아요" }
+          - { from: 44, text: "버튼을 눌렀고, 손이 20cm 안이고, 3번 덜 쳤을 때만 안쪽 줄을 해요" }
+          - { from: 45, text: "친 횟수 count 를 1 늘려요" }
+          - { from: 46, text: "1 과 2 가운데 하나를 뽑아 num 에 담아요" }
+          - { from: 47, to: 49, text: "1 이 나오면 WIN 을 띄우고 망치를 90° 까지만 내려요" }
+          - { from: 50, to: 52, text: "2 가 나오면 FAIL 을 띄우고 망치를 50° 까지 내려요" }
+          - { from: 53, text: "망치를 그 자리에 1초 둬요" }
+          - { from: 54, to: 55, text: "세 번 다 쳤으면 GAME OVER 를 띄워요" }
+          - { from: 56, text: "망치를 180° 로 다시 올려요" }
+          - { from: 57, text: "0.1초 쉬고 다시 살펴요" }
         prompts:
           - 오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요?
           - 20번 해서 당첨이 7번 나왔다면 이 기계는 불공평한 걸까요? 기록표와 상대도수로 설명해 보세요.
