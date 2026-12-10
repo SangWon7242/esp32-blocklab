@@ -81,8 +81,11 @@ export type MissionInput = EditorInput & {
   /** 1분 설명 메모 (교사가 들은 설명을 적어 두는 칸, 선택). 제출 글 답(textAnswersOf)에 들어간다 */
   explainMemo?: string;
 };
+/** 디버깅: 증상마다 학생이 고치기 전에 적는 설명의 질문 (화면 · 제출 글 답 · 열람이 함께 쓴다) */
+export const DEBUG_EXPLAIN_PROMPT = "왜 이렇게 됐을까요?";
+
 export type DebugInput = EditorInput & {
-  /** 증상마다 "왜 이런 증상일까?" 설명 */
+  /** 증상마다 DEBUG_EXPLAIN_PROMPT 설명 */
   explanations?: string[];
   /** 증상마다 설명을 저장했는지 (저장 전에는 편집기가 잠긴다) */
   saved?: boolean[];

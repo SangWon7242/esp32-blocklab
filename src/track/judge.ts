@@ -1,6 +1,7 @@
 import { normalizeCode } from "@/parser/normalize";
 import type { BlockJson } from "@/parser/types";
-import { rewriteDiff } from "./rewrite";
+import { blankLines } from "@/lint/blanks";
+import { rewriteBlankFail, rewriteDiff } from "./rewrite";
 import type { BlockPattern, BlocksRule, LineInside, ReadQuestion, Rule } from "./schema";
 
 export type JudgeInput = {
@@ -26,6 +27,11 @@ export function judge(rules: readonly Rule[], input: JudgeInput, files: Readonly
   const failures: string[] = [];
   for (const r of rules) {
     if ("rewriteOf" in r) {
+      const blanks = blankLines(input.code ?? "");
+      if (blanks.length) {
+        failures.push(rewriteBlankFail(blanks.length));
+        continue;
+      }
       const expected = files[r.rewriteOf.file];
       const at = expected === undefined ? 1 : rewriteDiff(input.code ?? "", expected);
       if (at !== null) failures.push(`${r.fail} — 내 코드 ${at}번째 줄부터 다시 봐요`);

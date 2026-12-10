@@ -1,7 +1,7 @@
 import type * as Blockly from "blockly";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode, type Ref } from "react";
 import {
-  AlertTriangle, Blocks, Code2, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen,
+  AlertTriangle, Blocks, Code2, PanelLeftClose, PencilLine, PanelLeftOpen, PanelRightClose, PanelRightOpen,
 } from "lucide-react";
 import { usePanelRef, type PanelSize } from "react-resizable-panels";
 import { toast } from "sonner";
@@ -12,7 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { BlocklyWorkspace, type BlocklyHandle } from "@/components/editor/BlocklyWorkspace";
-import { CodePanel } from "@/components/editor/CodePanel";
+import { CodePanel, type CodePanelApi } from "@/components/editor/CodePanel";
+import { blankLines } from "@/lint/blanks";
 import { CodeFontSizeButton } from "@/components/editor/CodeFontSize";
 import { BlockDocDialog } from "@/components/editor/BlockDocDialog";
 import type { BlockDocRequest } from "@/components/editor/blockDocMenu";
@@ -69,6 +70,10 @@ export type EditorWorkbenchHandle = {
    * 블록으로 바뀌지 않으면(문법 오류) 코드 모드로 글을 그대로 둔다. 바꾼 뒤의 저장용 프로그램을 돌려준다
    */
   replaceCode(code: string): SaveProgram;
+  /** 코드 패널의 커서 줄 (1부터, 「코드로 다시 쓰기」 보기 조각을 넣을 빈칸 고르기) */
+  cursorLine(): number | null;
+  /** 코드 모드에서 한 줄을 바꾸고 커서를 next 줄의 ____ 로 옮긴다 (보기 조각 채우기, CodePanelApi.setLine) */
+  setLine(line: number, text: string, next: number | null): void;
 };
 
 export type EditorWorkbenchProps = {
@@ -94,6 +99,8 @@ export type EditorWorkbenchProps = {
   assemblyMode?: boolean;
   /** 코드로 다시 쓰기 (lib-v1.23.0): 코드 모드 고정, 블록 패널 · 블록 탭을 막는다 */
   codeOnly?: boolean;
+  /** 보기 조각(CODE_DROP_TYPE)을 코드 패널에 놓았을 때 그 줄과 글 (「코드로 다시 쓰기」 빈칸) */
+  onCodeDrop?(line: number, text: string): void;
   /** 코드·블록이 바뀔 때 */
   onProgram?(program: EditorProgram): void;
   /** 실행이 끝날 때: 결과(오류면 Traceback)와 그 실행의 보드 출력(stdout), 실행한 코드 */
@@ -124,7 +131,7 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onCodeDrop, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
 }: EditorWorkbenchProps) {
   const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
@@ -135,6 +142,7 @@ export function EditorWorkbench({
     () => (initialBlocks ? initialEditorStateFromBlocks(initialBlocks) : initialEditorState(initialCode, assemblyMode ? "blocks" : codeOnly ? "code" : initialSource)),
   );
   const blocklyRef = useRef<BlocklyHandle>(null);
+  const codeApiRef = useRef<CodePanelApi>(null);
   const debounceRef = useRef<number | undefined>(undefined);
   /** 아직 debounce 를 기다리는 코드. 탭을 바꿀 때 먼저 반영해야 마지막 입력이 사라지지 않는다 */
   const pendingCodeRef = useRef<string | null>(null);
@@ -305,6 +313,12 @@ export function EditorWorkbench({
     fake,
     getProgram: () => {
       const current = flushPendingCode();
+      // 「코드로 다시 쓰기」 빈칸(____)이 남았으면 보드에 올리지 않는다 (문법 오류보다 먼저 알린다)
+      const blanks = current.source === "code" ? blankLines(current.code).length : 0;
+      if (blanks) {
+        toast.info(`빈칸(____) ${blanks}개를 모두 채운 뒤에 실행해요`, { id: "blank-device" });
+        return null;
+      }
       // 코드 모드 문법 오류: 보드도 SyntaxError 만 낼 것이고 검사가 이미 콘솔에 보여 준다
       if (current.source === "code" && current.parseError) {
         toast.error("문법 오류를 고친 뒤에 보드에 올릴 수 있어요", { id: "parse-error-device" });
@@ -365,6 +379,11 @@ export function EditorWorkbench({
     getSaveProgram: () => programForSave(flushPendingCode()),
     openExample: (code: string) => openExampleRef.current(code),
     replaceCode: (code: string) => replaceCodeRef.current(code),
+    cursorLine: () => codeApiRef.current?.cursorLine() ?? null,
+    setLine: (line: number, text: string, next: number | null) => {
+      if (sourceRef.current !== "code") return;
+      codeApiRef.current?.setLine(line, text, next);
+    },
   }), [flushPendingCode]);
 
   const switchSource = (source: Source) => {
@@ -442,6 +461,8 @@ export function EditorWorkbench({
   }, []);
 
   const codeMode = state.source === "code";
+  // 「코드로 다시 쓰기」 빈칸(____)이 남은 줄: 문법 오류 배지 · 빨간 줄 대신 빈칸 안내
+  const blanks = useMemo(() => (codeMode ? blankLines(state.code) : []), [codeMode, state.code]);
   // 블록 모드에서는 지금 작업판에 남은 코드 블록 수 (지난 파싱의 unparsed 는 블록을 지우면 낡는다)
   const unconvertedCount = codeMode ? state.unparsed.length : countCodeBlocks(state.blocks);
 
@@ -530,7 +551,7 @@ export function EditorWorkbench({
             <div className="flex h-9 shrink-0 items-center gap-2 overflow-hidden border-b px-3 text-sm whitespace-nowrap">
               {!narrow && !codeOnly && !panels.blocks && <PanelToggle label="블록 패널 펼치기" icon={PanelLeftOpen} text="블록" onClick={() => setSidePanel("blocks", true)} />}
               <span className="font-medium">main.py</span>
-              {unconvertedCount > 0 && (
+              {unconvertedCount > 0 && !codeOnly && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Badge variant="outline" className="gap-1" data-testid="unconverted-badge"><AlertTriangle className="size-3" />블록으로 바꾸지 못한 줄 {unconvertedCount}개</Badge>
@@ -540,7 +561,11 @@ export function EditorWorkbench({
                   </TooltipContent>
                 </Tooltip>
               )}
-              {state.parseError && (
+              {blanks.length > 0 ? (
+                <Badge variant="secondary" className="gap-1" data-testid="blank-left">
+                  <PencilLine className="size-3" />빈칸 {blanks.length}개 남았어요
+                </Badge>
+              ) : state.parseError && (
                 <Badge variant="destructive" className="gap-1" data-testid="parse-error">
                   <AlertTriangle className="size-3" />{state.parseError.line}줄 {state.parseError.message}
                 </Badge>
@@ -555,7 +580,9 @@ export function EditorWorkbench({
                 value={state.code}
                 readOnly={!codeMode || readOnly === true}
                 onChange={onCodeChange}
-                errorLine={state.parseError?.line ?? null}
+                errorLine={blanks.length ? null : state.parseError?.line ?? null}
+                onCodeDrop={onCodeDrop}
+                apiRef={codeApiRef}
                 highlightLines={highlightLines}
                 onLineClick={onLineClick}
               />

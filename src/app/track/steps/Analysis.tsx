@@ -13,9 +13,9 @@ import type { StepProps } from "./types";
 export const ANALYSIS_IMAGE = "images/three-boxes.svg";
 
 const BOXES = [
-  { key: "know", label: "알아야 할 것", help: "무엇을 알아내야 하나요?" },
-  { key: "decide", label: "정해야 할 것", help: "내가 정할 기준은 무엇인가요?" },
-  { key: "act", label: "해야 할 것", help: "결국 무엇을 움직이거나 보여 주나요?" },
+  { key: "know", label: "알아야 할 것", help: "기계가 무엇을 재거나 알아내야 하나요? (예: 손까지 거리, 버튼을 눌렀는지)" },
+  { key: "decide", label: "정해야 할 것", help: "언제 움직일지 정하는 숫자나 규칙은 무엇인가요? (예: 10cm 보다 가까우면)" },
+  { key: "act", label: "해야 할 것", help: "그래서 무엇을 켜거나 움직이거나 보여 주나요? (예: 문을 연다, 초록불을 켠다)" },
 ] as const;
 
 export function Analysis({ step, chapter, input, onInput, teacherMode, readOnly }: StepProps<"analysis">) {

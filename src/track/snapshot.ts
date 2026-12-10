@@ -4,6 +4,7 @@ import type { LoadedChapter } from "./content";
 import type {
   AnalysisInput, DebugInput, DesignInput, EditorInput, MissionInput, PredictInput, ProblemInput, ReflectInput, RunInput, SavedProgram,
 } from "./completion";
+import { DEBUG_EXPLAIN_PROMPT } from "./completion";
 import type { AppInput } from "./appCheck";
 import { DESIGN_FAIL } from "./design";
 import { allSteps } from "./gating";
@@ -73,7 +74,7 @@ const APP_BOX_LABEL = { show: "보여 줄 값", buttons: "누를 버튼", change
 export const EXPLAIN_MEMO_PROMPT = "1분 설명 메모";
 
 /**
- * 챕터의 글 답을 단계 순서대로 뽑는다 (AI 피드백·교사 열람용): 문제 질문, 조건 분석 세 칸, 예측 빈칸, 디버깅 "왜 이런 증상일까?",
+ * 챕터의 글 답을 단계 순서대로 뽑는다 (AI 피드백·교사 열람용): 문제 질문, 조건 분석 세 칸, 예측 빈칸, 디버깅 "왜 이렇게 됐을까요?",
  * 설계 의사코드 빈칸, 성찰 네 칸과 줄 설명, 앱 화면 설계 세 칸·글 문항, 그리고 1분 설명 메모(저장돼 있으면).
  * 기록이 있는 단계의 질문은 답이 비어 있어도 넣어("") 빠진 답이 보이게 하고, 줄 설명은 쓴 줄만 넣는다.
  * chapter 에 files 가 있으면(LoadedChapter) 줄 설명의 질문에 코드 줄을 함께 적는다.
@@ -105,7 +106,7 @@ export function textAnswersOf(chapter: Chapter & { files?: Readonly<Record<strin
       }
       case "debug": {
         const d = input as DebugInput;
-        step.symptoms.forEach((s, i) => add(`증상 ${i + 1}. ${s.title} — 왜 이런 증상일까?`, d.explanations?.[i]));
+        step.symptoms.forEach((s, i) => add(`증상 ${i + 1}. ${s.title} — ${DEBUG_EXPLAIN_PROMPT}`, d.explanations?.[i]));
         if (text(d.explainMemo)) add(EXPLAIN_MEMO_PROMPT, d.explainMemo);
         break;
       }

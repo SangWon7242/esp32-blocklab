@@ -125,7 +125,7 @@ describe("성찰·디버깅 열람", () => {
     expect(html).toContain('data-testid="review-lines"');
     expect(html).toContain("1 / 8줄");
     expect(html).toContain("핀 기능을 가져와요");
-    expect(html).toContain("막힌 곳");
+    expect(html).toContain("오늘 어디에서 막혔나요?");
     expect(html).toContain("숫자 자리");
     expect(html).toContain('data-testid="ai-review"');
     expect(html).toContain("핀 설명");

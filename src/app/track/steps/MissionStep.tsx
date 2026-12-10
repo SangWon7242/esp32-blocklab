@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { judgeInputOf } from "../judgeInput";
 import { Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,9 @@ import { JudgePanel } from "./JudgePanel";
 import { PinCarryNotice, useCarriedStart } from "./PinCarryNotice";
 import type { StepProps } from "./types";
 import { useStepInput } from "./useStepInput";
+import { BlankChoices } from "./BlankChoices";
+import { blankLines } from "@/lint/blanks";
+import { blankChoices, planBlankFill, usedChoices } from "@/track/rewrite";
 
 type MissionStepDef = StepProps<"mission">["step"];
 
@@ -96,6 +99,34 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
   };
 
   const initial = m.program?.code ?? carry.start ?? "";
+
+  // 「코드로 다시 쓰기」 빈칸 단계: 빈칸마다 들어갈 코드 조각을 보기로 준다
+  const blankMode = step.rewrite === "blank" && !readOnly;
+  const answerCode = step.answerCode ? chapter.files[step.answerCode] : undefined;
+  const choices = useMemo(() => (blankMode && answerCode ? blankChoices(answerCode, `${chapter.id}/${step.id}`) : []), [blankMode, answerCode, chapter.id, step.id]);
+  /** 보기 조각의 쓰임 · 남은 빈칸을 셀 지금 코드 (편집기가 바뀔 때마다) */
+  const [liveCode, setLiveCode] = useState(initial);
+  const [fillNote, setFillNote] = useState<string | null>(null);
+  const blankStart = startCode ?? "";
+  const fill = (text: string, at: number | null, strict: boolean) => {
+    const program = editor.current?.getProgram();
+    if (!program) return;
+    if (strict && at !== null && !planBlankFill(program.code, blankStart, text, at, true)) {
+      setFillNote(`조각은 ____ 빈칸 줄에 놓아요`);
+      return;
+    }
+    const plan = planBlankFill(program.code, blankStart, text, at);
+    if (!plan) {
+      setFillNote("빈칸을 모두 채웠어요. 바꾸고 싶은 줄을 먼저 누른 뒤 조각을 눌러요");
+      return;
+    }
+    const lines = program.code.split("\n");
+    lines[plan.line - 1] = plan.text;
+    const next = lines.join("\n");
+    editor.current?.setLine(plan.line, plan.text, blankLines(next)[0] ?? null);
+    setLiveCode(next);
+    setFillNote(null);
+  };
   return (
     <div className="flex flex-1 flex-col gap-4">
       {/* 좁은 화면(md 미만)은 안내 칸이 늘 위에 쌓이므로 여기는 넓은 화면에서 접었을 때만 */}
@@ -119,14 +150,27 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
           }}
         />
       )}
+      {blankMode && choices.length > 0 && (
+        <BlankChoices
+          choices={choices}
+          used={usedChoices(liveCode, blankStart, choices)}
+          left={blankLines(liveCode).length}
+          message={fillNote}
+          onPick={(text) => fill(text, editor.current?.cursorLine() ?? null, false)}
+        />
+      )}
       {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fakeBoard} />}
       <TrackEditor
         fill
         track={chapter.track}
         codeOnly={step.rewrite !== undefined}
+        onCodeDrop={blankMode ? (line, text) => fill(text, line, true) : undefined}
         ref={editor}
         initialCode={initial}
-        onProgram={(code, blocksJson) => update((cur) => onEditedProgram(cur, { code, blocksJson }))}
+        onProgram={(code, blocksJson) => {
+          setLiveCode(code);
+          update((cur) => onEditedProgram(cur, { code, blocksJson }));
+        }}
         onRunEnd={(_, text) => { output.current = text; }}
       />
     </div>

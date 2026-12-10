@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { HostLink, useHost, withQuery } from "@/host/HostContext";
-import { filled, judgeIsStale, type DebugInput } from "@/track/completion";
+import { DEBUG_EXPLAIN_PROMPT, filled, judgeIsStale, type DebugInput } from "@/track/completion";
 import { judge } from "@/track/judge";
 import { judgeCodeOf, type CarriedCode } from "@/track/pinCarry";
 import { useSettings } from "../../settings/settings";
@@ -27,7 +27,7 @@ function setAt<T>(list: readonly T[] | undefined, i: number, value: T, fill: T):
 }
 
 /**
- * 디버깅: 증상마다 ① 증상 카드(고장 코드·되묻기) ② "왜 이런 증상일까?" 설명 저장 → 그 전에는 편집기 잠김
+ * 디버깅: 증상마다 ① 증상 카드(고장 코드·되묻기) ② "왜 이렇게 됐을까요?" 설명 저장 → 그 전에는 편집기 잠김
  * ③ 고장 코드가 실린 편집기에서 고치고 판정. 모든 증상을 통과하면 완료할 수 있다 (설정 explainGate 면 교사 "설명 확인" 뒤에).
  * 앞 단계에서 바꾼 핀(pinMap)은 증상의 고장 코드에도 이어서 싣고(증상마다 처음 열 때 한 번 정한다), 판정은 거꾸로 표로 원래 핀 번호로 되돌려서.
  */
@@ -110,14 +110,15 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
       </section>
 
       <section className="space-y-2">
-        <Label htmlFor={`explain-${current}`} className="text-base md:text-md">왜 이런 증상일까?</Label>
+        <Label htmlFor={`explain-${current}`} className="text-base md:text-md">{DEBUG_EXPLAIN_PROMPT}</Label>
+        <p className="text-sm text-muted-foreground">고치기 전에, 어느 선이나 코드의 어느 줄이 문제 같은지 내 생각을 먼저 적어요.</p>
         <Textarea
           id={`explain-${current}`}
           key={current}
           rows={3}
           value={explanation}
           onChange={(e) => update((cur) => ({ explanations: setAt(cur.explanations, current, e.target.value, "") }))}
-          placeholder="고치기 전에 내 생각을 먼저 적어 보세요"
+          placeholder="예: 코드의 핀 번호가 선을 꽂은 번호와 달라요"
         />
         {!readOnly && (
           <div className="flex items-center gap-3">

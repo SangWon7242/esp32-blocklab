@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LineMap, WorkspaceJson } from "@/codegen";
 import { alignLines, formatConsole, lint, type ConsoleEntry, type Issue } from "@/lint";
+import { blankIssue, blankLines } from "@/lint/blanks";
 import { buildContext } from "@/lint/walk";
 import type { LineHighlight } from "@/components/editor/CodePanel";
 import type { EditorState, Source } from "./editorSync";
@@ -35,11 +36,15 @@ const blockCount = (json: WorkspaceJson | undefined): number => (json?.blocks as
 
 /**
  * 검사 → 줄 옮기기 → 콘솔 문구 (순수 함수).
+ * - 코드 모드에 빈칸(____)이 남았으면 빈칸 안내 하나만 (문법 오류보다 먼저).
  * - 문법 오류가 있으면 파이썬처럼 그것 하나만 (작업판은 지난 성공 블록이라 그 문제는 지금 코드와 맞지 않는다).
  * - 코드 모드면 재생성 코드 줄을 학생이 친 원문 줄로 옮긴다 (짝이 없으면 줄 번호를 버린다).
  * - 블록이 하나도 없는 빈 작업판은 시작 블록 오류를 내지 않는다.
  */
 export function computeLintView({ snapshot, source, code, parseError, ignoreRules }: LintInput): LintView {
+  // 「코드로 다시 쓰기」 빈칸(____)이 남았으면 문법 오류 · 다른 검사 대신 "빈칸을 채워 보세요" 하나만 (빈칸 줄 다음 들여쓰기가 문법 오류로 잡힌다)
+  const blanks = source === "code" ? blankLines(code) : [];
+  if (blanks.length) return { issues: [blankIssue(blanks)], console: [], snapshot, toPanel: null, stale: parseError !== null };
   if (parseError) {
     const syntax: Issue = { id: "syntax", level: "error", line: parseError.line, ko: parseError.message, en: "SyntaxError: invalid syntax" };
     return { issues: [syntax], console: formatConsole([], parseError), snapshot, toPanel: null, stale: true };
