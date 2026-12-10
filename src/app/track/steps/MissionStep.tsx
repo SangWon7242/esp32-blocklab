@@ -104,7 +104,7 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
   const blankMode = step.rewrite === "blank" && !readOnly;
   const answerCode = step.answerCode ? chapter.files[step.answerCode] : undefined;
   const choices = useMemo(() => (blankMode && answerCode ? blankChoices(answerCode, `${chapter.id}/${step.id}`) : []), [blankMode, answerCode, chapter.id, step.id]);
-  /** 보기 조각의 쓰임 · 남은 빈칸을 셀 지금 코드 (편집기가 바뀔 때마다) */
+  /** 보기 조각의 쓰임 · 남은 빈칸을 셀 지금 코드 (편집기에 치거나 Ctrl+Z 로 되돌릴 때마다 바로) */
   const [liveCode, setLiveCode] = useState(initial);
   const [fillNote, setFillNote] = useState<string | null>(null);
   const blankStart = startCode ?? "";
@@ -123,8 +123,8 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
     const lines = program.code.split("\n");
     lines[plan.line - 1] = plan.text;
     const next = lines.join("\n");
+    // 편집기가 바뀐 코드를 onCodeInput 으로 바로 알려 준다 (Ctrl+Z 도 같은 길)
     editor.current?.setLine(plan.line, plan.text, blankLines(next)[0] ?? null);
-    setLiveCode(next);
     setFillNote(null);
   };
   return (
@@ -167,8 +167,8 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
         onCodeDrop={blankMode ? (line, text) => fill(text, line, true) : undefined}
         ref={editor}
         initialCode={initial}
+        onCodeInput={blankMode ? setLiveCode : undefined}
         onProgram={(code, blocksJson) => {
-          setLiveCode(code);
           update((cur) => onEditedProgram(cur, { code, blocksJson }));
         }}
         onRunEnd={(_, text) => { output.current = text; }}

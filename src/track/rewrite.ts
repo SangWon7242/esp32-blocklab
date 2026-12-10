@@ -131,7 +131,11 @@ export function blankAnswers(code: string): { line: number; text: string }[] {
  * 다시 그려도 조각이 뛰지 않게. 섞어도 정답 순서 그대로면 한 칸 돌린다
  */
 export function blankChoices(code: string, seed: string): string[] {
-  const texts = blankAnswers(code).map((a) => a.text);
+  return seededShuffle(blankAnswers(code).map((a) => a.text), seed);
+}
+
+/** seed 로 늘 같은 순서로 섞는다. 섞어도 처음 순서 그대로면 한 칸 돌린다 (보기 조각 · 성찰 코드 조각) */
+export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const rand = () => {
@@ -139,12 +143,12 @@ export function blankChoices(code: string, seed: string): string[] {
     h = Math.imul(h ^ (h >>> 13), 3266489909);
     return ((h ^= h >>> 16) >>> 0) / 4294967296;
   };
-  const out = [...texts];
+  const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
-  if (out.length > 1 && new Set(texts).size > 1 && out.every((t, i) => t === texts[i])) out.push(out.shift()!);
+  if (out.length > 1 && new Set(items).size > 1 && out.every((t, i) => t === items[i])) out.push(out.shift()!);
   return out;
 }
 

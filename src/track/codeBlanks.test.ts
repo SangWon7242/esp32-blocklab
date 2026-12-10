@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadChapters } from "./content";
 import { allSteps } from "./gating";
-import { blankCorrect, blankShape, blankSpan, checkCodeBlanks, codeBlankAnswers, codeBlanks, MAX_BLANKS, wroteOwnLines } from "./codeBlanks";
+import { blankCorrect, blankShape, blankSpan, checkCodeBlanks, codeBlankAnswers, codeBlankPieces, codeBlanks, MAX_BLANKS, wroteOwnLines } from "./codeBlanks";
 
 const BREATH = `from machine import Pin, PWM
 import time
@@ -83,5 +83,24 @@ describe("codeBlanks", () => {
     expect(wroteOwnLines([{ text: "조각" }], { 1: "조각" })).toBe(false);
     expect(wroteOwnLines([{ text: "조각" }], { 1: "내가 쓴 설명" })).toBe(true);
     expect(wroteOwnLines(undefined, undefined)).toBe(false);
+  });
+});
+
+describe("codeBlankPieces", () => {
+  it("빈칸 답을 겹치지 않게 모두 담고, 코드마다 늘 같은 순서로 섞는다 (정답 순서 그대로는 아니다)", () => {
+    let seen = 0;
+    for (const chapter of loadChapters()) {
+      const reflect = allSteps(chapter).find((s) => s.type === "reflect");
+      if (reflect?.type !== "reflect") continue;
+      const code = chapter.files[reflect.lineExplain] ?? "";
+      const blanks = codeBlanks(code);
+      const pieces = codeBlankPieces(blanks, code);
+      expect([...pieces].sort(), chapter.id).toEqual(blanks.map((b) => b.answer).sort());
+      expect(new Set(pieces).size, chapter.id).toBe(pieces.length);
+      expect(codeBlankPieces(blanks, code)).toEqual(pieces);
+      if (pieces.length > 1) expect(pieces, chapter.id).not.toEqual(blanks.map((b) => b.answer));
+      seen++;
+    }
+    expect(seen).toBeGreaterThan(40);
   });
 });
