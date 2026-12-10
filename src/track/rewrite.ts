@@ -8,7 +8,7 @@ import type { Chapter, Step, StepOf } from "./schema";
  * 성찰에서 줄마다 설명하는 코드(reflect.lineExplain)를 블록 없이 코드로 다시 쓴다.
  * 단계(호스트 설정 rewriteLevel)는 학생마다 다르다 — 챕터를 순서대로 하지 않아도 학생 단계로 어려움이 정해진다.
  *   off    : 단계를 붙이지 않는다 (블록만)
- *   blank  : 코드의 절반쯤 되는 줄이 ____ 로 비어 있고, 그 줄을 채운다. 빈칸마다 들어갈 코드 조각을 「보기」로 준다
+ *   blank  : 코드의 절반쯤 되는 줄이 ____ 로 비어 있고(화면에는 점선 빈칸, components/editor/blankSlots.ts), 그 줄을 채운다. 빈칸마다 들어갈 코드 조각을 「보기」로 준다
  *            (조각을 끌어다 놓거나 눌러서 채운다 — 초4~6이 주석만 보고 한 줄을 지어내기는 어렵다)
  *   direct : 빈 화면에서 처음부터 쓴다 (쓸 이름만 알려 준다)
  * 판정은 rewriteOf 규칙: 주석 · 빈 줄 · 공백 · 숫자 · 글자(문자열 안) · import 순서는 보지 않고 줄의 꼴을 견준다.
@@ -27,7 +27,7 @@ export const REWRITE_START_FILE = "__rewrite_start.py";
 export { BLANK };
 export const REWRITE_FAIL = "아직 원래 코드와 달라요";
 /** 빈칸이 남은 채로 판정 받을 때 */
-export const rewriteBlankFail = (count: number) => `아직 빈칸(${BLANK})이 ${count}개 남았어요. 보기에서 골라 모두 채운 뒤 판정 받아요`;
+export const rewriteBlankFail = (count: number) => `아직 빈칸이 ${count}개 남았어요. 보기에서 골라 모두 채운 뒤 판정 받아요`;
 
 type Records = Readonly<Record<string, { status: string } | undefined>>;
 
@@ -242,7 +242,7 @@ function buildStep(chapter: Chapter, reflect: StepOf<"reflect">, level: Exclude<
     minutes: blank ? 6 : 10,
     body: blank
       ? [
-        "블록으로 만든 것을 이제 **코드로** 써 봐요. 코드 군데군데 `____` 빈칸이 있어요. 빈칸에 들어갈 코드 조각은 **보기**에 다 있어요.",
+        "블록으로 만든 것을 이제 **코드로** 써 봐요. 코드 군데군데 점선 빈칸이 있어요. 빈칸에 들어갈 코드 조각은 **보기**에 다 있어요.",
         `${what} 바로 다음 성찰에서 이 코드를 한 줄씩 설명해요.${expected}`,
       ].join("\n\n")
       : [
@@ -250,10 +250,10 @@ function buildStep(chapter: Chapter, reflect: StepOf<"reflect">, level: Exclude<
         `${what} 바로 다음 성찰에서 이 코드를 한 줄씩 설명해요.${expected}`,
       ].join("\n\n"),
     todo: blank
-      ? ["보기 조각으로 `____` 빈칸 모두 채우기", "실행해서 앞에서처럼 움직이는지 보기", "판정 받기"]
+      ? ["보기 조각으로 빈칸 모두 채우기", "실행해서 앞에서처럼 움직이는지 보기", "판정 받기"]
       : ["앞의 코드를 떠올리며 처음부터 쓰기", "실행해서 앞에서처럼 움직이는지 보기", "판정 받기"],
     instructions: blank
-      ? `코드의 \`${BLANK}\` 빈칸을 **보기** 조각으로 채워요.\n- 조각을 \`${BLANK}\` 줄로 끌어다 놓거나, 조각을 누르면 맨 위 빈칸부터 들어가요\n- 빈칸 옆 \`#\` 뒤의 말이 힌트예요. 힌트를 읽고 맞는 조각을 골라요\n- 잘못 넣었으면 그 줄을 누른 뒤 다른 조각을 누르면 바뀌어요\n- 보기를 보며 직접 쳐도 괜찮아요`
+      ? "코드의 점선 빈칸을 **보기** 조각으로 채워요.\n- 조각을 빈칸으로 끌어다 놓거나, 빈칸을 누른 뒤 조각을 눌러요 (고른 칸이 없으면 맨 위 빈칸부터 들어가요)\n- 빈칸 옆 `#` 뒤의 말이 힌트예요. 힌트를 읽고 맞는 조각을 골라요\n- 잘못 넣었으면 넣은 조각을 눌러 빼고 다른 조각을 넣어요\n- 빈칸을 누른 채로 직접 쳐도 괜찮아요"
       : "블록 없이 **빈 화면에서 처음부터** 코드를 써요.\n- 위 주석의 이름을 그대로 써요\n- 숫자는 내 값으로 바꿔도 괜찮아요\n- 판정이 알려 주는 줄부터 다시 봐요",
     hint: blank
       ? (src ? `「${src.title.split(" — ")[0]}」 단계의 블록 순서를 떠올려 보세요. 위에서부터 한 칸씩, 힌트(# 뒤의 말)와 같은 일을 하는 조각을 골라요` : "위에서부터 한 칸씩, 힌트(# 뒤의 말)와 같은 일을 하는 조각을 골라요")

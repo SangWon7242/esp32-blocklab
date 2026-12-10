@@ -1,10 +1,9 @@
 import { Check, GripVertical } from "lucide-react";
 import { CODE_DROP_TYPE } from "@/components/editor/CodePanel";
 import { cn } from "@/lib/utils";
-import { BLANK } from "@/track/rewrite";
 
 /**
- * 「코드로 다시 쓰기」 빈칸 단계의 보기 조각. 조각을 코드의 ____ 줄로 끌어다 놓거나 누르면 빈칸에 들어간다.
+ * 「코드로 다시 쓰기」 빈칸 단계의 보기 조각. 조각을 코드의 점선 빈칸으로 끌어다 놓거나 누르면 고른(없으면 맨 위) 빈칸에 들어간다.
  * 이미 코드에 들어간 조각은 흐리게 (그래도 다시 누를 수 있다 — 잘못 넣은 줄을 바꿀 때)
  */
 export function BlankChoices({ choices, used, left, message, onPick }: {
@@ -23,8 +22,7 @@ export function BlankChoices({ choices, used, left, message, onPick }: {
         <span className="text-sm text-muted-foreground">{left ? `남은 빈칸 ${left}개` : "빈칸을 모두 채웠어요"}</span>
       </div>
       <p className="mt-1 text-sm text-muted-foreground break-keep">
-        조각을 코드의 <code className="rounded bg-background px-1 font-mono">{BLANK}</code> 줄로 끌어다 놓거나, 조각을 누르면 맨 위 빈칸부터 들어가요.
-        바꾸고 싶은 줄은 그 줄을 먼저 누른 뒤 조각을 눌러요.
+        조각을 빈칸으로 끌어다 놓거나, 빈칸을 누른 뒤 조각을 눌러요. 넣은 조각을 누르면 다시 빠져요.
       </p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {choices.map((text, i) => (
@@ -37,8 +35,8 @@ export function BlankChoices({ choices, used, left, message, onPick }: {
                 e.dataTransfer.setData("text/plain", text);
                 e.dataTransfer.effectAllowed = "copy";
               }}
-              // 누를 때 편집기 커서(고른 빈칸)가 그대로 남게 포커스를 옮기지 않는다
-              onMouseDown={(e) => e.preventDefault()}
+              // 고른 빈칸은 편집기 상태(선택)에 남는다. 조각을 넣으면 편집기가 다시 포커스를 받아 Ctrl+Z 가 바로 된다
+              // (mousedown 을 막으면 끌기가 시작되지 않는다)
               onClick={() => onPick(text)}
               className={cn(
                 "flex cursor-grab items-center gap-1.5 rounded-lg border bg-card px-2.5 py-1.5 text-left font-mono text-base shadow-xs transition-colors hover:border-primary/60 active:cursor-grabbing",

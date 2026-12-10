@@ -112,12 +112,12 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
     const program = editor.current?.getProgram();
     if (!program) return;
     if (strict && at !== null && !planBlankFill(program.code, blankStart, text, at, true)) {
-      setFillNote(`조각은 ____ 빈칸 줄에 놓아요`);
+      setFillNote("조각은 점선 빈칸에 놓아요");
       return;
     }
     const plan = planBlankFill(program.code, blankStart, text, at);
     if (!plan) {
-      setFillNote("빈칸을 모두 채웠어요. 바꾸고 싶은 줄을 먼저 누른 뒤 조각을 눌러요");
+      setFillNote("빈칸을 모두 채웠어요. 바꾸려면 넣은 조각을 눌러 뺀 뒤 다른 조각을 넣어요");
       return;
     }
     const lines = program.code.split("\n");
@@ -165,6 +165,7 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
         track={chapter.track}
         codeOnly={step.rewrite !== undefined}
         onCodeDrop={blankMode ? (line, text) => fill(text, line, true) : undefined}
+        blankStart={blankMode ? blankStart : undefined}
         ref={editor}
         initialCode={initial}
         onCodeInput={blankMode ? setLiveCode : undefined}
