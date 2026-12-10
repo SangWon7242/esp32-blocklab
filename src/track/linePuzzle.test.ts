@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadChapters } from "./content";
 import { allSteps } from "./gating";
-import { checkPuzzle, puzzleProblems, puzzleSlots, remainingCards, shuffledCards } from "./linePuzzle";
+import { checkPuzzle, puzzleProblems, puzzleSlots, remainingCards, shuffledCards, uncoveredLines, usesPuzzle } from "./linePuzzle";
 import type { StepOf } from "./schema";
 
 const cards = [
@@ -46,11 +46,27 @@ describe("설명 조각 퍼즐", () => {
 describe("챕터의 설명 조각 (reflect.lineCards)", () => {
   const reflects = loadChapters().flatMap((c) => allSteps(c).filter((s): s is StepOf<"reflect"> => s.type === "reflect" && !!s.lineCards).map((s) => ({ c, s })));
 
-  it("17장 성찰에 설명 조각 퍼즐이 있다", () => {
-    expect(reflects.some(({ c }) => c.id === "17-ultrasonic")).toBe(true);
+  it("모든 챕터 성찰에 설명 조각 퍼즐이 있다", () => {
+    const missing = loadChapters().filter((c) => allSteps(c).some((s) => s.type === "reflect" && !s.lineCards)).map((c) => c.id);
+    expect(missing).toEqual([]);
   });
 
-  it.each(reflects.map(({ c, s }) => [c.id, c, s] as const))("%s: 칸이 코드 줄과 맞고 겹치지 않는다", (_, c, s) => {
-    expect(puzzleProblems(s.lineCards!, c.files[s.lineExplain])).toEqual([]);
+  it.each(reflects.map(({ c, s }) => [c.id, c, s] as const))("%s: 칸이 코드 줄과 맞고 겹치지 않고, 코드 줄을 모두 덮는다", (_, c, s) => {
+    const code = c.files[s.lineExplain];
+    expect(puzzleProblems(s.lineCards!, code)).toEqual([]);
+    expect(uncoveredLines(s.lineCards!, code)).toEqual([]);
+    const solve = s.lineCards!.filter((card) => !card.given).length;
+    expect(solve, "맞출 조각 수").toBeGreaterThanOrEqual(5);
+    expect(solve, "맞출 조각 수").toBeLessThanOrEqual(14);
   });
+});
+
+describe("usesPuzzle: 예전에 직접 쓴 기록은 쓰기 칸으로", () => {
+  const cards = [{ from: 1, text: "가" }, { from: 2, text: "나" }];
+  it("조각이 없으면 쓰기 칸", () => expect(usesPuzzle(undefined, {})).toBe(false));
+  it("기록이 없거나 조각 글만 있으면 퍼즐", () => {
+    expect(usesPuzzle(cards, undefined)).toBe(true);
+    expect(usesPuzzle(cards, { 1: "가", 2: "" })).toBe(true);
+  });
+  it("조각에 없는 글을 직접 썼으면 쓰기 칸", () => expect(usesPuzzle(cards, { 1: "핀을 가져온다" })).toBe(false));
 });
