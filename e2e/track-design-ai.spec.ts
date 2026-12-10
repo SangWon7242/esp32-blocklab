@@ -59,7 +59,8 @@ test("설계 단계: 빈칸 채점 → 번역표 → 흩어진 블록을 이어 
   // ③ 조립: 필수 단계라 건너뛰기 없음, 블록으로만 (코드 탭 꺼짐), 흩어 둔 블록에 "떨어진 블록" 경고 없음
   await expect(page.getByTestId("blockly-host").locator(".blocklyMainBackground")).toBeVisible();
   await expect(button(page, "건너뛰기")).toHaveCount(0);
-  await expect(page.getByRole("tab", { name: "코드" })).toBeDisabled();
+  await expect(page.getByTestId("design-tab-code")).toHaveAttribute("data-state", "active");
+  await expect(page.getByRole("tab", { name: "코드", exact: true })).toBeDisabled();
   await expect(page.getByTestId("bottom-panel").getByRole("tab", { name: /^문제/ })).toHaveText("문제");
   await expect(button(page, "완료")).toBeDisabled();
   await expect(page.getByTestId("code-panel")).not.toContainText("while True:");
@@ -121,7 +122,7 @@ async function fakeClaude(page: Page, status = 200) {
 }
 
 test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 되묻는 질문을 카드로 보여 주고 저장한다", async ({ page }) => {
-  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design"], { claudeApiKey: "sk-ant-test-fake" });
+  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"], { claudeApiKey: "sk-ant-test-fake" });
   const requests = await fakeClaude(page);
   await page.goto("/#/track/01-led/reflect");
   await page.getByLabel(/번 줄 설명/).first().fill("핀 기능을 가져온다");
@@ -147,7 +148,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
 });
 
 test("AI 점검: 키가 없으면 버튼이 없고, 디버깅의 질문 받기 실패는 알림만 띄운다", async ({ page }) => {
-  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design"]);
+  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"]);
   await page.goto("/#/track/01-led/reflect");
   await expect(page.getByRole("heading", { name: "오늘 한 생각", exact: true })).toBeVisible();
   await expect(button(page, "내 설명 점검 받기")).toHaveCount(0);

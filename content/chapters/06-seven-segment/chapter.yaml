@@ -195,8 +195,8 @@ parts:
         hint: 풀업 버튼은 누르지 않으면 value() 가 1 이에요. 초를 1 늘리는 줄과 60 을 확인하는 if 를 통째로 한 칸 더 들여 써 볼까요?
         code: step1_stopwatch.py
         rules:
-          - codeMatches: 'Pin\(\s*14\s*,\s*Pin\.IN\s*,\s*Pin\.PULL_UP\s*\)'
-            fail: 14번 버튼을 풀업 입력으로 준비하는 줄이 있나요?
+          - codeMatches: 'Pin\(\s*\d+\s*,\s*Pin\.IN\s*,\s*Pin\.PULL_UP\s*\)'
+            fail: a 버튼(꽂은 핀, 보통 14번)을 풀업 입력으로 준비하는 줄이 있나요?
           - codeMatches: '^( +)if \w+\.value\(\)\s*(?:==\s*1|!=\s*0)\s*:\n\1( +)second = second \+ 1'
             fail: 초를 1 늘리는 줄이 "버튼을 누르지 않았을 때" 조건 안에 있나요? 누르지 않은 버튼의 값은 몇일까요?
           - codeMatches: '^( +)( +)second = second \+ 1\n\1\2if second == 60:'

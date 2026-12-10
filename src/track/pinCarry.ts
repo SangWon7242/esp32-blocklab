@@ -3,6 +3,7 @@ import type { LoadedChapter } from "./content";
 import { allSteps } from "./gating";
 import { commentStart, pinSlots, renamePinsInComment } from "./pinComment";
 import type { StepRecord } from "./progress";
+import type { StepOf } from "./schema";
 
 /*
  * 다음 단계로 핀 이어 받기. 학생마다 배선이 달라 핀을 바꿔 쓰는데(신호등 13·14·16 → 15·16·5), 단계마다 처음부터 다시 고치지
@@ -77,6 +78,29 @@ export function chapterPinBaseline(chapter: LoadedChapter): Map<string, number[]
   return out;
 }
 
+/**
+ * 미션에서 새로 들어온 부품의 핀 바꿈: 정답 코드 ↔ 학생 코드 (같은 변수 이름 줄). 시작 코드에 이미 있던 번호는 뺀다 —
+ * 그 핀은 pinChanges(시작 코드, 학생 코드)가 맡고, 정답 코드가 일부러 옮긴 핀(미션 지시)을 학생 배선으로 잘못 배우지 않게.
+ */
+export function newPartChanges(startCode: string, answerCode: string, edited: string): Map<number, number> {
+  const old = pinsIn(startCode);
+  return new Map([...pinChanges(answerCode, edited)].filter(([from]) => !old.has(from)));
+}
+
+/**
+ * 미션 판정용 표: 앞 단계에서 이어 받은 표 + 이 미션에서 새로 꽂은 부품의 학생 번호 (정답 코드와 견줘서).
+ * 규칙이 정답 코드의 핀 번호(17장 led 26 등)로 적혀 있어도 학생이 다른 핀에 꽂고 코드도 맞췄으면 통과하게.
+ * 화면(MissionStep)과 서버 재판정(snapshot.ts)이 같이 쓴다.
+ */
+export function missionJudgeMap(step: StepOf<"mission">, files: Readonly<Record<string, string>>, carried: PinMap | undefined, code: string): Map<number, number> {
+  const map = new Map(carried ?? []);
+  const answer = step.answerCode && !step.rewrite ? files[step.answerCode] : undefined;
+  if (answer === undefined) return map;
+  const start = step.code ? files[step.code] ?? "" : "";
+  for (const [from, to] of newPartChanges(start, answer, code)) if (!map.has(from) && from !== to) map.set(from, to);
+  return map;
+}
+
 /** 기준 배선과 학생 코드의 핀 바꿈 (같은 변수 이름, 같은 핀 자리 수) */
 function baselineChanges(baseline: ReadonlyMap<string, readonly number[]>, edited: string): Map<number, number> {
   const out = new Map<number, number>();
@@ -95,6 +119,7 @@ const programOf = (input: Record<string, unknown>): SavedProgram | undefined => 
 /**
  * stepId 앞 단계들의 기록으로 핀 바꿈 표를 만든다 (단계 순서대로, 뒤 단계의 바꿈이 앞 단계를 덮는다. 같은 번호는 표에서 뺀다).
  * - 실행·미션: 저장한 프로그램(input.program) ↔ 그 단계의 시작 코드 파일(`code`)
+ * - 미션: 시작 코드에 없던 부품의 핀은 저장한 프로그램 ↔ 정답 코드(answerCode)로 (newPartChanges)
  * - 디버깅: 통과한 증상의 프로그램(input.programs[i]) ↔ 챕터의 기준 배선 (증상 코드는 일부러 틀린 핀이 있어 그것과 비교하지 않는다)
  * 설계(블록 조립)는 보지 않는다.
  */
@@ -110,6 +135,9 @@ export function carriedPinMap(chapter: LoadedChapter, records: Readonly<Record<s
       const start = step.code ? chapter.files[step.code] : undefined;
       const program = programOf(input);
       if (start !== undefined && program) merge(pinChanges(start, program.code));
+      // 미션에서 새로 꽂은 부품(시작 코드에 없는 핀 — 17장 경고 LED 26): 정답 코드와 견줘 학생 번호를 배운다
+      const answer = step.type === "mission" && step.answerCode && !step.rewrite ? chapter.files[step.answerCode] : undefined;
+      if (answer !== undefined && program) merge(newPartChanges(start ?? "", answer, program.code));
     } else if (step.type === "debug") {
       const d = input as DebugInput;
       step.symptoms.forEach((_, i) => {

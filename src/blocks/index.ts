@@ -10,6 +10,7 @@ import { dataBlocks } from "./definitions/data";
 import { codeBlocks } from "./definitions/code";
 import { aiCardBlocks } from "./definitions/aicard";
 import { isValidPythonName } from "./names";
+import { installVariableFieldMenu } from "./variableField";
 import { deviceBlockDefinitions, textFieldValidators } from "@/devices/toBlocks";
 
 export { entryTheme } from "./theme";
@@ -42,6 +43,8 @@ let registered = false;
 export function registerBlocks(): void {
   if (registered) return;
   applyKoreanMessages();
+  // 변수 칸 메뉴: "이 블록만 새 이름으로…" 와 "모든 블록에서 이름 바꾸기…" 를 나눈다 (블록을 만들기 전에)
+  installVariableFieldMenu();
   // code_stmt 의 여러 줄 칸 (field_multilinetext)
   registerFieldMultilineInput();
   // RGB LED 색 칸 (field_colour). 견본 div 를 만들어야 해서 DOM 이 없는 곳(노드 테스트의 헤드리스 코드 생성)에서는 값만 지니는 칸으로

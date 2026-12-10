@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { judgeInputOf } from "../judgeInput";
-import { CheckCircle2, Lock, Save } from "lucide-react";
+import { Cable, CheckCircle2, Code2, Lock, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +9,7 @@ import { filled, judgeIsStale, type DebugInput } from "@/track/completion";
 import { judge } from "@/track/judge";
 import { judgeCodeOf, type CarriedCode } from "@/track/pinCarry";
 import { useSettings } from "../../settings/settings";
+import { GuideInline } from "../GuideBody";
 import { judgeNotes } from "../judgeNotes";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
 import { AiCheck } from "./AiCheck";
@@ -59,7 +60,8 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
     const program = editor.current?.getProgram();
     if (!program) return;
     const rules = [...symptom.rules, ...step.rules];
-    const judged = pinMap?.size ? { ...program, code: judgeCodeOf(program.code, pinMap, symptom.code) } : program;
+    // 부딪힘은 증상 코드로 보지 않는다: 증상 코드의 일부러 틀린 번호가 학생의 실제 배선 번호와 같을 수 있다 (Echo 를 14번에 꽂은 학생)
+    const judged = pinMap?.size ? { ...program, code: judgeCodeOf(program.code, pinMap) } : program;
     const result = judge(rules, judgeInputOf(judged, output.current), chapter.files);
     // 통과했을 때만 주의를 모은다 (증상 코드는 한두 줄만 고치는 것이라 "바꾸지 않았어요" 는 보지 않는다)
     const notes = result.pass ? judgeNotes({ program, rules }) : null;
@@ -88,15 +90,23 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             }}
             title={s.title}
           >
-            {d.passed?.[i] && <CheckCircle2 className="size-4" />}증상 {i + 1}
+            {d.passed?.[i] && <CheckCircle2 className="size-4" />}증상 {i + 1}{s.focus && <span className="font-normal opacity-80">· {s.focus.label}</span>}
           </Button>
         ))}
       </div>
 
       <section className="rounded-lg border p-4" data-testid="symptom-card">
         <h3 className="font-semibold">증상 {current + 1}. {symptom.title}</h3>
+        {symptom.focus && (
+          // 무엇에 대한 증상인지: 선을 볼지 코드의 어느 줄을 볼지
+          <p className="mt-2 flex items-start gap-1.5 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-sm" data-testid="symptom-focus">
+            {symptom.focus.where === "wire" ? <Cable className="mt-0.5 size-4 shrink-0 text-primary" /> : <Code2 className="mt-0.5 size-4 shrink-0 text-primary" />}
+            <span><span className="font-medium">살펴볼 곳 · {symptom.focus.where === "wire" ? "선" : "코드"}</span> — <GuideInline text={symptom.focus.text} /></span>
+          </p>
+        )}
         <pre className="mt-2 overflow-x-auto rounded bg-muted p-2 text-xs">{symptomCode}</pre>
-        <p className="mt-2 text-sm">{symptom.question}</p>
+        {/* 되묻기의 `코드` · **굵게** 를 글자 그대로 두지 않고 그린다 */}
+        <p className="mt-2 text-sm"><GuideInline text={symptom.question} /></p>
       </section>
 
       <section className="space-y-2">
