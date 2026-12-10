@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-/* S14(17장 초음파) 수업 피드백: 설계 미션/코드 탭 · 앞 미션 핀 이어 받기 · 디버깅 증상 살펴볼 곳 · 설명 조각 퍼즐 · 변수 칸 메뉴 */
+/* S14(17장 초음파) 수업 피드백: 설계 미션/코드 탭 · 앞 미션 핀 이어 받기 · 디버깅 증상 살펴볼 곳 · 코드 빈칸 채우기 · 변수 칸 메뉴 */
 
 const KEY = "esp32-blocklab:v1";
 const SHOTS = process.env.S14_SHOTS;
@@ -96,28 +96,27 @@ test("디버깅: 증상 셋이 서로 다르고 살펴볼 곳(선 · 코드 줄)
   await expect(page.getByTestId("symptom-focus")).toContainText("살펴볼 곳 · 선");
 });
 
-test("성찰: 설명 조각을 골라 놓고 확인하면 맞은 조각은 고정, 틀린 조각은 꾸러미로", async ({ page }) => {
+test("성찰: 코드 빈칸에 써 넣고 확인하면 맞은 칸은 고정, 틀린 칸은 빨갛게, 두 번 틀리면 흐린 정답", async ({ page }) => {
   await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite"]));
   await page.goto("/#/track/17-ultrasonic/reflect");
-  const puzzle = page.getByTestId("line-puzzle");
-  await expect(puzzle).toBeVisible();
+  const blanks = page.getByTestId("code-blanks");
+  await expect(blanks).toBeVisible();
   await expect(page.getByLabel(/번 줄 설명$/)).toHaveCount(0);
-  const slot = (line: number) => page.getByLabel(`${line}번 줄 설명 칸`, { exact: true });
+  const blank = (line: number) => page.getByLabel(`${line}번 줄 빈칸`, { exact: true });
 
-  // 끌어 놓기: 6번 줄(led)
-  await page.getByTestId("puzzle-card").filter({ hasText: "26번 핀을 경고 LED" }).dragTo(slot(6));
-  await expect(slot(6)).toContainText("26번 핀을 경고 LED");
-  // 맞는 조각: 4번 줄(trig)
-  await page.getByTestId("puzzle-card").filter({ hasText: "13번 핀을 초음파를 쏘는 핀" }).click();
-  await slot(4).click();
-  // 틀린 조각: 5번 줄에 0.5초 조각
-  await page.getByTestId("puzzle-card").filter({ hasText: "0.5초 쉬고" }).click();
-  await slot(5).click();
-  await shot(page, "7-puzzle-placed");
-  await page.getByTestId("puzzle-check").click();
-  await expect(slot(4).getByLabel("맞음")).toBeVisible();
-  await expect(slot(6).getByLabel("맞음")).toBeVisible();
-  await expect(slot(5)).toContainText("다시 생각해 보세요");
-  await expect(puzzle).toContainText("맞춤 2 / 12");
-  await shot(page, "8-puzzle-checked");
+  // 띄어쓰기는 보지 않는다: 5번 줄 echo 핀
+  await blank(5).fill("12,Pin.IN");
+  // 틀린 답: 11번 줄 기다리는 시간
+  await blank(11).fill("5");
+  await shot(page, "7-blanks-typed");
+  await page.getByTestId("code-blanks-check").click();
+  await expect(blank(5)).toHaveAttribute("data-state", "ok");
+  await expect(blank(11)).toHaveAttribute("data-state", "wrong");
+  await expect(blanks).toContainText("맞춤 1 / 6");
+  // 두 번째로 틀리면 칸을 비우고 정답을 흐리게 보여 준다
+  await blank(11).fill("7");
+  await page.getByTestId("code-blanks-check").click();
+  await expect(blank(11)).toHaveValue("");
+  await expect(blank(11)).toHaveAttribute("placeholder", "10");
+  await shot(page, "8-blanks-checked");
 });

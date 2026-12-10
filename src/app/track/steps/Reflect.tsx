@@ -3,8 +3,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { explainableLines, type ReflectInput } from "@/track/completion";
 import { AiCheck } from "./AiCheck";
-import { LinePuzzle } from "./LinePuzzle";
-import { usesPuzzle } from "@/track/linePuzzle";
+import { CodeBlanks } from "./CodeBlanks";
+import { codeBlankAnswers, wroteOwnLines } from "@/track/codeBlanks";
 import type { StepProps } from "./types";
 import { useStepInput } from "./useStepInput";
 
@@ -23,13 +23,13 @@ export function Reflect({ step, chapter, input, onInput, readOnly }: StepProps<"
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      {usesPuzzle(step.lineCards, r.lines) ? (
+      {!wroteOwnLines(step.lineCards, r.lines) ? (
         <section>
-          <h3 className="font-semibold">한 줄씩 내 말로 — 설명 조각 맞추기</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {step.lineExplain} 의 코드 옆 빈칸마다 알맞은 설명 조각을 끌어다 놓고 <span className="font-medium text-foreground">확인</span>을 누르세요. 조각을 누른 뒤 빈칸을 눌러도 돼요. 회색 칸은 보기예요.
+          <h3 className="font-semibold">코드 빈칸 채우기</h3>
+          <p className="mt-1 text-sm text-muted-foreground break-keep">
+            오늘 만든 코드예요. 하얀 빈칸에 알맞은 코드를 써 넣고 <span className="font-medium text-foreground">확인</span>을 누르세요. 줄 끝 # 뒤의 말이 힌트예요.
           </p>
-          <LinePuzzle cards={step.lineCards!} code={code} seed={`${chapter.id}/${step.id}`} input={r} onInput={onInput} readOnly={readOnly} />
+          <CodeBlanks code={code} input={r} onInput={onInput} readOnly={readOnly} />
         </section>
       ) : (
       <section>
@@ -75,7 +75,7 @@ export function Reflect({ step, chapter, input, onInput, readOnly }: StepProps<"
       </section>
       <AiCheck
         label="내 설명 점검 받기"
-        ask={(ai) => ai.reflect({ code, lines, reflections: step.prompts.map((prompt, i) => ({ prompt, answer: prompts[i] ?? "" })) })}
+        ask={(ai) => ai.reflect({ code, lines: wroteOwnLines(step.lineCards, r.lines) ? lines : Object.fromEntries(codeBlankAnswers(code, r.codeBlanks, r.checkedBlanks).map((a) => [a.line, `빈칸에 쓴 코드: ${a.answer}${a.ok ? " (맞음)" : " (아직 확인 전이거나 틀림)"}`])), reflections: step.prompts.map((prompt, i) => ({ prompt, answer: prompts[i] ?? "" })) })}
         review={r.ai}
         onReview={(ai) => update(() => ({ ai }))}
       />

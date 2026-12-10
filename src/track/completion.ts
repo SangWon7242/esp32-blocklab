@@ -33,6 +33,10 @@ export type ReflectInput = {
   lines?: Record<string, string>;
   /** 설명 조각 퍼즐: 확인해서 맞은 묶음의 첫 줄 번호들 (맞은 조각은 그 자리에 고정) */
   checkedLines?: number[];
+  /** 코드 빈칸(src/track/codeBlanks.ts): 줄 번호 → 학생이 빈칸에 쓴 코드 */
+  codeBlanks?: Record<string, string>;
+  /** 코드 빈칸: 확인해서 맞은 줄 번호들 (맞은 칸은 고정) */
+  checkedBlanks?: number[];
   prompts?: string[];
   /** "내 설명 점검 받기" AI 결과 */
   ai?: SavedAiReview;

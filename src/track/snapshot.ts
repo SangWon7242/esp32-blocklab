@@ -5,6 +5,7 @@ import type {
   AnalysisInput, DebugInput, DesignInput, EditorInput, MissionInput, PredictInput, ProblemInput, ReflectInput, RunInput, SavedProgram,
 } from "./completion";
 import { DEBUG_EXPLAIN_PROMPT } from "./completion";
+import { codeBlankAnswers } from "./codeBlanks";
 import type { AppInput } from "./appCheck";
 import { DESIGN_FAIL } from "./design";
 import { allSteps } from "./gating";
@@ -126,6 +127,8 @@ export function textAnswersOf(chapter: Chapter & { files?: Readonly<Record<strin
         const r = input as ReflectInput;
         const source = (chapter.files?.[step.lineExplain] ?? "").split("\n");
         const lines = r.lines ?? {};
+        // 코드 빈칸 채우기 (예전 설명 쓰기 · 퍼즐 대신)
+        for (const a of codeBlankAnswers(chapter.files?.[step.lineExplain] ?? "", r.codeBlanks, r.checkedBlanks)) add(a.prompt, a.ok ? `${a.answer} (맞음)` : a.answer);
         Object.keys(lines)
           .map(Number)
           .filter((n) => Number.isFinite(n) && text(lines[n]))
