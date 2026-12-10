@@ -202,7 +202,8 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
 
         {/* 옆 칸: 단계(처음에 보인다) · 소개 · 배선 · 원리 */}
         <aside className="order-1 flex min-h-0 min-w-0 flex-col lg:order-2 lg:border-l" data-testid="chapter-panel">
-          <div className="flex shrink-0 gap-1 overflow-x-auto border-b px-3 pt-1 lg:px-4" role="tablist" aria-label="챕터 정보">
+          {/* 바닥 선은 border 대신 안쪽 그림자: 탭 밑줄이 칸 밖으로 1px 삐져 세로 스크롤바가 생기지 않게 (좁으면 가로로만 넘긴다) */}
+          <div className="flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden px-3 pt-1 shadow-[inset_0_-1px_0_var(--color-border)] lg:px-4" role="tablist" aria-label="챕터 정보">
             {([
               ["steps", "단계", ListOrdered, true],
               ["intro", "소개", Target, true],
@@ -218,7 +219,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
                 aria-controls={`chapter-panel-${id}`}
                 onClick={() => setPanel(id)}
                 className={cn(
-                  "-mb-px flex h-11 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
                   panel === id && "border-foreground text-foreground",
                 )}
               >
