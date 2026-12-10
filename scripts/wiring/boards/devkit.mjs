@@ -34,11 +34,11 @@ export function makeDevkit({ x = 85, y = 260, usbLabel = true } = {}) {
   const X0 = x + 14;
   const MODULE = { x: x + 248, y: y + 44, w: 224, h: 62 };
 
-  /** "top:VIN" "top:D13" "bot:3V3" "bot:GND" … */
+  /** "top:VIN" "top:D13" "bot:3V3" "bot:GND" … ("bot:GND2" = 아래 줄 오른쪽 끝 GND) */
   function pin(name) {
     const [side, n] = name.split(":");
     const list = side === "top" ? TOP : side === "bot" ? BOT : null;
-    const i = list ? list.indexOf(n) : -1;
+    const i = !list ? -1 : name === "bot:GND2" ? BOT.lastIndexOf("GND") : list.indexOf(n);
     if (i < 0) throw new Error(`DevKit 에 없는 핀: ${name}`);
     return { x: X0 + i * P, y: side === "top" ? TOP_Y : BOT_Y, name, side };
   }
@@ -57,6 +57,7 @@ export function makeDevkit({ x = 85, y = 260, usbLabel = true } = {}) {
     if (kind === "5V") return { ...pin("top:VIN"), label: "VIN(5V)" };
     if (kind === "3V3") return { ...pin("top:3V3"), label: "3V3" };
     if (kind === "GND") return { ...pin(k === 0 ? "top:GND" : "bot:GND"), label: "GND" };
+    if (kind === "GND2") return { ...pin("bot:GND2"), label: "GND" }; // 아래 줄 오른쪽 끝 GND
     throw new Error(`모르는 전원: ${kind}`);
   }
   /** I2C: SDA=D21, SCL=D22, 전원은 VIN·GND (모듈이 둘 이상이면 브레드보드로 나눠 쓴다) */
@@ -71,6 +72,7 @@ export function makeDevkit({ x = 85, y = 260, usbLabel = true } = {}) {
   function draw(used = []) {
     const names = used.map((u) => (typeof u === "string" ? u : u.name));
     const usedSet = new Set(names);
+    if (usedSet.has("bot:GND2")) usedSet.add("bot:GND"); // 아래 줄 GND 두 칸은 이름이 같아 함께 밝힌다
     const any = names.length > 0;
     const dim = (n) => any && !usedSet.has(n);
     const base = [];

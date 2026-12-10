@@ -16,6 +16,10 @@ beeper.freq(440)
 beeper.duty(0)
 
 
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
 def get_distance():
     trig.value(1)
     time.sleep_us(10)
@@ -43,19 +47,19 @@ while True:
         num = random.randint(1, 2)
         if num == 1:
             show("WIN", str(d) + " cm")
-            servo.duty_u16(1638 + 90 * 6462 // 180)
+            set_angle(servo, 90)
             beeper.freq(880)  # 당첨: 높은 소리
             beeper.duty(512)
             time.sleep(0.3)
             beeper.duty(0)
         elif num == 2:
             show("FAIL", str(d) + " cm")
-            servo.duty_u16(1638 + 50 * 6462 // 180)
+            set_angle(servo, 50)
             beeper.freq(220)  # 꽝: 낮은 소리
             beeper.duty(512)
             time.sleep(0.6)
             beeper.duty(0)
         time.sleep(1)
         show("HAMMER", "Hand + Button")
-    servo.duty_u16(1638 + 180 * 6462 // 180)
+    set_angle(servo, 180)
     time.sleep_ms(100)

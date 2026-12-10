@@ -11,17 +11,17 @@ const set = (b: Board, r: number, g: number, bl: number) => setColor(b, RGB, [r,
 
 function knobColor(b: Board) {
   const value = b.adc(39);
-  if (value < 800) set(b, 255, 0, 0);
-  else if (value < 1600) set(b, 0, 255, 0);
-  else if (value < 2400) set(b, 0, 0, 255);
-  else if (value < 3200) set(b, 255, 0, 255);
-  else set(b, 255, 255, 255);
+  if (value < 800) set(b, 100, 0, 0);
+  else if (value < 1600) set(b, 0, 100, 0);
+  else if (value < 2400) set(b, 0, 0, 100);
+  else if (value < 3200) set(b, 100, 0, 100);
+  else set(b, 100, 100, 100);
 }
 
 function webColor(b: Board, name: string) {
-  if (name === "red") set(b, 255, 0, 0);
-  else if (name === "green") set(b, 0, 255, 0);
-  else if (name === "blue") set(b, 0, 0, 255);
+  if (name === "red") set(b, 100, 0, 0);
+  else if (name === "green") set(b, 0, 100, 0);
+  else if (name === "blue") set(b, 0, 0, 100);
 }
 
 const BUTTONS = [

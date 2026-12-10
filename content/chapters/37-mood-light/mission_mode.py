@@ -14,23 +14,23 @@ button = Pin(14, Pin.IN, Pin.PULL_UP)  # 모드 버튼
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 def knob_color():
     value = knob.read()
     if value < 800:
-        set_color(255, 0, 0)
+        set_color(100, 0, 0)
     elif value < 1600:
-        set_color(0, 255, 0)
+        set_color(0, 100, 0)
     elif value < 2400:
-        set_color(0, 0, 255)
+        set_color(0, 0, 100)
     elif value < 3200:
-        set_color(255, 0, 255)
+        set_color(100, 0, 100)
     else:
-        set_color(255, 255, 255)
+        set_color(100, 100, 100)
 
 
 mode = 0
@@ -46,5 +46,5 @@ while True:
     elif mode == 1:
         knob_color()  # 모드 1: 손잡이 색
     else:
-        set_color(255, 105, 180)  # 모드 2: 내가 고른 감정 색
+        set_color(100, 41, 71)  # 모드 2: 내가 고른 감정 색
     time.sleep_ms(50)

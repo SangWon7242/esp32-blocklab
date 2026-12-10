@@ -31,19 +31,19 @@ function types(b: BlockJson | undefined, out: string[] = []): string[] {
 const FOUR = [
   "def on_card(card):",
   '    if card == "red":',
-  "        set_color(255, 0, 0)",
+  "        set_color(100, 0, 0)",
   '    elif card == "yellow":',
-  "        set_color(255, 255, 0)",
+  "        set_color(100, 100, 0)",
   '    elif card == "green":',
-  "        set_color(0, 255, 0)",
+  "        set_color(0, 100, 0)",
   '    elif card == "blue":',
-  "        set_color(0, 0, 255)",
+  "        set_color(0, 0, 100)",
   "",
 ].join("\n");
 
 describe("AI 카드 시작 뼈대·카드 id", () => {
   it("시작 뼈대는 빨강 한 줄이다", () => {
-    expect(aiCardStarterCode()).toBe('def on_card(card):\n    if card == "red":\n        set_color(255, 0, 0)\n');
+    expect(aiCardStarterCode()).toBe('def on_card(card):\n    if card == "red":\n        set_color(100, 0, 0)\n');
     expect(AI_CARD_IDS).toEqual(["red", "yellow", "green", "blue", "purple", "none"]);
   });
 });
@@ -101,11 +101,11 @@ describe("AI 카드 코드 ↔ 블록 왕복", () => {
     expect(types(ifBlock).filter((t) => t === "dev_rgb_colour")).toHaveLength(4);
   });
 
-  it("보라 set_color(255, 0, 255) 와 else: set_color(0, 0, 0)", () => {
+  it("보라 set_color(100, 0, 100) 와 else: set_color(0, 0, 0)", () => {
     const code = [
       "def on_card(card):",
       '    if card == "purple":',
-      "        set_color(255, 0, 255)",
+      "        set_color(100, 0, 100)",
       "    else:",
       "        set_color(0, 0, 0)",
       "",
@@ -125,7 +125,7 @@ describe("AI 카드 코드 ↔ 블록 왕복", () => {
       "def on_card(card):",
       '    if card == "blue":',
       "        for i in range(3):",
-      "            set_color(0, 0, 255)",
+      "            set_color(0, 0, 100)",
       "            time.sleep(0.3)",
       "            set_color(0, 0, 0)",
       "            time.sleep(0.3)",
@@ -142,7 +142,7 @@ describe("AI 카드 코드 ↔ 블록 왕복", () => {
   });
 
   it("숫자를 식으로 섞으면 숫자 set_color 블록 (dev_rgb_set)", () => {
-    const code = "def on_card(card):\n    if card == \"green\":\n        set_color(0, 255 // 2, 0)\n";
+    const code = "def on_card(card):\n    if card == \"green\":\n        set_color(0, 100 // 2, 0)\n";
     const { json, out } = roundTrip(code);
     expect(out).toBe(code);
     expect(types(tops(json)[0])).toContain("dev_rgb_set");
@@ -178,7 +178,7 @@ describe("AI 카드 검사", () => {
     expect(checkAiCardCode(aiCardStarterCode())).toEqual({ ok: true });
     expect(checkAiCardCode(FOUR).ok).toBe(true);
     expect(checkAiCardCode("")).toMatchObject({ ok: false, reason: "missing" });
-    expect(checkAiCardCode('set_color(255, 0, 0)\n')).toMatchObject({ ok: false, reason: "missing" });
+    expect(checkAiCardCode('set_color(100, 0, 0)\n')).toMatchObject({ ok: false, reason: "missing" });
     expect(checkAiCardCode("def on_card(card):\n    pass\n\n\ndef on_card(card):\n    pass\n")).toMatchObject({ ok: false, reason: "duplicate", line: 5 });
     expect(checkAiCardCode("def on_card():\n    pass\n")).toMatchObject({ ok: false, reason: "params" });
     expect(checkAiCardCode("def on_card(card)\n    pass\n")).toMatchObject({ ok: false, reason: "syntax" });

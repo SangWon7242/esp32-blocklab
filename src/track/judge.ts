@@ -1,5 +1,6 @@
 import { normalizeCode } from "@/parser/normalize";
 import type { BlockJson } from "@/parser/types";
+import { rewriteDiff } from "./rewrite";
 import type { BlockPattern, BlocksRule, LineInside, ReadQuestion, Rule } from "./schema";
 
 export type JudgeInput = {
@@ -22,7 +23,14 @@ export type JudgeResult = { pass: boolean; failures: string[] };
  * files 는 codeEquals 가 참조하는 같은 폴더의 코드 파일 (LoadedChapter.files).
  */
 export function judge(rules: readonly Rule[], input: JudgeInput, files: Readonly<Record<string, string>> = {}): JudgeResult {
-  const failures = rules.filter((r) => !passes(r, input, files)).map((r) => r.fail);
+  const failures: string[] = [];
+  for (const r of rules) {
+    if ("rewriteOf" in r) {
+      const expected = files[r.rewriteOf.file];
+      const at = expected === undefined ? 1 : rewriteDiff(input.code ?? "", expected);
+      if (at !== null) failures.push(`${r.fail} — 내 코드 ${at}번째 줄부터 다시 봐요`);
+    } else if (!passes(r, input, files)) failures.push(r.fail);
+  }
   return { pass: failures.length === 0, failures };
 }
 
@@ -63,6 +71,7 @@ function passes(rule: Rule, input: JudgeInput, files: Readonly<Record<string, st
     return (min === undefined || n >= min) && (max === undefined || n <= max);
   }
   if ("blocks" in rule) return hasBlock(input.blocksJson, rule.blocks);
+  if ("rewriteOf" in rule) return false;
   return (input.output ?? "").includes(rule.outputIncludes);
 }
 

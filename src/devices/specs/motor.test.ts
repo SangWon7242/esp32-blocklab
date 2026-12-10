@@ -7,55 +7,43 @@ import { deviceToolboxCategories } from "../toBlocks";
 
 const angle = (a: B, name = "servo"): B => ({ type: "dev_servo_angle", fields: { VAR: v(name) }, inputs: { ANGLE: { block: a } } });
 
-describe("서보 각도 (dev_servo_angle)", () => {
-  const head = "from machine import Pin, PWM\n\nservo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)\n\n";
-  const code = head + "servo.duty_u16(1638 + 90 * 6462 // 180)\nservo.duty_u16(1638 + (45 + 45) * 6462 // 180)\nservo.duty_u16(8100)\n";
+describe("서보 각도 (dev_servo_angle · set_angle 도우미, lib-v1.17.0)", () => {
+  const head = "from machine import Pin, PWM\n\nservo = PWM(Pin(4))\nservo.freq(50)\nservo.duty_u16(1638)\n";
   const blocks: B[] = [
     { type: "esp_servo_setup", fields: { VAR: v("servo"), PIN: 4 } },
     angle(num(90)),
     angle(arith(num(45), "ADD", num(45))),
-    { type: "esp_servo_door", fields: { VAR: v("servo"), ACTION: "8100" } },
+    { type: "esp_servo_door", fields: { VAR: v("servo"), ACTION: "180" } },
   ];
 
-  it("각도를 duty_u16 으로 (식은 괄호로 싸서 곱한다)", () => {
-    expect(toCode(blocks, ["servo"])).toBe(code);
+  it("각도 블록 · 문 블록은 set_angle(서보, 각도) 를 부르고, 각도를 서보 신호로 바꾸는 도우미 def 가 함께 생긴다", () => {
+    const code = toCode(blocks, ["servo"]);
+    expect(code.startsWith(head)).toBe(true);
+    expect(code).toContain("\ndef set_angle(servo, angle):\n    servo.duty_u16(1638 + angle * 36)\n");
+    expect(code).toMatch(/\nset_angle\(servo, 90\)\nset_angle\(servo, 45 \+ 45\)\nset_angle\(servo, 180\)\n$/);
+    expect(code).not.toContain("6462");
   });
-  it("왕복: 각도 블록은 1줄 lines 패턴으로 자기 블록으로, 문 열기는 그대로", () => {
+  it("왕복: set_angle 은 각도 블록으로(문 열기도 180도 각도 블록), 도우미 def 는 함수 블록, unparsed 0, 글자 그대로", () => {
+    const code = toCode(blocks, ["servo"]);
     const r = fromCode(code);
-    expect(r.types).toEqual(["esp_servo_setup", "dev_servo_angle", "math_number", "dev_servo_angle", "calc_arith", "math_number", "math_number", "esp_servo_door"]);
-    const { next: _next, ...first } = r.body[1];
-    expect(first).toEqual(angle(num(90)));
+    expect(r.types.filter((t) => t === "dev_servo_angle")).toHaveLength(3);
+    expect(r.types).not.toContain("esp_servo_door");
     expect(r.unparsed).toEqual([]);
     expect(r.code).toBe(code);
   });
-  it("곱셈 앞 그룹에 괄호 밖 덧셈이 걸리면 각도 블록으로 접지 않는다 (다시 묶여 뜻이 바뀌지 않게)", () => {
-    const c = head + "offset = 10\na = 90\nservo.duty_u16(1638 + offset + a * 6462 // 180)\n";
+  it("서보 이름이 달라도(servoPin) 그 이름으로 부른다", () => {
+    const code = toCode([{ type: "esp_servo_setup", fields: { VAR: v("servoPin"), PIN: 4 } }, angle(num(30), "servoPin")], ["servoPin"]);
+    expect(code).toMatch(/\nset_angle\(servoPin, 30\)\n$/);
+    const r = fromCode(code);
+    expect(r.types).toContain("dev_servo_angle");
+    expect(r.code).toBe(code);
+  });
+  it("예전 꼴 servo.duty_u16(1638 + 90 * 6462 // 180) 도 그대로 읽힌다 (PWM 세기 블록 + 계산 블록)", () => {
+    const c = head + "\nservo.duty_u16(1638 + 90 * 6462 // 180)\nservo.duty_u16(8100)\n";
     const r = fromCode(c);
-    expect(r.types).not.toContain("dev_servo_angle");
-    expect(r.types[5]).toBe("esp_pwm_duty"); // 식 그대로 계산 블록으로 (1638 + offset) + a * 6462 // 180
+    expect(r.types).toContain("esp_pwm_duty");
     expect(r.unparsed).toEqual([]);
     expect(r.code).toBe(c);
-  });
-  it("괄호로 싼 덧셈은 피연산자 하나라 접는다 (ANGLE 은 (a + b))", () => {
-    const c = head + "a = 40\nb = 50\nservo.duty_u16(1638 + (a + b) * 6462 // 180)\n";
-    const r = fromCode(c);
-    expect(r.types.slice(5)).toEqual(["dev_servo_angle", "calc_arith", "variables_get", "variables_get"]);
-    expect(r.body[3].inputs?.ANGLE?.block?.fields).toEqual({ OP: "ADD" });
-    expect(r.unparsed).toEqual([]);
-    expect(r.code).toBe(c);
-  });
-  it("템플릿이 붙이는 괄호는 괄호 블록이 되지 않고, 학생이 더 적은 괄호는 괄호 블록으로 남는다", () => {
-    const c = head + "a = 40\nservo.duty_u16(1638 + (a) * 6462 // 180)\nservo.duty_u16(1638 + ((a + 5)) * 6462 // 180)\n";
-    const r = fromCode(c);
-    // 템플릿 괄호 하나를 떼고 남은 괄호: (a) → 괄호 하나, ((a + 5)) → 괄호 둘 (다시 코드로 쓰면 같은 글자)
-    expect(r.types.slice(3)).toEqual(["dev_servo_angle", "calc_paren", "variables_get", "dev_servo_angle", "calc_paren", "calc_paren", "calc_arith", "variables_get", "math_number"]);
-    expect(r.unparsed).toEqual([]);
-    expect(r.code).toBe(c);
-  });
-  it("서보가 아닌 PWM 변수의 같은 꼴은 PWM 세기 블록", () => {
-    const r = fromCode("from machine import Pin, PWM\n\npwm = PWM(Pin(2))\npwm.freq(1000)\n\npwm.duty_u16(1638 + 90 * 6462 // 180)\n");
-    expect(r.types[1]).toBe("esp_pwm_duty");
-    expect(r.unparsed).toEqual([]);
   });
 });
 
@@ -178,30 +166,14 @@ describe("도우미와 같은 이름의 사용자 함수 블록이 있으면 그
   });
   const printText = (t: string): B => ({ type: "esp_print", inputs: { VALUE: { block: { type: "text", fields: { TEXT: t } } } } });
 
-  it("사용자 함수 hc595_shift(dat) + 7세그먼트 지우기: 지우기 블록은 그 함수를 부르고, 쓰지 않은 show_digit 은 만들지 않는다", () => {
+  it("매개변수 수가 다른 같은 이름 함수(show())는 도우미가 아니다: 명세 도우미를 show2 로 만들어 부른다 (실행 오류 없게)", () => {
+    const text = (t: string): B => ({ type: "text", fields: { TEXT: t } });
     const code = workspaceJsonToCode(workspace([
-      procWith("hc595_shift", ["dat"], [printText("x")]),
-      start([{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, { type: "dev_seg_clear" }]),
-    ], ["dat"]));
-    expect(code.match(/def hc595_shift\w*\(/g)).toEqual(["def hc595_shift("]);
-    expect(code).not.toContain("def show_digit");
-    expect(code).toMatch(/\nhc595_shift\(0\)\n$/);
-  });
-  it("사용자 함수 hc595_shift(dat) + 7세그먼트 숫자: show_digit 도우미만 만들고 그 몸통은 사용자 hc595_shift 를 부른다", () => {
-    const code = workspaceJsonToCode(workspace([
-      procWith("hc595_shift", ["dat"], [printText("x")]),
-      start([{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, { type: "dev_seg_digit", inputs: { N: { block: { type: "math_number", fields: { NUM: 3 } } } }, fields: { DOT: "False" } }]),
-    ], ["dat"]));
-    expect(code).toContain("\ndef show_digit(n, dot):\n    code = SEGCODE[n]\n    if dot:\n        code = code | 128\n    hc595_shift(code)\n");
-    expect(code.match(/def hc595_shift\w*\(/g)).toEqual(["def hc595_shift("]);
-  });
-  it("매개변수 수가 다른 같은 이름 함수(hc595_shift())는 도우미가 아니다: 명세 도우미를 hc595_shift2 로 만들어 부른다 (실행 오류 없게)", () => {
-    const code = workspaceJsonToCode(workspace([
-      proc("hc595_shift", []),
-      start([{ type: "dev_seg_setup", fields: { SI: 5, RCK: 23, SCK: 18 } }, { type: "dev_seg_clear" }, call("hc595_shift")]),
+      proc("show", []),
+      start([{ type: "esp_oled_setup", fields: { SCL: 22, SDA: 21 } }, { type: "esp_oled_show", inputs: { A: { block: text("a") }, B: { block: text("b") } } }, call("show")]),
     ]));
-    expect(code).toContain("\ndef hc595_shift2(dat):\n    rck.value(0)\n");
-    expect(code).toMatch(/\nhc595_shift2\(0\)\nhc595_shift\(\)\n$/);
+    expect(code).toContain("\ndef show2(a, b):\n    oled.fill(0)\n");
+    expect(code).toMatch(/\nshow2\("a", "b"\)\nshow\(\)\n$/);
   });
   it("사용자 함수 show(a, b) + OLED: 두 줄 보여주기는 그 show() 를 부르고 oled.show() 메서드 호출은 그대로", () => {
     const text = (t: string): B => ({ type: "text", fields: { TEXT: t } });
@@ -319,7 +291,7 @@ describe("도우미 호출을 곱셈에 끼울 때 괄호를 덧붙이지 않는
       { type: "esp_servo_setup", fields: { VAR: v("servo"), PIN: 4 } },
       angle({ type: "esp_distance" }),
     ], ["servo"]);
-    expect(code).toContain("\nservo.duty_u16(1638 + get_distance() * 6462 // 180)\n");
+    expect(code).toContain("\nset_angle(servo, get_distance())\n");
     const r = fromCode(code);
     expect(r.types).toContain("dev_servo_angle");
     expect(r.unparsed).toEqual([]);
@@ -331,7 +303,7 @@ describe("도우미 호출을 곱셈에 끼울 때 괄호를 덧붙이지 않는
       { type: "dev_led_pwm_setup", fields: { PIN: 26, VAR: v("led") } },
       { type: "dev_led_brightness", fields: { VAR: v("led") }, inputs: { PCT: { block: { type: "dev_ntc_temp" } } } },
     ], ["led"]);
-    expect(code).toContain("\nled.duty(int(ntc_temperature() * 1023 / 100))\n");
+    expect(code).toContain("\nled.duty(ntc_temperature() * 10)\n");
     const r = fromCode(code);
     expect(r.types).toContain("dev_led_brightness");
     expect(r.unparsed).toEqual([]);

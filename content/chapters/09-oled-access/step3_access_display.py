@@ -13,6 +13,10 @@ rc522 = mfrc522(22, 21, 0x28)
 rc522.PCD_Init()
 
 
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
 def show(a, b):
     oled.fill(0)
     oled.text(a, 0, 20)
@@ -27,9 +31,9 @@ while True:
         uid = card_uid(rc522)
         if uid in allowed:
             show("ACCESS OK", "Door open")  # 통과
-            servo.duty_u16(8100)
+            set_angle(servo, 180)
         else:
             show("DENIED", "Unknown card")  # 거부
-            servo.duty_u16(1638)
+            set_angle(servo, 0)
         time.sleep(3)
         show("Tag your", "card...")  # 다시 대기 화면

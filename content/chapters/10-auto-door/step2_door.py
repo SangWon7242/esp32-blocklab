@@ -9,6 +9,10 @@ servo.freq(50)                            # 서보는 1초에 50번 신호
 servo.duty_u16(1638)                      # 처음엔 문을 닫아 두기
 
 
+def set_angle(servo, angle):              # 각도만 주면 서보(문)를 돌려 주는 함수
+    servo.duty_u16(1638 + angle * 36)     # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
 def get_distance():                       # ① 에서 만든 함수 그대로
     trig.value(1)
     time.sleep_us(10)
@@ -26,7 +30,7 @@ time.sleep(2)                             # 센서 준비 2초
 while True:
     d = get_distance()                    # 거리를 재서 d 에 담기
     if d < 15:                            # 15cm 보다 가까우면
-        servo.duty_u16(8100)              # 문 열기
+        set_angle(servo, 180)             # 문 열기
         time.sleep(3)                     # 3초 동안 열어 두기
-        servo.duty_u16(1638)              # 다시 문 닫기
+        set_angle(servo, 0)               # 다시 문 닫기
     time.sleep_ms(300)                    # 0.3초마다 다시 재기

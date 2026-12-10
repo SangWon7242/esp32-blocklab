@@ -5,7 +5,7 @@ import { button, joystick, pir, tilt, touch } from "./specs/switch";
 import { dcMotor, relay, servo } from "./specs/motor";
 import { dht11, flame, knob, light, lm35, ntc, soil, sound, ultrasonic, water } from "./specs/sensor";
 import { buzzerActive, buzzerPassive } from "./specs/sound";
-import { lcd, oled, seg7 } from "./specs/display";
+import { lcd, oled, tm1637 } from "./specs/display";
 import { ir, keypad, rfid } from "./specs/input";
 import { printer } from "./specs/misc";
 import { web, wifi } from "./specs/net";
@@ -20,11 +20,11 @@ export const DEVICE_CATEGORIES: { id: DeviceCategory; label: string }[] = [
  * 순서가 곧 우선순위: 같은 줄에 맞는 선언이 여럿이면 앞의 것이 접힌다
  * (서보 3줄 > 밝기 LED(freq 1000) > 수동 부저(freq 440, duty 0) > DC 모터 > PWM 2줄, 초음파 > 핀,
  *  조이스틱 > 버튼 > 입력 핀 > 핀, 조이스틱 > 서미스터·LM35(이름 고정) > 아날로그 핀,
- *  틸트 > PIR (같은 `x.value() == 1`), RGB 색 > RGB 세 값, 7세그먼트(si·rck·sck·SEGCODE) > 출력 핀). 같은 값·명령 꼴도 앞의 선언이 먼저 맞는다.
+ *  틸트 > PIR (같은 `x.value() == 1`), RGB 색 > RGB 세 값). 같은 값·명령 꼴도 앞의 선언이 먼저 맞는다.
  * 툴박스의 카테고리 안 순서는 이것과 따로 각 장치의 toolboxOrder 로 정한다.
  */
 export const DEVICES: DeviceSpec[] = [
-  servo, ultrasonic, oled, lcd, seg7, rfid, keypad, ir,
+  servo, ultrasonic, oled, lcd, tm1637, rfid, keypad, ir,
   joystick, button, tilt, pir, touch,
   pinIn, dht11, ntc, lm35, light, knob, sound, flame, soil, water, adc,
   pinOut, ledPwm, led, rgb, flowLed,

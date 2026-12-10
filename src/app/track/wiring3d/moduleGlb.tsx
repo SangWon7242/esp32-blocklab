@@ -1,10 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { noOutline } from "./materials";
 
 /*
- * 모듈 실물 모델 — 선생님이 다시 모델링한 HC-SR04 초음파 센서 · SG90 서보 · 조도 센서 모듈 (public/blocklab/models/, mm, Z 위).
+ * 모듈 실물 모델 — 선생님이 다시 모델링한 HC-SR04 초음파 센서 · SG90 서보 · 조도 센서 모듈 · RGB LED 모듈 (public/blocklab/models/, mm, Z 위).
  * 모델은 한 번 받아 두고 화면마다 메시를 복제한다. 자리 · 세우기 · 움직임(서보 팔)은 부르는 쪽(parts.tsx)이 정한다.
  */
 const BASE = `${import.meta.env.BASE_URL ?? "/"}blocklab/models/`;
@@ -25,6 +25,15 @@ export const LDR_URL = `${BASE}ldr_light_sensor_module.glb`;
  * 앞 · 뒤 실크 글자(핀 이름 AO DO GND VCC, DO-LED, PWR-LED 등)와 뒷면 납땜 자국이 있다. 핀 · 다리 끝은 뒷면 아래로 0.8mm 까지
  */
 export const LDR_MM = { len: 32, pcbTop: 1.6, headX: 20.45, headTop: 6.75 } as const;
+
+/** RGB LED 모듈 (SolidCraft rgb_led_module.sc 에서 내보냄) */
+export const RGBMOD_URL = `${BASE}rgb_led_module.glb`;
+/**
+ * RGB LED 모듈(공통 음극 · 4핀, mm): 기판 18.5 × 20 × 1.6, 기판 가운데가 원점. 핀(ㄱ자 헤더)은 +y 끝, 핀 간격 2.54 (x = −3.81 R · −1.27 G · 1.27 B · 3.81 −).
+ * 가운데 5mm LED (가운데 y = 0.5): 받침 반지름 2.9 · z 3.6~4.6, 몸통 반지름 2.5 · z 4.6~9.2, 둥근 머리 반지름 2.5.
+ * 칩 저항 셋(R1 · R2 · R3)이 기판에 있고, 실크 글자는 핀 이름(R G B -)과 "RGB" — 핀을 아래(앞)로 두면 바로 읽힌다(왼→오 − B G R).
+ */
+export const RGBMOD_MM = { w: 18.5, pcbTop: 1.6, ledY: 0.5, flange: { r: 2.9, z0: 3.6, z1: 4.6 }, body: { r: 2.5, z1: 9.2 } } as const;
 
 /** 모델의 메시를 이름 조건으로 골라 복제(외곽선 끔) */
 function useGlbMeshes(url: string, keep: (name: string) => boolean) {
@@ -78,6 +87,47 @@ export function LdrGlbBody({ x, z, face, s }: { x: number; z: number; face: 1 | 
   // 모델 z(위) → y, 모델 −x(핀 쪽) → face 쪽 z
   return (
     <group position={[x, 0, z]} rotation={[0, face < 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+      <group rotation={[-Math.PI / 2, 0, 0]} scale={s}>
+        {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+      </group>
+    </group>
+  );
+}
+
+/** 숫자 화면 TM1637 (SolidCraft tm1637_display_module.sc 에서 내보냄) */
+export const TM1637_URL = `${BASE}tm1637_display_module.glb`;
+/**
+ * 숫자 화면 TM1637 모듈(mm): 기판 42 × 24 × 1.6, 기판 가운데가 원점(기판 밑면 z = 0). 4핀 ㄱ자 헤더는 +x 끝에서 옆으로 누워
+ * 끝이 x = 26.4, 높이 z ≈ 2.87 — 위(+y)부터 CLK DIO VCC GND (간격 2.54). 숫자 창 윗면 z = 8.8, 뒷면 부품(TM1637 칩)이 z = −2.45 까지.
+ * 「Segments」 몸체(획 28개 + 가운데 점)는 tm1637Segments.ts 의 획으로 따로 그려 켠다.
+ */
+export const TM1637_MM = { w: 42, back: 2.45, pinZ: 2.87, faceZ: 8.8 } as const;
+
+/**
+ * 숫자 화면 TM1637 기판 · 숫자 창 · 칩 · 헤더 · 핀(Segments 는 빼고). 기판 가운데 (x, z), 뒷면 부품이 바닥에 닿게 올려 눕힌다. s: 배율.
+ * children 은 모델 좌표(mm, Z 위) 그대로 같은 그룹에 둔다 (켜지는 획).
+ */
+export function Tm1637GlbBody({ x, z, s, children }: { x: number; z: number; s: number; children?: ReactNode }) {
+  const meshes = useGlbMeshes(TM1637_URL, (n) => n !== "Segments");
+  // 모델 z(위) → y, 모델 +y(CLK 쪽) → −z(그림 위), 모델 +x(핀) → +x
+  return (
+    <group position={[x, TM1637_MM.back * s, z]} rotation={[-Math.PI / 2, 0, 0]} scale={s}>
+      {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+      {children}
+    </group>
+  );
+}
+
+/**
+ * RGB LED 모듈 기판 · 칩 저항 · LED 다리 · 실크 글자(헤더 · 핀과 LED 몸통은 빼고 — 선이 꽂히는 핀은 parts.tsx 의 ModuleBase 가,
+ * 시뮬레이션 색으로 빛나는 LED 몸통은 parts.tsx 의 RgbModule 이 그린다).
+ * 기판 가운데 (x, z), 바닥에 눕힌다. face: 핀이 향하는 쪽 (−1: −z 쪽 = 그림 위, 1: +z 쪽 = 그림 아래), s: 배율
+ */
+export function RgbModGlbBody({ x, z, face, s }: { x: number; z: number; face: 1 | -1; s: number }) {
+  const meshes = useGlbMeshes(RGBMOD_URL, (n) => !/^(RGB_Pin|RGB_BackPad|RGB_Header|LED_Flange|LED_Body|LED_Dome)/.test(n));
+  // 모델 z(위) → y, 모델 +y(핀 쪽) → −z. 핀이 +z 쪽(그림 아래)이면 반 바퀴 돌린다
+  return (
+    <group position={[x, 0, z]} rotation={[0, face > 0 ? Math.PI : 0, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]} scale={s}>
         {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
       </group>

@@ -13,21 +13,21 @@ knob.width(ADC.WIDTH_12BIT)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 while True:
     value = knob.read()  # 손잡이 값 0~4095
     if value < 800:  # 0~799: 빨강
-        set_color(255, 0, 0)
+        set_color(100, 0, 0)
     elif value < 1600:
-        set_color(0, 255, 0)  # 800~1599: 초록
+        set_color(0, 100, 0)  # 800~1599: 초록
     elif value < 2400:
-        set_color(0, 0, 255)  # 1600~2399: 파랑
+        set_color(0, 0, 100)  # 1600~2399: 파랑
     elif value < 3200:
-        set_color(255, 0, 255)  # 2400~3199: 보라
+        set_color(100, 0, 100)  # 2400~3199: 보라
     else:
-        set_color(255, 255, 255)  # 3200~4095: 흰색
+        set_color(100, 100, 100)  # 3200~4095: 흰색
     time.sleep_ms(50)

@@ -25,12 +25,13 @@ export const ledPwm: DeviceSpec = {
     {
       blockType: "dev_led_brightness", message: "%1 밝기를 %2 % 로",
       parts: [{ kind: "var", name: "VAR", default: "led" }, { kind: "value", name: "PCT", check: "Number", shadow: 50 }],
-      tooltip: "led.duty(int(퍼센트 * 1023 / 100)) — 0 은 꺼짐, 100 은 가장 밝게",
-      code: (v) => `${v.VAR}.duty(int(${factor(v.PCT)} * 1023 / 100))`,
+      // 초4~6 이 읽기 쉽게 `int(퍼센트 * 1023 / 100)` 대신 퍼센트 × 10 (세기 0~1000, lib-v1.17.0). RGB 의 set_color 몸통도 같은 꼴
+      tooltip: "led.duty(퍼센트 * 10) — 밝기 0~100(%) 에 10을 곱한 세기. 0 은 꺼짐, 100 은 가장 밝게",
+      code: (v) => `${v.VAR}.duty(${factor(v.PCT)} * 10)`,
       // method 패턴이면 인자 식이 계산 블록으로 풀려 dev_pwm_duty10 으로 돌아온다. 1줄 lines 패턴으로 자기 블록으로 되돌린다
       pattern: {
         kind: "lines", objPart: "VAR",
-        lines: [/^(\w+)\.duty\(int\((.+) \* 1023 \/ 100\)\)$/],
+        lines: [/^(\w+)\.duty\((.+) \* 10\)$/],
         values: ([m]) => (isSingleOperand(m[2]) ? { VAR: m[1], PCT: unfactor(m[2]) } : null),
       },
       range: { PCT: { min: 0, max: 100, label: { ko: "밝기", en: "brightness" } } },
@@ -68,10 +69,17 @@ export const led: DeviceSpec = {
 const RGB_NAMES = ["red", "green", "blue"] as const;
 const hex2 = (n: number) => n.toString(16).padStart(2, "0");
 
-/** 색을 정하는 set_color(r, g, b) (0~255 → 0~1023 세기) — RGB 색 블록들의 도우미 */
-export const SET_COLOR: HelperSpec = { name: "set_color", params: "r, g, b", body: ["red.duty(r * 1023 // 255)", "green.duty(g * 1023 // 255)", "blue.duty(b * 1023 // 255)"] };
+/**
+ * 색을 정하는 set_color(r, g, b) — RGB 색 블록들의 도우미. 세 색의 밝기를 0~100(%) 로 받아 10을 곱해 세기(0~1000)로 보낸다.
+ * 초4~6 이 읽기 쉽게 0~255 · `* 1023 // 255` 환산 대신 퍼센트 × 10 (lib-v1.17.0). 세기 1000 은 최대(1023)와 눈으로 구별되지 않는다.
+ */
+export const SET_COLOR: HelperSpec = { name: "set_color", params: "r, g, b", body: ["red.duty(r * 10)", "green.duty(g * 10)", "blue.duty(b * 10)"] };
 
-/** RGB LED (dev_rgb_setup). 이름 red/green/blue 고정. 색 블록들이 set_color(r, g, b) 도우미 (0~255) 를 부른다 */
+/** 색 고르기의 0~255 ↔ set_color 의 0~100(%). 퍼센트 → 0~255 는 둥글리면 다시 같은 퍼센트로 돌아온다(255/100 > 1) */
+const toPercent = (n: number) => Math.round((n * 100) / 255);
+const fromPercent = (p: number) => Math.round((p * 255) / 100);
+
+/** RGB LED (dev_rgb_setup). 이름 red/green/blue 고정. 색 블록들이 set_color(r, g, b) 도우미 (각각 0~100%) 를 부른다 */
 export const rgb: DeviceSpec = {
   id: "rgb", category: "led", label: "RGB LED", toolboxOrder: 12, colour: "#9ba624",
   setup: {
@@ -99,32 +107,32 @@ export const rgb: DeviceSpec = {
       blockType: "dev_rgb_colour", message: "RGB 색 %1",
       parts: [{ kind: "colour", name: "COLOUR", default: "#ff69b4" }],
       tooltip: "고른 색으로 set_color(r, g, b) 를 부릅니다. 이 블록을 쓰면 set_color 함수가 함께 만들어집니다 (같은 이름의 함수 블록이 있으면 그것을 써요).",
-      code: (v) => `set_color(${[1, 3, 5].map((i) => parseInt(v.COLOUR.slice(i, i + 2), 16)).join(", ")})`,
+      code: (v) => `set_color(${[1, 3, 5].map((i) => toPercent(parseInt(v.COLOUR.slice(i, i + 2), 16))).join(", ")})`,
       helpers: [SET_COLOR],
       pattern: {
         kind: "lines",
         lines: [/^set_color\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/],
         values: ([m]) => {
           const ns = [m[1], m[2], m[3]].map(Number);
-          return ns.every((n) => n <= 255) ? { COLOUR: "#" + ns.map(hex2).join("") } : null;
+          return ns.every((n) => n <= 100) ? { COLOUR: "#" + ns.map((n) => hex2(fromPercent(n))).join("") } : null;
         },
       },
     },
     {
       blockType: "dev_rgb_set", message: "RGB 색 정하기 (빨강 %1 초록 %2 파랑 %3)",
       parts: [
-        { kind: "value", name: "R", check: "Number", shadow: 255 },
-        { kind: "value", name: "G", check: "Number", shadow: 105 },
-        { kind: "value", name: "B", check: "Number", shadow: 180 },
+        { kind: "value", name: "R", check: "Number", shadow: 100 },
+        { kind: "value", name: "G", check: "Number", shadow: 41 },
+        { kind: "value", name: "B", check: "Number", shadow: 71 },
       ],
-      tooltip: "set_color(빨강, 초록, 파랑) — 각각 0~255",
+      tooltip: "set_color(빨강, 초록, 파랑) — 각각 밝기 0~100(%)",
       code: (v) => `set_color(${v.R}, ${v.G}, ${v.B})`,
       helpers: [SET_COLOR],
       pattern: { kind: "call", name: "set_color", args: [null, null, null] },
       range: {
-        R: { min: 0, max: 255, label: { ko: "빨강", en: "red" } },
-        G: { min: 0, max: 255, label: { ko: "초록", en: "green" } },
-        B: { min: 0, max: 255, label: { ko: "파랑", en: "blue" } },
+        R: { min: 0, max: 100, label: { ko: "빨강", en: "red" } },
+        G: { min: 0, max: 100, label: { ko: "초록", en: "green" } },
+        B: { min: 0, max: 100, label: { ko: "파랑", en: "blue" } },
       },
     },
     {

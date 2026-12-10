@@ -13,7 +13,7 @@ const behavior: Behavior = (b) => {
     let level = idiv((value - 3500) * (3 - 0), 500 - 3500) + 0;
     level = Math.min(Math.max(level, 0), 3);
     const power = idiv((level - 0) * (0 - 100), 3 - 0) + 100;
-    b.pwm(26, Math.trunc((power * 1023) / 100) / 1023);
+    b.pwm(26, (power * 10) / 1023); // led.duty(power * 10)
     b.oled([NAMES[level], `LED ${power}%`]);
     b.print(`${value} ${level}`);
   });

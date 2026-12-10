@@ -235,7 +235,7 @@ parts:
         body: |
           이제 배선도대로 초음파 센서 · 서보 · OLED 를 더 꽂고, 서보 혼에 종이컵 망치를 붙여요. 초음파 Echo 는 센서가 5V 로 대답하는데 보드 핀은 3.3V 까지만 받아서, 브레드보드의 **저항 셋(10kΩ 3개)** 을 거쳐 `12`번으로 가요. 이 코드는 S14 의 `get_distance()`, F3 자동문의 `show()` 를 그대로 가져왔어요.
 
-          손을 센서 앞 20cm 안에 넣고 버튼을 눌러 보세요. 손을 빼고 누르면 어떻게 되나요? 망치가 180° 로 다시 올라가는 줄이 if **밖**에 있는 것도 찾아봐요.
+          손을 센서 앞 20cm 안에 넣고 버튼을 눌러 보세요. 손을 빼고 누르면 어떻게 되나요? 망치가 180° 로 다시 올라가는 줄이 if **밖**에 있는 것도 찾아봐요. 망치 각도는 `set_angle(servo, 90)` 처럼 **각도만** 쓰면 돼요. `set_angle` 함수가 각도를 서보가 알아듣는 신호로 바꿔 줘요.
         todo:
           - USB 를 뺀 채 배선도대로 초음파 · 저항 셋 · OLED · 서보 꽂기
           - 실행하고, 손을 넣고 누를 때와 빼고 누를 때를 비교하기
@@ -252,16 +252,17 @@ parts:
           - { line: 8, note: "4번 핀의 서보를 준비해요. 준비 줄 끝(10번 줄)에서 한 번 0° 로 가요" }
           - { line: 11, note: "14번 핀 버튼" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22, SDA 21)을 정해요 (12~13번 줄)" }
-          - { line: 16, note: "거리를 재서 cm 로 알려 주는 함수. 다녀온 시간을 58 로 나눠요(24번 줄)" }
-          - { line: 28, note: "화면을 지우고 두 줄을 띄우는 함수" }
-          - { line: 38, note: "바퀴마다 거리를 재서 `d` 에 담아요" }
-          - { line: 39, note: "버튼을 눌렀고(`== 0`) **그리고**(`and`) 손이 20cm 안일 때만 들여 쓴 줄을 해요" }
-          - { line: 40, note: "1 과 2 중 하나를 뽑아요" }
-          - { line: 43, note: "당첨: 망치를 90° 까지만 내려 손 위에서 멈춰요" }
-          - { line: 46, note: "꽝: 망치를 50° 까지 내려 손을 콩!" }
-          - { line: 47, note: "1초 동안 그 자리에 둬요" }
-          - { line: 49, note: "if 밖이라 바퀴마다 지나가요. 망치를 180° 로 들어 올려 둬요" }
-          - { line: 50, note: "0.1초마다 다시 처음부터" }
+          - { line: 16, note: "`set_angle(servo, angle)`: 각도만 주면 서보가 알아듣는 신호로 바꿔 주는 함수 (0도는 1638, 1도마다 36씩)" }
+          - { line: 20, note: "거리를 재서 cm 로 알려 주는 함수. 다녀온 시간을 58 로 나눠요(28번 줄)" }
+          - { line: 32, note: "화면을 지우고 두 줄을 띄우는 함수" }
+          - { line: 42, note: "바퀴마다 거리를 재서 `d` 에 담아요" }
+          - { line: 43, note: "버튼을 눌렀고(`== 0`) **그리고**(`and`) 손이 20cm 안일 때만 들여 쓴 줄을 해요" }
+          - { line: 44, note: "1 과 2 중 하나를 뽑아요" }
+          - { line: 47, note: "당첨: `set_angle(servo, 90)` 망치를 90° 까지만 내려 손 위에서 멈춰요" }
+          - { line: 50, note: "꽝: `set_angle(servo, 50)` 망치를 50° 까지 내려 손을 콩!" }
+          - { line: 51, note: "1초 동안 그 자리에 둬요" }
+          - { line: 53, note: "if 밖이라 바퀴마다 지나가요. 망치를 180° 로 들어 올려 둬요" }
+          - { line: 54, note: "0.1초마다 다시 처음부터" }
 
       - id: readcheck2
         type: readcheck
@@ -279,14 +280,14 @@ parts:
           - 세 문제에 답하고 **확인** 누르기
         code: step2_hammer.py
         questions:
-          - { kind: choice, q: "손이 30cm 에 있을 때 버튼을 누르면?", options: ["망치가 90° 로 내려온다", "망치가 50° 로 내려온다", "망치는 180° 그대로, 화면도 그대로", "화면에 WIN 이 뜬다"], answer: 2, hint: "39번 줄의 두 조건은 모두 참이어야 해요" }
+          - { kind: choice, q: "손이 30cm 에 있을 때 버튼을 누르면?", options: ["망치가 90° 로 내려온다", "망치가 50° 로 내려온다", "망치는 180° 그대로, 화면도 그대로", "화면에 WIN 이 뜬다"], answer: 2, hint: "43번 줄의 두 조건은 모두 참이어야 해요" }
           - { kind: number, q: "꽝일 때 망치는 몇 도까지 내려오나요?", answer: 50 }
-          - { kind: line, q: "망치를 180도로 들어 올리는 줄의 줄 번호를 클릭하세요", answer: 49 }
+          - { kind: line, q: "망치를 180도로 들어 올리는 줄의 줄 번호를 클릭하세요", answer: 53 }
         codeNotes:
-          - { line: 38, note: "바퀴마다 거리를 새로 재요" }
-          - { line: 39, note: "`and` 는 두 조건이 **모두** 참일 때만 참이에요" }
-          - { line: 41, note: "안쪽 if: 뽑은 수가 1 일 때" }
-          - { line: 47, note: "망치를 그 자리에 1초 둬요" }
+          - { line: 42, note: "바퀴마다 거리를 새로 재요" }
+          - { line: 43, note: "`and` 는 두 조건이 **모두** 참일 때만 참이에요" }
+          - { line: 45, note: "안쪽 if: 뽑은 수가 1 일 때" }
+          - { line: 51, note: "망치를 그 자리에 1초 둬요" }
 
       - id: mission
         type: mission
@@ -311,7 +312,7 @@ parts:
             fail: 손이 망치 아래에 있는지는 무엇으로 알 수 있나요? 몇 cm 안쪽일 때만 쳐야 했나요?
           - codeMatches: 'random\.randint\(1, 2\)'
             fail: 당첨과 꽝이 반반이 되려면 몇부터 몇 사이에서 뽑아야 할까요?
-          - codeMatches: '^(?=[\s\S]*\.duty_u16\(1638 \+ 90 \* 6462 // 180\))(?=[\s\S]*\.duty_u16\(1638 \+ 50 \* 6462 // 180\))(?=[\s\S]*\.duty_u16\(1638 \+ 180 \* 6462 // 180\))'
+          - codeMatches: '^(?=[\s\S]*set_angle\(servo,\s*90\))(?=[\s\S]*set_angle\(servo,\s*50\))(?=[\s\S]*set_angle\(servo,\s*180\))'
             fail: 당첨, 꽝, 기다리기 때 망치는 각각 몇 도였나요? 세 각도가 모두 코드에 남아 있나요?
           - codeMatches: '^(?=[\s\S]*^count = 0$)(?=[\s\S]*\bcount (< 3|<= 2)\b)(?=[\s\S]*^\s+count (= count \+ 1|\+= 1)$)'
             fail: 몇 번 쳤는지 기억하는 count 가 반복 밖에서 0 으로 시작하나요? 칠 때마다 1씩 늘어나나요? 3번이 되면 더는 치지 않게 묻는 곳이 있나요?
@@ -372,6 +373,10 @@ parts:
               button = Pin(14, Pin.IN, Pin.PULL_UP)
 
 
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
+
+
               def get_distance():
                   trig.value(1)
                   time.sleep_us(10)
@@ -391,16 +396,16 @@ parts:
                       num = random.randint(1, 2)
                       if num == 1:
                           print("WIN")
-                          servo.duty_u16(1638 + 90 * 6462 // 180)
+                          set_angle(servo, 90)
                       elif num == 2:
                           print("FAIL")
-                          servo.duty_u16(1638 + 50 * 6462 // 180)
+                          set_angle(servo, 50)
                       time.sleep(1)
-                      servo.duty_u16(1638 + 180 * 6462 // 180)
+                      set_angle(servo, 180)
                   time.sleep_ms(100)
             question: 망치를 180° 로 들어 올리는 줄은 언제 실행되나요? 버튼을 누르지 않았을 때(손이 없을 때)도 그 줄을 지나가나요?
             rules:
-              - codeMatches: '^ {0,4}servo\.duty_u16\(1638 \+ 180 \* 6462 // 180\)$'
+              - codeMatches: '^ {0,4}set_angle\(servo,\s*180\)$'
                 fail: 들어 올리는 줄의 들여쓰기를 보세요. 이 줄이 if 안에 있으면 언제만 실행될까요? 흐름 그림에서 이 칸은 어디에 있었나요?
           - title: 손을 15cm 에 두고 눌러도 망치가 꿈쩍 안 해요. 출력 창 거리가 자로 잰 값의 두 배예요
             code: |
@@ -414,6 +419,10 @@ parts:
               servo.freq(50)
               servo.duty_u16(1638)
               button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
 
 
               def get_distance():
@@ -435,11 +444,11 @@ parts:
                   if button.value() == 0 and d <= 20:
                       num = random.randint(1, 2)
                       if num == 1:
-                          servo.duty_u16(1638 + 90 * 6462 // 180)
+                          set_angle(servo, 90)
                       elif num == 2:
-                          servo.duty_u16(1638 + 50 * 6462 // 180)
+                          set_angle(servo, 50)
                       time.sleep(1)
-                  servo.duty_u16(1638 + 180 * 6462 // 180)
+                  set_angle(servo, 180)
                   time.sleep_ms(100)
             question: 소리가 손까지 갔다가 돌아온 길은 손까지 거리의 몇 배일까요? `get_distance()` 가 이미 왕복을 생각해 58 로 나눴는데, d 에 담기 전에 무엇을 또 했나요?
             rules:
@@ -457,6 +466,10 @@ parts:
               servo.freq(50)
               servo.duty_u16(1638)
               button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
 
 
               def get_distance():
@@ -478,11 +491,11 @@ parts:
                       num = random.randint(1, 3)
                       print(num)
                       if num == 1:
-                          servo.duty_u16(1638 + 90 * 6462 // 180)
+                          set_angle(servo, 90)
                       elif num == 2:
-                          servo.duty_u16(1638 + 50 * 6462 // 180)
+                          set_angle(servo, 50)
                       time.sleep(1)
-                  servo.duty_u16(1638 + 180 * 6462 // 180)
+                  set_angle(servo, 180)
                   time.sleep_ms(100)
             question: 뽑을 수 있는 수는 몇 개인가요? 그중 망치가 움직이는 수는 몇 개인가요? 3 이 나오면 if 와 elif 중 어디로 가나요?
             rules:
@@ -525,7 +538,7 @@ parts:
           - ["두 조건이 모두 참이면", "if button.value() == 0 and d <= 20:"]
           - ["1 부터 3 사이에서 뽑는다", "num = random.randint(1, 3)"]
           - ["아니면", "else:"]
-          - ["망치를 90 도로", "servo.duty_u16(1638 + 90 * 6462 // 180)"]
+          - ["망치를 90 도로", "set_angle(servo, 90)"]
           - ["0.1초 쉰다", "time.sleep_ms(100)"]
         targetCode: design_one_third.py
 
@@ -537,14 +550,40 @@ parts:
           image: images/relative-frequency.svg
           caption: 우리 반 기록을 모으면 상대도수는 몇에 가까워졌나요?
         body: |
-          먼저 미션 코드의 줄마다 "이 줄은 ___"을 내 말로 채우고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+          먼저 미션 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
 
           수학 시간과 이어 보면, 모둠별 20번 · 50번 결과와 반 전체 합계를 표로 정리해 상대도수를 구하고, 횟수가 늘수록 1/2 에 가까워지는지 꺾은선 그래프로 그려 볼 수 있어요. 1/3 기계로 30번 해서 당첨이 10번 안팎인지도 비교해 봐요.
         todo:
-          - 코드 줄마다 "이 줄은 ___" 한 문장씩 쓰기 (할 수 있는 만큼)
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 칸을 모두 채우기
           - 짝에게 1분 동안 설명하기
         lineExplain: mission_three_tries.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 화면 선 · 메아리 시간 재기 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면을 다루는 ssd1306 기능을 가져와요", given: true }
+          - { from: 3, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 4, text: "무작위 수를 뽑는 random 기능을 가져와요", given: true }
+          - { from: 6, to: 7, text: "초음파 센서를 13번(trig) · 12번(echo) 핀으로 준비해요", given: true }
+          - { from: 8, to: 10, text: "4번 핀의 서보를 준비하고 처음에 0° 로 보내요", given: true }
+          - { from: 11, text: "14번 핀을 풀업 버튼으로 준비해요", given: true }
+          - { from: 12, to: 13, text: "OLED 화면을 SCL 22 · SDA 21 선으로 준비해요", given: true }
+          - { from: 16, to: 17, text: "각도를 서보가 알아듣는 신호로 바꾸는 함수 set_angle 을 만들어요", given: true }
+          - { from: 20, to: 29, text: "거리를 재서 cm 로 알려 주는 함수 get_distance 를 만들어요", given: true }
+          - { from: 32, to: 36, text: "화면을 지우고 두 줄을 띄우는 함수 show 를 만들어요", given: true }
+          - { from: 39, text: "센서가 깨어나도록 2초 기다려요", given: true }
+          - { from: 40, text: "친 횟수 count 를 0 에서 시작해요" }
+          - { from: 41, text: "화면에 HAMMER 와 3 tries 를 띄워요" }
+          - { from: 42, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 43, text: "거리를 재서 d 에 담아요" }
+          - { from: 44, text: "버튼을 눌렀고, 손이 20cm 안이고, 3번 덜 쳤을 때만 안쪽 줄을 해요" }
+          - { from: 45, text: "친 횟수 count 를 1 늘려요" }
+          - { from: 46, text: "1 과 2 가운데 하나를 뽑아 num 에 담아요" }
+          - { from: 47, to: 49, text: "1 이 나오면 WIN 을 띄우고 망치를 90° 까지만 내려요" }
+          - { from: 50, to: 52, text: "2 가 나오면 FAIL 을 띄우고 망치를 50° 까지 내려요" }
+          - { from: 53, text: "망치를 그 자리에 1초 둬요" }
+          - { from: 54, to: 55, text: "세 번 다 쳤으면 GAME OVER 를 띄워요" }
+          - { from: 56, text: "망치를 180° 로 다시 올려요" }
+          - { from: 57, text: "0.1초 쉬고 다시 살펴요" }
         prompts:
           - 오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요?
           - 20번 해서 당첨이 7번 나왔다면 이 기계는 불공평한 걸까요? 기록표와 상대도수로 설명해 보세요.

@@ -1,3 +1,4 @@
+import type { RewriteLevel } from "@/track/rewrite";
 import { createContext, useContext, useMemo, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { AiReview, DebugRequest, ReflectRequest } from "@/ai/claude";
 import { Toaster } from "@/components/ui/sonner";
@@ -16,7 +17,8 @@ import { ChromeContext, type Chrome } from "./chrome";
 
 export type HostUser = { id: string; name: string; grade?: string | null };
 export type HostMode = "student" | "review" | "demo";
-export type SettingsSource = { teacherMode: boolean; fakeBoard: boolean; explainGate: boolean };
+/** rewriteLevel (lib-v1.23.0): 「코드로 다시 쓰기」 단계 — off · blank · direct (src/track/rewrite.ts). 없으면 off */
+export type SettingsSource = { teacherMode: boolean; fakeBoard: boolean; explainGate: boolean; rewriteLevel?: RewriteLevel };
 export type AiClient = { reflect(req: ReflectRequest): Promise<AiReview>; debug(req: DebugRequest): Promise<AiReview> };
 export type NavigateOptions = {
   /** 지금 항목을 바꿔 넣어 뒤로 가기에 남기지 않는다 (잠긴·없는 단계를 돌려보낼 때) */

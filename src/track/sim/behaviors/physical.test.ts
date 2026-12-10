@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { run, simFor } from "../testing";
 
-const duty = (v: number) => Math.floor((v * 1023) / 255) / 1023;
+/** set_color 의 밝기(0~100%) → PWM 비율 (세기 = 값 × 10, lib-v1.17.0) */
+const pct = (v: number) => (v * 10) / 1023;
 
 describe("51장 동작 (피지컬 AI P1)", () => {
   it("AI 가 본 카드가 바뀔 때마다 on_card 처럼 RGB 색을 바꾸고, 카드가 없으면 끈다. 모르는 카드(보라)는 그대로", () => {
@@ -13,14 +14,14 @@ describe("51장 동작 (피지컬 AI P1)", () => {
       expect(rgb()).toEqual([0, 0, 0]);
       sim.inputs.aiCard = "red";
       run(sim, 0.2);
-      expect(rgb()).toEqual([1, 0, 0]);
+      expect(rgb()).toEqual([pct(100), 0, 0]);
       expect(sim.outputs.serial.at(-1)).toBe("AI 가 본 카드: red");
       sim.inputs.aiCard = "yellow";
       run(sim, 0.2);
-      expect(rgb()).toEqual([1, duty(200), 0]);
+      expect(rgb()).toEqual([pct(100), pct(78), 0]);
       sim.inputs.aiCard = "purple";
       run(sim, 0.2);
-      expect(rgb()).toEqual([1, duty(200), 0]);
+      expect(rgb()).toEqual([pct(100), pct(78), 0]);
       sim.inputs.aiCard = "none";
       run(sim, 0.2);
       expect(rgb()).toEqual([0, 0, 0]);

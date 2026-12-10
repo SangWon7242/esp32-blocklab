@@ -1,12 +1,14 @@
 import { Fragment, useRef, useState } from "react";
 import { canonicalLines } from "../canonical";
-import { CheckCircle2, ListChecks, Lock, XCircle } from "lucide-react";
+import { Blocks, CheckCircle2, ClipboardList, ListChecks, Lock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HostLink, useHost, withQuery } from "@/host/HostContext";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { onEditedProgram, type DesignInput } from "@/track/completion";
 import { DESIGN_FAIL, gradeBlanks, scatterStartBody } from "@/track/design";
 import { judge } from "@/track/judge";
+import { applyPinMap, judgeCodeOf } from "@/track/pinCarry";
 import { codeToBlocks } from "@/parser";
 import { TrackEditor, type EditorProgram, type TrackEditorHandle } from "../TrackEditor";
 import { JudgePanel } from "./JudgePanel";
@@ -19,18 +21,24 @@ function scatteredBlocks(code: string): EditorProgram["blocksJson"] {
   return r.ok ? scatterStartBody(r.json) : null;
 }
 
+type DesignTab = "mission" | "code";
+
 /**
- * 설계(Parsons): ① 의사코드 빈칸 → ② 번역표 확인 → ③ 흩어진 블록을 시작 블록에 이어 조립하고 판정.
- * 조립 판정(codeEquals targetCode)을 통과하면 완료할 수 있다.
+ * 설계(Parsons): 「미션」 탭(① 의사코드 빈칸 → ② 번역표 확인)과 「코드」 탭(③ 흩어진 블록을 시작 블록에 이어 조립하고 판정).
+ * 탭으로 나눠 블록 작업대가 활동 칸 높이를 다 쓴다. 조립 판정(codeEquals targetCode)을 통과하면 완료할 수 있다.
+ * 앞 단계에서 바꾼 핀(pinMap — 미션에서 경고 LED 를 27번에 꽂은 학생)은 흩어 둘 블록에 싣고, 판정은 거꾸로 표로 원래 번호로 되돌려서.
  */
-export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnly }: StepProps<"design">) {
+export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnly, pinMap }: StepProps<"design">) {
   const { nav } = useHost();
   const d = input as DesignInput;
   const update = useStepInput<DesignInput>(input, onInput);
   const editor = useRef<TrackEditorHandle>(null);
   const target = chapter.files[step.targetCode] ?? "";
+  const carried = !readOnly && pinMap?.size ? pinMap : undefined;
   // 처음 한 번만 흩어 둔다 (다시 그릴 때마다 위치가 바뀌지 않게). 저장한 작업판이 있으면 그것
-  const [initialBlocks] = useState(() => (d.program?.blocksJson as EditorProgram["blocksJson"] | undefined) ?? scatteredBlocks(target));
+  const [initialBlocks] = useState(() => (d.program?.blocksJson as EditorProgram["blocksJson"] | undefined) ?? scatteredBlocks(carried ? applyPinMap(target, carried).code : target));
+  const unlocked = d.blanksDone === true && d.tableDone === true;
+  const [tab, setTab] = useState<DesignTab>(unlocked ? "code" : "mission");
 
   const blanks = d.blanks ?? [];
   const results = d.blankResults;
@@ -49,12 +57,23 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
   const onJudge = () => {
     const program = editor.current?.getProgram();
     if (!program) return;
-    const result = judge([{ codeEquals: { file: step.targetCode }, fail: DESIGN_FAIL }], { code: program.code, blocksJson: program.blocksJson , canonical: canonicalLines }, chapter.files);
+    const code = carried ? judgeCodeOf(program.code, carried, target) : program.code;
+    const result = judge([{ codeEquals: { file: step.targetCode }, fail: DESIGN_FAIL }], { code, blocksJson: program.blocksJson, canonical: canonicalLines }, chapter.files);
     update(() => ({ program: { code: program.code, blocksJson: program.blocksJson }, passed: result.pass, failures: result.failures, judgedCode: program.code }), { attempt: true });
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <Tabs value={tab} onValueChange={(v) => setTab(v as DesignTab)} className="flex flex-1 flex-col gap-4" data-testid="design-tabs">
+      <TabsList className="h-11 w-full group-data-horizontal/tabs:h-11">
+        <TabsTrigger value="mission" className="text-base" data-testid="design-tab-mission" aria-label="미션 (설계도 · 번역표)">
+          <ClipboardList />미션{unlocked && <CheckCircle2 className="text-primary" aria-label="마침" />}
+        </TabsTrigger>
+        <TabsTrigger value="code" className="text-base" data-testid="design-tab-code" aria-label="코드 (블록 조립)">
+          {unlocked ? <Blocks /> : <Lock />}코드{d.passed && <CheckCircle2 className="text-primary" aria-label="통과" />}
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="mission" className="flex flex-col gap-6">
       {/* 넓은 활동 칸에서는 설계도 빈칸과 번역표를 나란히 둔다 */}
       <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2 @3xl:items-start">
         <section className="rounded-lg border p-4" data-testid="design-blanks">
@@ -64,16 +83,18 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
               const parts = line.text.split("__");
               const r = results?.[i];
               return (
-                <li key={i} className="flex flex-wrap items-center gap-1 text-sm">
-                  <span className="w-6 text-muted-foreground">{i + 1}</span>
+                <li key={i} className="flex items-start gap-1 text-sm">
+                  <span className="w-6 shrink-0 leading-9 text-muted-foreground">{i + 1}</span>
+                  {/* 글과 빈칸을 한 흐름으로 (좁은 칸에서 줄이 꺾여도 빈칸이 글 사이에 남게) */}
+                  <span className="min-w-0 flex-1 leading-9 break-keep">
                   {line.blank ? (
                     parts.map((part, j) => (
                       <Fragment key={j}>
-                        {part && <span>{part}</span>}
+                        {part && <span className="whitespace-pre-wrap">{part}</span>}
                         {j < parts.length - 1 && (
                           <Input
                             aria-label={`${i + 1}번 줄 빈칸`}
-                            className="h-8 w-28"
+                            className="mx-1 inline-flex h-8 w-24 align-middle"
                             value={blanks[i] ?? ""}
                             disabled={d.blanksDone}
                             placeholder={teacherMode && line.blank?.answer !== undefined ? String(line.blank.answer) : undefined}
@@ -83,10 +104,11 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
                       </Fragment>
                     ))
                   ) : (
-                    <span>{line.text}</span>
+                    <span className="whitespace-pre-wrap">{line.text}</span>
                   )}
-                  {r === true && <CheckCircle2 className="size-4 text-primary" aria-label="맞음" />}
-                  {r === false && <XCircle className="size-4 text-destructive" aria-label="다시 생각해 보기" />}
+                  {r === true && <CheckCircle2 className="ml-1 inline size-4 align-middle text-primary" aria-label="맞음" />}
+                  {r === false && <XCircle className="ml-1 inline size-4 align-middle text-destructive" aria-label="다시 생각해 보기" />}
+                  </span>
                 </li>
               );
             })}
@@ -115,7 +137,8 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
                 {step.translation.map(([ko, py], i) => (
                   <tr key={i} className="border-b last:border-b-0">
                     <td className="py-1.5 pr-3">{ko}</td>
-                    <td className="py-1.5"><code className="rounded bg-muted px-1.5 py-0.5 text-xs">{py}</code></td>
+                    {/* 앞 단계에서 바꾼 핀은 번역표 코드에도 (led = Pin(27, …)) */}
+                    <td className="py-1.5"><code className="rounded bg-muted px-1.5 py-0.5 text-xs">{carried ? applyPinMap(py, carried).code : py}</code></td>
                   </tr>
                 ))}
               </tbody>
@@ -123,19 +146,28 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
             {d.tableDone ? (
               <p className="mt-3 flex items-center gap-1 text-sm text-primary"><CheckCircle2 className="size-4" />번역표를 확인했어요</p>
             ) : readOnly ? null : (
-              <Button className="mt-3" onClick={() => update(() => ({ tableDone: true }))}><CheckCircle2 className="size-4" />확인했어요</Button>
+              <Button className="mt-3" onClick={() => { update(() => ({ tableDone: true })); setTab("code"); }}><CheckCircle2 className="size-4" />확인했어요</Button>
             )}
           </section>
         )}
       </div>
+
+      {unlocked && (
+        <Button variant="outline" className="self-start" onClick={() => setTab("code")} data-testid="design-go-code">
+          <Blocks className="size-4" />코드 탭에서 블록 조립하기
+        </Button>
+      )}
 
       {teacherMode && (
         <Button asChild variant="outline" size="sm">
           <HostLink to={withQuery(nav.href.lab(), { code: `${chapter.id}/${step.targetCode}` })}>정답 코드 열기 ({step.targetCode})</HostLink>
         </Button>
       )}
+      </TabsContent>
 
-      {d.blanksDone && d.tableDone ? (
+      {/* 작업판은 탭을 옮겨도 그대로 두어(forceMount) 조립하던 블록을 잃지 않는다 */}
+      <TabsContent value="code" forceMount className="flex flex-1 flex-col gap-4 data-[state=inactive]:hidden">
+      {unlocked ? (
         <section className="flex flex-1 flex-col gap-4" data-testid="design-assembly">
           <div>
             <h3 className="font-semibold">3. 블록 조립</h3>
@@ -157,9 +189,11 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
         // 블록 조립 자리: 앞 칸을 마치면 열린다 (남는 높이를 채워 다음 할 일을 보여 준다)
         <div className="flex min-h-32 flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground" data-testid="design-assembly-locked">
           <Lock className="size-5" />
-          {d.blanksDone ? "번역표를 확인하면 3. 블록 조립이 열려요" : "빈칸을 모두 채우면 2. 번역표, 그다음 3. 블록 조립이 열려요"}
+          {d.blanksDone ? "미션 탭에서 번역표를 확인하면 3. 블록 조립이 열려요" : "미션 탭에서 빈칸을 모두 채우면 2. 번역표, 그다음 3. 블록 조립이 열려요"}
+          <Button variant="outline" size="sm" onClick={() => setTab("mission")}><ClipboardList className="size-4" />미션 탭으로</Button>
         </div>
       )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

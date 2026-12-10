@@ -13,6 +13,10 @@ i2c = SoftI2C(scl=Pin(22), sda=Pin(21))   # 화면이 쓸 두 선 정하기
 oled = ssd1306.SSD1306_I2C(128, 64, i2c)  # 128x64 화면 준비
 
 
+def set_angle(servo, angle):              # 각도만 주면 서보(문)를 돌려 주는 함수
+    servo.duty_u16(1638 + angle * 36)     # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
 def get_distance():                       # 거리를 재는 함수
     trig.value(1)                         # 초음파 쏘기
     time.sleep_us(10)                     # 10마이크로초만
@@ -39,10 +43,10 @@ while True:
     d = get_distance()                    # 거리 재기
     if d < 15:                            # 15cm 안으로 들어오면
         show("DOOR OPEN", str(d) + " cm")  # 열렸다고 화면에 알리고
-        servo.duty_u16(8100)              # 문 열기
+        set_angle(servo, 180)             # 문 열기
         time.sleep(3)                     # 3초 열어 두기
         show("DOOR CLOSE", "Bye~")        # 닫힌다고 화면에 알리고
-        servo.duty_u16(1638)              # 문 닫기
+        set_angle(servo, 0)               # 문 닫기
         time.sleep(1)                     # 1초 쉬고
         show("AUTO DOOR", "Come closer")  # 다시 대기 화면
     time.sleep_ms(300)                    # 0.3초마다 다시 재기

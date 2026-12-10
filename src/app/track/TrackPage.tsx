@@ -10,6 +10,7 @@ import { HostLink, useHost } from "@/host/HostContext";
 import { cn } from "@/lib/utils";
 import { loadChapters, type LoadedChapter } from "@/track/content";
 import { allSteps } from "@/track/gating";
+import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
 import type { Progress as ProgressData } from "@/track/progress";
 import type { TrackId } from "@/track/schema";
 import { buildChapterSearchIndex, searchChapters, type ChapterSearchHit, type SearchSnippetPart } from "@/track/search";
@@ -195,8 +196,9 @@ function ChapterCard({
   chapter: ch, chapters, progress, hit,
 }: { chapter: LoadedChapter; chapters: LoadedChapter[]; progress: ProgressData | null; hit?: ChapterSearchHit<LoadedChapter> }) {
   const { nav } = useHost();
-  const steps = allSteps(ch);
+  const { rewriteLevel } = useSettings();
   const records = progress?.chapters[ch.id] ?? {};
+  const steps = allSteps(withRewrite(ch, rewriteLevelFor(rewriteLevel, records), records));
   const done = steps.filter((s) => records[s.id]?.status === "done").length;
   const minutes = steps.reduce((n, s) => n + (s.minutes ?? 0), 0);
   const titleSnippet = hit?.snippets.find((s) => s.field === "제목");

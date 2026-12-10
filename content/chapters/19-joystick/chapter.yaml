@@ -1,5 +1,5 @@
 # 챕터 S16 · 조이스틱 조종기 — 아두이노 기본 W07(조이스틱 X·Y·SW, 방향 판정, 숙제 "조이스틱으로 서보 제어"), W08(조이스틱 패턴은 선택). 형식 설명은 src/track/README.md
-# 18장(S15) 서보와 같은 꼴(4번, duty_u16 1638~8100), 13장(S10) 범위 바꾸기(calc_map)를 그대로 쓴다. 버튼 B 는 버튼 챕터(14번)와 겹치지 않게 26번
+# 18장(S15) 서보와 같은 꼴(4번, set_angle(servo, 각도) 도우미 · lib-v1.17.0), 13장(S10) 범위 바꾸기(calc_map)를 그대로 쓴다. 버튼 B 는 버튼 챕터(14번)와 겹치지 않게 26번
 id: 19-joystick
 order: 19
 track: sensor
@@ -249,11 +249,11 @@ parts:
             fail: 서보 주황 신호선은 몇 번 핀에 꽂았나요? 그 핀을 servo 라는 이름으로 준비했나요?
           - codeMatches: '\(\(rocker_x\.read\(\)\s*-\s*0\)\s*\*\s*\(180\s*-\s*0\)\s*//\s*\(4095\s*-\s*0\)\s*\+\s*0\)'
             fail: 조이스틱 X 값의 범위와 서보 각도의 범위는 각각 어디부터 어디까지인가요? 범위 바꾸기의 첫 칸에 조이스틱 X 값이 들어갔나요?
-          - codeMatches: '^\s+servo\.duty_u16\(1638\s*\+\s*angle\s*\*\s*6462\s*//\s*180\)$'
+          - codeMatches: '^\s+set_angle\(servo,\s*angle\)$'
             fail: 바꾼 각도를 서보에게 보냈나요? 서보 각도 블록의 칸에 무엇이 들어 있나요?
           - codeMatches: '^rocker_x\s*=\s*ADC\(Pin\(\d+\)\)[\s\S]*^servo\s*=\s*PWM\(Pin\(\d+\)\)'
             fail: 서보 준비와 조이스틱 준비는 어느 순서로 있나요? 둘 다 반복 밖에 있나요?
-          - codeMatches: '^\s+angle\s*=\s*.*rocker_x\.read\(\).*\n(\s*print\(.*\)\n)*\s+servo\.duty_u16\(1638\s*\+\s*angle\b'
+          - codeMatches: '^\s+angle\s*=\s*.*rocker_x\.read\(\).*\n(\s*print\(.*\)\n)*\s+set_angle\(servo,\s*angle\b'
             fail: 조이스틱 값을 바꿔 담은 이름과 서보에게 보내는 이름이 같나요? 담은 줄 바로 다음에 서보에게 보내나요?
           - codeMatches: '(?<![\s\S])(?![\s\S]*(print\(\s*x\s*,\s*y\s*\)|print\("Button"\)|^\s+time\.sleep\(0\.2\)))'
             fail: 반복 안에 처음 코드의 줄이 아직 남아 있지 않나요? 값을 찍던 줄과 0.2초 기다리던 줄을 찾아 보세요
@@ -317,17 +317,22 @@ parts:
               servo.freq(50)
               servo.duty_u16(1638)
 
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
+
+
               while True:
                   if button_z.value() == 0:
-                      servo.duty_u16(1638 + 200 * 6462 // 180)
+                      set_angle(servo, 200)
                   else:
-                      servo.duty_u16(1638 + 90 * 6462 // 180)
+                      set_angle(servo, 90)
                   time.sleep_ms(20)
             question: 서보 팔은 몇 도부터 몇 도까지 돌 수 있었나요? 200도를 보내면 서보 속에서 "목표 각도"와 "지금 각도"는 언제 같아질까요?
             rules:
-              - codeMatches: '(?<![\s\S])(?![\s\S]*1638\s*\+\s*(18[1-9]|19\d|[2-9]\d\d|\d{4,})\s*\*)'
+              - codeMatches: '(?<![\s\S])(?![\s\S]*set_angle\(servo,\s*(18[1-9]|19\d|[2-9]\d\d|\d{4,})\))'
                 fail: 각도 칸에 넣은 숫자가 서보가 갈 수 있는 범위 안에 있나요?
-              - codeMatches: '1638\s*\+\s*(1[0-7]\d|180)\s*\*\s*6462'
+              - codeMatches: 'set_angle\(servo,\s*(1[0-7]\d|180)\)'
                 fail: 손잡이를 누르면 팔을 크게 여는 줄까지 지우지는 않았나요? 서보가 가장 크게 돌 수 있는 각도는 몇 도예요?
           - title: "블록에 \"23번 핀은 아날로그 입력을 할 수 없어요\" 오류가 뜨고, 실행하면 ValueError 가 나요"
             code: |
@@ -387,7 +392,7 @@ parts:
           - ["아니고 X 값이 3000 보다 크면", "elif rocker_x.read() > 3000:"]
           - ["angle 을 1 줄인다", "angle = angle - 1"]
           - ["0 보다 작으면 0 으로 되돌린다", "if angle < 0: → angle = 0"]
-          - ["서보를 angle 도로 보낸다", "servo.duty_u16(1638 + angle * 6462 // 180)"]
+          - ["서보를 angle 도로 보낸다", "set_angle(servo, angle)"]
         targetCode: design_step_servo.py
 
       - id: reflect
@@ -400,12 +405,27 @@ parts:
         body: |
           오늘은 손의 "얼마나"를 숫자로 읽고, 그 숫자를 각도로 옮겼어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요.
 
-          먼저 조이스틱 서보 코드의 줄마다 "이 줄은 ___"을 내 말로 채우고, 네 칸에 오늘 있었던 일을 솔직하게 적어요. 다 쓰면 짝에게 1분 동안 설명해 보세요.
+          먼저 조이스틱 서보 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 네 칸에 오늘 있었던 일을 솔직하게 적어요. 다 쓰면 짝에게 1분 동안 설명해 보세요.
         todo:
-          - 코드 줄마다 "이 줄은 ___" 한 문장씩 쓰기 (할 수 있는 만큼)
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 칸을 모두 채우기
           - 짝에게 1분 동안 설명하기
         lineExplain: mission_joystick_servo.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 아날로그 읽기(ADC) 기능을 가져와요", given: true }
+          - { from: 2, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 4, to: 5, text: "조이스틱 X 는 36번, Y 는 39번 아날로그 입력으로 준비해요" }
+          - { from: 6, to: 7, text: "X, Y 둘 다 0~3.3V 를 모두 읽게 정해요", given: true }
+          - { from: 8, text: "26번 핀을 조이스틱 버튼(button_z) 입력으로 준비해요", given: true }
+          - { from: 9, text: "4번 핀을 서보를 움직이는 PWM 핀(servo)으로 준비해요" }
+          - { from: 10, text: "서보에 1초에 50번(50Hz) 신호를 보내게 정해요" }
+          - { from: 11, text: "처음엔 서보 팔을 0도 자리에 둬요" }
+          - { from: 14, text: "각도를 서보가 알아듣는 신호로 바꿔 주는 함수 set_angle 을 만들어요", given: true }
+          - { from: 15, text: "0도는 1638, 1도마다 36씩 더한 신호를 서보에 보내요", given: true }
+          - { from: 18, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 19, text: "조이스틱 X 값(0~4095)을 0~180 으로 바꿔 angle 에 담아요" }
+          - { from: 20, text: "서보 팔을 angle 도로 돌려요" }
+          - { from: 21, text: "20밀리초 쉬고 다시 조이스틱을 읽어요" }
         prompts:
           - 처음 질문 "손의 '얼마나'를 각도로 어떻게 바꿀까?"에 오늘 배운 말(0~4095, 범위 바꾸기, 각도)로 답해 보세요
           - 가만히 둔 값은 얼마였나요? 그 값을 보고 Left·Right 기준을 어떻게 정했는지 설명해 보세요

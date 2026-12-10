@@ -6,7 +6,7 @@ import { HostLink, useHost, withQuery } from "@/host/HostContext";
 import { cn } from "@/lib/utils";
 import { onEditedProgram, type MissionInput } from "@/track/completion";
 import { judge } from "@/track/judge";
-import { applyPinMap, judgeCodeOf } from "@/track/pinCarry";
+import { applyPinMap, judgeCodeOf, missionJudgeMap } from "@/track/pinCarry";
 import { useSettings } from "../../settings/settings";
 import { GuideBody } from "../GuideBody";
 import { judgeNotes } from "../judgeNotes";
@@ -77,7 +77,9 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
   const onJudge = () => {
     const program = editor.current?.getProgram();
     if (!program) return;
-    const judged = pinMap?.size ? { ...program, code: judgeCodeOf(program.code, pinMap, startCode) } : program;
+    // 이어 받은 핀 + 이 미션에서 새로 꽂은 부품의 핀(정답 코드와 견줘)을 원래 번호로 되돌려 판정
+    const judgeMap = missionJudgeMap(step, chapter.files, pinMap, program.code);
+    const judged = judgeMap.size ? { ...program, code: judgeCodeOf(program.code, judgeMap, startCode) } : program;
     const result = judge(step.rules, judgeInputOf(judged, output.current), chapter.files);
     // 주의(검사 warning·준비만 한 장치·시작 코드 그대로)는 통과했을 때만 모은다. 완료를 막지 않는다.
     // "시작 코드 그대로" 는 이어 받은 시작 코드(핀만 바뀐 것)와 비교한다
@@ -121,6 +123,7 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
       <TrackEditor
         fill
         track={chapter.track}
+        codeOnly={step.rewrite !== undefined}
         ref={editor}
         initialCode={initial}
         onProgram={(code, blocksJson) => update((cur) => onEditedProgram(cur, { code, blocksJson }))}

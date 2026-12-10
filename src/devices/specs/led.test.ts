@@ -6,7 +6,7 @@ const ledPwmSetup: B = { type: "dev_led_pwm_setup", fields: { PIN: 26, VAR: v("l
 const brightness = (pct: B): B => ({ type: "dev_led_brightness", fields: { VAR: v("led") }, inputs: { PCT: { block: pct } } });
 
 describe("밝기 LED (dev_led_pwm_setup)", () => {
-  const code = "from machine import Pin, PWM\n\nled = PWM(Pin(26))\nled.freq(1000)\n\nled.duty(int(50 * 1023 / 100))\nled.duty(512)\n";
+  const code = "from machine import Pin, PWM\n\nled = PWM(Pin(26))\nled.freq(1000)\n\nled.duty(50 * 10)\nled.duty(512)\n";
 
   it("준비 2줄, 밝기(%), 세기(0~1023)", () => {
     const blocks = [ledPwmSetup, brightness(num(50)), { type: "dev_pwm_duty10", fields: { VAR: v("led") }, inputs: { DUTY: { block: num(512) } } }];
@@ -21,14 +21,14 @@ describe("밝기 LED (dev_led_pwm_setup)", () => {
     expect(r.code).toBe(code);
   });
   it("곱셈 앞 그룹에 괄호 밖 덧셈·뺄셈이 걸리면 밝기 블록으로 접지 않는다", () => {
-    const c = "from machine import Pin, PWM\n\nled = PWM(Pin(26))\nled.freq(1000)\n\nled.duty(int(base - a * 1023 / 100))\n";
+    const c = "from machine import Pin, PWM\n\nled = PWM(Pin(26))\nled.freq(1000)\n\nled.duty(base - a * 10)\n";
     const r = fromCode(c);
     expect(r.types).not.toContain("dev_led_brightness");
     expect(r.code).toBe(c);
   });
   it("밝기 값이 식이면 괄호로 싸서 곱셈 앞에 둔다 (왕복해도 같은 식)", () => {
     const c = toCode([ledPwmSetup, brightness(arith(num(10), "ADD", num(20)))], ["led"]);
-    expect(c).toContain("led.duty(int((10 + 20) * 1023 / 100))\n");
+    expect(c).toContain("led.duty((10 + 20) * 10)\n");
     const r = fromCode(c);
     expect(r.types).toEqual(["dev_led_pwm_setup", "dev_led_brightness", "calc_arith", "math_number", "math_number"]);
     expect(r.unparsed).toEqual([]);
@@ -96,9 +96,9 @@ describe("RGB LED (dev_rgb_setup)", () => {
     "",
     "",
     "def set_color(r, g, b):",
-    "    red.duty(r * 1023 // 255)",
-    "    green.duty(g * 1023 // 255)",
-    "    blue.duty(b * 1023 // 255)",
+    "    red.duty(r * 10)",
+    "    green.duty(g * 10)",
+    "    blue.duty(b * 10)",
     "",
     "",
     "",
@@ -106,25 +106,25 @@ describe("RGB LED (dev_rgb_setup)", () => {
   const blocks: B[] = [
     { type: "dev_rgb_setup", fields: { R: 27, G: 25, B: 26 } },
     { type: "dev_rgb_colour", fields: { COLOUR: "#ff69b4" } },
-    { type: "dev_rgb_set", inputs: { R: { block: arith(num(100), "ADD", num(5)) }, G: { block: num(0) }, B: { block: num(255) } } },
+    { type: "dev_rgb_set", inputs: { R: { block: arith(num(100), "ADD", num(5)) }, G: { block: num(0) }, B: { block: num(100) } } },
     { type: "dev_rgb_off" },
   ];
-  const code = head + "set_color(255, 105, 180)\nset_color(100 + 5, 0, 255)\nset_color(0, 0, 0)\n";
+  const code = head + "set_color(100, 41, 71)\nset_color(100 + 5, 0, 100)\nset_color(0, 0, 0)\n";
 
-  it("준비 6줄과 set_color 도우미, 색 블록은 10진 세 값으로", () => {
+  it("준비 6줄과 set_color 도우미(밝기 0~100% × 10), 색 블록은 0~100 세 값으로", () => {
     expect(toCode(blocks)).toBe(code);
   });
-  it("왕복: 리터럴 셋은 색 블록(\"#ff69b4\"), 식이 있으면 세 값 블록, 끄기는 검은색", () => {
+  it("왕복: 0~100 리터럴 셋은 색 블록(#ff69b4 → 100, 41, 71 → #ff69b5), 식이 있으면 세 값 블록, 끄기는 검은색", () => {
     const r = fromCode(code);
     expect(r.tops).toEqual(["procedures_defnoreturn", "start_program"]); // set_color def 는 함수 블록 (생성기는 다시 만들지 않는다)
     expect(r.types).toEqual(["dev_rgb_setup", "dev_rgb_colour", "dev_rgb_set", "math_number", "math_number", "calc_arith", "math_number", "math_number", "dev_rgb_colour"]);
-    expect(r.body[1].fields).toEqual({ COLOUR: "#ff69b4" });
+    expect(r.body[1].fields).toEqual({ COLOUR: "#ff69b5" }); // 퍼센트로 둥근 값이라 1 차이, 코드 글자는 그대로
     expect(r.body[3].fields).toEqual({ COLOUR: "#000000" });
     expect(r.unparsed).toEqual([]);
     expect(r.code).toBe(code);
   });
   it("set_color 도우미가 표준 꼴이 아니면 색 블록이 아니라 학생 함수 호출 (준비는 그대로 접힌다)", () => {
-    const changed = code.replace("b * 1023 // 255", "b * 4");
+    const changed = code.replace("b * 10)", "b * 4)");
     const r = fromCode(changed);
     expect(r.types[0]).toBe("dev_rgb_setup");
     expect(r.types).not.toContain("dev_rgb_colour");

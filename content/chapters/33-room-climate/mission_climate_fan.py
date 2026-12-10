@@ -19,9 +19,9 @@ motor1b.freq(1000)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)  # 밝기 %에 10을 곱해 보드 세기(0~1000)로
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 def forward(speed):
@@ -39,24 +39,28 @@ def stop():
     motor1b.duty(0)
 
 
+def discomfort(t, h):  # 온도와 습도로 불쾌지수를 계산해 돌려줘요
+    return 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3
+
+
 while True:
     dht11.measure()
     t = dht11.temperature()
     h = dht11.humidity()
-    di = 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3
+    di = discomfort(t, h)
     oled.fill(0)
     oled.text("T: " + str(t) + "C", 0, 16)
     oled.text("H: " + str(h) + "%", 0, 32)
     oled.text("DI: " + str(int(di)), 0, 48)
     oled.show()
     if di >= 80:
-        set_color(255, 0, 0)
+        set_color(100, 0, 0)
     elif di >= 75:
-        set_color(255, 128, 0)
+        set_color(100, 50, 0)
     elif di >= 68:
-        set_color(255, 255, 0)
+        set_color(100, 100, 0)
     else:
-        set_color(0, 255, 0)
+        set_color(0, 100, 0)
     if di >= 75:
         forward(1023)
     else:

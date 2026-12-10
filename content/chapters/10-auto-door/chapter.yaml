@@ -241,11 +241,13 @@ parts:
         type: design
         title: 설계 — 우리말로 먼저 쓰기
         minutes: 5
-        scene: { image: images/servo-door.svg, caption: "서보 숫자 하나로 문을 닫고 열어요" }
+        scene: { image: images/servo-door.svg, caption: "서보 각도 하나로 문을 닫고(0도) 열어요(180도)" }
         body: |
           2부에서는 진짜 문(서보 모터)을 달아요. 코드를 쓰기 전에 **우리말로 먼저** 설계해요. 영어와 코드는 아직 금지!
 
           1부의 "가까우면 알려 주기"를 떠올려 보세요. 이번에는 알려 주는 대신 **문을 열었다가, 기다렸다가, 닫으면** 돼요. 정답은 하나가 아니에요. 빈칸을 채운 뒤 번역표를 보며 블록을 순서대로 조립해요.
+
+          문은 `set_angle(servo, 180)` 처럼 **각도만** 쓰면 열려요(닫을 땐 0도). `set_angle` 함수가 각도를 서보가 알아듣는 신호로 바꿔 줘요.
         todo:
           - 우리말 설계도의 빈칸 채우기
           - 번역표에서 "연다"·"닫는다"가 어떤 코드인지 확인하기
@@ -267,8 +269,8 @@ parts:
         translation:
           - ["잰다", "get_distance()"]
           - ["만약 ~면", "if"]
-          - ["연다", "servo.duty_u16(8100)"]
-          - ["닫는다", "servo.duty_u16(1638)"]
+          - ["연다", "set_angle(servo, 180)"]
+          - ["닫는다", "set_angle(servo, 0)"]
           - ["기다린다", "time.sleep(초)"]
         targetCode: step2_door.py
 
@@ -294,12 +296,13 @@ parts:
         codeNotes:
           - { line: 8, note: "4번 핀의 서보를 문으로 써요 (50Hz, 처음엔 닫기)" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22번, SDA 21번)을 정해요" }
-          - { line: 16, note: "`def get_distance():` 1부에서 만든 거리 재는 함수 그대로예요" }
-          - { line: 28, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
-          - { line: 36, note: "처음 대기 화면을 띄워요" }
-          - { line: 39, note: "거리를 재서 `d` 에 담아요" }
-          - { line: 40, note: "`if d < 15:` 15cm 보다 가까울 때만 아래 들여 쓴 줄들을 실행해요" }
-          - { line: 42, note: "`duty_u16(8100)`: 문을 열어요" }
+          - { line: 16, note: "`def set_angle(servo, angle):` 각도만 주면 서보가 알아듣는 신호로 바꿔 주는 함수예요 (0도는 1638, 1도마다 36씩)" }
+          - { line: 20, note: "`def get_distance():` 1부에서 만든 거리 재는 함수 그대로예요" }
+          - { line: 32, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
+          - { line: 40, note: "처음 대기 화면을 띄워요" }
+          - { line: 43, note: "거리를 재서 `d` 에 담아요" }
+          - { line: 44, note: "`if d < 15:` 15cm 보다 가까울 때만 아래 들여 쓴 줄들을 실행해요" }
+          - { line: 46, note: "`set_angle(servo, 180)`: 서보를 180도로 돌려 문을 열어요" }
 
       - id: readcheck2
         type: readcheck
@@ -318,9 +321,9 @@ parts:
           - { line: 5, note: "13번 핀(Trig)은 소리를 쏘는 핀이에요" }
           - { line: 8, note: "4번 핀의 서보를 문으로 써요 (50Hz, 처음엔 닫기)" }
           - { line: 12, note: "OLED 화면이 쓸 두 선(SCL 22번, SDA 21번)을 정해요" }
-          - { line: 16, note: "`def get_distance():` 1부에서 만든 거리 재는 함수 그대로예요" }
-          - { line: 28, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
-          - { line: 39, note: "거리를 재서 `d` 에 담아요" }
+          - { line: 20, note: "`def get_distance():` 1부에서 만든 거리 재는 함수 그대로예요" }
+          - { line: 32, note: "`def show(a, b):` 화면을 지우고 두 줄을 띄우는 함수예요" }
+          - { line: 43, note: "거리를 재서 `d` 에 담아요" }
         questions:
           - { kind: number, q: "문이 열려 있는 시간은 몇 초인가요? (어느 줄을 보면 알 수 있는지도 찾아보세요)", answer: 3 }
           - { kind: number, q: "문이 한 번 열렸다 닫히는 동안 show() 는 몇 번 불리나요?", answer: 3, hint: "열릴 때·닫힐 때·대기 화면" }
@@ -410,14 +413,41 @@ parts:
         minutes: 5
         scene: { image: images/cover.svg, caption: "오늘 만든 자동문, 학교 어디에 달면 좋을까요?" }
         body: |
-          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 "이 줄은 ___" 을 채우고, 아래 네 질문에 답해요.
+          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 아래 네 질문에 답해요.
 
           기록 틀: **막힌 곳 → 내가 해 본 것 → 결국 원인은 → 다음엔 여기부터 본다**. 다 쓰면 짝이나 선생님에게 1분 동안 설명해 보세요.
         todo:
-          - 줄마다 "이 줄은 ___" 채우기
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 질문에 답하기
           - 짝에게 1분 동안 설명하기
         lineExplain: step3_auto_door.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 화면 선(SoftI2C) · 메아리 시간 재기 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면 설명서(ssd1306)를 가져와요", given: true }
+          - { from: 3, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 5, to: 6, text: "13번은 초음파를 쏘는 핀(trig), 12번은 메아리를 듣는 핀(echo)으로 준비해요" }
+          - { from: 8, to: 10, text: "4번 핀의 서보를 문으로 준비하고(50Hz) 처음엔 닫아 둬요" }
+          - { from: 12, text: "OLED 화면이 쓸 두 선(SCL 22번, SDA 21번)을 정해요" }
+          - { from: 13, text: "128x64 크기 화면을 oled 로 준비해요", given: true }
+          - { from: 16, text: "각도만 주면 서보(문)를 돌려 주는 함수 set_angle 을 만들어요", given: true }
+          - { from: 17, text: "각도(0~180)를 서보가 알아듣는 신호로 바꿔 보내요", given: true }
+          - { from: 20, text: "거리를 재서 알려 주는 함수 get_distance 를 만들어요", given: true }
+          - { from: 21, to: 23, text: "초음파를 아주 짧게(10마이크로초) 쏘아요", given: true }
+          - { from: 24, text: "메아리가 돌아올 때까지 걸린 시간을 재서 t 에 담아요", given: true }
+          - { from: 25, to: 28, text: "못 들었으면 999(아주 멀다), 들었으면 58 로 나눠 cm 로 바꿔요", given: true }
+          - { from: 29, text: "잰 거리를 알려 줘요(돌려줘요)", given: true }
+          - { from: 32, text: "두 줄을 화면에 띄우는 함수 show 를 만들어요", given: true }
+          - { from: 33, to: 36, text: "화면을 지우고 a, b 두 줄을 적은 뒤 화면에 나타내요", given: true }
+          - { from: 39, text: "센서가 깨어나도록 2초 기다려요" }
+          - { from: 40, text: "시작할 때 대기 화면(AUTO DOOR)을 띄워요" }
+          - { from: 42, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 43, text: "거리를 재서 d 에 담아요" }
+          - { from: 44, text: "d 가 15 보다 작으면(가까우면) 아래 줄들을 해요" }
+          - { from: 45, text: "화면에 DOOR OPEN 과 지금 거리를 띄워요" }
+          - { from: 46, to: 47, text: "문을 180도로 열고 3초 열어 둬요" }
+          - { from: 48, to: 50, text: "DOOR CLOSE 를 띄우고 문을 0도로 닫은 뒤 1초 쉬어요" }
+          - { from: 51, text: "다시 대기 화면(Come closer)으로 돌아가요" }
+          - { from: 52, text: "0.3초마다 다시 거리를 재요" }
         prompts:
           - 오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요?
           - 15 라는 숫자를 왜 그 값으로 정했나요? 30이면 무엇이 달라지나요?

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { puzzleSlots, usesPuzzle } from "@/track/linePuzzle";
 import { BadgeCheck, Check, CheckCircle2, Circle, CircleDashed, SkipForward, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +17,7 @@ import {
 import { getChapter, type LoadedChapter } from "@/track/content";
 import { gradeBlanks } from "@/track/design";
 import { allSteps } from "@/track/gating";
+import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
 import type { StepRecord } from "@/track/progress";
 import type { ReadQuestion, Step, StepOf } from "@/track/schema";
 import { ANALYSIS_BOX_LABEL, isSkipped } from "@/track/snapshot";
@@ -33,7 +35,8 @@ export const EMPTY_TEXT = "(비어 있음)";
 type Props = { chapterId: string; records: Record<string, StepRecord> };
 
 export function ChapterReviewView({ chapterId, records }: Props) {
-  const chapter = getChapter(chapterId);
+  const base = getChapter(chapterId);
+  const chapter = base && withRewrite(base, rewriteLevelFor(undefined, records, true), records);
   if (!chapter) return <p className="p-4 text-sm text-muted-foreground" data-testid="chapter-review-missing">없는 챕터예요: {chapterId}</p>;
   const steps = allSteps(chapter);
   const done = steps.filter((s) => records[s.id]?.status === "done").length;
@@ -351,8 +354,26 @@ function ReflectReview({ chapter, step, input }: { chapter: LoadedChapter; step:
   const source = code.split("\n");
   const lines = input.lines ?? {};
   const written = explainableLines(code).filter((n) => (lines[n] ?? "").trim());
+  // 설명 조각 퍼즐이면 묶음마다 맞춘 조각과 맞음 여부
+  const slots = usesPuzzle(step.lineCards, lines) ? puzzleSlots(step.lineCards).filter((s) => !s.given) : null;
+  const checked = new Set(input.checkedLines ?? []);
   return (
     <div className="space-y-4">
+      {slots ? (
+      <section>
+        <h3 className="text-sm font-semibold">한 줄씩 내 말로 — 설명 조각 <span className="font-normal text-muted-foreground">(맞춤 {slots.filter((s) => checked.has(s.from)).length} / {slots.length})</span></h3>
+        <ol className="mt-2 space-y-1" data-testid="review-puzzle">
+          {slots.map((s) => (
+            <li key={s.from} className="grid gap-1 text-sm @xl:grid-cols-2 @xl:gap-3">
+              <code className="truncate rounded bg-muted px-2 py-1 text-xs whitespace-pre" title={source.slice(s.from - 1, s.to).join("\n")}>
+                <span className="mr-2 text-muted-foreground">{s.from === s.to ? s.from : `${s.from}~${s.to}`}</span>{source[s.from - 1]}{s.to > s.from ? " …" : ""}
+              </code>
+              <span className={checked.has(s.from) ? "" : "text-muted-foreground"}>{checked.has(s.from) ? s.text : lines[s.from] ? `${lines[s.from]} (확인 전)` : "아직 못 맞췄어요"}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      ) : (
       <section>
         <h3 className="text-sm font-semibold">한 줄씩 내 말로 <span className="font-normal text-muted-foreground">({written.length} / {explainableLines(code).length}줄)</span></h3>
         <ol className="mt-2 space-y-1" data-testid="review-lines">
@@ -366,6 +387,7 @@ function ReflectReview({ chapter, step, input }: { chapter: LoadedChapter; step:
           ))}
         </ol>
       </section>
+      )}
       <section>
         <h3 className="text-sm font-semibold">오늘 한 생각</h3>
         <div className="mt-2">

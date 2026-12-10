@@ -98,6 +98,8 @@ export const RuleSchema = z.union([
     fail,
   }).strict(),
   z.object({ blocks: BlocksRule, fail }).strict(),
+  /** 코드로 다시 쓰기(src/track/rewrite.ts): 그 파일과 줄 꼴이 같은가. 주석 · 공백 · 숫자 · 문자열 안 · import 순서는 보지 않는다. 실패하면 처음 달라지는 줄 번호를 덧붙인다 */
+  z.object({ rewriteOf: z.object({ file: FileRef }).strict(), fail }).strict(),
 ]);
 export type Rule = z.infer<typeof RuleSchema>;
 
@@ -130,7 +132,8 @@ export const PredictStep = z.object({
   ...base,
   type: z.literal("predict"),
   code: FileRef,
-  blanks: z.array(z.object({ q: z.string().min(1), unit: z.string().optional() }).strict()).min(1),
+  /** hint: 누르면 펼쳐지는 힌트 (markdown, lib-v1.23.0). 답을 바로 말하지 말고 생각할 길을 준다 */
+  blanks: z.array(z.object({ q: z.string().min(1), unit: z.string().optional(), hint: z.string().min(1).optional() }).strict()).min(1),
 }).strict();
 
 /** 코드 설명 한 줄: 코드 파일 원문의 줄 번호(1부터, 빈 줄·주석 포함) → 그 줄이 하는 일 (markdown 한 줄) */
@@ -203,6 +206,8 @@ export const MissionStep = z.object({
   /** 시작 코드(code)가 이미 규칙을 모두 통과하는 미션임을 밝힌다 (content 테스트의 "시작 코드는 한 규칙은 실패" 보호에서 예외) */
   startPasses: z.boolean().optional(),
   vision: VisionSchema.optional(),
+  /** 화면 · 서버가 붙이는 「코드로 다시 쓰기」 단계(rewrite.ts withRewrite)의 단계. 있으면 편집기는 코드만 (YAML 에는 적지 않는다) */
+  rewrite: z.enum(["blank", "direct"]).optional(),
 }).strict();
 
 /** debug 는 mission 의 변형: 증상마다 고장 코드(글로 직접 적음)와 질문, 그 증상을 고친 코드에 걸 규칙 */
@@ -211,6 +216,15 @@ export const DebugStep = z.object({
   type: z.literal("debug"),
   symptoms: z.array(z.object({
     title: z.string().min(1),
+    /**
+     * 살펴볼 곳 (선택): 무엇에 대한 증상인지 학생이 바로 알게. where 는 선(wire)인지 코드(code)인지,
+     * label 은 증상 탭에 붙는 짧은 이름("Echo 핀 번호"), text 는 증상 카드의 한 줄 안내
+     */
+    focus: z.object({
+      where: z.enum(["wire", "code"]),
+      label: z.string().min(1),
+      text: z.string().min(1),
+    }).strict().optional(),
     /** 고장 난 코드 조각 (파일 이름이 아니라 코드 그대로) */
     code: z.string().min(1),
     question: z.string().min(1),
@@ -240,6 +254,16 @@ export const ReflectStep = z.object({
   type: z.literal("reflect"),
   /** 줄별 "이 줄은 ___" 을 쓸 완성 코드 */
   lineExplain: FileRef,
+  /**
+   * 설명 조각 퍼즐 (선택). 있으면 "한 줄씩 내 말로" 를 직접 쓰기 대신 조각을 끌어다 맞춘다 (src/track/linePuzzle.ts).
+   * from~to 줄(1부터, to 를 빼면 한 줄)에 맞는 설명. given 이면 보기로 미리 채워 둔다
+   */
+  lineCards: z.array(z.object({
+    from: z.number().int().min(1),
+    to: z.number().int().min(1).optional(),
+    text: z.string().min(1),
+    given: z.boolean().optional(),
+  }).strict()).min(2).refine((cards) => new Set(cards.map((c) => c.text)).size === cards.length, "설명 조각 글이 겹칩니다").optional(),
   prompts: z.array(z.string().min(1)).length(4),
 }).strict();
 

@@ -90,7 +90,7 @@ function prerequisites(entry: B): { body: B[]; tops: B[] } {
     }
     case "procedures_defnoreturn":
     case "procedures_defreturn": {
-      // 장치 카테고리의 도우미 "함수 만들기" 블록: 그 장치 준비, 앞서 정의되는 같은 장치의 도우미 함수(show_digit 앞의 hc595_shift)
+      // 장치 카테고리의 도우미 "함수 만들기" 블록: 그 장치 준비, 앞서 정의되는 같은 장치의 도우미 함수(도우미가 다른 도우미를 부르면 불리는 쪽)
       const name = (entry.fields as { NAME?: string } | undefined)?.NAME ?? "";
       const device = DEVICES.find((d) => actionHelpersOf(d).some((h) => h.name === name));
       if (!device?.setup) return { body: [], tops: [] };

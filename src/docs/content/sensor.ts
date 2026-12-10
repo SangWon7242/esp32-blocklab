@@ -179,4 +179,12 @@ export const sensorContent: Record<string, BlockContent> = {
     },
     tips: ["먼저 측정하기 블록을 해야 새 습도가 나와요."],
   },
+  dev_discomfort: {
+    concept: "온도와 습도로 사람이 느끼는 끈적끈적함을 숫자 하나로 알려 줘요. 이것이 불쾌지수예요. 덥고 습할수록 커지고, 68 이상이면 불편한 사람이 생기기 시작해 75 를 넘으면 절반쯤이, 80 을 넘으면 거의 모두가 불쾌하다고 느껴요. 블록을 쓰면 계산하는 discomfort(t, h) 함수가 함께 만들어지니 식을 외울 필요는 없어요.",
+    example: {
+      title: "불쾌지수가 75 를 넘으면 알려 주기",
+      code: `${DHT_SETUP}\n\ndef discomfort(t, h):\n    return 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3\n\n\nwhile True:\n    dht11.measure()\n    di = discomfort(dht11.temperature(), dht11.humidity())\n    if di > 75:\n        print("uncomfortable")\n    time.sleep(2)`,
+    },
+    tips: ["먼저 측정하기 블록으로 온도와 습도를 새로 재요.", "온도 칸에는 온도(℃), 습도 칸에는 습도(%)를 끼워요. 순서가 바뀌면 엉뚱한 값이 나와요."],
+  },
 };

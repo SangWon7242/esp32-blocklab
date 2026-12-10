@@ -149,7 +149,8 @@ export type Device =
   | { kind: "joystick"; part: number; x?: number; y?: number; b?: number }
   | { kind: "keypad"; part: number }
   | { kind: "fan"; part: number; inP?: number; inM?: number }
-  | { kind: "seg7"; part: number };
+  /** 숫자 화면 TM1637 (4자리 + 가운데 점) */
+  | { kind: "tm1637"; part: number };
 
 export const legsOf = (p: Part3D): Pt[] => {
   switch (p.type) {
@@ -160,7 +161,6 @@ export const legsOf = (p: Part3D): Pt[] => {
     case "module": return p.pins;
     case "dip": return [p.l, p.r];
     case "touch": return [p.clip];
-    case "seg7": return p.legs;
     case "prop": return [];
   }
 };
@@ -245,6 +245,8 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
           case "flame": if (s !== undefined) out.push({ kind: "flame", part, pin: s }); break;
           // 조도 센서 모듈: 기판 안이 VCC — 10kΩ — AO — 포토레지스터 — GND 라 어두울수록 AO 가 크다
           case "ldr": { const ao = pin("AO"); if (ao !== undefined) out.push({ kind: "photo", part, pin: ao, brighterIsHigher: false }); break; }
+          // RGB LED 모듈(공통 음극): R · G · B 핀 세기를 섞는다. − 는 GND
+          case "rgbmod": { const r = pin("R"), gg = pin("G"), b = pin("B"); if (r !== undefined || gg !== undefined || b !== undefined) out.push({ kind: "rgb", part, r, g: gg, b }); break; }
           case "soil": if (s !== undefined) out.push({ kind: "soil", part, pin: s }); break;
           case "water": if (s !== undefined) out.push({ kind: "water", part, pin: s }); break;
           case "relay": if (s !== undefined) out.push({ kind: "relay", part, pin: s }); break;
@@ -252,6 +254,7 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
           case "joystick": out.push({ kind: "joystick", part, x: pin("X"), y: pin("Y"), b: pin("B") }); break;
           case "keypad": out.push({ kind: "keypad", part }); break;
           case "fan": out.push({ kind: "fan", part, inP: pin("IN+"), inM: pin("IN−") }); break;
+          case "tm1637": out.push({ kind: "tm1637", part }); break;
         }
         break;
       }
@@ -260,7 +263,6 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
         if (pin !== undefined) out.push({ kind: "touch", part, pin });
         break;
       }
-      case "seg7": out.push({ kind: "seg7", part }); break;
       case "dip": case "resistor": case "prop": break;
     }
   });

@@ -84,7 +84,7 @@ function plus() {
   used.push(s34);
 
   // 브레드보드: 모듈 아래, 위쪽 + − 줄 (+ 줄 3V3, − 줄 GND)
-  const bb = breadboard({ x: 56, y: m.VCC.y + 12 + 150 + 28, cols: 32, rails: { top: true, bottom: false } });
+  const bb = breadboard({ x: 56, y: m.VCC.y + 12 + 150 + 28, cols: 30, rails: { top: true, bottom: false } }); // 실물 브레드보드 30열
   const rail = (s, c) => bb.rail("top", s, c);
   const plusY = rail("+", 1).y, minusY = rail("-", 1).y;
 
@@ -99,21 +99,21 @@ function plus() {
   wires.push(mfWire(m.VCC, p15, C.red, [{ x: m.VCC.x, y: m.VCC.y - 8 }, { x: p15.x + 8, y: m.VCC.y - 8 }, { x: p15.x + 8, y: plusY }], "orth"));
   wires.push(mfWire(m.GND, n14, C.black, [{ x: m.GND.x, y: m.GND.y - 16 }, { x: n14.x + 8, y: m.GND.y - 16 }, { x: n14.x + 8, y: minusY }], "orth"));
 
-  // 가변저항: 23 · 24 · 25번 줄, 가운데 24 ← io39, 23 → − 줄, 25 → + 줄
+  // 가변저항: 20 · 21 · 22번 줄, 가운데 21 ← io39, 20 → − 줄, 22 → + 줄
   const s39 = b.gpio(39);
-  [23, 24, 25].forEach((c) => bb.tint(c, "top"));
-  const pot = potentiometer(bb.hole(23, "e"), bb.hole(24, "e"), bb.hole(25, "e"), { up: false, lift: 32 });
-  wires.push(mfWire(s39, bb.hole(24, "a"), C.teal));
-  wires.push(mmWire(bb.hole(23, "a"), rail("-", 23), C.black));
-  wires.push(mmWire(bb.hole(25, "a"), rail("+", 25), C.red, pastRail(bb.hole(25, "a"), rail("+", 25), minusY), "orth"));
+  [20, 21, 22].forEach((c) => bb.tint(c, "top"));
+  const pot = potentiometer(bb.hole(20, "e"), bb.hole(21, "e"), bb.hole(22, "e"), { up: false, lift: 32 });
+  wires.push(mfWire(s39, bb.hole(21, "a"), C.teal, [{ x: s39.x, y: plusY - 14 }, { x: bb.hole(21, "a").x, y: plusY - 14 }], "orth")); // 모듈 이름표를 피해 곧게 내려와 + 줄 위에서 꺾음
+  wires.push(mmWire(bb.hole(20, "a"), rail("-", 20), C.black));
+  wires.push(mmWire(bb.hole(22, "a"), rail("+", 22), C.red, pastRail(bb.hole(22, "a"), rail("+", 22), minusY), "orth"));
   used.push(s39);
 
-  // 틸트 스위치(풀업): + 줄 → 31번 줄 → 10kΩ → 28번 줄(← io14) → 틸트 스위치 → 26번 줄 → − 줄
-  [26, 28, 31].forEach((c) => bb.tint(c, "top"));
-  const r10b = resistor(bb.hole(28, "c"), bb.hole(31, "c"), { bands: TEN_K, label: "10kΩ" });
-  const tilt = tiltSwitch(bb.hole(26, "e"), bb.hole(28, "e"), { up: false, lift: 30 });
-  wires.push(mmWire(bb.hole(31, "a"), rail("+", 31), C.red, pastRail(bb.hole(31, "a"), rail("+", 31), minusY), "orth"));
-  wires.push(mmWire(bb.hole(26, "a"), rail("-", 26), C.black));
+  // 틸트 스위치(풀업): + 줄 → 28번 줄 → 10kΩ → 25번 줄(← io14) → 틸트 스위치 → 23번 줄 → − 줄
+  [23, 25, 28].forEach((c) => bb.tint(c, "top"));
+  const r10b = resistor(bb.hole(25, "c"), bb.hole(28, "c"), { bands: TEN_K, label: "10kΩ" });
+  const tilt = tiltSwitch(bb.hole(23, "e"), bb.hole(25, "e"), { up: false, lift: 30 });
+  wires.push(mmWire(bb.hole(28, "a"), rail("+", 28), C.red, pastRail(bb.hole(28, "a"), rail("+", 28), minusY), "orth"));
+  wires.push(mmWire(bb.hole(23, "a"), rail("-", 23), C.black));
   parts.unshift(bb.svg);
   parts.push(pot.svg, r10b.svg, tilt.svg);
 
@@ -127,17 +127,17 @@ function plus() {
   used.push(a35);
 
   // PIR: 보드와 브레드보드 사이 오른쪽. V · G → + − 줄, S → 보드 오른쪽 바깥 길 → 보드 위 → 위 한 줄 io23
-  const pir = sensor3(542, plusY - 112, "pir");
+  const pir = sensor3(494, plusY - 112, "pir"); // V 가 + 줄 29번 칸 바로 위
   parts.push(pir.svg);
   const p23 = b.gpio(23), Lp = top - 20;
   wires.push(ffWire(pir.pins.S, p23, C.blue, [{ x: pir.pins.S.x, y: pir.pins.S.y + 8 }, { x: 630, y: pir.pins.S.y + 8 }, { x: 630, y: Lp }, { x: p23.x, y: Lp }], "orth"));
-  wires.push(mfWire(pir.pins.V, rail("+", 32), C.red));
-  const pg = rail("-", 29);
+  wires.push(mfWire(pir.pins.V, rail("+", 29), C.red));
+  const pg = rail("-", 26);
   wires.push(mfWire(pir.pins.G, pg, C.black, [{ x: pir.pins.G.x, y: pir.pins.G.y + 22 }, { x: pg.x + 8, y: pir.pins.G.y + 22 }, { x: pg.x + 8, y: minusY }], "orth"));
   used.push(p23);
 
   // 틸트 선: 위 한 줄 io14 → 보드 위 → 오른쪽 바깥 길 → PIR 위를 지나 28번 줄
-  const p14 = b.gpio(14), Lt = top - 8, tIn = bb.hole(28, "a"), yT = bot + 10;
+  const p14 = b.gpio(14), Lt = top - 8, tIn = bb.hole(25, "a"), yT = bot + 10;
   wires.push(mfWire(p14, tIn, C.yellow, [{ x: p14.x, y: Lt }, { x: 618, y: Lt }, { x: 618, y: yT }, { x: tIn.x + 8, y: yT }, { x: tIn.x + 8, y: tIn.y - 14 }, { x: tIn.x, y: tIn.y - 14 }], "orth"));
   used.push(p14);
 
@@ -151,10 +151,10 @@ function plus() {
     { colors: [C.red, C.black], part: "3V3 · GND (아래 줄)", to: "+ 줄 · − 줄" },
     { color: C.green, part: "조도 센서 모듈 AO", to: "io34 (아래 줄, 보드에 바로)" },
     { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: "+ 줄(3.3V) · − 줄 (DO 는 비워 둬요)" },
-    { color: C.teal, part: "io39 (아래 줄)", to: "24번 줄 (가변저항 가운데 다리)" },
-    { colors: [C.black, C.red], part: "가변저항 23번 줄 · 25번 줄", to: "− 줄 · + 줄" },
-    { color: C.yellow, part: "io14", to: "28번 줄 (10kΩ 과 틸트 스위치 사이, 보드 바깥 길)" },
-    { colors: [C.red, C.black], part: "10kΩ 31번 줄 · 틸트 26번 줄", to: "+ 줄 · − 줄" },
+    { color: C.teal, part: "io39 (아래 줄)", to: "21번 줄 (가변저항 가운데 다리)" },
+    { colors: [C.black, C.red], part: "가변저항 20번 줄 · 22번 줄", to: "− 줄 · + 줄" },
+    { color: C.yellow, part: "io14", to: "25번 줄 (10kΩ 과 틸트 스위치 사이, 보드 바깥 길)" },
+    { colors: [C.red, C.black], part: "10kΩ 28번 줄 · 틸트 23번 줄", to: "+ 줄 · − 줄" },
   ];
   const table = connectionTable(bb.y + bb.h + 16, "이렇게 꽂아요 — 모듈은 보드에 바로, 맨 부품은 브레드보드에", rows, "plus", { columns: 1 });
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
@@ -363,7 +363,7 @@ function expansion() {
 }
 
 const T = {
-  plus: "우리 반 센서 상황판 배선도(ESP32 Plus 확장 보드): OLED 화면 GND · VCC · SCL · SDA 는 보드 위쪽 한 줄 GND · 5V · SCL · SDA 에, DHT11 G · V · S 는 io13 기둥 G · V · S 에 F-F 듀폰선으로 바로. 조도 센서 모듈은 보드 아래 가운데(핀이 위로): AO → 아래 줄 io34 에 F-F 듀폰선으로 바로, VCC → + 줄(3.3V), GND → − 줄 (모듈 왼쪽으로 돌아 내려감). DO 핀은 비워 둔다. 브레드보드는 그 아래: 아래 줄 3V3 → + 줄, GND → − 줄. 가변저항은 23 · 24 · 25번 줄, 가운데 24번 줄 ← 아래 줄 io39, 23번 줄 → − 줄, 25번 줄 → + 줄. 틸트 스위치(풀업): + 줄 → 31번 줄 → 10kΩ → 28번 줄 → 틸트 스위치 → 26번 줄 → − 줄, 28번 줄 ← 보드 바깥 길로 내려온 io14. 소리 센서 모듈 V · G → + − 줄, S → ANALOG 묶음 io35 줄 S. PIR 센서 모듈 V · G → + − 줄, S → 보드 바깥 길로 돌아 위쪽 io23",
+  plus: "우리 반 센서 상황판 배선도(ESP32 Plus 확장 보드): OLED 화면 GND · VCC · SCL · SDA 는 보드 위쪽 한 줄 GND · 5V · SCL · SDA 에, DHT11 G · V · S 는 io13 기둥 G · V · S 에 F-F 듀폰선으로 바로. 조도 센서 모듈은 보드 아래 가운데(핀이 위로): AO → 아래 줄 io34 에 F-F 듀폰선으로 바로, VCC → + 줄(3.3V), GND → − 줄 (모듈 왼쪽으로 돌아 내려감). DO 핀은 비워 둔다. 브레드보드는 그 아래: 아래 줄 3V3 → + 줄, GND → − 줄. 가변저항은 20 · 21 · 22번 줄, 가운데 21번 줄 ← 아래 줄 io39, 20번 줄 → − 줄, 22번 줄 → + 줄. 틸트 스위치(풀업): + 줄 → 28번 줄 → 10kΩ → 25번 줄 → 틸트 스위치 → 23번 줄 → − 줄, 25번 줄 ← 보드 바깥 길로 내려온 io14. 소리 센서 모듈 V · G → + − 줄, S → ANALOG 묶음 io35 줄 S. PIR 센서 모듈 V · G → + − 줄, S → 보드 바깥 길로 돌아 위쪽 io23",
   expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 우리 반 센서 상황판 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). DHT11 G · V · S 는 P13 칸 G · V · S, 소리 센서 G · V · S 는 P35 칸 G · V · S, PIR 센서 G · V · S 는 아래 줄 P23 칸 G · V · S 에 F-F 듀폰선으로 바로. OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 조도 센서 모듈은 소리 센서 위: AO · GND · VCC → P34 칸 S · G · V 에 F-F 듀폰선으로 바로(세 선은 소리 센서 오른쪽으로 내려감), DO 핀은 비워 둔다. 브레드보드는 보드 위: 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 + 줄, 전원 헤더 GND → − 줄. 틸트 스위치(풀업): + 줄 → 14번 줄 → 10kΩ → 17번 줄(← P14 칸 S 핀) → 틸트 스위치 → 19번 줄 → − 줄. 가변저항 27 · 28 · 29번 줄, 가운데 28번 줄 ← SVN(39) 칸 S 핀, 27번 줄 → − 줄, 29번 줄 → + 줄",
   devkit: "기본 보드(ESP32 DevKit 38핀) 우리 반 센서 상황판 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 아래 + 줄, 위 줄 GND → − 줄. DHT11 S → D13, 소리 센서 S → D35 에 F-F 듀폰선으로 바로, 두 모듈의 V · G 는 + − 줄. PIR 센서 V · G → + − 줄 끝, S → 보드 바깥으로 돌아 D23. 틸트 스위치(풀업): + 줄 → 8번 줄 → 10kΩ → 11번 줄(← D14) → 틸트 스위치 → 13번 줄 → − 줄. 조도 센서 모듈은 소리 센서 오른쪽(핀이 위로): VCC → + 줄 21번 칸(3.3V), GND → − 줄 22번 칸, AO → 모듈 오른쪽으로 돌아 D34. DO 핀은 비워 둔다. 가변저항 26 · 27 · 28번 줄, 가운데 27번 줄 ← VN(39)(보드 바로 위에서 오른쪽으로 비켜 올라감), 26번 줄 → − 줄, 28번 줄 → + 줄. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 바깥 길로 + 줄",
 };

@@ -10,6 +10,8 @@
 export { getChapter, loadChapters, type LoadedChapter } from "@/track/content";
 export { allSteps, stepStates, type StepState } from "@/track/gating";
 export { judge, type JudgeInput, type JudgeResult } from "@/track/judge";
+/* 코드로 다시 쓰기 (lib-v1.23.0): 학생 단계 off · blank · direct — 허브가 반 · 학생 설정을 settings.rewriteLevel 로 넘긴다 */
+export { REWRITE_LEVELS, REWRITE_LEVEL_NAME, REWRITE_STEP_ID, isRewriteLevel, rewriteDiff, withRewrite, type RewriteLevel } from "@/track/rewrite";
 export { codeToBlocks } from "@/parser";
 export { emptyProgress, parseProgress, type Progress, type ProgressStore, type StepRecord } from "@/track/progress";
 export type { Chapter, Step, StepType, TrackId } from "@/track/schema";

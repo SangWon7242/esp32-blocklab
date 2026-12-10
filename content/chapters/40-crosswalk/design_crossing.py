@@ -15,14 +15,18 @@ servo.freq(50)
 servo.duty_u16(1638)
 
 
-def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+def set_color(r, g, b):  # 밝기 0~100(%)에 10을 곱하면 보드가 쓰는 세기(0~1000)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
-set_color(0, 255, 0)
-servo.duty_u16(1638 + 90 * 6462 // 180)
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+set_color(0, 100, 0)
+set_angle(servo, 90)
 beeper.freq(1000)
 beeper.duty(512)
 time.sleep(0.3)
@@ -31,7 +35,7 @@ time.sleep(5)
 for i in range(3):
     set_color(0, 0, 0)
     time.sleep(0.5)
-    set_color(0, 255, 0)
+    set_color(0, 100, 0)
     time.sleep(0.5)
-set_color(255, 0, 0)
-servo.duty_u16(1638 + 0 * 6462 // 180)
+set_color(100, 0, 0)
+set_angle(servo, 0)

@@ -28,13 +28,13 @@ export const isAiCardId = (s: string): s is AiCardId => (AI_CARD_IDS as readonly
 export const AI_CARD_FUNCTION = "on_card";
 export const AI_CARD_PARAM = "card";
 
-/** 호스트가 보드에 미리 올려 두는 것: RGB 장치(red·green·blue PWM)와 set_color(r, g, b) 도우미 */
+/** 호스트가 보드에 미리 올려 두는 것: RGB 장치(red·green·blue PWM)와 set_color(r, g, b) 도우미 (밝기 0~100%) */
 export const AI_CARD_HOST_DEVICES: readonly string[] = ["rgb"];
 export const AI_CARD_HOST_HELPERS: readonly string[] = ["set_color"];
 
 /** 코딩 단계 시작 뼈대: 빨강 한 줄 */
 export function aiCardStarterCode(): string {
-  return ['def on_card(card):', '    if card == "red":', "        set_color(255, 0, 0)", ""].join("\n");
+  return ['def on_card(card):', '    if card == "red":', "        set_color(100, 0, 0)", ""].join("\n");
 }
 
 export type AiCardCheck =

@@ -12,7 +12,7 @@ export function codeRefs(chapter: Chapter): string[] {
   const add = (f: string | undefined) => {
     if (f && !refs.includes(f)) refs.push(f);
   };
-  const addRules = (rules: readonly Rule[]) => rules.forEach((r) => "codeEquals" in r && add(r.codeEquals.file));
+  const addRules = (rules: readonly Rule[]) => rules.forEach((r) => ("codeEquals" in r ? add(r.codeEquals.file) : "rewriteOf" in r && add(r.rewriteOf.file)));
   for (const s of allSteps(chapter)) {
     switch (s.type) {
       case "predict":

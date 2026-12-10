@@ -11,7 +11,7 @@ teacherNotes: |
   카메라 뒤 배경은 흰 벽이나 흰 종이로 — 「카드 없음」 을 가르칠 때 그 배경을 보여 준다.
 
   - 카메라는 노트북 안에서만 쓰고 저장하지 않는다. AI 가 기억하는 것은 카드마다 숫자 56개(색 분포)뿐이라는 것을 첫 시간에 말해 준다.
-  - 보드 쪽 코드는 5장 RGB LED 배선 그대로(빨강 27 · 초록 25 · 파랑 26). 5장을 마친 학생은 배선을 다시 하지 않아도 된다.
+  - 보드 쪽 코드는 5장 RGB LED 모듈 배선 그대로(R 27 · G 25 · B 26, − 는 GND). 5장을 마친 학생은 배선을 다시 하지 않아도 된다.
   - 노트북은 판단, 보드는 행동: AI 가 카드를 알아볼 때마다 블록랩이 보드에서 `on_card("<카드>")` 한 줄을 실행한다. 그래서 「실행」으로 `def on_card` 를 먼저 보드에 올려 두어야 한다.
   - 2차시 「AI 헷갈리게 하기」 실험에서 조명 · 비슷한 색 물건 · 가리기로 AI 가 틀리는 경우를 모아 칠판에 적으면 3단계(내가 가르치는 AI)의 편향 이야기로 이어진다.
 title: 색깔 카드로 켜는 불
@@ -25,19 +25,15 @@ materials:
   - { name: 노트북 (카메라), note: "노트북 카메라나 USB 웹캠. Chrome 이나 Edge 로 열어요" }
   - { name: 색깔 카드, note: "빨강 · 초록 · 파랑 · 노랑 (추가 미션은 보라). 손바닥만 한 무광 색지" }
   - { name: 흰 종이, note: "카메라 뒤 배경. 「카드 없음」 을 가르칠 때 보여 줘요" }
-  - { name: 브레드보드, note: 부품을 꽂고 선으로 잇는 판 }
-  - { name: RGB LED, note: "다리 4개. 가장 긴 다리가 GND. 5장과 같은 배선이에요" }
-  - { name: 220Ω 저항, note: "3개. 빨강-빨강-갈색 띠" }
-  - { name: M-F 듀폰선 4가닥, note: "보드의 27 · 25 · 26번 핀과 GND 핀 → 브레드보드" }
-  - { name: 점퍼선(M-M) 1가닥, board: plus, note: "가장 긴 다리 줄 → 브레드보드 − 줄" }
-  - { name: 점퍼선(M-M) 1가닥, board: devkit, note: "가장 긴 다리 줄 → 브레드보드 − 줄" }
-  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로. 확장 보드는 검정 G 핀이 모두 GND 라 − 줄 · 점퍼선 없이 G 핀에 바로 꽂아요" }
+  - { name: RGB LED 모듈, note: "핀 4개(R · G · B · −). 5장과 같은 모듈 · 같은 배선이에요. 저항이 기판에 있어 브레드보드가 필요 없어요" }
+  - { name: F-F 듀폰선 4가닥, note: "모듈 R · G · B · − 핀 → 보드의 27 · 25 · 26번 핀과 GND 핀" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로. 검정 G 핀은 모두 GND 라 − 핀은 가까운 G 핀에 바로 꽂아요" }
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "5장 RGB LED 와 같은 배선이에요. RGB LED 다리를 d 칸 15 · 17 · 19 · 21번 줄에(빨강 · GND · 초록 · 파랑). 빨강 · 초록 · 파랑 줄마다 220Ω 저항, io27 → 15번 줄, io25 → 19번 줄, io26 → 21번 줄. 가장 긴 다리(17번 줄)는 − 줄, − 줄은 보드 GND"
-  captionDevkit: "5장 RGB LED 와 같은 배선이에요. RGB LED 다리를 d 칸 9 · 11 · 13 · 15번 줄에(빨강 · GND · 초록 · 파랑). 빨강 · 초록 · 파랑 줄마다 220Ω 저항, D27 → 9번 줄, D25 → 13번 줄, D26 → 15번 줄. 가장 긴 다리(11번 줄)는 − 줄, − 줄은 보드 GND"
-  captionExpansion: "5장 RGB LED 와 같은 배선이에요. RGB LED 다리를 d 칸 17 · 19 · 21 · 23번 줄에(빨강 · GND · 초록 · 파랑). 빨강 · 초록 · 파랑 줄마다 220Ω 저항, 위 줄 P27 칸 S 핀 → 17번 줄, P25 칸 S 핀 → 21번 줄, P26 칸 S 핀 → 23번 줄. 가장 긴 다리(19번 줄)는 위 칸 e 에서 M-F 선 하나로 위 줄 P14 칸 G 핀에 바로(검정 G 핀은 모두 GND)"
+  caption: "5장 RGB LED 모듈과 같은 배선이에요. 모듈은 보드 위쪽에, 핀이 보드 쪽을 보게 놓아요(왼쪽부터 − · B · G · R). F-F 선으로 모듈 R → io27 기둥 S, G → io25 기둥 S, B → io26 기둥 S, − → 위 줄 GND"
+  captionDevkit: "5장 RGB LED 모듈과 같은 배선이에요. 모듈은 보드 위쪽에, 핀이 보드 쪽을 보게 놓아요(왼쪽부터 − · B · G · R). F-F 선으로 모듈 R → D27, G → D25, B → D26, − → 위 줄 GND"
+  captionExpansion: "5장 RGB LED 모듈과 같은 배선이에요. 모듈은 보드 위쪽에, 핀이 보드 쪽을 보게 놓아요(왼쪽부터 − · B · G · R). F-F 선으로 모듈 R → 위 줄 P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀, − → 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND)"
 principle:
   image: images/ai-eye-flow.svg
   body: |
@@ -69,7 +65,7 @@ parts:
 
           그런데 컴퓨터는 "빨강" 이라는 말을 모르고 숫자만 알아요. 기계가 어떻게 색을 알아볼 수 있을지, 내 생각부터 적어 봐요. 틀려도 괜찮아요.
         todo:
-          - 준비물(보드, RGB LED 배선, 노트북 카메라, 색깔 카드)을 책상에 꺼내 놓기
+          - 준비물(보드, RGB LED 모듈 배선, 노트북 카메라, 색깔 카드)을 책상에 꺼내 놓기
           - 색깔 카드 네 장을 카메라 앞에 하나씩 들어 보기
           - 질문마다 내 생각을 한두 문장으로 쓰기
         questions:
@@ -109,7 +105,7 @@ parts:
 
           5장과 같은 배선 그대로 **실행**을 눌러 코드를 보드에 올리세요. 그다음 아래 **AI 눈** 칸의 카드 단추를 눌러 보세요. 지금은 AI 대신 **내 손가락이 AI** 예요.
         todo:
-          - "**부품과 배선**대로 RGB LED 꽂기 (5장과 같아요)"
+          - "**부품과 배선**대로 RGB LED 모듈 꽂기 (5장과 같아요)"
           - 위쪽 **보드 연결** → **실행** 을 눌러 on_card 를 보드에 올리기
           - "**AI 눈** 칸의 빨강 · 초록 · 파랑 단추를 눌러 LED 색 보기"
         code: step1_on_card.py
@@ -117,7 +113,7 @@ parts:
         expected: '실행하면 콘솔에 "AI 눈을 기다려요" 가 나오고 LED 는 꺼져 있어요. 카드 단추를 누를 때마다 콘솔에 "AI 가 본 카드: red" 처럼 찍히고 LED 가 그 색으로 바뀌어요.'
         codeNotes:
           - { line: 3, note: "5장처럼 빨강 27 · 초록 25 · 파랑 26 핀을 PWM 으로 준비해요 (3~8번 줄)" }
-          - { line: 11, note: "`set_color(r, g, b)`: 세 숫자(0~255)로 RGB LED 색을 정해요" }
+          - { line: 11, note: "`set_color(r, g, b)`: 밝기 세 숫자(0~100%)로 RGB LED 색을 정해요" }
           - { line: 17, note: "`on_card(card)`: 노트북이 카드를 알아볼 때마다 부르는 함수예요. `card` 에 카드 이름 글자가 들어와요" }
           - { line: 18, note: "어떤 카드가 왔는지 콘솔에 찍어요" }
           - { line: 19, note: "카드 이름이 \"red\" 이면 빨강으로 켜요. 보내는 글자와 한 글자도 달라서는 안 돼요" }
@@ -134,7 +130,7 @@ parts:
           image: images/pixel-numbers.svg
           caption: 사진의 작은 점 하나는 빨강 · 초록 · 파랑 세 숫자예요
         body: |
-          이제 진짜 AI 눈을 켤 차례예요. 그 전에 예측부터 해요. AI 에게 카메라 사진은 **숫자**예요. 점 하나마다 5장에서 쓴 빨강 · 초록 · 파랑 세 숫자(0~255)가 있어요.
+          이제 진짜 AI 눈을 켤 차례예요. 그 전에 예측부터 해요. AI 에게 카메라 사진은 **숫자**예요. 점 하나마다 빨강 · 초록 · 파랑 세 숫자가 있어요. 5장의 LED 밝기(0~100%)와 비슷한데, 카메라는 0~255 로 적어요.
 
           카드를 보여 주면 AI 는 그 숫자들을 볼 거예요. 무엇이 보일지, AI 에게 아무것도 가르치지 않으면 어떻게 될지 적어 보세요.
         todo:
@@ -209,13 +205,13 @@ parts:
           - AI 눈에서 노랑 카드를 3번 찰칵 가르치고 LED 확인하기
           - "**채점하기** 누르기"
         instructions: AI 가 노랑 카드를 알아보면 LED 가 노랑으로 켜지게 on_card 를 고치세요
-        hint: 노랑은 빨강 255 와 초록을 함께 켜요. 초록을 255 보다 조금 낮추면(200쯤) LED 에서 더 노랗게 보여요
+        hint: 노랑은 빨강 100 과 초록을 함께 켜요. 초록을 100 보다 조금 낮추면(80쯤) LED 에서 더 노랗게 보여요
         code: step1_on_card.py
         vision: { mode: camera, cards: [red, green, blue, yellow, none] }
         rules:
           - codeMatches: 'card\s*==\s*["'']yellow["'']'
             fail: AI 가 노랑을 알아보면 "yellow" 를 보내요. on_card 안에 그 글자를 견주는 줄이 있나요?
-          - codeMatches: 'card\s*==\s*["'']yellow["'']\s*:\s*\n\s+set_color\(\s*255\s*,\s*(1\d\d|2[0-5]\d)\s*,\s*0\s*\)'
+          - codeMatches: 'card\s*==\s*["'']yellow["'']\s*:\s*\n\s+set_color\(\s*100\s*,\s*([4-9]\d|100)\s*,\s*0\s*\)'
             fail: 노랑일 때 바로 아래 줄에서 어떤 색으로 켜나요? 노랑은 빨강과 초록 빛을 섞은 색이에요
         answerCode: mission1_yellow.py
 
@@ -256,11 +252,24 @@ parts:
         body: |
           AI 가 틀린 순간이 있었나요? 그때 코드를 고쳤나요, 아니면 AI 에게 더 가르쳤나요? 피지컬 AI 는 **코드**와 **데이터(가르친 예시)** 두 곳 모두에서 고장 날 수 있어요.
 
-          먼저 코드 줄마다 "이 줄은 ___" 을 내 말로 채우고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+          먼저 코드 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
         todo:
-          - 코드 줄마다 "이 줄은 ___" 한 문장씩 쓰기 (할 수 있는 만큼)
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 칸(막힌 곳 · 해 본 것 · 원인 · 다음엔)을 모두 채우기
         lineExplain: mission2_none.py
+        lineCards:
+          - { from: 1, text: "핀 기능과 밝기를 조절하는 PWM 기능을 가져와요", given: true }
+          - { from: 3, to: 8, text: "빨강 27 · 초록 25 · 파랑 26번 핀을 RGB LED 로 준비해요", given: true }
+          - { from: 11, to: 14, text: "밝기 세 숫자(0~100)로 RGB LED 색을 정하는 함수 set_color 를 만들어요", given: true }
+          - { from: 17, text: "AI 가 카드를 알아볼 때마다 불리는 함수 on_card 를 만들어요" }
+          - { from: 18, text: "AI 가 본 카드 이름을 콘솔에 찍어요" }
+          - { from: 19, to: 20, text: "red 카드면 빨강으로 켜요" }
+          - { from: 21, to: 22, text: "green 카드면 초록으로 켜요" }
+          - { from: 23, to: 24, text: "blue 카드면 파랑으로 켜요" }
+          - { from: 25, to: 26, text: "yellow 카드면 빨강 100 · 초록 78 을 섞어 노랑으로 켜요" }
+          - { from: 27, to: 28, text: "카드가 없으면(none) LED 를 모두 꺼요" }
+          - { from: 31, text: "처음에는 LED 를 꺼 둬요" }
+          - { from: 32, text: "AI 눈을 기다린다고 콘솔에 알려요" }
         prompts:
           - 막힌 곳
           - 내가 해 본 것
@@ -286,7 +295,7 @@ parts:
         code: mission2_none.py
         vision: { mode: camera, cards: [red, green, blue, yellow, purple, none] }
         rules:
-          - codeMatches: 'card\s*==\s*["'']purple["'']\s*:\s*\n\s+set_color\(\s*(1\d\d|2[0-5]\d)\s*,\s*0\s*,\s*(1\d\d|2[0-5]\d)\s*\)'
+          - codeMatches: 'card\s*==\s*["'']purple["'']\s*:\s*\n\s+set_color\(\s*([4-9]\d|100)\s*,\s*0\s*,\s*([4-9]\d|100)\s*\)'
             fail: 보라일 때 바로 아래 줄의 세 숫자를 보세요. 보라는 어떤 두 빛을 섞을까요?
         answerCode: extra1_purple.py
 

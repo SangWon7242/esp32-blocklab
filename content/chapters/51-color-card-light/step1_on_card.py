@@ -9,19 +9,19 @@ blue.freq(1000)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 def on_card(card):
     print("AI 가 본 카드:", card)
     if card == "red":
-        set_color(255, 0, 0)
+        set_color(100, 0, 0)
     elif card == "green":
-        set_color(0, 255, 0)
+        set_color(0, 100, 0)
     elif card == "blue":
-        set_color(0, 0, 255)
+        set_color(0, 0, 100)
 
 
 set_color(0, 0, 0)

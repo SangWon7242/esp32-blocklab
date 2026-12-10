@@ -11,10 +11,10 @@ trig = Pin(13, Pin.OUT)  # 13번 = 초음파를 쏘는 핀, 12번 = 메아리를
 echo = Pin(12, Pin.IN)
 
 
-def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+def set_color(r, g, b):  # 밝기 0~100(%)에 10을 곱하면 보드가 쓰는 세기(0~1000)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 def get_distance():
@@ -34,7 +34,7 @@ while True:
     d = get_distance()  # 보행자까지의 거리를 재서 d 에 담기
     print(d, "cm")
     if d < 10:  # 10cm 보다 가까우면 = 보행자가 왔다
-        set_color(0, 255, 0)  # 초록불
+        set_color(0, 100, 0)  # 초록불
     else:
-        set_color(255, 0, 0)  # 빨간불
+        set_color(100, 0, 0)  # 빨간불
     time.sleep_ms(300)  # 0.3초마다 다시 재기

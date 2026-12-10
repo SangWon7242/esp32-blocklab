@@ -13,6 +13,10 @@ i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 oled = ssd1306.SSD1306_I2C(128, 64, i2c)
 
 
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
 def get_distance():
     trig.value(1)
     time.sleep_us(10)
@@ -40,10 +44,10 @@ while True:
         num = random.randint(1, 3)
         if num == 1:
             show("WIN", "1 in 3")
-            servo.duty_u16(1638 + 90 * 6462 // 180)
+            set_angle(servo, 90)
         else:
             show("FAIL", "2 in 3")
-            servo.duty_u16(1638 + 50 * 6462 // 180)
+            set_angle(servo, 50)
         time.sleep(1)
-    servo.duty_u16(1638 + 180 * 6462 // 180)
+    set_angle(servo, 180)
     time.sleep_ms(100)

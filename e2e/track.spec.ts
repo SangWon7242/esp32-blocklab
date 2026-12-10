@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { parse } from "yaml";
 
 const KEY = "esp32-blocklab:v1";
 
@@ -17,6 +19,11 @@ async function seedDone(page: Page, chapterId: string, stepIds: string[]) {
   }, [KEY, progress] as const);
 }
 
+/** 챕터 10 단계 수: YAML 단계 + 성찰 앞에 붙는 「코드로 다시 쓰기」(rewrite) 한 단계 */
+const ch10 = parse(readFileSync(new URL("../content/chapters/10-auto-door/chapter.yaml", import.meta.url), "utf8")) as { parts: { steps: unknown[] }[] };
+const CH10_STEPS = ch10.parts.reduce((n, p) => n + p.steps.length, 0) + 1;
+const ch10At = (n: number) => `${n} / ${CH10_STEPS}`;
+
 const stepRow = (page: Page, id: string) => page.getByTestId(`step-row-${id}`);
 const completeButton = (page: Page) => page.getByRole("button", { name: "완료", exact: true });
 
@@ -33,7 +40,7 @@ test("챕터 목록 → 챕터 10 → 첫 단계 글 쓰고 완료 → 둘째 �
   await expect(stepRow(page, "analysis")).toHaveAttribute("data-state", "locked");
 
   await stepRow(page, "problem").getByRole("link").click();
-  await expect(page.getByTestId("step-position")).toHaveText("1 / 14");
+  await expect(page.getByTestId("step-position")).toHaveText(ch10At(1));
   await expect(completeButton(page)).toBeDisabled();
   const boxes = page.getByRole("textbox");
   await expect(boxes).toHaveCount(3);
@@ -46,7 +53,7 @@ test("챕터 목록 → 챕터 10 → 첫 단계 글 쓰고 완료 → 둘째 �
 
   await page.getByRole("link", { name: "다음" }).click();
   await expect(page).toHaveURL(/#\/track\/10-auto-door\/analysis$/);
-  await expect(page.getByTestId("step-position")).toHaveText("2 / 14");
+  await expect(page.getByTestId("step-position")).toHaveText(ch10At(2));
 
   // 조건 분석: 세 칸 → 예시 답 보기 → 체크 하나 이상이어야 완료
   const analysis = page.getByRole("textbox");
@@ -79,14 +86,14 @@ test("잠긴 단계로 바로 가면 챕터로 돌아가며 알려 준다", asyn
 test("읽기 체크: 틀리면 힌트, 고쳐서 맞히면 완료", async ({ page }) => {
   await seedDone(page, "10-auto-door", ["problem", "analysis", "predict", "run1"]);
   await page.goto("/#/track/10-auto-door/readcheck1");
-  await expect(page.getByTestId("step-position")).toHaveText("5 / 14");
+  await expect(page.getByTestId("step-position")).toHaveText(ch10At(5));
   await expect(page.getByTestId("code-panel")).toContainText("trig = Pin(13, Pin.OUT)");
 
   const q0 = page.getByTestId("readcheck-q-0");
   await expect(page.getByRole("button", { name: "확인" })).toBeDisabled();
   await q0.getByLabel("echo").check();
-  await page.getByTestId("readcheck-q-1").getByRole("textbox").fill("999");
-  await page.getByTestId("readcheck-q-2").getByRole("textbox").fill("10");
+  await page.getByTestId("readcheck-q-1").getByRole("textbox").fill("999"); // 메아리를 못 들으면 999
+  await page.getByTestId("readcheck-q-2").getByRole("textbox").fill("10"); // 580 // 58
   await page.getByRole("button", { name: "확인" }).click();
 
   await expect(q0).toContainText("다시 생각해 보세요");
@@ -193,7 +200,7 @@ test("localStorage 가 막힌 브라우저에서도 트랙이 열리고, 저장�
   await completeButton(page).click();
   await expect(page.getByText("완료한 단계예요")).toBeVisible();
   await page.getByRole("link", { name: "다음" }).click();
-  await expect(page.getByTestId("step-position")).toHaveText("2 / 14");
+  await expect(page.getByTestId("step-position")).toHaveText(ch10At(2));
 
   await page.getByRole("link", { name: "설정" }).click();
   await expect(page.getByText(/저장이 막혀 있어/)).toBeVisible();

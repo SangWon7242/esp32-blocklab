@@ -9,7 +9,7 @@ import { StepMarks, StepShow } from "./assemblyView";
 import { HoverMarks, SelectionRing } from "./kit";
 import { BB_H, DEVKIT_TOP, EX_PIN, HEADER_H, PCB_H, type Layout } from "./layout";
 import { COLOR, toonOwn } from "./materials";
-import { Button, Buzzer, Dip, IrRx, Led, Module, Photo, Pot, Prop, Remote, Resistor, Rgb, Seg7, Servo, Tilt, Touch } from "./parts";
+import { Button, Buzzer, Dip, IrRx, Led, Module, Photo, Pot, Prop, Remote, Resistor, Rgb, Servo, Tilt, Touch } from "./parts";
 import { PanFloor, Rig } from "./rig";
 import { useViewer, useViewerApi } from "./store";
 import { expansionPinText, MODULE, pinText, TEXT } from "./texts";
@@ -52,12 +52,11 @@ export function anchorsOf(scene: Scene3D, L: Layout): Anchor[] {
       case "dip": add(p.label ? `${p.label} 칩` : "칩", TEXT.dip, "#495057", L.v(mean([p.l, p.r]), BB_H + 12)); break;
       case "servo": add("서보 모터", TEXT.servo, "#1971c2", new THREE.Vector3(L.X(p.x + 44), 48, L.zIn({ y: p.y, h: 44 })(p.y + 22))); break;
       case "touch": add(p.label ?? "호일 터치 패드", "손가락을 대면 보드가 알아채요.", "#868e96", L.v({ x: p.pad.x + p.pad.w / 2, y: p.pad.y + p.pad.h / 2 }, 12)); break;
-      case "seg7": add("7세그먼트", "막대 일곱 개를 켜고 꺼서 숫자를 보여 줘요.", "#e03131", L.v({ x: p.x + p.w / 2, y: p.y + p.h / 2 }, BB_H + 20)); break;
       case "prop": break;
       case "module": {
         const info = MODULE[p.kind] ?? MODULE.generic;
         const zz = L.zIn(p);
-        add(p.title || info.name, info.text, p.color, new THREE.Vector3(L.X(p.x + p.w / 2), p.kind === "ultrasonic" ? 60 : 12, zz(p.y + p.h / 2)));
+        add(p.title || info.name, info.text, p.color, new THREE.Vector3(L.X(p.x + p.w / 2), p.kind === "ultrasonic" ? 60 : p.kind === "tm1637" ? 64 : p.kind === "rgbmod" ? 104 : 12, zz(p.y + p.h / 2)));
         break;
       }
     }
@@ -290,7 +289,6 @@ export function partView(p: Scene3D["parts"][number], i: number, L: Layout) {
     case "servo": return <Servo key={i} p={p} i={i} L={L} />;
     case "module": return <Module key={i} p={p} i={i} L={L} />;
     case "touch": return <Touch key={i} p={p} i={i} L={L} />;
-    case "seg7": return <Seg7 key={i} p={p} i={i} L={L} />;
     case "prop": return <Prop key={i} p={p} i={i} L={L} />;
   }
 }

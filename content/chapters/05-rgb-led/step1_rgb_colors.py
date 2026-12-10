@@ -10,23 +10,23 @@ blue.freq(1000)
 
 
 def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
 
 
 while True:
-    set_color(255, 0, 0)  # 빨강
+    set_color(100, 0, 0)  # 빨강
     time.sleep(1)
-    set_color(0, 255, 0)  # 초록
+    set_color(0, 100, 0)  # 초록
     time.sleep(1)
-    set_color(0, 0, 255)  # 파랑
+    set_color(0, 0, 100)  # 파랑
     time.sleep(1)
-    set_color(255, 255, 0)  # 노랑
+    set_color(100, 100, 0)  # 노랑
     time.sleep(1)
-    set_color(255, 0, 255)  # 보라
+    set_color(100, 0, 100)  # 보라
     time.sleep(1)
-    set_color(0, 255, 255)  # 하늘
+    set_color(0, 100, 100)  # 하늘
     time.sleep(1)
-    set_color(255, 255, 255)  # 흰색
+    set_color(100, 100, 100)  # 흰색
     time.sleep(1)

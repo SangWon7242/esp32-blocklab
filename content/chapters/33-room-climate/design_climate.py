@@ -27,11 +27,15 @@ def stop():
     motor1b.duty(0)
 
 
+def discomfort(t, h):  # 온도와 습도로 불쾌지수를 계산해 돌려줘요
+    return 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3
+
+
 while True:
     dht11.measure()
     t = dht11.temperature()
     h = dht11.humidity()
-    di = 0.81 * t + 0.01 * h * (0.99 * t - 14.3) + 46.3
+    di = discomfort(t, h)
     oled.fill(0)
     oled.text("DI: " + str(int(di)), 0, 24)
     oled.show()

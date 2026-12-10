@@ -216,12 +216,13 @@ parts:
           - { line: 5, note: "`blocklab_rfid` 라이브러리의 카드 읽기 함수(`card_present` · `card_uid`)를 가져와요" }
           - { line: 7, note: "OLED 가 쓸 두 선(SCL 22번, SDA 21번)을 준비해요" }
           - { line: 12, note: "RFID 도 같은 22 · 21번 선을 써요. 이름표 0x28 로 OLED 와 구분해요" }
-          - { line: 16, note: "`def show(a, b):` 두 줄 안내를 띄우는 함수를 만들어요" }
-          - { line: 18, note: "부를 때 넣은 첫째 글(a)을 (0, 20) 에 적어 둬요" }
-          - { line: 23, note: "`allowed`: 들여보낼 카드 번호 목록" }
-          - { line: 24, note: "맨 처음 대기 화면을 띄워요" }
-          - { line: 28, note: "읽은 번호가 목록 안에 있으면 통과 화면을 띄우고 문을 열어요" }
-          - { line: 34, note: "결과 화면을 3초 동안 보여 줘요" }
+          - { line: 16, note: "`set_angle` 함수: 각도만 주면 서보가 알아듣는 신호로 바꿔 줘요 (8장과 같아요)" }
+          - { line: 20, note: "`def show(a, b):` 두 줄 안내를 띄우는 함수를 만들어요" }
+          - { line: 22, note: "부를 때 넣은 첫째 글(a)을 (0, 20) 에 적어 둬요" }
+          - { line: 27, note: "`allowed`: 들여보낼 카드 번호 목록" }
+          - { line: 28, note: "맨 처음 대기 화면을 띄워요" }
+          - { line: 32, note: "읽은 번호가 목록 안에 있으면 통과 화면을 띄우고 문을 열어요 (`set_angle(servo, 180)`)" }
+          - { line: 38, note: "결과 화면을 3초 동안 보여 줘요" }
 
       - id: readcheck2
         type: readcheck
@@ -242,14 +243,14 @@ parts:
         codeNotes:
           - { line: 7, note: "OLED 가 쓸 두 선(SCL 22번, SDA 21번)을 준비해요" }
           - { line: 12, note: "RFID 도 같은 22 · 21번 선을 써요. 이름표 0x28 로 OLED 와 구분해요" }
-          - { line: 20, note: "`oled.show()`: 적어 둔 두 줄을 화면으로 보내요" }
-          - { line: 23, note: "`allowed`: 들여보낼 카드 번호 목록" }
-          - { line: 27, note: "`uid = card_uid(rc522)`: 읽은 번호를 `uid` 에 담아요" }
-          - { line: 28, note: "읽은 번호가 목록 안에 있는지 물어요" }
+          - { line: 24, note: "`oled.show()`: 적어 둔 두 줄을 화면으로 보내요" }
+          - { line: 27, note: "`allowed`: 들여보낼 카드 번호 목록" }
+          - { line: 31, note: "`uid = card_uid(rc522)`: 읽은 번호를 `uid` 에 담아요" }
+          - { line: 32, note: "읽은 번호가 목록 안에 있는지 물어요" }
         questions:
           - { kind: choice, q: "show(\"DENIED\", \"Unknown card\") 를 부르면 함수 안의 a 에는 무엇이 들어가나요?", options: ["\"DENIED\"", "\"Unknown card\"", "0"], answer: 0, hint: "부를 때 넣은 순서와 def 줄의 순서를 맞춰 보세요" }
           - { kind: number, q: "결과 화면(ACCESS OK 또는 DENIED)은 몇 초 동안 보이다가 대기 화면으로 돌아가나요?", answer: 3 }
-          - { kind: line, q: "카드를 대기 전, 맨 처음 대기 화면을 띄우는 줄의 줄 번호를 클릭하세요", answer: 24 }
+          - { kind: line, q: "카드를 대기 전, 맨 처음 대기 화면을 띄우는 줄의 줄 번호를 클릭하세요", answer: 28 }
 
       - id: mission
         type: mission
@@ -268,7 +269,7 @@ parts:
           - 실행해서 내 카드로 숫자가 줄어드는지 보고 **채점하기** 누르기
         instructions: |
           문이 열려 있는 3초 동안 화면에 3 · 2 · 1 카운트다운을 보여 주세요.
-          등록된 카드일 때: 문을 열고(servo.duty_u16(8100)), for t in range(3, 0, -1): 반복 안에서 show("OPEN", "Close: " + str(t)) 와 1초 기다리기를 하고, 반복이 끝나면 문을 닫아요(servo.duty_u16(1638)). ACCESS OK 줄은 지워요.
+          등록된 카드일 때: 문을 열고(set_angle(servo, 180)), for t in range(3, 0, -1): 반복 안에서 show("OPEN", "Close: " + str(t)) 와 1초 기다리기를 하고, 반복이 끝나면 문을 닫아요(set_angle(servo, 0)). ACCESS OK 줄은 지워요.
           모르는 카드일 때: show("DENIED", "Unknown card") 다음에 3초 기다려요. 문은 이미 닫혀 있으니 닫는 줄은 지워요.
           맨 아래 time.sleep(3) 줄은 지우고, 대기 화면으로 돌아가는 마지막 show 줄은 그대로 둬요
         hint: "range(3, 0, -1) 은 3 에서 시작해 1 씩 줄어들고, 0 이 되기 전에 멈춰요. 그래서 t 는 3, 2, 1 이 돼요"
@@ -280,9 +281,9 @@ parts:
             fail: '반복 안에서 남은 시간을 화면에 보여 주나요? 숫자 t 를 "Close: " 뒤에 붙이려면 무엇으로 바꿔야 할까요?'
           - codeMatches: 'str\(t\)\)\n\s+time\.sleep\(1\)'
             fail: 숫자 하나를 보여 준 뒤 얼마나 기다려야 세 번 합쳐 3초가 될까요?
-          - codeMatches: 'servo\.duty_u16\(8100\)\n\s+for t in range\(3, 0, -1\):'
+          - codeMatches: 'set_angle\(servo,\s*180\)\n\s+for t in range\(3, 0, -1\):'
             fail: 카운트다운이 시작될 때 문은 이미 열려 있나요? 문을 여는 줄과 반복 줄 가운데 무엇이 먼저인가요?
-          - codeMatches: '^(\s+)for t in range\(3, 0, -1\):\n(?:\1\s+.*\n)+(?:\1\S.*\n)*?\1servo\.duty_u16\(1638\)'
+          - codeMatches: '^(\s+)for t in range\(3, 0, -1\):\n(?:\1\s+.*\n)+(?:\1\S.*\n)*?\1set_angle\(servo,\s*0\)'
             fail: 반복이 모두 끝난 뒤에 문을 닫나요? 닫는 줄이 반복 안에 들어가 있으면 몇 번 닫힐까요?
           - notHas: 'show("ACCESS OK", "Door open")'
             fail: 등록된 카드일 때 화면에는 카운트다운만 보여야 해요. 예전 ACCESS OK 화면이 아직 남아 있지 않나요?
@@ -441,14 +442,35 @@ parts:
           image: images/cover.svg
           caption: 우리 반 출입문 화면에는 어떤 말을 띄우고 싶나요?
         body: |
-          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 "이 줄은 ___" 을 채우고, 아래 네 질문에 답해요.
+          마지막으로 오늘 한 생각을 정리해요. 먼저 완성 코드의 줄마다 알맞은 **설명 조각**을 끌어다 맞추고, 아래 네 질문에 답해요.
 
           기록 틀: **막힌 곳 → 내가 해 본 것 → 결국 원인은 → 다음엔 여기부터 본다**. 다 쓰면 짝에게 1분 동안 설명해 보세요.
         todo:
-          - 줄마다 "이 줄은 ___" 채우기 (할 수 있는 만큼)
+          - 코드 줄마다 알맞은 설명 조각을 끌어다 놓고 **확인** 누르기
           - 네 질문에 답하기
           - 짝에게 1분 동안 설명하기
         lineExplain: step3_access_display.py
+        lineCards:
+          - { from: 1, text: "핀 · PWM · 두 선(I2C) 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면 도구 ssd1306 을 가져와요", given: true }
+          - { from: 3, text: "기다리기에 쓰는 시간 기능을 가져와요", given: true }
+          - { from: 4, text: "RFID 리더 도구 mfrc522 를 가져와요", given: true }
+          - { from: 5, text: "카드 읽기 함수 card_present · card_uid 를 가져와요", given: true }
+          - { from: 7, text: "OLED 가 쓸 두 선(SCL 22번, SDA 21번)을 i2c 로 준비해요" }
+          - { from: 8, text: "128 × 64 OLED 화면을 oled 로 준비해요" }
+          - { from: 9, to: 11, text: "4번 핀의 서보를 준비하고 처음엔 0도로 둬요", given: true }
+          - { from: 12, to: 13, text: "같은 22 · 21번 선에 RFID 리더를 이름표 0x28 로 준비하고 켜요" }
+          - { from: 16, to: 17, text: "각도를 서보가 알아듣는 신호로 바꾸는 함수 set_angle 을 만들어요", given: true }
+          - { from: 20, text: "두 줄 안내를 띄우는 함수 show 를 만들어요" }
+          - { from: 21, to: 24, text: "화면을 지우고 a 는 (0, 20), b 는 (0, 36) 에 적어 화면으로 보내요", given: true }
+          - { from: 27, text: "들여보낼 카드 번호를 allowed 목록에 적어 둬요" }
+          - { from: 28, text: "맨 처음 대기 화면을 띄워요" }
+          - { from: 29, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 30, text: "카드가 와서 번호를 읽었을 때만 아래를 해요" }
+          - { from: 31, text: "읽은 카드 번호를 uid 에 담아요" }
+          - { from: 32, to: 34, text: "번호가 allowed 안에 있으면 통과 화면을 띄우고 문을 열어요" }
+          - { from: 35, to: 37, text: "아니면 거부 화면을 띄우고 문을 닫아요" }
+          - { from: 38, to: 39, text: "결과를 3초 보여 준 뒤 다시 대기 화면으로 돌아가요" }
         prompts:
           - 오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요?
           - oled.text 와 oled.show() 를 왜 따로 나눠 두었을까요? 한 줄씩 바로 보여 주면 무엇이 불편할까요?

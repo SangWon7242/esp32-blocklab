@@ -1,4 +1,5 @@
 import { once, type Behavior } from "../engine";
+import { setColor as setRgb } from "./program";
 
 /**
  * 23장 버튼 왕 — 설계 「한 번 · 두 번 · 길게」(design_button_king.py): 14번 버튼을 0.5초 넘게 누르면 파랑,
@@ -6,11 +7,8 @@ import { once, type Behavior } from "../engine";
  */
 const behavior: Behavior = (b) => {
   const s = b.state as { clicks: number; last: number; start?: number; wake?: number };
-  const setColor = (r: number, g: number, bl: number) => {
-    b.pwm(27, Math.floor((r * 1023) / 255) / 1023);
-    b.pwm(25, Math.floor((g * 1023) / 255) / 1023);
-    b.pwm(26, Math.floor((bl * 1023) / 255) / 1023);
-  };
+  // set_color: 밝기 0~100(%)
+  const setColor = (r: number, g: number, bl: number) => setRgb(b, [27, 25, 26], [r, g, bl]);
   if (once(b)) {
     s.clicks = 0;
     s.last = b.t; // last = time.ticks_ms()
@@ -23,7 +21,7 @@ const behavior: Behavior = (b) => {
     s.start = undefined;
     s.wake = b.t + 0.05;
     if (held >= 500) {
-      setColor(0, 0, 255);
+      setColor(0, 0, 100);
       s.clicks = 0;
     } else {
       s.clicks = s.clicks + 1;
@@ -36,8 +34,8 @@ const behavior: Behavior = (b) => {
     return;
   }
   if (s.clicks > 0 && b.t - s.last > 0.4) {
-    if (s.clicks === 1) setColor(255, 0, 0);
-    else setColor(0, 255, 0);
+    if (s.clicks === 1) setColor(100, 0, 0);
+    else setColor(0, 100, 0);
     s.clicks = 0;
   }
 };

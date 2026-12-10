@@ -7,7 +7,7 @@ import { every, once, type Behavior } from "../engine";
  */
 const behavior: Behavior = (b) => {
   if (once(b)) {
-    b.servo(4, 0); // duty_u16(1638)
+    b.servo(4, 0); // servo.duty_u16(1638) 준비 (0도)
     b.state.angle = 90;
   }
   every(b, 0.02, () => {

@@ -206,15 +206,16 @@ const columnRun = (from, pin, color, { lane, x, ends = ["f", "f"] }) => wire(fro
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 5V (초음파가 V 줄 전기를 쓴다) ─────
  * 핀이 모두 위 줄 칸이라 브레드보드를 보드 위에. 틸트 풀업 · 포토레지스터 10kΩ 의 3.3V 는 전원 헤더 3V(점퍼와 상관없이 3.3V),
- * 보드 왼쪽 바깥으로 올라가 큰 브레드보드 + 줄 왼쪽 끝으로. − 줄은 오른쪽 끝 35번 칸 → 바로 아래 위 줄 G 핀 한 선(검정 G 핀은 모두 GND).
+ * 보드 왼쪽 바깥으로 올라가 큰 브레드보드 + 줄 왼쪽 끝으로. − 줄은 14번 칸 ← 바로 아래 위 줄 P27 칸 G 핀 한 선(검정 G 핀은 모두 GND).
  * 초음파(핀이 위로)는 큰 브레드보드와 보드 사이 왼쪽: VCC · Trig 는 센서 왼쪽으로 돌아 P13 칸 V · S, GND 는 오른쪽으로 돌아 같은 P13 칸 G
  *   (한 기둥 S · V · G 에 세 선 — 오른쪽으로 꺾이는 선일수록 높은 길이라 엇갈리지 않는다),
  * Echo 는 곧게 올라가 작은 브레드보드(f~j)의 전압 나누기로 (Echo 2번 줄 → 10kΩ 두 개(나란히) → 5번 줄 ← P12 칸 S, 5번 줄 → 10kΩ 하나 → 8번 줄 → 큰 브레드보드 − 줄).
  * 큰 브레드보드 회로는 P14 · P26 · P25 · SVP 칸 바로 위 오른쪽에 차례로 (선이 엇갈리지 않게).
  */
 function expansion() {
-  const bb = breadboard({ x: 36, y: 44, cols: 35, rails: { top: false, bottom: true } });
-  const spec = { tilt: { t: 17, n: 19, r: 21 }, led: { cathode: 22, anode: 23, sig: 26 }, buz: { minus: 27, plus: 29 } };
+  // 실물 브레드보드(30열) 안에: 6칸 오른쪽에서 시작해 회로는 그대로 P14 · P26 · P25 칸 바로 위(+ − 줄 빈칸 자리도 그대로)
+  const bb = breadboard({ x: 132, y: 44, cols: 29, rails: { top: false, bottom: true } });
+  const spec = { tilt: { t: 11, n: 13, r: 15 }, led: { cathode: 16, anode: 17, sig: 20 }, buz: { minus: 21, plus: 23 } };
   const c = circuits(bb, "bottom", spec, railHole);
   const b = makeExpansion({ x: 22, y: 702, jumper: "5V" });
   const top = b.bounds.y;
@@ -229,16 +230,16 @@ function expansion() {
   const v33 = b.power("3V3", 0);
   const plus1 = c.R("+", 1), under = bb.y + bb.h;
   wires.push(mfWire(v33, plus1, C.red, [{ x: v33.x - 30, y: v33.y }, { x: v33.x - 30, y: top - 6 }, { x: 12, y: top - 6 }, { x: 12, y: under + 12 }, { x: plus1.x, y: under + 12 }], "orth"));
-  // − 줄 ← 위 줄 P27 칸 G 핀: P14 · P26 선 사이로 곧게 올라가 + 줄 19 · 20번 칸 사이를 지나 − 줄 20번 칸
+  // − 줄 ← 위 줄 P27 칸 G 핀: P14 · P26 선 사이로 곧게 올라가 + 줄 13 · 14번 칸 사이를 지나 − 줄 14번 칸
   // (P27 은 쓰지 않는 칸이라 S · V 핀 위를 지나도 괜찮다. 오른쪽 끝은 조도 센서 모듈 자리)
-  const gH = b.triple(27).G, minusG = c.R("-", 20);
+  const gH = b.triple(27).G, minusG = c.R("-", 14);
   wires.push(mfWire(gH, minusG, C.black, [{ x: gH.x, y: minusG.y }], "orth"));
   used.push(v33, gH);
 
   // 조도 센서 모듈: 큰 브레드보드 오른쪽 끝 아래, 핀이 위로 (왼→오 VCC GND DO AO).
-  // VCC → 곧게 올라가 + 줄 31번 칸, GND → + 줄 32 · 33번 칸 사이로 올라가 − 줄 32번 칸.
+  // VCC → 곧게 올라가 + 줄 25번 칸, GND → + 줄 26 · 27번 칸 사이로 올라가 − 줄 26번 칸.
   // AO → 모듈 오른쪽 바깥으로 내려와 SVP(36) 칸 S 핀. V 줄은 점퍼 5V 라 쓰지 않는다 — VCC 는 + 줄(전원 헤더 3V)
-  const pHole = c.R("+", 31), mHole = c.R("-", 32), gapX = mHole.x + 8, mx = gapX - 32, my = under + 40;
+  const pHole = c.R("+", 25), mHole = c.R("-", 26), gapX = mHole.x + 8, mx = gapX - 32, my = under + 40;
   const mod = ldrModule(mx, my, { side: "top", titleAt: { x: mx + 38, y: my + 172, anchor: "middle" } });
   const m = mod.pins, aoX = mx + 84 + 10;
   wires.push(mfWire(m.VCC, pHole, C.red));
@@ -281,14 +282,14 @@ function expansion() {
     small(echoRow), small(pinRow),
     { color: C.black, part: `작은 브레드보드 ${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "큰 브레드보드 − 줄" },
     { color: C.red, part: "전원 헤더 3V", to: "+ 줄 (보드 왼쪽 바깥으로)" },
-    { color: C.black, part: "위 줄 P27 칸 G", to: "− 줄 20번 칸 (검정 G 는 모두 GND)" },
+    { color: C.black, part: "위 줄 P27 칸 G", to: "− 줄 14번 칸 (검정 G 는 모두 GND)" },
     { color: C.blue, part: "P14 칸 S", to: `${spec.tilt.n}번 줄 (10kΩ 저항과 틸트 스위치 사이)` },
     { colors: [C.red, C.black], part: `10kΩ ${spec.tilt.r}번 줄 · 틸트 ${spec.tilt.t}번 줄`, to: "+ 줄 · − 줄" },
     { color: C.orange, part: "P26 칸 S", to: `${spec.led.sig}번 줄 → 220Ω → ${spec.led.anode}번 줄 LED 긴 다리` },
     { color: C.purple, part: "P25 칸 S", to: `${spec.buz.plus}번 줄 수동 부저 + 다리` },
     { color: C.black, part: `LED 짧은 다리 ${spec.led.cathode}번 · 부저 − 다리 ${spec.buz.minus}번 줄`, to: "− 줄" },
     { color: C.teal, part: "조도 센서 모듈 AO", to: "SVP(36) 칸 S (V 핀은 비워요 — 지금 5V)" },
-    { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: "+ 줄 31번 칸(3.3V) · − 줄 32번 칸 (DO 는 비워 둬요)" },
+    { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: "+ 줄 25번 칸(3.3V) · − 줄 26번 칸 (DO 는 비워 둬요)" },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 보드로 (점퍼 5V)", rows, b.legend);
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, spec, div: div.cols };

@@ -7,8 +7,9 @@ import type {
 import type { AppInput } from "./appCheck";
 import { DESIGN_FAIL } from "./design";
 import { allSteps } from "./gating";
+import { rewriteLevelFor, withRewrite } from "./rewrite";
 import { judge, type JudgeInput } from "./judge";
-import { carriedPinMap, judgeCodeOf, type PinMap } from "./pinCarry";
+import { carriedPinMap, judgeCodeOf, missionJudgeMap, type PinMap } from "./pinCarry";
 import type { Progress, StepRecord } from "./progress";
 
 /*
@@ -232,7 +233,7 @@ function summarizeMission(step: StepOf<"mission">, rec: StepRecord | undefined, 
   const m = (rec?.input ?? {}) as MissionInput;
   const notes: string[] = [];
   if (!m.program) return { stepId: step.id, type: step.type, passed: null, failures: [], notes: [m.skipped ? NOTE_SKIPPED : NOTE_NO_PROGRAM] };
-  const r = judgeRules(step.rules, m.program, files, opts, notes, { map: pins, startCode: step.code ? files[step.code] : undefined });
+  const r = judgeRules(step.rules, m.program, files, opts, notes, { map: missionJudgeMap(step, files, pins, m.program.code), startCode: step.code ? files[step.code] : undefined });
   compareWithScreen(notes, r.pass, m.passed, m.judgedCode, m.program.code);
   if (r.pass && m.judgedCode === m.program.code) notes.push(...(m.notes ?? []));
   return { stepId: step.id, type: step.type, passed: r.pass, failures: r.failures, notes };
@@ -253,7 +254,7 @@ function summarizeDebug(step: StepOf<"debug">, rec: StepRecord | undefined, file
       notes.push(`${label}: ${NOTE_NO_PROGRAM}`);
       return;
     }
-    const r = judgeRules([...symptom.rules, ...step.rules], program, files, opts, notes, { map: pins, startCode: symptom.code });
+    const r = judgeRules([...symptom.rules, ...step.rules], program, files, opts, notes, { map: pins });
     if (!r.pass) passed = false;
     failures.push(...r.failures.map((f) => `${label}: ${f}`));
     const screen = d.passed?.[i];
@@ -264,11 +265,13 @@ function summarizeDebug(step: StepOf<"debug">, rec: StepRecord | undefined, file
   return { stepId: step.id, type: step.type, passed, failures, notes };
 }
 
-function summarizeDesign(step: StepOf<"design">, rec: StepRecord | undefined, files: LoadedChapter["files"], opts: JudgeSnapshotOptions): JudgeStepSummary {
+function summarizeDesign(step: StepOf<"design">, rec: StepRecord | undefined, files: LoadedChapter["files"], opts: JudgeSnapshotOptions, pins: PinMap): JudgeStepSummary {
   const d = (rec?.input ?? {}) as DesignInput;
   const notes: string[] = [];
   if (!d.program) return { stepId: step.id, type: step.type, passed: null, failures: [], notes: [d.skipped ? NOTE_SKIPPED : NOTE_NO_PROGRAM] };
-  const r = judge([{ codeEquals: { file: step.targetCode }, fail: DESIGN_FAIL }], inputOf(d.program, opts), files);
+  // 화면(DesignStep)처럼 이어 받은 핀은 원래 번호로 되돌려 정답 코드와 견준다
+  const code = judgeCodeOf(d.program.code, pins, files[step.targetCode]);
+  const r = judge([{ codeEquals: { file: step.targetCode }, fail: DESIGN_FAIL }], inputOf({ ...d.program, code }, opts), files);
   compareWithScreen(notes, r.pass, d.passed, d.judgedCode, d.program.code);
   return { stepId: step.id, type: step.type, passed: r.pass, failures: r.failures, notes };
 }
@@ -284,14 +287,16 @@ export function isJudgedStep(step: Step): step is StepOf<"mission"> | StepOf<"de
  * 실행 출력 규칙(outputIncludes)은 출력이 기록에 없어 빼고 알린다.
  * 앞 단계에서 바꾼 핀은 같은 기록으로 핀 바꿈 표(carriedPinMap)를 다시 만들어 원래 번호로 되돌려 판정한다 (스냅숏에 표를 따로 싣지 않는다).
  */
-export function judgeSnapshot(chapter: LoadedChapter, snapshot: ChapterSnapshot, opts: JudgeSnapshotOptions = {}): JudgeSummary {
+export function judgeSnapshot(base: LoadedChapter, snapshot: ChapterSnapshot, opts: JudgeSnapshotOptions = {}): JudgeSummary {
+  // 「코드로 다시 쓰기」를 한 학생이면 그 단계도 다시 판정한다 (rewrite.ts)
+  const chapter = withRewrite(base, rewriteLevelFor(undefined, snapshot.records, true));
   const steps: JudgeStepSummary[] = [];
   for (const step of allSteps(chapter)) {
     if (!isJudgedStep(step)) continue;
     const rec = snapshot.records[step.id];
     if (step.type === "mission") steps.push(summarizeMission(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
     else if (step.type === "debug") steps.push(summarizeDebug(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
-    else steps.push(summarizeDesign(step, rec, chapter.files, opts));
+    else steps.push(summarizeDesign(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
   }
   return { steps, missions: steps.length, passed: steps.filter((s) => s.passed === true).length };
 }

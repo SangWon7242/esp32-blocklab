@@ -213,6 +213,20 @@ describe("judgeSnapshot", () => {
     expect(ok.missions).toBe(allSteps(door).filter((s) => s.type === "mission" || s.type === "debug" || s.type === "design").length);
   });
 
+  it("17장: 미션에서 경고 LED 를 27번에 꽂았으면 설계 조립도 27번으로 통과한다", () => {
+    const c = getChapter("17-ultrasonic")!;
+    const to27 = (code: string) => code.replace("led = Pin(26, Pin.OUT)", "led = Pin(27, Pin.OUT)");
+    const mission = rec({ program: { code: to27(c.files["mission_near_led.py"]) } });
+    const design = rec({ program: { code: to27(c.files["design_parking.py"]) }, blanksDone: true, tableDone: true }, "open");
+    const summary = (records: Record<string, StepRecord>) =>
+      judgeSnapshot(c, { chapterId: c.id, takenAt: now, programs: [], records }).steps.find((s) => s.stepId === "design")!;
+    expect(summary({ mission, design }).passed).toBe(true);
+    // 미션 기록이 없으면 27 을 알 수 없어 원래 정답(26)과 다르다
+    expect(summary({ design }).passed).toBe(false);
+    // 미션 판정도 27 번을 받는다
+    expect(judgeSnapshot(c, { chapterId: c.id, takenAt: now, programs: [], records: { mission } }).steps.find((s) => s.stepId === "mission")!.passed).toBe(true);
+  });
+
   it("앞 단계에서 바꾼 핀(이어 받기)은 원래 번호로 되돌려 판정한다 — 디버깅·미션", () => {
     const door = getChapter("10-auto-door")!;
     // 실행 단계에서 trig 를 13 → 5 로 꽂았다. 디버깅 증상 1 을 학생 핀(5)으로 고쳤다
@@ -224,14 +238,14 @@ describe("judgeSnapshot", () => {
     // 실행 단계 기록이 없으면 표가 없어 13번 규칙에 걸린다
     expect(symptom1({ debug1 })).toEqual(["증상 1: 쏘는 선과 듣는 선, 어느 쪽이 13번이죠?"]);
 
-    // 07-fan extra2: 규칙이 PWM(Pin(13)) 을 본다. extra1 에서 motor1a 를 15 에 꽂았으면 PWM(Pin(15)) 도 통과
+    // 07-fan extra2: 규칙이 PWM 핀 번호를 보지 않는다 (PWM(Pin(\d+))). extra1 에서 motor1a 를 15 에 꽂았든, 이 단계에서 바로 15 로 바꿨든 통과
     const fan = getChapter("07-fan")!;
-    const rule = (allSteps(fan).find((s) => s.id === "extra2") as { rules: { codeMatches?: string; fail: string }[] }).rules.find((r) => r.codeMatches?.includes("Pin\\(\\s*13"))!;
+    const rule = (allSteps(fan).find((s) => s.id === "extra2") as { rules: { codeMatches?: string; fail: string }[] }).rules.find((r) => r.codeMatches?.includes("PWM\\(\\s*Pin"))!;
     const extra1 = rec({ program: { code: fan.files["mission_forever.py"].replace("Pin(13, Pin.OUT)", "Pin(15, Pin.OUT)") } });
     const extra2 = rec({ program: { code: "from machine import Pin, PWM\n\nmotor1a = PWM(Pin(15))\nmotor1b = Pin(12, Pin.OUT)\n" } }, "open");
     const failures = (records: Record<string, StepRecord>) =>
       judgeSnapshot(fan, { chapterId: fan.id, takenAt: now, programs: [], records }).steps.find((s) => s.stepId === "extra2")!.failures;
     expect(failures({ extra1, extra2 })).not.toContain(rule.fail);
-    expect(failures({ extra2 })).toContain(rule.fail);
+    expect(failures({ extra2 })).not.toContain(rule.fail);
   });
 });

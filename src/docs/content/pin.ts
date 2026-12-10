@@ -34,7 +34,7 @@ export const pinContent: Record<string, BlockContent> = {
       title: "버튼을 누르는 동안만 LED 켜기",
       code: "led = Pin(26, Pin.OUT)\nbutton = Pin(14, Pin.IN, Pin.PULL_UP)\nwhile True:\n    pressed = 1 - button.value()\n    led.value(pressed)\n    time.sleep_ms(10)",
     },
-    tips: ["0 이나 1 을 바로 적을 때는 켜기·끄기 블록이 더 알아보기 쉬워요.", "7세그먼트의 hc595_shift 함수가 칸마다 0 이나 1 을 si 핀으로 내보낼 때 이 블록을 써요."],
+    tips: ["0 이나 1 을 바로 적을 때는 켜기·끄기 블록이 더 알아보기 쉬워요.", "켜짐 상태를 담은 변수(예: state)를 그대로 내보낼 때 이 블록을 써요."],
   },
   esp_pin_read: {
     concept: "입력 핀의 지금 값을 읽어요. 핀에 전기가 들어오면 1, 아니면 0 이 됩니다. 코드로는 echo.value() 처럼 이름 뒤에 .value() 를 붙여요.",

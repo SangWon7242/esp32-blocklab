@@ -17,10 +17,14 @@ servo.freq(50)
 servo.duty_u16(1638)
 
 
-def set_color(r, g, b):
-    red.duty(r * 1023 // 255)
-    green.duty(g * 1023 // 255)
-    blue.duty(b * 1023 // 255)
+def set_color(r, g, b):  # 밝기 0~100(%)에 10을 곱하면 보드가 쓰는 세기(0~1000)
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
+
+
+def set_angle(servo, angle):
+    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
 
 
 def get_distance():
@@ -40,14 +44,14 @@ while True:
     d = get_distance()
     print(d, "cm")  # 기능 1: 거리 출력
     if d < 10:  # 기능 2: 10cm 기준으로 가르기
-        set_color(0, 255, 0)  # 기능 3: 가까우면 초록불
-        servo.duty_u16(1638 + 90 * 6462 // 180)  # 기능 5: 차단기 올리기 90도
+        set_color(0, 100, 0)  # 기능 3: 가까우면 초록불
+        set_angle(servo, 90)  # 기능 5: 차단기 올리기 90도
         beeper.freq(1000)  # 기능 4: 건너라는 소리 1000 Hz
         beeper.duty(512)
         time.sleep(0.3)
         beeper.duty(0)
     else:
-        set_color(255, 0, 0)  # 기능 3: 멀면 빨간불
-        servo.duty_u16(1638 + 0 * 6462 // 180)  # 기능 5: 차단기 내리기 0도
+        set_color(100, 0, 0)  # 기능 3: 멀면 빨간불
+        set_angle(servo, 0)  # 기능 5: 차단기 내리기 0도
         beeper.duty(0)  # 기능 4: 멀면 소리 멈추기
     time.sleep_ms(300)

@@ -5,8 +5,8 @@ import { CARDS, once, type Behavior, type Board } from "../engine";
  * 등록된 카드면 4번 서보(문)를 열고 26번 LED 를 켜고, 모르는 카드면 문을 닫고 LED 를 끈 뒤 1초 쉰다.
  * (설계 design_access.py 는 26번 LED 를 쓰지 않아서, 배선에 있는 LED 까지 움직이는 미션 ② 를 골랐다)
  */
-const OPEN = 180; // duty_u16(8100)
-const CLOSE = 0; // duty_u16(1638)
+const OPEN = 180; // set_angle(servo, 180)
+const CLOSE = 0; // set_angle(servo, 0)
 
 /** time.sleep 이 든 덩어리: [할 일, 그 뒤 쉬는 초] 를 차례로 한다. 쉬는 동안은 true */
 type Step = [() => void, number];

@@ -74,12 +74,13 @@ describe("31~44 · 90장 동작", () => {
     sim.inputs.humidity = 70;
     run(sim, 0.5);
     expect(sim.outputs.oled).toEqual(["", "T: 30C", "H: 70%", "DI: 81"]);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[13]]).toEqual([1, 0, 1]);
+    const duty = (p: number) => Math.round((sim.outputs.pins[p] ?? 0) * 1023); // 밝기 100% → duty 1000
+    expect([duty(27), duty(25), sim.outputs.pins[13]]).toEqual([1000, 0, 1]);
     sim.inputs.temp = 22;
     sim.inputs.humidity = 40;
     run(sim, 2);
     expect(sim.outputs.oled?.[3]).toBe("DI: 67");
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[13]]).toEqual([0, 1, 0]);
+    expect([duty(27), duty(25), sim.outputs.pins[13]]).toEqual([0, 1000, 0]);
   });
 
   it("34장: 빛을 가리면 DARK · LED 100%, 밝으면 BRIGHT · 꺼짐", () => {
@@ -90,7 +91,7 @@ describe("31~44 · 90장 동작", () => {
     sim.inputs.covered[device(sim, "photo").part] = true;
     run(sim, 0.6);
     expect(sim.outputs.oled).toEqual(["DARK", "LED 100%"]);
-    expect(sim.outputs.pins[26]).toBe(1);
+    expect(sim.outputs.pins[26]).toBeCloseTo(1000 / 1023); // led.duty(100 * 10)
   });
 
   it("35장: 손이 20cm 안일 때 버튼을 누르면 WIN 90도 · FAIL 50도, 쉬면 180도", () => {
@@ -137,20 +138,21 @@ describe("31~44 · 90장 동작", () => {
 
   it("37장: 폰 단추로 색 · 손잡이 모드 · 끄기", () => {
     const sim = simFor("37-mood-light");
+    const duty = () => [27, 25, 26].map((p) => Math.round((sim.outputs.pins[p] ?? 0) * 1023)); // 밝기 100% → duty 1000
     run(sim, 0.2);
     expect(sim.outputs.phone?.title).toBe("Mood Light");
     expect(sim.outputs.serial).toContain("192.168.0.23");
     sim.inputs.web.push("/cmd?c=red");
     run(sim, 0.2);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[26]]).toEqual([1, 0, 0]);
+    expect(duty()).toEqual([1000, 0, 0]);
     expect(sim.outputs.phone?.lines).toEqual(["모드 2", "지금 색 red"]);
     sim.inputs.knob[device(sim, "pot").part] = 0.95;
     sim.inputs.web.push("/cmd?c=knob");
     run(sim, 0.2);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[26]]).toEqual([1, 1, 1]);
+    expect(duty()).toEqual([1000, 1000, 1000]);
     sim.inputs.web.push("/cmd?c=off");
     run(sim, 0.2);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[26]]).toEqual([0, 0, 0]);
+    expect(duty()).toEqual([0, 0, 0]);
   });
 
   it("38장: 불꽃 + 27도면 FIRE 경보, 기울면 QUAKE, 출구 알리기면 660Hz", () => {
@@ -192,11 +194,12 @@ describe("31~44 · 90장 동작", () => {
       { kind: "ultrasonic", part: 2, trig: 13, echo: 12 },
       { kind: "servo", part: 3, pin: 4 },
     ]);
+    const duty = (p: number) => Math.round((sim.outputs.pins[p] ?? 0) * 1023); // 밝기 100% → duty 1000
     run(sim, 2.5);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.servo[4]]).toEqual([1, 0, 0]);
+    expect([duty(27), duty(25), sim.outputs.servo[4]]).toEqual([1000, 0, 0]);
     sim.inputs.distance[2] = 5;
     expect(seen(sim, 1, () => sim.outputs.tone[16])).toContain(1000);
-    expect([sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.servo[4]]).toEqual([0, 1, 90]);
+    expect([duty(27), duty(25), sim.outputs.servo[4]]).toEqual([0, 1000, 90]);
     expect(sim.outputs.serial.at(-1)).toMatch(/^[45] cm$/);
   });
 
