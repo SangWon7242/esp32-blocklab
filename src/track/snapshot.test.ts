@@ -100,9 +100,9 @@ describe("textAnswersOf", () => {
     const reflect = by("reflect");
     expect(reflect.slice(0, 2).map((a) => a.prompt)).toEqual(["1번 줄 from machine import Pin", "4번 줄 led = Pin(26, Pin.OUT)  # IO26을 출력으로"]);
     expect(reflect.slice(0, 2).map((a) => a.answer)).toEqual(["핀 기능을 가져와요", "26번 핀을 출력으로 준비해요"]);
-    expect(reflect.slice(2).map((a) => [a.prompt, a.answer])).toEqual([
-      ["막힌 곳", "숫자 자리"], ["내가 해 본 것", "둘 다 바꿔 봤어요"], ["결국 원인은", "켜기 다음 숫자"], ["다음엔 여기부터 본다", "sleep 숫자부터"],
-    ]);
+    expect(reflect.slice(2).map((a) => a.answer)).toEqual(["숫자 자리", "둘 다 바꿔 봤어요", "켜기 다음 숫자", "sleep 숫자부터"]);
+    expect(reflect[2].prompt).toMatch(/^오늘 어디에서 막혔나요\?/);
+    expect(reflect[5].prompt).toMatch(/^다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요\?/);
 
     // 글 답이 없는 유형(실행·읽기 체크·미션)은 나오지 않는다
     expect(answers.map((a) => a.stepId)).not.toContain("run");
@@ -130,14 +130,14 @@ describe("textAnswersOf", () => {
     expect(textAnswersOf(chapter(), snapshotOf({ mission: rec({ program: { code: "x" } }) }))).toEqual([]);
   });
 
-  it("디버깅: 증상마다 \"왜 이런 증상일까?\" 설명", () => {
+  it("디버깅: 증상마다 \"왜 이렇게 됐을까요?\" 설명", () => {
     const door = getChapter("10-auto-door")!;
     const snap: ChapterSnapshot = { chapterId: door.id, takenAt: now, programs: [], records: { debug1: rec({ explanations: ["선이 바뀌었어요", "들여쓰기가 없어요"] }, "open") } };
     const answers = textAnswersOf(door, snap);
     expect(answers.map((a) => a.prompt)).toEqual([
-      "증상 1. 숫자가 계속 0만 나와요 — 왜 이런 증상일까?",
-      "증상 2. 빨간 글씨로 IndentationError 가 떠요 — 왜 이런 증상일까?",
-      "증상 3. 에러는 없는데 10초에 한 번만 재요 — 왜 이런 증상일까?",
+      "증상 1. 숫자가 계속 0만 나와요 — 왜 이렇게 됐을까요?",
+      "증상 2. 빨간 글씨로 IndentationError 가 떠요 — 왜 이렇게 됐을까요?",
+      "증상 3. 에러는 없는데 10초에 한 번만 재요 — 왜 이렇게 됐을까요?",
     ]);
     expect(answers.map((a) => a.answer)).toEqual(["선이 바뀌었어요", "들여쓰기가 없어요", ""]);
   });

@@ -157,7 +157,7 @@ test("디버깅 단계: 설명을 저장하기 전에는 잠겨 있고, 저장�
     await expect(page.getByTestId("editor-locked")).toBeVisible();
     await expect(page.getByTestId("track-editor")).toHaveCount(0);
     await expect(button(page, "설명 저장")).toBeDisabled();
-    await page.getByLabel("왜 이런 증상일까?").fill(`증상 ${i + 1} 에 대한 내 생각`);
+    await page.getByLabel("왜 이렇게 됐을까요?").fill(`증상 ${i + 1} 에 대한 내 생각`);
     await button(page, "설명 저장").click();
 
     await expect(page.getByTestId("editor-locked")).toHaveCount(0);

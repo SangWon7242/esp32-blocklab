@@ -11,7 +11,7 @@ import { STEP_TYPE_LABEL } from "@/app/track/stepMeta";
 import { StepTypeIcon } from "@/app/track/StepTypeIcon";
 import { appCheckOptions, checkAppHtml, designItems, gradeAppReadCheck, stripCodeFence, type AppInput } from "@/track/appCheck";
 import {
-  explainableLines, type AnalysisInput, type DebugInput, type DesignInput, type MissionInput, type PredictInput, type ProblemInput, type ReadCheckInput,
+  DEBUG_EXPLAIN_PROMPT, explainableLines, type AnalysisInput, type DebugInput, type DesignInput, type MissionInput, type PredictInput, type ProblemInput, type ReadCheckInput,
   type ReflectInput, type RunInput, type SavedProgram,
 } from "@/track/completion";
 import { getChapter, type LoadedChapter } from "@/track/content";
@@ -297,7 +297,7 @@ function DebugReview({ step, input }: { step: StepOf<"debug">; input: DebugInput
           <CodeView code={s.code} name="고장 난 코드" />
           <p className="text-sm text-muted-foreground">{s.question}</p>
           <div className="rounded-lg border p-3">
-            <p className="text-sm font-medium">왜 이런 증상일까?</p>
+            <p className="text-sm font-medium">{DEBUG_EXPLAIN_PROMPT}</p>
             <Answer text={input.explanations?.[i]} className="mt-1" />
           </div>
           {input.ai?.[i] && <AiReviewCard review={input.ai[i]!} questionsOnly />}

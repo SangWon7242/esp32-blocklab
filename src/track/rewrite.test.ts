@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getChapter, loadChapters } from "./content";
 import { allSteps, stepStates } from "./gating";
 import { judge } from "./judge";
-import { BLANK, REWRITE_START_FILE, REWRITE_STEP_ID, blankCode, definedNames, directCode, rewriteDiff, withRewrite } from "./rewrite";
+import { blankLines } from "@/lint/blanks";
+import { computeLintView } from "@/app/lab/useLint";
+import { BLANK, REWRITE_START_FILE, REWRITE_STEP_ID, blankAnswers, blankChoices, blankCode, definedNames, directCode, planBlankFill, rewriteDiff, usedChoices, withRewrite } from "./rewrite";
 import { judgeSnapshot } from "./snapshot";
 
 const LED = `from machine import Pin, ADC
@@ -75,6 +77,57 @@ describe("시작 코드", () => {
   });
 });
 
+describe("빈칸 보기 조각", () => {
+  const start = blankCode(LED);
+
+  it("blankAnswers: 빈칸 줄 번호와 들어갈 코드 (주석 · 들여쓰기 뗌)", () => {
+    expect(blankAnswers(LED)).toEqual([
+      { line: 5, text: "led = Pin(26, Pin.OUT)" },
+      { line: 8, text: "value = light.read()" },
+      { line: 10, text: "led.value(1)" },
+      { line: 12, text: "led.value(0)" },
+    ]);
+    expect(blankLines(start)).toEqual([5, 8, 10, 12]);
+  });
+
+  it("blankChoices: 답을 모두 담고, 같은 seed 면 같은 순서, 정답 순서 그대로는 아니다", () => {
+    const a = blankChoices(LED, "14/rewrite");
+    expect([...a].sort()).toEqual(blankAnswers(LED).map((x) => x.text).sort());
+    expect(blankChoices(LED, "14/rewrite")).toEqual(a);
+    expect(a).not.toEqual(blankAnswers(LED).map((x) => x.text));
+  });
+
+  it("planBlankFill: 커서가 빈칸 자리면 거기, 아니면 맨 위 빈 빈칸. 들여쓰기 · 힌트 주석은 지킨다", () => {
+    expect(planBlankFill(start, start, "value = light.read()", 8)).toEqual({ line: 8, text: "    value = light.read()  # 밝기 값" });
+    expect(planBlankFill(start, start, "led = Pin(26, Pin.OUT)", 1)).toEqual({ line: 5, text: "led = Pin(26, Pin.OUT)" });
+    // 채운 줄도 커서를 두면 다시 바꿀 수 있다
+    const filled = start.replace(/^____$/m, "led = Pin(2, Pin.OUT)");
+    expect(planBlankFill(filled, start, "led = Pin(26, Pin.OUT)", 5)?.line).toBe(5);
+    expect(planBlankFill(filled, start, "x", null)?.line).toBe(8);
+    // 끌어다 놓기(strict): 빈칸 자리가 아니면 null
+    expect(planBlankFill(start, start, "x", 4, true)).toBeNull();
+    // 다 채웠고 커서가 빈칸 자리가 아니면 null
+    expect(planBlankFill(LED, start, "x", 1)).toBeNull();
+  });
+
+  it("usedChoices: 시작 코드보다 늘어난 만큼만 썼다고 본다", () => {
+    const choices = ["led.value(1)", "led.value(0)", "led.value(1)"];
+    const one = start.replace(/^ {8}____$/m, "        led.value(1)");
+    expect(usedChoices(start, start, choices)).toEqual([false, false, false]);
+    expect(usedChoices(one, start, choices)).toEqual([true, false, false]);
+  });
+
+  it("빈칸이 남으면 문법 오류 대신 빈칸 안내, 판정도 빈칸 수를 알려 준다", () => {
+    const code = "while True:\n    ____  # 0 → 1022 까지\n        pwm.duty(i)\n";
+    const view = computeLintView({ snapshot: null, source: "code", code, parseError: { line: 3, message: "문법 오류" } });
+    expect(view.issues).toHaveLength(1);
+    expect(view.issues[0]).toMatchObject({ id: "blank", level: "info", line: 2 });
+    expect(view.issues[0].ko).toContain("빈칸");
+    const r = judge([{ rewriteOf: { file: "main.py" }, fail: "다름" }], { code }, { "main.py": LED });
+    expect(r.failures[0]).toContain("빈칸");
+  });
+});
+
 describe("withRewrite", () => {
   const ch14 = getChapter("14-light-sensor")!;
 
@@ -118,7 +171,7 @@ describe("withRewrite", () => {
         expect(judge(step.rules, { code: ch.files[step.answerCode!] }, ch.files).pass, `${base.id} 정답`).toBe(true);
         const start = judge(step.rules, { code: ch.files[REWRITE_START_FILE] }, ch.files);
         expect(start.pass, `${base.id} ${level} 시작 코드`).toBe(false);
-        expect(start.failures[0]).toMatch(/\d+번째 줄부터 다시 봐요$/);
+        expect(start.failures[0]).toMatch(level === "blank" ? /빈칸\(____\)이 \d+개 남았어요/ : /\d+번째 줄부터 다시 봐요$/);
       }
     }
   });

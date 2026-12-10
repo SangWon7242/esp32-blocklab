@@ -1,3 +1,4 @@
+import { BLANK, blankLines } from "@/lint/blanks";
 import { stripComment } from "@/parser/normalize";
 import { allSteps } from "./gating";
 import type { Chapter, Step, StepOf } from "./schema";
@@ -7,7 +8,8 @@ import type { Chapter, Step, StepOf } from "./schema";
  * 성찰에서 줄마다 설명하는 코드(reflect.lineExplain)를 블록 없이 코드로 다시 쓴다.
  * 단계(호스트 설정 rewriteLevel)는 학생마다 다르다 — 챕터를 순서대로 하지 않아도 학생 단계로 어려움이 정해진다.
  *   off    : 단계를 붙이지 않는다 (블록만)
- *   blank  : 코드의 절반쯤 되는 줄이 ____ 로 비어 있고, 그 줄을 채운다
+ *   blank  : 코드의 절반쯤 되는 줄이 ____ 로 비어 있고, 그 줄을 채운다. 빈칸마다 들어갈 코드 조각을 「보기」로 준다
+ *            (조각을 끌어다 놓거나 눌러서 채운다 — 초4~6이 주석만 보고 한 줄을 지어내기는 어렵다)
  *   direct : 빈 화면에서 처음부터 쓴다 (쓸 이름만 알려 준다)
  * 판정은 rewriteOf 규칙: 주석 · 빈 줄 · 공백 · 숫자 · 글자(문자열 안) · import 순서는 보지 않고 줄의 꼴을 견준다.
  * 챕터 YAML 은 건드리지 않고 화면 · 서버가 withRewrite 로 붙인다.
@@ -22,8 +24,10 @@ export const isRewriteLevel = (v: unknown): v is RewriteLevel => typeof v === "s
 export const REWRITE_STEP_ID = "rewrite";
 /** 시작 코드를 담는 파일 이름 (chapter.files 에 덧붙는다. 챕터 폴더의 파일과 겹치지 않게 밑줄로 시작) */
 export const REWRITE_START_FILE = "__rewrite_start.py";
-export const BLANK = "____";
+export { BLANK };
 export const REWRITE_FAIL = "아직 원래 코드와 달라요";
+/** 빈칸이 남은 채로 판정 받을 때 */
+export const rewriteBlankFail = (count: number) => `아직 빈칸(${BLANK})이 ${count}개 남았어요. 보기에서 골라 모두 채운 뒤 판정 받아요`;
 
 type Records = Readonly<Record<string, { status: string } | undefined>>;
 
@@ -95,19 +99,100 @@ export function rewriteDiff(actual: string, expected: string): number | null {
 
 /* ---------- 시작 코드 ---------- */
 
-/** 빈칸 단계: import · 주석 · 빈 줄은 두고, 나머지 줄을 하나 걸러 ____ 로 비운다(첫 줄은 보기로 남긴다). 줄 끝 주석은 힌트로 남긴다 */
-export function blankCode(code: string): string {
+/** 빈칸으로 비울 줄인지: import · 주석 · 빈 줄은 두고, 나머지 줄을 하나 걸러 (첫 줄은 보기로 남긴다) */
+function blankPlan(code: string): { raw: string; blank: boolean }[] {
   let k = 0;
   return code.split("\n").map((raw) => {
-    const body = stripComment(raw);
-    const text = body.trim();
-    if (!text || IMPORT.test(text)) return raw;
+    const text = stripComment(raw).trim();
+    if (!text || IMPORT.test(text)) return { raw, blank: false };
     k++;
-    if (k % 2 === 1) return raw;
+    return { raw, blank: k % 2 === 0 };
+  });
+}
+
+/** 빈칸 단계: import · 주석 · 빈 줄은 두고, 나머지 줄을 하나 걸러 ____ 로 비운다(첫 줄은 보기로 남긴다). 줄 끝 주석은 힌트로 남긴다 */
+export function blankCode(code: string): string {
+  return blankPlan(code).map(({ raw, blank }) => {
+    if (!blank) return raw;
+    const body = stripComment(raw);
     const indent = /^\s*/.exec(raw)![0];
     const comment = raw.slice(body.length).trim();
     return `${indent}${BLANK}${comment ? `  ${comment}` : ""}`;
   }).join("\n");
+}
+
+/** 빈칸마다 들어갈 코드 조각 (줄 번호 순서, 들여쓰기 · 주석 뗀 것) */
+export function blankAnswers(code: string): { line: number; text: string }[] {
+  return blankPlan(code).flatMap(({ raw, blank }, i) => (blank ? [{ line: i + 1, text: stripComment(raw).trim() }] : []));
+}
+
+/**
+ * 「보기」 조각: 빈칸 답을 섞은 것 (같은 조각이 두 빈칸에 들어가면 두 번). seed 로 늘 같은 순서 —
+ * 다시 그려도 조각이 뛰지 않게. 섞어도 정답 순서 그대로면 한 칸 돌린다
+ */
+export function blankChoices(code: string, seed: string): string[] {
+  const texts = blankAnswers(code).map((a) => a.text);
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+  const out = [...texts];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  if (out.length > 1 && new Set(texts).size > 1 && out.every((t, i) => t === texts[i])) out.push(out.shift()!);
+  return out;
+}
+
+const codeOf = (line: string) => stripComment(line).trim();
+
+/**
+ * 이미 코드에 들어간 보기 조각 (조각마다 true/false). 시작 코드보다 늘어난 만큼만 "썼다" 로 센다
+ * (빈칸이 아닌 줄에 이미 같은 코드가 있을 수 있다)
+ */
+export function usedChoices(code: string, startCode: string, choices: readonly string[]): boolean[] {
+  const count = (src: string) => {
+    const m = new Map<string, number>();
+    for (const l of src.split("\n")) {
+      const t = codeOf(l);
+      if (t) m.set(t, (m.get(t) ?? 0) + 1);
+    }
+    return m;
+  };
+  const now = count(code);
+  const start = count(startCode);
+  const left = new Map<string, number>();
+  return choices.map((t) => {
+    if (!left.has(t)) left.set(t, Math.max(0, (now.get(t) ?? 0) - (start.get(t) ?? 0)));
+    const n = left.get(t)!;
+    if (n > 0) left.set(t, n - 1);
+    return n > 0;
+  });
+}
+
+/**
+ * 보기 조각을 넣을 줄과 그 줄의 새 글. 줄 수가 시작 코드와 같으면 시작 코드의 빈칸 자리(채운 뒤에도)를 쓴다 —
+ * 잘못 넣은 조각은 그 줄을 누른 뒤 다른 조각을 눌러 바꾼다. 줄 수가 달라졌으면 지금 ____ 가 남은 줄만.
+ * at(지금 커서 · 놓은 줄)이 빈칸 자리면 거기, 아니면 맨 위의 아직 빈 빈칸. 넣을 곳이 없으면 null.
+ * strict 면 at 이 빈칸 자리일 때만 (끌어다 놓은 줄). 들여쓰기와 줄 끝 주석(힌트)은 그 줄 것을 지킨다.
+ */
+export function planBlankFill(code: string, startCode: string, text: string, at: number | null, strict = false): { line: number; text: string } | null {
+  const lines = code.split("\n");
+  const startLines = startCode.split("\n");
+  const empty = blankLines(code);
+  const slots = lines.length === startLines.length ? blankLines(startCode) : empty;
+  if (strict && (at === null || !slots.includes(at))) return null;
+  const line = at !== null && slots.includes(at) ? at : slots.find((n) => empty.includes(n));
+  if (line === undefined) return null;
+  const raw = lines[line - 1];
+  const body = stripComment(raw);
+  const indent = /^\s*/.exec(raw)![0];
+  const comment = raw.slice(body.length).trim();
+  return { line, text: `${indent}${text.trim()}${comment ? `  ${comment}` : ""}` };
 }
 
 /** 코드가 쓰는 이름 (= 로 값을 넣는 이름, def 이름) 나온 순서대로 */
@@ -151,17 +236,24 @@ function buildStep(chapter: Chapter, reflect: StepOf<"reflect">, level: Exclude<
     type: "mission",
     title: "코드로 다시 쓰기 — 블록 없이 내 손으로",
     minutes: blank ? 6 : 10,
-    body: [
-      "블록으로 만든 것을 이제 **코드로 직접** 써요. 보고 따라 치지 말고, 머릿속에서 꺼내 써야 오래 기억에 남아요.",
-      `${what} 바로 다음 성찰에서 이 코드를 한 줄씩 설명해요.${expected}`,
-    ].join("\n\n"),
+    body: blank
+      ? [
+        "블록으로 만든 것을 이제 **코드로** 써 봐요. 코드 군데군데 `____` 빈칸이 있어요. 빈칸에 들어갈 코드 조각은 **보기**에 다 있어요.",
+        `${what} 바로 다음 성찰에서 이 코드를 한 줄씩 설명해요.${expected}`,
+      ].join("\n\n")
+      : [
+        "블록으로 만든 것을 이제 **코드로 직접** 써요. 보고 따라 치지 말고, 머릿속에서 꺼내 써야 오래 기억에 남아요.",
+        `${what} 바로 다음 성찰에서 이 코드를 한 줄씩 설명해요.${expected}`,
+      ].join("\n\n"),
     todo: blank
-      ? ["____ 자리마다 알맞은 한 줄 채우기", "실행해서 앞에서처럼 움직이는지 보기", "판정 받기"]
+      ? ["보기 조각으로 `____` 빈칸 모두 채우기", "실행해서 앞에서처럼 움직이는지 보기", "판정 받기"]
       : ["앞의 코드를 떠올리며 처음부터 쓰기", "실행해서 앞에서처럼 움직이는지 보기", "판정 받기"],
     instructions: blank
-      ? `\`${BLANK}\` 자리마다 알맞은 코드 한 줄을 채워요.\n- 줄 끝 주석이 힌트예요\n- 숫자는 내 값으로 바꿔도 괜찮아요`
+      ? `코드의 \`${BLANK}\` 빈칸을 **보기** 조각으로 채워요.\n- 조각을 \`${BLANK}\` 줄로 끌어다 놓거나, 조각을 누르면 맨 위 빈칸부터 들어가요\n- 빈칸 옆 \`#\` 뒤의 말이 힌트예요. 힌트를 읽고 맞는 조각을 골라요\n- 잘못 넣었으면 그 줄을 누른 뒤 다른 조각을 누르면 바뀌어요\n- 보기를 보며 직접 쳐도 괜찮아요`
       : "블록 없이 **빈 화면에서 처음부터** 코드를 써요.\n- 위 주석의 이름을 그대로 써요\n- 숫자는 내 값으로 바꿔도 괜찮아요\n- 판정이 알려 주는 줄부터 다시 봐요",
-    hint: src ? `막히면 「${src.title.split(" — ")[0]}」 단계에서 블록으로 만든 모양을 떠올려 보세요. 한 줄씩 위에서부터요` : "한 줄씩 위에서부터 떠올려 보세요",
+    hint: blank
+      ? (src ? `「${src.title.split(" — ")[0]}」 단계의 블록 순서를 떠올려 보세요. 위에서부터 한 칸씩, 힌트(# 뒤의 말)와 같은 일을 하는 조각을 골라요` : "위에서부터 한 칸씩, 힌트(# 뒤의 말)와 같은 일을 하는 조각을 골라요")
+      : (src ? `막히면 「${src.title.split(" — ")[0]}」 단계에서 블록으로 만든 모양을 떠올려 보세요. 한 줄씩 위에서부터요` : "한 줄씩 위에서부터 떠올려 보세요"),
     code: REWRITE_START_FILE,
     rules: [{ rewriteOf: { file: target }, fail: REWRITE_FAIL }],
     answerCode: target,

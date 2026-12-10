@@ -128,7 +128,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   // 「한 줄씩 내 말로」는 설명 조각 퍼즐: 조각을 누르고 4번 줄 칸에 놓는다
   await page.getByTestId("puzzle-card").filter({ hasText: "26번 핀을 LED를 켜고 끄는" }).click();
   await page.getByLabel("4번 줄 설명 칸", { exact: true }).click();
-  await page.getByLabel("1. 막힌 곳").fill("들여쓰기");
+  await page.getByLabel("1. 오늘 어디에서 막혔나요?").fill("들여쓰기");
 
   await button(page, "내 설명 점검 받기").click();
   const card = page.getByTestId("ai-review");
@@ -142,7 +142,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   expect(requests[0].headers["anthropic-dangerous-direct-browser-access"]).toBe("true");
   expect(requests[0].body.model).toBe("claude-sonnet-5-5");
   expect(requests[0].body.messages[0].content).toContain("26번 핀을 LED를 켜고 끄는 출력 핀(led)으로 준비해요");
-  expect(requests[0].body.messages[0].content).toContain("1. 막힌 곳: 들여쓰기");
+  expect(requests[0].body.messages[0].content).toContain("1. 오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 선 꽂기, 핀 번호, 코드 한 줄): 들여쓰기");
 
   // 응답은 단계 기록에 남는다
   await page.reload();
@@ -162,7 +162,7 @@ test("AI 점검: 키가 없으면 버튼이 없고, 디버깅의 질문 받기 �
   await fakeClaude(page, 401);
   await page.goto("/#/track/10-auto-door/debug1?device=fake");
   await expect(button(page, "질문 3개만 받기")).toBeDisabled();
-  await page.getByLabel("왜 이런 증상일까?").fill("핀 번호가 틀린 것 같다");
+  await page.getByLabel("왜 이렇게 됐을까요?").fill("핀 번호가 틀린 것 같다");
   await button(page, "질문 3개만 받기").click();
   await expect(page.getByText("AI 점검에 실패했어요 (API 키를 확인해 주세요)")).toBeVisible();
   await expect(page.getByTestId("ai-review")).toHaveCount(0);
