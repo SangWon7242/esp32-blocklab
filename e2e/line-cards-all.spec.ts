@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { parse } from "yaml";
 
-/* 모든 챕터 성찰: 「한 줄씩 내 말로」가 설명 조각 퍼즐로 보이고, 예전에 직접 써 둔 기록은 쓰기 칸 그대로 */
+/* 모든 챕터 성찰: 「한 줄씩」이 코드 빈칸 채우기로 보이고, 예전에 직접 써 둔 기록은 쓰기 칸 그대로 */
 
 const KEY = "esp32-blocklab:v1";
 const SHOTS = process.env.CARDS_SHOTS;
@@ -31,24 +31,24 @@ async function seed(page: Page, chapterId: string, steps: Step[], reflect?: Reco
 }
 
 for (const c of chapters) {
-  test(`${c.id}: 성찰에 설명 조각 퍼즐`, async ({ page }) => {
+  test(`${c.id}: 성찰에 코드 빈칸 채우기`, async ({ page }) => {
     const steps = c.parts.flatMap((p) => p.steps);
     const reflect = steps.find((s) => s.type === "reflect")!;
-    const solve = reflect.lineCards!.filter((card) => !card.given).length;
     await seed(page, c.id, steps);
     await page.goto(`/#/track/${c.id}/${reflect.id}`);
-    await expect(page.getByTestId("line-puzzle")).toBeVisible();
-    await expect(page.getByTestId("puzzle-card")).toHaveCount(solve);
-    await expect(page.getByTestId("puzzle-row")).toHaveCount(reflect.lineCards!.length);
+    await expect(page.getByTestId("code-blanks")).toBeVisible();
+    const count = await page.getByTestId("code-blank").count();
+    expect(count).toBeGreaterThanOrEqual(2);
+    expect(count).toBeLessThanOrEqual(6);
     await expect(page.getByLabel(/번 줄 설명$/)).toHaveCount(0);
     if (SHOTS && ["01-led", "31-safe-fan", "52-arm-signal"].includes(c.id)) await page.screenshot({ path: `${SHOTS}/${c.id}.png` });
   });
 }
 
-test("예전에 직접 써 둔 줄 설명은 퍼즐 대신 쓰기 칸에 그대로 보인다", async ({ page }) => {
+test("예전에 직접 써 둔 줄 설명은 코드 빈칸 대신 쓰기 칸에 그대로 보인다", async ({ page }) => {
   const c = chapters.find((ch) => ch.id === "01-led")!;
   await seed(page, c.id, c.parts.flatMap((p) => p.steps), { lines: { 4: "26번 핀을 쓴다고 내가 썼어요" }, prompts: [] });
   await page.goto(`/#/track/${c.id}/reflect`);
-  await expect(page.getByTestId("line-puzzle")).toHaveCount(0);
+  await expect(page.getByTestId("code-blanks")).toHaveCount(0);
   await expect(page.getByLabel("4번 줄 설명")).toHaveValue("26번 핀을 쓴다고 내가 썼어요");
 });

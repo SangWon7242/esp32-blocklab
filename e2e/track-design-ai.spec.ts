@@ -125,9 +125,10 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"], { claudeApiKey: "sk-ant-test-fake" });
   const requests = await fakeClaude(page);
   await page.goto("/#/track/01-led/reflect");
-  // 「한 줄씩 내 말로」는 설명 조각 퍼즐: 조각을 누르고 4번 줄 칸에 놓는다
-  await page.getByTestId("puzzle-card").filter({ hasText: "26번 핀을 LED를 켜고 끄는" }).click();
-  await page.getByLabel("4번 줄 설명 칸", { exact: true }).click();
+  // 「한 줄씩」은 코드 빈칸 채우기: 4번 줄 빈칸에 코드를 써 넣고 확인한다
+  await page.getByLabel("4번 줄 빈칸", { exact: true }).fill("26, Pin.OUT");
+  await page.getByTestId("code-blanks-check").click();
+  await expect(page.getByLabel("4번 줄 빈칸", { exact: true })).toHaveAttribute("data-state", "ok");
   await page.getByLabel("1. 오늘 어디에서 막혔나요?").fill("들여쓰기");
 
   await button(page, "내 설명 점검 받기").click();
@@ -141,7 +142,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   expect(requests[0].headers["anthropic-version"]).toBe("2023-06-01");
   expect(requests[0].headers["anthropic-dangerous-direct-browser-access"]).toBe("true");
   expect(requests[0].body.model).toBe("claude-sonnet-5-5");
-  expect(requests[0].body.messages[0].content).toContain("26번 핀을 LED를 켜고 끄는 출력 핀(led)으로 준비해요");
+  expect(requests[0].body.messages[0].content).toContain("빈칸에 쓴 코드: 26, Pin.OUT (맞음)");
   expect(requests[0].body.messages[0].content).toContain("1. 오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 선 꽂기, 핀 번호, 코드 한 줄): 들여쓰기");
 
   // 응답은 단계 기록에 남는다

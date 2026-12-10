@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { puzzleSlots, usesPuzzle } from "@/track/linePuzzle";
+import { codeBlankAnswers, codeBlanks, wroteOwnLines } from "@/track/codeBlanks";
 import { BadgeCheck, Check, CheckCircle2, Circle, CircleDashed, SkipForward, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -355,11 +356,31 @@ function ReflectReview({ chapter, step, input }: { chapter: LoadedChapter; step:
   const lines = input.lines ?? {};
   const written = explainableLines(code).filter((n) => (lines[n] ?? "").trim());
   // 설명 조각 퍼즐이면 묶음마다 맞춘 조각과 맞음 여부
-  const slots = usesPuzzle(step.lineCards, lines) ? puzzleSlots(step.lineCards).filter((s) => !s.given) : null;
+  // 예전 설명 조각 퍼즐을 하던 기록이면(코드 빈칸 기록 없이 맞춘 줄이 있으면) 그 퍼즐 결과
+  const slots = !input.codeBlanks && input.checkedLines?.length && usesPuzzle(step.lineCards, lines) ? puzzleSlots(step.lineCards).filter((s) => !s.given) : null;
   const checked = new Set(input.checkedLines ?? []);
+  const blanks = !slots && !wroteOwnLines(step.lineCards, lines) ? codeBlanks(code) : null;
+  const filledBlanks = blanks ? codeBlankAnswers(code, input.codeBlanks, input.checkedBlanks) : [];
   return (
     <div className="space-y-4">
-      {slots ? (
+      {blanks ? (
+      <section>
+        <h3 className="text-sm font-semibold">코드 빈칸 채우기 <span className="font-normal text-muted-foreground">(맞춤 {filledBlanks.filter((a) => a.ok).length} / {blanks.length})</span></h3>
+        <ol className="mt-2 space-y-1" data-testid="review-code-blanks">
+          {blanks.map((b) => {
+            const a = filledBlanks.find((x) => x.line === b.line);
+            return (
+              <li key={b.line} className="grid gap-1 text-sm @xl:grid-cols-2 @xl:gap-3">
+                <code className="truncate rounded bg-muted px-2 py-1 text-xs whitespace-pre" title={source[b.line - 1]}>
+                  <span className="mr-2 text-muted-foreground">{b.line}</span>{`${b.before}____${b.after}`}
+                </code>
+                <span className={a?.ok ? "" : "text-muted-foreground"}>{a ? (a.ok ? `${a.answer} (맞음)` : `${a.answer} (아직 못 맞춤)`) : "비어 있어요"}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+      ) : slots ? (
       <section>
         <h3 className="text-sm font-semibold">한 줄씩 내 말로 — 설명 조각 <span className="font-normal text-muted-foreground">(맞춤 {slots.filter((s) => checked.has(s.from)).length} / {slots.length})</span></h3>
         <ol className="mt-2 space-y-1" data-testid="review-puzzle">
