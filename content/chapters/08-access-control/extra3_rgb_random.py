@@ -1,6 +1,6 @@
 # 추가 미션 3 · 문이 열릴 때마다 랜덤 색으로 빛나기 (05장 RGB LED 활용)
-# 배선: IO27 → 220Ω → R / IO25 → 220Ω → G / IO26 → 220Ω → B
-#       RGB LED 가장 긴 다리 → GND
+# 배선: RGB LED 모듈(5장) R → IO27 / G → IO25 / B → IO26 / − → GND
+#       저항은 모듈 기판에 있어 F-F 선 네 가닥으로 바로 꽂아요
 # ※ 조립 미션의 빨강 LED(IO26)는 빼세요. RGB 파랑과 핀이 겹칩니다.
 
 from machine import Pin, PWM

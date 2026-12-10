@@ -26,6 +26,15 @@ describe("배선 장면 → 장치 (핀 번호)", () => {
       expect(readDevices(scene).filter((d) => d.kind === "rgb"), board).toEqual([expect.objectContaining({ r: 27, g: 25, b: 26 })]);
     }
   });
+  it("RGB LED 를 쓰는 다른 챕터(23 · 33 · 37 · 40 · 51)도 RGB LED 모듈, R 27 · G 25 · B 26", () => {
+    for (const id of ["23-button-king", "33-room-climate", "37-mood-light", "40-crosswalk", "51-color-card-light"]) {
+      for (const board of ["plus", "devkit", "expansion"] as const) {
+        const scene = sceneFor(id, board)!;
+        expect(scene.parts.some((p) => p.type === "module" && p.kind === "rgbmod"), `${id} ${board}`).toBe(true);
+        expect(readDevices(scene).filter((d) => d.kind === "rgb"), `${id} ${board}`).toEqual([expect.objectContaining({ r: 27, g: 25, b: 26 })]);
+      }
+    }
+  });
   it("두 보드판의 장치 핀이 같다 (3D 장면이 있는 챕터 전부)", () => {
     for (const id of readdirSync(ROOT)) {
       const a = sceneFor(id, "plus"), b = sceneFor(id, "devkit");
