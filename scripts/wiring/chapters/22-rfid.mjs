@@ -31,12 +31,14 @@ function plus() {
   const via = (k) => [{ x: r.pins[k].x, y: lane[k] }, { x: bus[k].x, y: lane[k] }];
   wires.push(ffWire(r.pins.GND, bus.GND, C.black, via("GND"), "orth"), ffWire(r.pins.VCC, bus.VCC, C.red, via("VCC"), "orth"), ffWire(r.pins.SDA, bus.SDA, C.blue, via("SDA"), "orth"), ffWire(r.pins.SCL, bus.SCL, C.purple, via("SCL"), "orth"));
   used.push(bus.GND, bus.VCC, bus.SDA, bus.SCL);
-  // (설계) LED: io2(ANALOG S) → 브레드보드 6번 줄, 아래 줄 GND → − 줄
+  // (설계) LED: io2(ANALOG S) → 브레드보드 6번 줄, 아래 줄 GND → − 줄.
+  // 400칸 판(30열)을 그림 안에 두고 6 · 10 · 11번 줄을 그대로 쓰려고 판을 왼쪽 끝 가까이 — io2 선은 보드 아래에서 왼쪽으로 꺾어 6번 줄로
   const io2 = b.gpio(2), gnd = b.power("GND", 1);
-  const bb = breadboard({ x: io2.x - 28 - 5 * 16, y: b.bounds.y + b.bounds.h + 26, cols: 22, rails: { top: true, bottom: false } });
+  const bb = breadboard({ x: 109, y: b.bounds.y + b.bounds.h + 30, cols: 22, rails: { top: true, bottom: false } });
   const circ = ledBelow(bb, 6);
   parts.push(bb.svg, ...circ.svg);
-  wires.push(mfWire(io2, circ.signalHole, C.orange), mfWire(gnd, bb.rail("top", "-", bb.nearestCol(gnd.x, true)), C.black), circ.jumper);
+  const turnY = b.bounds.y + b.bounds.h + 14;
+  wires.push(mfWire(io2, circ.signalHole, C.orange, [{ x: io2.x, y: turnY }, { x: circ.signalHole.x, y: turnY }], "orth"), mfWire(gnd, bb.rail("top", "-", bb.nearestCol(gnd.x, true)), C.black), circ.jumper);
   used.push(io2, gnd);
   const rows = [
     { colors: [C.black, C.red], part: "RFID GND · VCC", to: "I2C GND · 5V" },
@@ -50,24 +52,29 @@ function plus() {
 
 /* ───── 기본 보드: 보드 아래 브레드보드 + − 줄(3V3 · GND)을 RFID 와 LED 가 나눠 쓴다 ───── */
 function devkit() {
-  const b = makeDevkit({ x: 110, y: 24 });
+  // 보드를 조금 내려(위 오른쪽 '크게 보기' 자리를 비우고) 3V3 선이 보드 위로 나가 오른쪽 끝을 돌아 + 줄 오른쪽 끝에 꽂히게
+  const b = makeDevkit({ x: 110, y: 56 });
   const parts = [], wires = [], used = [];
   const d2 = b.gpio(2), v33 = b.power("3V3"), gnd = b.power("GND", 1), sda = b.gpio(21), scl = b.gpio(22);
-  const bb = breadboard({ x: d2.x - 28 - 5 * 16, y: b.bounds.y + b.bounds.h + 52, cols: 16, rails: { top: true, bottom: false } });
+  // RFID: 보드와 브레드보드 사이 오른쪽(D22 오른쪽), 핀이 위로. 위에서부터 SCL · SDA · VCC · GND 가로 길 — 서로 엇갈리지 않는다
+  const boardBot = b.bounds.y + b.bounds.h;
+  const lane = { SCL: boardBot + 12, SDA: boardBot + 22, VCC: boardBot + 32, GND: boardBot + 42 };
+  const r = rfid(488, lane.GND + 22);
+  parts.push(r.svg);
+  const bb = breadboard({ x: d2.x - 28 - 5 * 16, y: r.pins.GND.y + 12 + 110 + 30, cols: 16, rails: { top: true, bottom: false } });
   const circ = ledBelow(bb, 6);
   parts.push(bb.svg, ...circ.svg);
-  wires.push(mfWire(v33, bb.rail("top", "+", bb.nearestCol(v33.x, true)), C.red), mfWire(gnd, bb.rail("top", "-", bb.nearestCol(gnd.x, true)), C.black));
+  const vRail = bb.rail("top", "+", bb.nearestCol(626, true));
+  wires.push(mfWire(v33, vRail, C.red, [{ x: v33.x, y: b.bounds.y - 8 }, { x: 628, y: b.bounds.y - 8 }, { x: 628, y: bb.y - 8 }, { x: vRail.x, y: bb.y - 8 }], "orth"));
+  wires.push(mfWire(gnd, bb.rail("top", "-", bb.nearestCol(gnd.x, true)), C.black));
   wires.push(mfWire(d2, circ.signalHole, C.orange), circ.jumper);
   used.push(v33, gnd, d2);
-  // RFID: 브레드보드 오른쪽. V · G 는 + − 줄 오른쪽 끝(16번 칸)에, SDA · SCL 은 D21 · D22 에 바로
-  const r = rfid(468, bb.y + 62, { titleAt: { x: 533, y: bb.y + 190 } });
-  parts.push(r.svg);
-  const rp = bb.rail("top", "+", 16), rm = bb.rail("top", "-", 16);
-  wires.push(mfWire(rp, r.pins.VCC, C.red, [{ x: r.pins.VCC.x, y: rp.y }], "orth"));
-  wires.push(mfWire(rm, r.pins.GND, C.black, [{ x: r.pins.GND.x, y: rm.y }], "orth"));
-  const trackY = { SCL: b.bounds.y + b.bounds.h + 18, SDA: b.bounds.y + b.bounds.h + 30 };
-  wires.push(ffWire(r.pins.SDA, sda, C.blue, [{ x: r.pins.SDA.x, y: trackY.SDA }, { x: sda.x, y: trackY.SDA }], "orth"));
-  wires.push(ffWire(r.pins.SCL, scl, C.purple, [{ x: r.pins.SCL.x, y: trackY.SCL }, { x: scl.x, y: trackY.SCL }], "orth"));
+  // RFID V · G 는 RFID 왼쪽으로 돌아 + − 줄에 (VCC 가 바깥, GND 가 안쪽), SDA · SCL 은 D21 · D22 에 바로
+  const rp = bb.rail("top", "+", bb.nearestCol(r.pins.GND.x - 60, true)), rm = bb.rail("top", "-", bb.nearestCol(r.pins.GND.x - 44, true));
+  wires.push(mfWire(rp, r.pins.VCC, C.red, [{ x: rp.x, y: lane.VCC }, { x: r.pins.VCC.x, y: lane.VCC }], "orth"));
+  wires.push(mfWire(rm, r.pins.GND, C.black, [{ x: rm.x, y: lane.GND }, { x: r.pins.GND.x, y: lane.GND }], "orth"));
+  wires.push(ffWire(r.pins.SDA, sda, C.blue, [{ x: r.pins.SDA.x, y: lane.SDA }, { x: sda.x, y: lane.SDA }], "orth"));
+  wires.push(ffWire(r.pins.SCL, scl, C.purple, [{ x: r.pins.SCL.x, y: lane.SCL }, { x: scl.x, y: lane.SCL }], "orth"));
   used.push(sda, scl);
   const rows = [
     { color: C.red, part: "3V3 · RFID VCC", to: "+ 줄" },
@@ -75,7 +82,7 @@ function devkit() {
     { colors: [C.blue, C.purple], part: "RFID SDA · SCL", to: "D21 · D22" },
     { color: C.orange, part: "(설계) D2", to: `${circ.cols.sig}번 줄 → 220Ω 저항 → ${circ.cols.anode}번 줄 LED 긴 다리(+), 짧은 다리 ${circ.cols.cathode}번 줄` },
   ];
-  const table = connectionTable(Math.max(bb.y + bb.h, r.pins.GND.y + 122 + 30) + 16, "이렇게 꽂아요 — 3V3 · GND 는 브레드보드 + − 줄로 나눠 써요", rows, "devkit");
+  const table = connectionTable(bb.y + bb.h + 16, "이렇게 꽂아요 — 3V3 · GND 는 브레드보드 + − 줄로 나눠 써요", rows, "devkit");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -107,13 +114,17 @@ function expansion() {
   wires.push(ffWire(v3, vc, C.red, [{ x: mid, y: v3.y }, { x: mid, y: lanes.VCC }, { x: vc.x, y: lanes.VCC }], "orth"));
   used.push(v3);
   // (설계) LED: 아래 줄 P2 칸 S 핀 → 브레드보드 6번 줄. − 줄 없이 짧은 다리 줄에서 바로 위 G 핀으로 (검정 G 줄은 모두 GND)
+  // 400칸 판(30열)은 RFID 아래에 둔다(RFID 와 나란히 둘 자리가 없어서). 6 · 10 · 11번 줄을 그대로 쓰려고 판을 그림 오른쪽 끝에 붙이고,
+  // P2 · G 선은 RFID 오른쪽으로 내려와 판 위에서 왼쪽으로 꺾어 꽂는다 (주황이 위 길, 검정이 아래 길 — 엇갈리지 않게)
   const p2 = b.gpio(2);
   const k = 6;
-  const bb = breadboard({ x: Math.round((p2.x - 28 - (k - 1) * 16) * 10) / 10, y: bot + 48, cols: 22, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 109, y: bot + 56 + 128 + 30, cols: 22, rails: { top: false, bottom: false } });
   const circ = ledBelow(bb, k, { rail: false });
-  const gnd = b.ground(circ.cathodeHole, { side: "bot", avoid: [p2] });
+  const gnd = b.ground({ x: b.gpio(17).x, y: circ.cathodeHole.y }, { side: "bot", avoid: [p2] });
   parts.push(bb.svg, ...circ.svg);
-  wires.push(mfWire(p2, circ.signalHole, C.orange), mfWire(gnd, circ.cathodeHole, C.black));
+  const turn = { sig: bb.y - 22, gnd: bb.y - 8 };
+  wires.push(mfWire(p2, circ.signalHole, C.orange, [{ x: p2.x, y: turn.sig }, { x: circ.signalHole.x, y: turn.sig }], "orth"));
+  wires.push(mfWire(gnd, circ.cathodeHole, C.black, [{ x: gnd.x, y: turn.gnd }, { x: circ.cathodeHole.x, y: turn.gnd }], "orth"));
   used.push(p2, gnd);
   const memo = [note(x + w, bot + 14, "JUMP 점퍼는 3.3V 쪽", "end", 12), note(x + w, bot + 30, "(V 줄 = 3.3V)", "end", 12)];
   const rows = [
@@ -123,7 +134,7 @@ function expansion() {
     { color: C.orange, part: "(설계) P2 칸 S 핀 (아래 줄)", to: `${circ.cols.sig}번 줄 → 220Ω 저항 → ${circ.cols.anode}번 줄 LED 긴 다리(+)` },
     { color: C.black, part: `LED 짧은 다리(−) ${circ.cols.cathode}번 줄`, to: `아래 줄 ${gnd.label} 핀 (검정 G 는 모두 GND)` },
   ];
-  const table = connectionTable(Math.max(bb.y + bb.h, r.pins.GND.y + 12 + 110 + 30) + 14, "이렇게 꽂아요 — RFID 는 보드에 바로, LED 만 브레드보드에", rows, b.legend);
+  const table = connectionTable(bb.y + bb.h + 14, "이렇게 꽂아요 — RFID 는 보드에 바로, LED 만 브레드보드에", rows, b.legend);
   return { body: compose(b.draw(used, { note: false }), parts, wires, [...memo, table.svg]), height: table.bottom, led: circ.cols, gnd };
 }
 

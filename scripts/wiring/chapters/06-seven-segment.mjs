@@ -53,7 +53,7 @@ function bbRows(p, c, gndPart) {
 
 /* ───── ESP32 Plus ───── */
 function plus() {
-  const bb = breadboard({ x: 122, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 122, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const bbBottom = bb.y + bb.h;
   const b = makePlus({ x: 110, y: bbBottom + 30 });
   const c = circuits(bb, { a: 13, b: 17, buz: 22 });
@@ -93,7 +93,7 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makeDevkit({ x: 95, y: bb.y + bb.h + 30 });
   const c = circuits(bb, { a: 7, b: 11, buz: 16 });
   const p = { a: b.gpio(14), b: b.gpio(27), buz: b.gpio(25), gnd: b.power("GND", 0) };
@@ -131,7 +131,7 @@ function devkit() {
  * GND → P21 칸 G(P21 오른쪽 틈). 핀 위쪽 선부터 왼쪽 칸으로 가서 엇갈리지 않는다.
  */
 function expansion() {
-  const bb = breadboard({ x: 92, y: 8, cols: 26, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 92, y: 30, cols: 26, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 56, jumper: "3V3" });
   const top = b.bounds.y;
   const lane = (k) => top - 12 - k * 9;

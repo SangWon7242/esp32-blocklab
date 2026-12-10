@@ -15,7 +15,7 @@ import { makeDevkit } from "../boards/devkit.mjs";
 import { makeExpansion } from "../boards/expansion.mjs";
 import { breadboard, fan, module, oled, powerJack, sensor3 } from "../parts.mjs";
 import { rgbModuleRows, rgbModuleSet } from "./rgb-module-kit.mjs";
-import { mark, pt, rec } from "../record.mjs";
+import { mark, pathPts, pt, rec } from "../record.mjs";
 
 /** DHT11 핀이 위로 (모듈을 돌려 놓음). 그림을 핀 반대쪽(아래)에 두어 핀 이름을 가리지 않는다 */
 function dhtUp(x, y, { pins, titleAt }) {
@@ -36,7 +36,7 @@ function plugRun(from, to, colors) {
     out.push(`<path d="${d}" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="${d}" stroke="${colors[i]}" stroke-width="4"/>`);
     out.push(`<rect x="${p.x - 6}" y="${p.y - 8}" width="12" height="16" rx="2" fill="#212529" stroke="${colors[i]}" stroke-width="2.5"/>`);
     // 3D: 모듈 핀(구멍 머리) → 보드 핀 한 가닥씩 (보드 쪽 끝은 한 덩어리 플러그로 그렸지만 F-F 선 셋이다)
-    rec("wires", { from: pt(p), to: pt(to[i]), color: colors[i], ends: ["f", "f"] });
+    rec("wires", { from: pt(p), to: pt(to[i]), color: colors[i], ends: ["f", "f"], pts: pathPts(d) });
   });
   out.push(`<rect x="${to[0].x - 12}" y="${to[0].y - 11}" width="${to[2].x - to[0].x + 24}" height="22" rx="3" fill="#212529" stroke="#868e96" stroke-width="2"/>`);
   to.forEach((p, i) => out.push(`<rect x="${p.x - 4}" y="${p.y - 4}" width="8" height="8" rx="1" fill="${colors[i]}" stroke="none"/>`));
@@ -63,10 +63,10 @@ export function columnRun(t, from, { turnY, keys = ["G", "V", "S"], ends = "f", 
     out.push(`<path d="${d}" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="${d}" stroke="${colors[k]}" stroke-width="4"/>`);
     if (ends === "m") {
       out.push(`<rect x="${p.x - 4}" y="${p.y - 9}" width="8" height="12" rx="1.5" fill="#212529" stroke="${colors[k]}" stroke-width="2"/><rect x="${p.x - 1.5}" y="${p.y - 2}" width="3" height="5" fill="#ced4da" stroke="none"/>`);
-      rec("wires", { from: pt(t[k]), to: pt(p), color: colors[k], ends: ["f", "m"] });
+      rec("wires", { from: pt(t[k]), to: pt(p), color: colors[k], ends: ["f", "m"], pts: pathPts(d) });
     } else {
       out.push(`<rect x="${p.x - 6}" y="${p.y - 8}" width="12" height="16" rx="2" fill="#212529" stroke="${colors[k]}" stroke-width="2.5"/>`);
-      rec("wires", { from: pt(p), to: pt(t[k]), color: colors[k], ends: ["f", "f"] });
+      rec("wires", { from: pt(p), to: pt(t[k]), color: colors[k], ends: ["f", "f"], pts: pathPts(d) });
     }
   }
   out.push(`<rect x="${cx - 11}" y="${top - 11}" width="22" height="${bot - top + 22}" rx="3" fill="#212529" stroke="#868e96" stroke-width="2"/>`);

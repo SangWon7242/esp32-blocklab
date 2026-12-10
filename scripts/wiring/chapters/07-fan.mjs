@@ -3,7 +3,7 @@
 // 확장 보드: 팬 V → 위 줄 5V 칸 S 핀(점퍼와 상관없이 늘 5V), G → 전원 헤더 GND, IN+ → P13 칸 S, IN− → P12 칸 S. F-F 로 바로.
 // 팬이 V 줄을 쓰지 않으므로 점퍼는 평소 자리(3.3V). 전원은 USB.
 import { COLORS as C, compose, connectionTable, ffWire, name, note, svgDoc } from "../common.mjs";
-import { mark, pt, rec } from "../record.mjs";
+import { mark, pathPts, pt, rec } from "../record.mjs";
 import { makePlus } from "../boards/plus.mjs";
 import { makeDevkit } from "../boards/devkit.mjs";
 import { makeExpansion } from "../boards/expansion.mjs";
@@ -26,7 +26,7 @@ function plus() {
   const plug = { x: jack.x - 2, y: jack.y + jack.h / 2 };
   // 배터리 선(듀폰선이 아니라 홀더에 달린 전선): 그림은 가는 곡선, 3D 에는 홀더 위 → 단자 플러그까지의 선으로 적는다
   const cable = (from, to, d, color) => {
-    rec("wires", { from: pt(from), to: pt(to), color, ends: ["m", "m"] });
+    rec("wires", { from: pt(from), to: pt(to), color, ends: ["m", "m"], pts: pathPts(d) });
     return mark(`<path d="${d}" stroke="#ffffff" stroke-width="6.5" stroke-opacity="0.9"/><path d="${d}" stroke="${color}" stroke-width="3.5"/>`);
   };
   const pp = { x: plug.x, y: plug.y - 3 }, pm = { x: plug.x, y: plug.y + 3 };

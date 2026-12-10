@@ -1,14 +1,16 @@
 // 융합 F8 "복불복 랜덤 망치" — 초음파(Trig 13 · Echo 12), 서보(4), 풀업 버튼(14), OLED(I2C 21 · 22).
 // 초음파 Echo 는 5V 신호라 전압 나누기(Echo → 10kΩ 두 개(나란히) → 가운데 줄 = 보드 12번 핀 → 10kΩ 하나 → GND)를 거친다.
-// Plus: 초음파 VCC · GND · Trig, OLED, 서보는 보드에 바로. 보드 위 브레드보드에는 저항 셋(왼쪽)과 버튼(오른쪽).
-//   Echo → 3번 줄 → 10kΩ 두 개(나란히) → 6번 줄(바로 아래가 io12) → 10kΩ 하나 → 9번 줄 → io12 기둥의 G.
+// Plus: 초음파 VCC · GND · Trig, OLED, 서보는 보드에 바로. 보드 위 400칸 브레드보드에는 저항 셋(왼쪽)과 버튼(오른쪽),
+//   초음파는 브레드보드와 보드 사이 왼쪽.
+//   Echo → 10번 줄 → 10kΩ 두 개(나란히) → 13번 줄(바로 아래가 io12) → 10kΩ 하나 → 16번 줄 → io12 기둥의 G.
 //   버튼 한쪽 다리 ← io14(위 한 줄), 대각선 다리 → io14 기둥의 G. 두 G 선은 기둥 아래 빈 띠로 나와
 //   io12 와 io14 사이 빈 틈으로 나란히 올라간다 (위 GND 핀은 초음파가 쓴다). 선끼리 겹치지 않게 높이를 달리한다.
-// DevKit: VIN(5V) 하나를 초음파 · 서보가 나눠 쓰므로 브레드보드 위 + − 줄로. 초음파는 브레드보드 위에 두고
+// DevKit: VIN(5V) 하나를 초음파 · 서보가 나눠 쓰므로 브레드보드 위 + − 줄로. 초음파 · 서보는 브레드보드 위(왼쪽 · 오른쪽)에 두고
 //   Trig 선은 구멍 사이 빈 길(열과 열 사이)로 내려가 D13 에. VIN · GND 선도 빈 길로 올라가 + − 줄에.
 //   Echo → 12번 줄(+ − 줄에 구멍이 없는 열이라 곧장 내려온다) → 10kΩ 두 개(나란히) → 15번 줄 → 10kΩ 하나 → 18번 줄 → − 줄 점퍼.
 //   D12 → 16 · 17번 열 사이 빈 길로 올라가 가운데 홈에서 꺾어 15번 줄 맨 아래 칸(e).
-// 확장 보드: 서보(V 줄) · 초음파가 있어 점퍼는 5V. 초음파 VCC · Trig 는 위 줄 5V 칸 · P13 칸 S 에 바로, Echo · GND 는 위에서
+// 확장 보드: 서보(V 줄) · 초음파가 있어 점퍼는 5V. 초음파(브레드보드 위 왼쪽) VCC · Trig 는 브레드보드 왼쪽 바깥으로 돌아
+//   위 줄 5V 칸 · P13 칸 S 에 바로, Echo · GND 는 위에서
 //   브레드보드 위 칸(a~e)의 전압 나누기로 (10장과 같은 꼴, 칸만 위 칸). P12 칸 S · G 두 선이 한 칸 기둥에서 나란히 나와(검정 G 핀은 모두 GND)
 //   아래에서 빈 길로 올라가 가운데 홈에서 꺾어 e 칸(가운데 줄 · GND 줄)에.
 //   버튼은 같은 브레드보드 아래 칸: P14 칸 S → 한쪽 다리 줄, P14 칸 G → 같은 쪽 반대 다리 줄 (두 선이 한 칸 기둥에서 나란히).
@@ -30,23 +32,23 @@ export const railCol = (c) => ((c - 1) % 6 === 5 ? c - 1 : c);
 
 /* ───── ESP32 Plus ───── */
 function plus() {
-  // 브레드보드 6번 줄이 io12 바로 위에 오게 놓는다. 저항 셋은 3 · 6 · 9번 줄 아래 칸, 버튼은 11 · 13번 줄.
-  // (번호 글자가 있는 1 · 5 · 10번 줄은 선이 글자를 가리므로 피한다)
-  const bb = breadboard({ x: 194, y: 8, cols: 14, rails: { top: false, bottom: false } });
-  const b = makePlus({ x: 96, y: bb.y + bb.h + 40 });
+  // 400칸 브레드보드의 13번 줄이 io12 바로 위에 오게 놓는다. 저항 셋은 10 · 13 · 16번 줄 아래 칸, 버튼은 18 · 20번 줄.
+  // 초음파는 브레드보드와 보드 사이 왼쪽에 둔다
+  const bb = breadboard({ x: 104.5, y: 8, cols: 30 });
+  const b = makePlus({ x: 96, y: bb.y + bb.h + 150 });
   const parts = [], wires = [], used = [];
   const under = bb.y + bb.h; // 브레드보드 아래 ~ 보드 위 사이 빈 띠 (선마다 높이를 달리한다)
 
   // 초음파: 보드 위 왼쪽. VCC · GND · Trig 는 보드에 바로, Echo 만 브레드보드로
-  const u = ultrasonic(30, b.bounds.y - 140, { titleAt: { x: 106, y: b.bounds.y - 154 } });
+  const u = ultrasonic(14, bb.y + bb.h + 14, { titleAt: { x: 178, y: bb.y + bb.h + 50, anchor: "start" } });
   const t = { VCC: b.power("5V"), GND: b.power("GND"), Trig: b.gpio(13), Echo: b.gpio(12) };
   wires.push(ffWire(u.pins.VCC, t.VCC, C.red), ffWire(u.pins.GND, t.GND, C.black), ffWire(u.pins.Trig, t.Trig, C.yellow));
   used.push(t.VCC, t.GND, t.Trig, t.Echo);
 
-  // Echo 전압 나누기: Echo → 3번 줄 → 10kΩ 두 개(나란히) → 6번 줄 → 10kΩ 하나 → 9번 줄
-  const div = echoDivider(bb, 3, { order: "echo-first" });
+  // Echo 전압 나누기: Echo → 10번 줄 → 10kΩ 두 개(나란히) → 13번 줄 → 10kΩ 하나 → 16번 줄
+  const div = echoDivider(bb, 10, { order: "echo-first" });
   const col12 = b.triple(12), col14 = b.triple(14);
-  const eY = u.pins.Echo.y + 18;
+  const eY = u.pins.Echo.y + 10;
   wires.push(mfWire(u.pins.Echo, div.holes.echo, C.orange, [{ x: u.pins.Echo.x, y: eY }, { x: div.holes.echo.x, y: eY }], "orth"));
   // 가운데 줄 ← io12 (곧장 위로)
   wires.push(mfWire(t.Echo, div.holes.pin, C.teal));
@@ -56,16 +58,16 @@ function plus() {
   wires.push(mfWire(col12.G, dG, C.black, [{ x: col12.G.x, y: b.lane.top }, { x: gap1, y: b.lane.top }, { x: gap1, y: under + 10 }, { x: dG.x, y: under + 10 }], "orth"));
   used.push(col12.G);
 
-  // 버튼: 다리 (11,e)(13,e)(11,f)(13,f). 신호 = 위 다리(13,e) 줄, 접지 = 대각선 아래 다리(11,f) 줄
-  const BTN = 11;
+  // 버튼: 다리 (18,e)(20,e)(18,f)(20,f). 신호 = 위 다리(20,e) 줄, 접지 = 대각선 아래 다리(18,f) 줄
+  const BTN = 18;
   const btn = button(bb, BTN);
   bb.tint(BTN + 2, "top");
   bb.tint(BTN, "bottom");
   const p14 = b.gpio(14);
-  // 신호: io14 → 위로 → 13 · 14번 열 사이 빈 길로 올라가 (13, c) 로
+  // 신호: io14 → 위로 → 20 · 21번 열 사이 빈 길로 올라가 (20, c) 로
   const sigHole = bb.hole(BTN + 2, "c"), sigX = sigHole.x + HOLE / 2;
   wires.push(mfWire(p14, sigHole, C.green, [{ x: p14.x, y: under + 28 }, { x: sigX, y: under + 28 }, { x: sigX, y: sigHole.y }], "orth"));
-  // 접지: io14 기둥 G → 아래 빈 띠 → io12 와 io14 사이 틈(오른쪽 길)으로 위로 → (11, j)
+  // 접지: io14 기둥 G → 아래 빈 띠 → io12 와 io14 사이 틈(오른쪽 길)으로 위로 → (18, j)
   const gHole = bb.hole(BTN, "j");
   wires.push(mfWire(col14.G, gHole, C.black, [{ x: col14.G.x, y: b.lane.top }, { x: gap2, y: b.lane.top }, { x: gap2, y: under + 19 }, { x: gHole.x, y: under + 19 }], "orth"));
   used.push(p14, col14.G);
@@ -98,15 +100,17 @@ function plus() {
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 30, "이렇게 꽂아요 — 버튼과 저항 셋만 브레드보드, 나머지는 보드에 바로", rows, "plus", { columns: 1 });
   const title = `복불복 랜덤 망치 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, GND 는 GND, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드의 저항 셋을 거친다: Echo → ${div.cols.echo}번 줄 → 10kΩ 저항 두 개(나란히) → ${div.cols.mid}번 줄 → io12, ${div.cols.mid}번 줄 → 10kΩ 저항 하나 → ${div.cols.gnd}번 줄 → io12 기둥의 G. OLED 화면 GND · VCC · SDA · SCL 은 I2C 묶음 GND · 5V · SDA · SCL 에. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, io14 → ${BTN + 2}번 줄(버튼 한쪽 다리), io14 기둥의 G → ${BTN}번 줄(대각선 다리)`;
+  // "버튼" 글자: 가운데 홈(구멍 없는 띠)에서 버튼 오른쪽 (신호 선이 지나는 빈 길보다 조금 더 오른쪽)
   const btnY = (bb.hole(BTN, "e").y + bb.hole(BTN, "f").y) / 2;
-  return { title, body: compose(b.draw(used), parts, wires, [table.svg, note(bb.x + bb.w + 8, btnY, "버튼", "start", 14)]), height: table.bottom };
+  return { title, body: compose(b.draw(used), parts, wires, [table.svg, note(sigX + 10, btnY, "버튼", "start", 14)]), height: table.bottom };
 }
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
   // (초음파 GND · Echo 선이 센서 아래에서 꺾이는 두 가로 길만큼 브레드보드를 조금 내렸다)
-  const bb = breadboard({ x: 96, y: 144, cols: 20, rails: { top: true, bottom: false } });
-  const b = makeDevkit({ x: 110, y: bb.y + bb.h + 30 });
+  // 400칸 브레드보드와 보드를 함께 왼쪽으로 옮겨(서로 자리는 그대로) 오른쪽에 서보 주황 선의 바깥 길을 둔다
+  const bb = breadboard({ x: 60, y: 144, cols: 30 });
+  const b = makeDevkit({ x: 74, y: bb.y + bb.h + 30 });
   const parts = [], wires = [], used = [];
   const rail = (s, c) => bb.rail("top", s, c);
   const top = b.bounds.y, below = bb.y + bb.h; // 브레드보드 아래 ~ 보드 위 사이
@@ -120,7 +124,7 @@ function devkit() {
   used.push(vin, gnd);
 
   // 초음파: 브레드보드 위. VCC · GND → + − 줄, Trig → 빈 길로 내려가 D13
-  const u = ultrasonic(130, 4, { titleAt: { x: 118, y: 38, anchor: "end" } });
+  const u = ultrasonic(94, 4, { titleAt: { x: 82, y: 38, anchor: "end" } });
   const trig = b.gpio(13), echo = b.gpio(12);
   const uy = u.pins.Trig.y;
   wires.push(mfWire(u.pins.VCC, rail("+", 4), C.red));
@@ -152,16 +156,16 @@ function devkit() {
   wires.push(mfWire(d14, bb.hole(8, "j"), C.green), mmWire(bb.hole(10, "a"), rail("-", 10), C.black));
   used.push(d14);
 
-  // 서보: 브레드보드 오른쪽, 플러그 빨강 · 갈색 → + − 줄 오른쪽 끝, 주황 → 보드 오른쪽 바깥 길로 D4
-  const s = servoWithPlug(520, bb.y + 20, { plugSide: "left", titleAt: { x: 554, y: bb.y + 88 } });
-  const pEnd = rail("+", 19), mEnd = rail("-", 20);
-  // 브레드보드 오른쪽 끝의 + − 글자를 가리지 않게 바깥(x 466)으로 돌아 + 줄은 위에서, − 줄은 아래에서 꽂는다
-  const outX = bb.x + bb.w + 10;
-  wires.push(mmWire(s.pins.V, pEnd, C.red, [{ x: outX, y: s.pins.V.y }, { x: outX, y: pEnd.y - 12 }, { x: pEnd.x, y: pEnd.y - 12 }], "orth"));
-  wires.push(mmWire(s.pins.G, mEnd, C.black, [{ x: outX + 6, y: s.pins.G.y }, { x: outX + 6, y: mEnd.y + 14 }, { x: mEnd.x, y: mEnd.y + 14 }], "orth"));
+  // 서보: 브레드보드 위 오른쪽(초음파 오른쪽), 플러그는 서보 왼쪽(위→아래 G V S).
+  // 빨강 → 바로 아래 + 줄 25번 칸, 갈색 → 24 · 25번 열 사이(+ − 줄 구멍이 없는 자리)로 내려가 − 줄 26번 칸에 아래에서,
+  // 주황 → 서보 아래로 나와 브레드보드 오른쪽 바깥 길로 내려가 보드 아래를 지나 D4
+  const s = servoWithPlug(540, 50, { plugSide: "left", titleAt: { x: 466, y: 34, anchor: "middle" } });
+  const pEnd = rail("+", 25), mEnd = rail("-", 26), gX = alley(bb, 24);
+  wires.push(mmWire(s.pins.V, pEnd, C.red, [{ x: pEnd.x, y: s.pins.V.y }], "orth"));
+  wires.push(mmWire(s.pins.G, mEnd, C.black, [{ x: gX, y: s.pins.G.y }, { x: gX, y: mEnd.y + 14 }, { x: mEnd.x, y: mEnd.y + 14 }], "orth"));
   const d4 = b.gpio(4), underB = b.bounds.y + b.bounds.h + 12;
-  const sX = s.pins.S.x - 12, aboveB = b.bounds.y - 12;
-  wires.push(mfWire(d4, s.pins.S, C.purple, [{ x: d4.x, y: underB }, { x: 618, y: underB }, { x: 618, y: aboveB }, { x: sX, y: aboveB }, { x: sX, y: s.pins.S.y }], "orth"));
+  const outS = bb.x + bb.w + 30, belowS = s.pins.S.y + 16;
+  wires.push(mfWire(d4, s.pins.S, C.purple, [{ x: d4.x, y: underB }, { x: outS, y: underB }, { x: outS, y: belowS }, { x: s.pins.S.x, y: belowS }], "orth"));
   used.push(d4);
 
   // OLED: 보드 아래. VCC → 3V3, GND → GND(아래 줄), SDA → D21, SCL → D22
@@ -197,23 +201,27 @@ function devkit() {
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 5V ───── */
 function expansion() {
-  const bb = breadboard({ x: 380, y: 70, cols: 13, rails: { top: false, bottom: false } });
-  const b = makeExpansion({ x: 22, y: 362, jumper: "5V" });
+  // 400칸 브레드보드는 초음파 아래 · 보드 위. 초음파 VCC · Trig 는 브레드보드 왼쪽 바깥으로 돌아 보드에
+  const bb = breadboard({ x: 109, y: 150, cols: 30 });
+  const b = makeExpansion({ x: 22, y: bb.y + bb.h + 72, jumper: "5V" });
   const Y0 = b.bounds.y;
   const parts = [], wires = [], used = [];
   const under = bb.y + bb.h; // 브레드보드 아래 ~ 보드 위 사이 빈 띠
 
-  // 초음파: 보드 위 왼쪽. VCC · Trig 는 보드에 바로, Echo · GND 는 브레드보드 위로 돌아 위 칸 전압 나누기에
-  const u = ultrasonic(150, 20);
+  // 초음파: 브레드보드 위 왼쪽. VCC · Trig 는 브레드보드 왼쪽 바깥 길로 내려가 보드에 바로, Echo · GND 는 바로 아래 위 칸 전압 나누기에
+  const u = ultrasonic(48, 8, { titleAt: { x: 214, y: 40, anchor: "start" } });
   const c12 = b.triple(12);
   const t = { VCC: b.power("5V"), GND: c12.G, Trig: b.gpio(13), Echo: c12.S };
-  wires.push(ffWire(u.pins.VCC, t.VCC, C.red), ffWire(u.pins.Trig, t.Trig, C.yellow));
+  const pinY = u.pins.VCC.y, under0 = bb.y + bb.h;
+  wires.push(ffWire(u.pins.VCC, t.VCC, C.red, [{ x: u.pins.VCC.x, y: pinY + 10 }, { x: 14, y: pinY + 10 }, { x: 14, y: under0 + 62 }, { x: t.VCC.x, y: under0 + 62 }], "orth"));
+  wires.push(ffWire(u.pins.Trig, t.Trig, C.yellow, [{ x: u.pins.Trig.x, y: pinY + 20 }, { x: 28, y: pinY + 20 }, { x: 28, y: under0 + 54 }, { x: t.Trig.x, y: under0 + 54 }], "orth"));
   used.push(t.VCC, t.GND, t.Trig, t.Echo);
   // Echo → 2번 줄 → 10kΩ 두 개(나란히) → 5번 줄 → 10kΩ 하나 → 8번 줄 (위 칸 a~e)
   const div = echoDivider(bb, 2, { order: "echo-first", half: "top" });
-  const e = u.pins.Echo, g = u.pins.GND, turnX = 352;
-  wires.push(mfWire(e, div.holes.echo, C.green, [{ x: e.x, y: e.y + 16 }, { x: turnX + 8, y: e.y + 16 }, { x: turnX + 8, y: bb.y - 22 }, { x: div.holes.echo.x, y: bb.y - 22 }], "orth"));
-  wires.push(mfWire(g, div.holes.gndSensor, C.black, [{ x: g.x, y: g.y + 8 }, { x: turnX, y: g.y + 8 }, { x: turnX, y: bb.y - 30 }, { x: div.holes.gndSensor.x, y: bb.y - 30 }], "orth"));
+  // Echo 는 아래 길로 2번 줄, GND 는 위 길로 8번 줄 (위에서 a 칸에)
+  const e = u.pins.Echo, g = u.pins.GND;
+  wires.push(mfWire(e, div.holes.echo, C.green, [{ x: e.x, y: pinY + 20 }, { x: div.holes.echo.x, y: pinY + 20 }], "orth"));
+  wires.push(mfWire(g, div.holes.gndSensor, C.black, [{ x: g.x, y: pinY + 10 }, { x: div.holes.gndSensor.x, y: pinY + 10 }], "orth"));
   // P12 칸 S · G: 한 칸 기둥에서 나란히(S 왼쪽 · G 오른쪽) 올라가 빈 길로, 가운데 홈에서 꺾어 e 칸 (가운데 줄 · GND 줄).
   // 왼쪽 선(S)이 높은 길 · 가까운 5번 줄, 오른쪽 선(G)이 낮은 길 · 먼 8번 줄이라 엇갈리지 않는다
   const groove = (bb.hole(1, "e").y + bb.hole(1, "f").y) / 2;

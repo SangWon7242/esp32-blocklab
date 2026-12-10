@@ -112,7 +112,8 @@ function plus() {
 /* ───── 기본 보드(DevKit 38핀): 브레드보드는 보드 위, 부품은 아래 칸(f~j) ───── */
 function devkit() {
   const bb = breadboard({ x: 96, y: 106, cols: 26, rails: { top: true, bottom: true } });
-  const b = makeDevkit({ x: 110, y: bb.y + bb.h + 56 });
+  // 불꽃 센서를 브레드보드와 보드 사이 오른쪽에 두려고 보드를 조금 아래로
+  const b = makeDevkit({ x: 110, y: bb.y + bb.h + 112 });
   const top = b.bounds.y, below = bb.y + bb.h;
   const U = (s, c) => bb.rail("top", s, c), D = (s, c) => bb.rail("bottom", s, c);
   const parts = [], wires = [], used = [];
@@ -155,12 +156,12 @@ function devkit() {
   wires.push(ffWire(dht.pins.S, d13, C.blue, [{ x: sX, y: dht.pins.S.y + 6 }, { x: sX, y: below + 38 }, { x: d13.x, y: below + 38 }], "orth"));
   used.push(d13);
 
-  // 불꽃 센서: 브레드보드 오른쪽, 핀이 아래로 (G V S). G · V → 아래 − + 줄 오른쪽 끝, S → D34
-  const fl = sensor3(556, below - 40 - 82, "flame", { titleAt: { x: 594, y: below - 40 - 96 } });
-  const d34 = b.gpio(34), mEnd = D("-", 26), pEnd = D("+", 26);
-  wires.push(mfWire(fl.pins.G, mEnd, C.black, [{ x: fl.pins.G.x, y: mEnd.y }], "orth"));
-  wires.push(mfWire(fl.pins.V, pEnd, C.red, [{ x: fl.pins.V.x, y: pEnd.y }], "orth"));
-  wires.push(ffWire(fl.pins.S, d34, C.yellow, [{ x: fl.pins.S.x, y: below + 44 }, { x: d34.x, y: below + 44 }], "orth"));
+  // 불꽃 센서: 브레드보드 아래 오른쪽(보드 위), 핀이 위로 — 뒤집어 놓아 왼→오 S V G. G · V → 아래 − + 줄 오른쪽 끝, S → D34
+  const fl = sensor3(522, below + 30, "flame", { side: "top", pins: ["S", "V", "G"], titleAt: { x: 512, y: below + 66, anchor: "end" } });
+  const d34 = b.gpio(34), mEnd = D("-", 29), pEnd = D("+", 27);
+  wires.push(mfWire(fl.pins.G, mEnd, C.black));
+  wires.push(mfWire(fl.pins.V, pEnd, C.red));
+  wires.push(ffWire(fl.pins.S, d34, C.yellow, [{ x: fl.pins.S.x, y: below + 10 }, { x: d34.x, y: below + 10 }], "orth"));
   used.push(d34);
 
   parts.unshift(bb.svg);
@@ -189,8 +190,8 @@ function devkit() {
  * 틸트 풀업은 전원 헤더 3V(점퍼와 상관없이 3.3V) — 그래서 틸트 GND 도 바로 옆 전원 헤더 GND 로.
  */
 function expansion() {
-  const bb = breadboard({ x: 84, y: 8, cols: 26, rails: { top: false, bottom: false } });
-  const b = makeExpansion({ x: 22, y: 420, jumper: "3V3" });
+  const bb = breadboard({ x: 84, y: 44, cols: 26, rails: { top: false, bottom: false } }); // 오른쪽 위(크게 보기 자리)는 비워 둔다
+  const b = makeExpansion({ x: 22, y: bb.y + bb.h + 183, jumper: "3V3" });
   const Y0 = b.bounds.y;
   const parts = [], wires = [], used = [];
   const lane = (k) => bb.y + bb.h + 10 + k * 8;

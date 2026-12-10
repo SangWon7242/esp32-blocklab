@@ -25,6 +25,32 @@ export function checkPieces(pieces) {
     if (process.env.WIRING_DEBUG) console.error("UNKNOWN:", piece.replace(/\s+/g, " ").slice(0, 160));
   }
 }
+/**
+ * 선의 SVG 길(d: M · L · H · V · C, 절대 좌표)을 점들로 (그림 배선도의 신호 흐름 화살표가 그 선 위에 놓인다).
+ * 곡선(C)은 잘게 나눈다. 읽지 못하는 명령이 있으면 null.
+ */
+export function pathPts(d) {
+  const toks = d.match(/[MLHVC]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [];
+  const out = [];
+  let i = 0, cmd = "", x = 0, y = 0;
+  const num = () => Number(toks[i++]);
+  while (i < toks.length) {
+    if (/[MLHVC]/.test(toks[i])) cmd = toks[i++];
+    if (cmd === "M" || cmd === "L") { x = num(); y = num(); out.push({ x, y }); }
+    else if (cmd === "H") { x = num(); out.push({ x, y }); }
+    else if (cmd === "V") { y = num(); out.push({ x, y }); }
+    else if (cmd === "C") {
+      const [x1, y1, x2, y2, x3, y3] = [num(), num(), num(), num(), num(), num()];
+      for (let k = 1; k <= 12; k++) {
+        const t = k / 12, u = 1 - t;
+        out.push({ x: u * u * u * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, y: u * u * u * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3 });
+      }
+      x = x3; y = y3;
+    } else return null;
+  }
+  return out.length >= 2 ? out.map(pt) : null;
+}
+
 export function rec(kind, item) {
   if (scene) scene[kind].push(item);
 }

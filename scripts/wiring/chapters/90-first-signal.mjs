@@ -28,7 +28,7 @@ function draw(kind, stage) {
   const isPlus = kind === "plus";
   const withButton = stage === 3;
   const leds = stage === 1 ? LEDS.slice(0, 1) : LEDS;
-  const bb = breadboard({ x: isPlus ? 96 : 80, y: 8, cols: 30, rails: { top: withButton, bottom: true } });
+  const bb = breadboard({ x: isPlus ? 96 : 80, y: 30, cols: 30, rails: { top: withButton, bottom: true } });
   const gap = 40;
   const b = isPlus ? makePlus({ x: 56, y: bb.y + bb.h + gap }) : makeDevkit({ x: 110, y: bb.y + bb.h + gap });
   const laneAbove = bb.y + bb.h + gap / 2;
@@ -83,7 +83,7 @@ const XBUTTON = 14;
 function drawExpansion(stage) {
   const withButton = stage === 3;
   const leds = stage === 1 ? LEDS.slice(0, 1) : LEDS;
-  const bb = breadboard({ x: 72, y: 8, cols: 28, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 72, y: 30, cols: 28, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 18, y: bb.y + bb.h + 76, jumper: "3V3" });
   const top = b.bounds.y, bot = top + b.bounds.h - 24;
   const lane = (k) => top - 12 - k * 9;

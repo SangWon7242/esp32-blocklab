@@ -16,7 +16,7 @@ function plusIo2Route(b, hole) {
 }
 
 function plus() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makePlus({ x: 60, y: bb.y + bb.h + 24 });
   const btn = buttonPullup(bb, 15), lc = ledLeft(bb, 13);
   const s14 = b.gpio(14), s2 = b.gpio(2), gnd = b.power("GND");
@@ -37,7 +37,7 @@ function plus() {
 }
 
 function devkit() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makeDevkit({ x: 95, y: bb.y + bb.h + 24 });
   const btn = buttonPullup(bb, 7), lc = ledRight(bb, 11);
   const s14 = b.gpio(14), s2 = b.gpio(2), gnd = b.power("GND", 0);
@@ -76,7 +76,7 @@ function ledLeftNoRail(bb, k, color = "#e03131") {
 }
 
 function expansion() {
-  const bb = breadboard({ x: 53, y: 8, cols: 28, rails: { top: true, bottom: false } });
+  const bb = breadboard({ x: 53, y: 30, cols: 28, rails: { top: true, bottom: false } });
   const b = makeExpansion({ x: 18, y: bb.y + bb.h + 30, jumper: "3V3" });
   const btn = buttonPullup(bb, 17), lc = ledLeftNoRail(bb, 27);
   const s14 = b.gpio(14), s2 = b.gpio(2);

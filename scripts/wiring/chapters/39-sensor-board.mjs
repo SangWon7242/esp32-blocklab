@@ -118,7 +118,7 @@ function plus() {
   parts.push(pot.svg, r10b.svg, tilt.svg);
 
   // 소리 센서: 보드와 브레드보드 사이 왼쪽. V · G → + − 줄, S → 빈 길(ANALOG 글자와 I2C 묶음 사이)로 올라가 io35 줄 S
-  const snd = sensor3(90, plusY - 112, "sound");
+  const snd = sensor3(98, plusY - 112, "sound"); // G 가 + 줄 구멍 사이로 내려가 − 줄 3번 칸에
   parts.push(snd.svg);
   const a35 = b.gpio(35), lanex = b.bounds.x + 124;
   wires.push(ffWire(snd.pins.S, a35, C.orange, [{ x: snd.pins.S.x, y: snd.pins.S.y + 8 }, { x: lanex, y: snd.pins.S.y + 8 }, { x: lanex, y: a35.y }], "orth"));
@@ -138,7 +138,7 @@ function plus() {
 
   // 틸트 선: 위 한 줄 io14 → 보드 위 → 오른쪽 바깥 길 → PIR 위를 지나 28번 줄
   const p14 = b.gpio(14), Lt = top - 8, tIn = bb.hole(25, "a"), yT = bot + 10;
-  wires.push(mfWire(p14, tIn, C.yellow, [{ x: p14.x, y: Lt }, { x: 618, y: Lt }, { x: 618, y: yT }, { x: tIn.x + 8, y: yT }, { x: tIn.x + 8, y: tIn.y - 14 }, { x: tIn.x, y: tIn.y - 14 }], "orth"));
+  wires.push(mfWire(p14, tIn, C.yellow, [{ x: p14.x, y: Lt }, { x: 618, y: Lt }, { x: 618, y: yT }, { x: tIn.x, y: yT }], "orth")); // 25번 열은 + − 줄 구멍 사이라 곧게 내려간다
   used.push(p14);
 
   const rows = [
@@ -160,90 +160,101 @@ function plus() {
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
-/* ───── 기본 보드(DevKit 38핀) ───── */
+/* ───── 기본 보드(DevKit 38핀) ─────
+ * 브레드보드(400칸)는 보드 위. 아래 + − 줄은 + 가 안쪽(위), − 가 바깥(아래) — 아래에서 올라오는 선은 − 구멍에 곧게,
+ * + 구멍에는 − 줄 구멍 사이로 지나 + 줄 높이에서 옆으로 꽂는다. 위(j 칸)에서 내려오는 선은 그 반대.
+ * 보드를 D14 가 16번 열, VN 이 27번 열 바로 아래 오게 두어 두 선이 곧게 올라간다.
+ * 모듈은 두 층: 위층(브레드보드 바로 아래) DHT11 · 조도 센서 모듈, 아래층(보드 바로 위) 소리 센서(S 가 D35 바로 위).
+ */
 function devkit() {
-  const bb = breadboard({ x: 40, y: 8, cols: 29, rails: { top: false, bottom: true } });
-  const b = makeDevkit({ x: 110, y: 520 });
+  const bb = breadboard({ x: 24, y: 8, cols: 30, rails: { top: false, bottom: true } });
+  const bbB = bb.y + bb.h;
+  const ldrY = bbB + 34; // 조도 센서 모듈(핀이 위로) 판 위 끝
+  const sndY = ldrY + 150 + 30; // 소리 센서 판 위 끝 (조도 센서 모듈 아래, 사이에 이름표)
+  const b = makeDevkit({ x: 124, y: sndY + 70 + 12 + 30 });
   const top = b.bounds.y, bot = b.bounds.y + b.bounds.h;
   const parts = [], wires = [], used = [];
   const rail = (s, c) => bb.rail("bottom", s, c);
   const minusY = rail("-", 1).y, plusY = rail("+", 1).y;
   const j = (c) => bb.hole(c, "j");
+  const col = (c) => bb.hole(c, "a").x;
+  /** 아래에서 + 줄 구멍에: x 에서 곧게 올라와(− 줄 구멍 사이) + 줄 높이에서 옆으로 */
+  const upToPlus = (x) => [{ x, y: plusY }];
 
-  // 3V3(위 줄 끝) → 보드 왼쪽 바깥 길 → + 줄 2번 칸(아래에서)
-  const v33 = b.power("3V3");
-  wires.push(mfWire(v33, rail("+", 2), C.red, [{ x: v33.x, y: bot + 8 }, { x: rail("+", 2).x, y: bot + 8 }], "orth"));
+  // 3V3(위 줄 끝) → 보드 아래로 돌아 왼쪽 → + 줄 2번 칸(1 · 2번 칸 − 구멍 사이로 올라가)
+  const v33 = b.power("3V3"), p2 = rail("+", 2);
+  wires.push(mfWire(v33, p2, C.red, [{ x: v33.x, y: bot + 8 }, { x: col(2), y: bot + 8 }, ...upToPlus(col(2))], "orth"));
   used.push(v33);
-  // 위 줄 GND → 보드 바로 위에서 왼쪽으로 → + 줄 구멍 사이로 − 줄 3번 칸
-  const gTop = b.power("GND", 0), g3 = rail("-", 3);
-  wires.push(mfWire(gTop, g3, C.black, [{ x: gTop.x, y: top - 14 }, { x: g3.x - 8, y: top - 14 }, { x: g3.x - 8, y: g3.y + 8 }, { x: g3.x, y: g3.y + 8 }], "orth"));
+  // 위 줄 GND → 보드 바로 위에서 오른쪽으로 비켜 DHT11 과 D14 선 사이로 올라가 − 줄 14번 칸
+  const gTop = b.power("GND", 0), g14 = rail("-", 14), gx = col(15);
+  wires.push(mfWire(gTop, g14, C.black, [{ x: gTop.x, y: top - 14 }, { x: gx, y: top - 14 }, { x: gx, y: g14.y }], "orth"));
   used.push(gTop);
 
-  // DHT11: D13 바로 위(핀이 아래로). S → D13, V · G → 모듈 왼쪽으로 돌아 + 줄 4번 · − 줄 5번
-  const dht = dht11(140, 300, { titleAt: { x: 178, y: 284 } });
-  parts.push(dht.svg);
+  // DHT11: D13 바로 위(핀이 아래로). S → D13 곧게, G → − 줄 7번 칸, V → + 줄 5번 칸 (모듈 왼쪽으로 돌아 올라감)
   const d13 = b.gpio(13);
-  wires.push(ffWire(dht.pins.S, d13, C.blue, [{ x: dht.pins.S.x, y: top - 30 }, { x: d13.x, y: top - 30 }], "orth"));
-  const dV = rail("+", 4), dG = rail("-", 5);
-  wires.push(mfWire(dht.pins.V, dV, C.red, [{ x: dht.pins.V.x, y: dht.pins.V.y + 22 }, { x: dV.x, y: dht.pins.V.y + 22 }], "orth"));
-  wires.push(mfWire(dht.pins.G, dG, C.black, [{ x: dht.pins.G.x, y: dht.pins.G.y + 12 }, { x: dG.x - 8, y: dht.pins.G.y + 12 }, { x: dG.x - 8, y: dG.y + 8 }, { x: dG.x, y: dG.y + 8 }], "orth"));
+  const dht = dht11(d13.x - 58, bbB + 30, { titleAt: { x: d13.x - 20, y: bbB + 16 } });
+  parts.push(dht.svg);
+  wires.push(ffWire(dht.pins.S, d13, C.blue, [], "line"));
+  const dV = rail("+", 5), dG = rail("-", 7), dVx = col(6) + 8; // 6번 열 자리는 + − 구멍이 없다
+  wires.push(mfWire(dht.pins.G, dG, C.black, [{ x: dht.pins.G.x, y: dht.pins.G.y + 12 }, { x: dG.x, y: dht.pins.G.y + 12 }], "orth"));
+  wires.push(mfWire(dht.pins.V, dV, C.red, [{ x: dht.pins.V.x, y: dht.pins.V.y + 22 }, { x: dVx, y: dht.pins.V.y + 22 }, ...upToPlus(dVx)], "orth"));
   used.push(d13);
 
-  // + 줄(아래 칸 j 에서 − 줄을 건너): 구멍 사이 길로 내려가 + 줄 구멍에
-  const toPlus = (c, pc = c) => mmWire(j(c), rail("+", pc), C.red, pastRail(j(c), rail("+", pc), minusY), "orth");
-
-  // 틸트 스위치(풀업): + 줄 → 8번 줄 → 10kΩ → 11번 줄(← D14) → 틸트 스위치 → 13번 줄 → − 줄
+  // 틸트 스위치(풀업): + 줄 → 13번 줄 → 10kΩ → 16번 줄(← D14, 곧게 위로) → 틸트 스위치 → 18번 줄 → − 줄
   const d14 = b.gpio(14);
-  [8, 11, 13].forEach((c) => bb.tint(c, "bottom"));
-  parts.push(resistor(bb.hole(8, "h"), bb.hole(11, "h"), { bands: TEN_K, label: "10kΩ" }).svg, tiltSwitch(bb.hole(11, "f"), bb.hole(13, "f")).svg);
-  wires.push(mfWire(d14, j(11), C.yellow));
-  wires.push(toPlus(8), mmWire(j(13), rail("-", 13), C.black));
+  [13, 16, 18].forEach((c) => bb.tint(c, "bottom"));
+  parts.push(resistor(bb.hole(13, "h"), bb.hole(16, "h"), { bands: TEN_K, label: "10kΩ" }).svg, tiltSwitch(bb.hole(16, "f"), bb.hole(18, "f")).svg);
+  wires.push(mfWire(d14, j(16), C.yellow, [], "line"));
+  wires.push(mmWire(j(13), rail("+", 13), C.red, [{ x: j(13).x, y: plusY }], "orth"));
+  wires.push(mmWire(j(18), rail("-", 17), C.black, [{ x: j(18).x, y: minusY }], "orth"));
   used.push(d14);
 
-  // 소리 센서: D35 왼쪽 위(핀이 아래로). S → D35, V · G → 모듈 왼쪽으로 돌아 + 줄 14번 · − 줄 15번
-  const snd = sensor3(296, 300, "sound", { titleAt: { x: 334, y: 284 } });
-  parts.push(snd.svg);
-  const d35 = b.gpio(35);
-  wires.push(ffWire(snd.pins.S, d35, C.orange, [{ x: snd.pins.S.x, y: top - 30 }, { x: d35.x, y: top - 30 }], "orth"));
-  const sV = rail("+", 14), sG = rail("-", 15);
-  wires.push(mfWire(snd.pins.V, sV, C.red, [{ x: snd.pins.V.x, y: snd.pins.V.y + 22 }, { x: sV.x, y: snd.pins.V.y + 22 }], "orth"));
-  wires.push(mfWire(snd.pins.G, sG, C.black, [{ x: snd.pins.G.x, y: snd.pins.G.y + 12 }, { x: sG.x - 8, y: snd.pins.G.y + 12 }, { x: sG.x - 8, y: sG.y + 8 }, { x: sG.x, y: sG.y + 8 }], "orth"));
-  used.push(d35);
-
-  // 조도 센서 모듈: 소리 센서 오른쪽, 핀이 위로 (왼→오 VCC GND DO AO). VCC · GND 는 곧게 위 + 줄 21번 칸 · − 줄 22번 칸
-  // (GND 는 + 줄 구멍 사이로 지나 − 줄에), AO 는 모듈 오른쪽으로 돌아 내려가 D34. (VCC 는 + 줄 = 3V3)
+  // 조도 센서 모듈: 위층, 핀이 위로 (왼→오 VCC GND DO AO). VCC → + 줄 21번 칸(− 구멍 사이로 올라가), GND → − 줄 22번 칸 곧게,
+  // AO → 모듈 오른쪽으로 돌아 내려가 D34. (VCC 는 + 줄 = 3V3)
   const d34 = b.gpio(34);
-  const mod = ldrModule(380, plusY + 48, { side: "top", titleAt: { x: 418, y: plusY + 48 + 150 + 16 } });
+  const lP = rail("+", 21), lN = rail("-", 22);
+  const mod = ldrModule(col(21) - 12, ldrY, { side: "top", titleAt: { x: col(27) + 10, y: ldrY + 96, anchor: "start" } });
   const m = mod.pins;
   parts.push(mod.svg);
-  const lP = rail("+", 21), lN = rail("-", 22);
-  wires.push(mfWire(m.VCC, lP, C.red, [{ x: m.VCC.x, y: lP.y }], "orth"));
-  wires.push(mfWire(m.GND, lN, C.black, [{ x: m.GND.x, y: lN.y }], "orth"));
-  const aoX = mod.pins.AO.x + 28;
+  wires.push(mfWire(m.VCC, lP, C.red, upToPlus(m.VCC.x), "orth"));
+  wires.push(mfWire(m.GND, lN, C.black));
+  const aoX = m.AO.x + 24;
   wires.push(ffWire(m.AO, d34, C.green, [{ x: m.AO.x, y: m.AO.y - 6 }, { x: aoX, y: m.AO.y - 6 }, { x: aoX, y: top - 14 }, { x: d34.x, y: top - 14 }], "orth"));
   used.push(d34);
 
-  // 가변저항: 26 · 27 · 28번 줄(f), 가운데 27 ← VN(39), 26 → − 줄, 28 → + 줄.
-  // VN 선은 보드 바로 위에서 오른쪽으로 비켜(조도 센서 AO 선 바깥) + − 줄 구멍 사이로 올라가 27번 줄에
+  // 소리 센서: 아래층, D35 바로 위(핀이 아래로). S → D35 곧게, G → − 줄 19번 칸, V → + 줄 19번 칸
+  // (두 선은 모듈 왼쪽으로 돌아 조도 센서 모듈 왼쪽 길로 올라간다)
+  const d35 = b.gpio(35);
+  const snd = sensor3(d35.x - 58, sndY, "sound", { titleAt: { x: d35.x - 20, y: sndY - 14 } });
+  parts.push(snd.svg);
+  wires.push(ffWire(snd.pins.S, d35, C.orange, [], "line"));
+  const sV = rail("+", 19), sG = rail("-", 19), sVx = col(18) + 8; // 18번 열 자리는 + − 구멍이 없다
+  wires.push(mfWire(snd.pins.G, sG, C.black, [{ x: snd.pins.G.x, y: snd.pins.G.y + 8 }, { x: sG.x, y: snd.pins.G.y + 8 }], "orth"));
+  wires.push(mfWire(snd.pins.V, sV, C.red, [{ x: snd.pins.V.x, y: snd.pins.V.y + 16 }, { x: sVx, y: snd.pins.V.y + 16 }, ...upToPlus(sVx)], "orth"));
+  used.push(d35);
+
+  // 가변저항: 26 · 27 · 28번 줄(f), 가운데 27 ← VN(39) 곧게 위로(조도 센서 AO 선 바깥), 26 → − 줄, 28 → + 줄
   const vn = b.gpio(39);
   [26, 27, 28].forEach((c) => bb.tint(c, "bottom"));
   parts.push(potentiometer(bb.hole(26, "f"), bb.hole(27, "f"), bb.hole(28, "f")).svg);
-  const vx = j(27).x + 8;
-  wires.push(mfWire(vn, j(27), C.teal, [{ x: vn.x, y: top - 6 }, { x: vx, y: top - 6 }, { x: vx, y: j(27).y }], "orth"));
-  wires.push(mmWire(j(26), rail("-", 26), C.black), toPlus(28));
+  wires.push(mfWire(vn, j(27), C.teal, [], "line"));
+  wires.push(mmWire(j(26), rail("-", 26), C.black, [{ x: j(26).x, y: minusY }], "orth"));
+  wires.push(mmWire(j(28), rail("+", 28), C.red, [{ x: j(28).x, y: plusY }], "orth"));
   used.push(vn);
 
-  // PIR: 브레드보드 오른쪽(핀이 아래로). V · G → + − 줄 오른쪽 끝, S → 보드 오른쪽 바깥 길 → D23(아래 줄)
-  const pir = sensor3(560, 112, "pir", { titleAt: { x: 598, y: 96 } });
+  // PIR: 브레드보드 오른쪽(핀이 아래로, 왼→오 V G S). V · G → + − 줄 오른쪽 끝, S → 보드 오른쪽 바깥 길 → D23(아래 줄)
+  const pir = sensor3(bb.x + bb.w + 8, 150, "pir", { pins: ["V", "G", "S"], titleAt: { x: bb.x + bb.w + 46, y: 134 } });
   parts.unshift(bb.svg);
   parts.push(pir.svg);
   const d23 = b.gpio(23), plusEnd = rail("+", 29), minusEnd = rail("-", 29);
-  wires.push(mfWire(pir.pins.G, minusEnd, C.black, [{ x: pir.pins.G.x, y: minusEnd.y }], "orth"));
-  wires.push(mfWire(pir.pins.V, plusEnd, C.red, [{ x: pir.pins.V.x, y: plusEnd.y }], "orth"));
-  wires.push(ffWire(pir.pins.S, d23, C.blue, [{ x: pir.pins.S.x, y: pir.pins.S.y + 10 }, { x: 630, y: pir.pins.S.y + 10 }, { x: 630, y: bot + 14 }, { x: d23.x, y: bot + 14 }], "orth"));
+  // V · G 는 브레드보드 아래로 내려가 아래에서 올라온다(G 는 − 구멍에 곧게, V 는 마지막 구멍 바깥으로 올라가 + 줄 높이에서 옆으로)
+  const pvx = plusEnd.x + 8;
+  wires.push(mfWire(pir.pins.V, plusEnd, C.red, [{ x: pir.pins.V.x, y: bbB + 8 }, { x: pvx, y: bbB + 8 }, ...upToPlus(pvx)], "orth"));
+  wires.push(mfWire(pir.pins.G, minusEnd, C.black, [{ x: pir.pins.G.x, y: bbB + 16 }, { x: minusEnd.x, y: bbB + 16 }], "orth"));
+  wires.push(ffWire(pir.pins.S, d23, C.blue, [{ x: pir.pins.S.x, y: pir.pins.S.y + 10 }, { x: 632, y: pir.pins.S.y + 10 }, { x: 632, y: bot + 14 }, { x: d23.x, y: bot + 14 }], "orth"));
   used.push(d23);
 
-  // OLED: 보드 아래(핀이 위로). GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 왼쪽 바깥 길 → + 줄 1번 칸
+  // OLED: 보드 아래(핀이 위로). GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 왼쪽 바깥 길 → + 줄 1번 칸(아래에서)
   const gBot = b.power("GND", 1);
   const o = oled(gBot.x - 24, bot + 70, { titleAt: { x: gBot.x + 30, y: bot + 200 } });
   parts.push(o.svg);
@@ -251,7 +262,7 @@ function devkit() {
   wires.push(ffWire(o.pins.GND, gBot, C.black, [], "line"));
   wires.push(ffWire(o.pins.SDA, sda, C.blue, [{ x: o.pins.SDA.x, y: bot + 30 }, { x: sda.x, y: bot + 30 }], "orth"));
   wires.push(ffWire(o.pins.SCL, scl, C.purple, [{ x: o.pins.SCL.x, y: bot + 40 }, { x: scl.x, y: bot + 40 }], "orth"));
-  wires.push(mfWire(o.pins.VCC, p1, C.red, [{ x: o.pins.VCC.x, y: bot + 50 }, { x: 20, y: bot + 50 }, { x: 20, y: p1.y }], "orth"));
+  wires.push(mfWire(o.pins.VCC, p1, C.red, [{ x: o.pins.VCC.x, y: bot + 50 }, { x: 10, y: bot + 50 }, { x: 10, y: bbB + 12 }, { x: col(1), y: bbB + 12 }, ...upToPlus(col(1))], "orth"));
   used.push(gBot, sda, scl);
 
   const rows = [
@@ -262,8 +273,8 @@ function devkit() {
     { colors: [C.red, C.black], part: "DHT11 · 소리 센서 · PIR V · G", to: "+ 줄 · − 줄" },
     { colors: [C.black, C.blue, C.purple], part: "OLED GND · SDA · SCL", to: "GND · D21 · D22 (아래 줄에 바로)" },
     { color: C.red, part: "OLED VCC", to: "+ 줄 (보드 바깥 길)" },
-    { color: C.yellow, part: "D14", to: "11번 줄 (10kΩ 과 틸트 스위치 사이)" },
-    { colors: [C.red, C.black], part: "10kΩ 8번 줄 · 틸트 13번 줄", to: "+ 줄 · − 줄" },
+    { color: C.yellow, part: "D14", to: "16번 줄 (10kΩ 과 틸트 스위치 사이)" },
+    { colors: [C.red, C.black], part: "10kΩ 13번 줄 · 틸트 18번 줄", to: "+ 줄 · − 줄" },
     { color: C.green, part: "조도 센서 모듈 AO", to: "D34 (모듈 오른쪽으로 돌아 보드에 바로)" },
     { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: "+ 줄(3.3V) · − 줄 (DO 는 비워 둬요)" },
     { color: C.teal, part: "VN(39)", to: "27번 줄 (가변저항 가운데 다리)" },
@@ -275,7 +286,7 @@ function devkit() {
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 3.3V ───── */
 function expansion() {
-  const bb = breadboard({ x: 40, y: 8, cols: 30, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: 40, y: 44, cols: 30, rails: { top: false, bottom: true } }); // 오른쪽 위(크게 보기 자리)는 비워 둔다
   // 보드는 조도 센서 모듈(위) · 소리 센서(아래) 두 줄이 들어갈 만큼 아래로
   const ldrY = bb.y + bb.h + 32;
   const b = makeExpansion({ x: 22, y: ldrY + 150 + 12 + 24 + 150, jumper: "3V3" });
@@ -284,12 +295,14 @@ function expansion() {
   const rail = (s, c) => bb.rail("bottom", s, c);
   const j = (c) => bb.hole(c, "j");
   const lane = (k) => bb.y + bb.h + 10 + k * 8;
-  const toRail = (c, s, rc = c) => mmWire(j(c), rail(s, rc), s === "+" ? C.red : C.black, [], "line");
+  // j 칸에서 곧게 내려가 그 줄 높이에서 옆 구멍으로 (− 줄은 + 줄 구멍 사이를 지난다)
+  const toRail = (c, s, rc = c) => mmWire(j(c), rail(s, rc), s === "+" ? C.red : C.black, [{ x: j(c).x, y: rail(s, rc).y }], "orth");
 
   // 전원: 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 + 줄 7번 칸, 전원 헤더 GND → − 줄 9번 칸
   const v33 = b.power("3V3", 1), gnd = b.power("GND", 5);
   const p7 = rail("+", 7);
-  wires.push(mfWire(v33, p7, C.red, [{ x: p7.x, y: v33.y }], "orth"), mfWire(gnd, rail("-", 9), C.black));
+  const vx = p7.x - 8; // 헤더 GND 핀 사이 · − 줄 구멍 사이
+  wires.push(mfWire(v33, p7, C.red, [{ x: vx, y: v33.y }, { x: vx, y: p7.y }], "orth"), mfWire(gnd, rail("-", 9), C.black));
   used.push(v33, gnd);
 
   // 틸트 스위치(풀업): + 줄 → 14번 줄 → 10kΩ → 17번 줄(← P14) → 틸트 스위치 → 19번 줄 → − 줄
@@ -365,7 +378,7 @@ function expansion() {
 const T = {
   plus: "우리 반 센서 상황판 배선도(ESP32 Plus 확장 보드): OLED 화면 GND · VCC · SCL · SDA 는 보드 위쪽 한 줄 GND · 5V · SCL · SDA 에, DHT11 G · V · S 는 io13 기둥 G · V · S 에 F-F 듀폰선으로 바로. 조도 센서 모듈은 보드 아래 가운데(핀이 위로): AO → 아래 줄 io34 에 F-F 듀폰선으로 바로, VCC → + 줄(3.3V), GND → − 줄 (모듈 왼쪽으로 돌아 내려감). DO 핀은 비워 둔다. 브레드보드는 그 아래: 아래 줄 3V3 → + 줄, GND → − 줄. 가변저항은 20 · 21 · 22번 줄, 가운데 21번 줄 ← 아래 줄 io39, 20번 줄 → − 줄, 22번 줄 → + 줄. 틸트 스위치(풀업): + 줄 → 28번 줄 → 10kΩ → 25번 줄 → 틸트 스위치 → 23번 줄 → − 줄, 25번 줄 ← 보드 바깥 길로 내려온 io14. 소리 센서 모듈 V · G → + − 줄, S → ANALOG 묶음 io35 줄 S. PIR 센서 모듈 V · G → + − 줄, S → 보드 바깥 길로 돌아 위쪽 io23",
   expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 우리 반 센서 상황판 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). DHT11 G · V · S 는 P13 칸 G · V · S, 소리 센서 G · V · S 는 P35 칸 G · V · S, PIR 센서 G · V · S 는 아래 줄 P23 칸 G · V · S 에 F-F 듀폰선으로 바로. OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 조도 센서 모듈은 소리 센서 위: AO · GND · VCC → P34 칸 S · G · V 에 F-F 듀폰선으로 바로(세 선은 소리 센서 오른쪽으로 내려감), DO 핀은 비워 둔다. 브레드보드는 보드 위: 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 + 줄, 전원 헤더 GND → − 줄. 틸트 스위치(풀업): + 줄 → 14번 줄 → 10kΩ → 17번 줄(← P14 칸 S 핀) → 틸트 스위치 → 19번 줄 → − 줄. 가변저항 27 · 28 · 29번 줄, 가운데 28번 줄 ← SVN(39) 칸 S 핀, 27번 줄 → − 줄, 29번 줄 → + 줄",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 우리 반 센서 상황판 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 아래 + 줄, 위 줄 GND → − 줄. DHT11 S → D13, 소리 센서 S → D35 에 F-F 듀폰선으로 바로, 두 모듈의 V · G 는 + − 줄. PIR 센서 V · G → + − 줄 끝, S → 보드 바깥으로 돌아 D23. 틸트 스위치(풀업): + 줄 → 8번 줄 → 10kΩ → 11번 줄(← D14) → 틸트 스위치 → 13번 줄 → − 줄. 조도 센서 모듈은 소리 센서 오른쪽(핀이 위로): VCC → + 줄 21번 칸(3.3V), GND → − 줄 22번 칸, AO → 모듈 오른쪽으로 돌아 D34. DO 핀은 비워 둔다. 가변저항 26 · 27 · 28번 줄, 가운데 27번 줄 ← VN(39)(보드 바로 위에서 오른쪽으로 비켜 올라감), 26번 줄 → − 줄, 28번 줄 → + 줄. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 바깥 길로 + 줄",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 우리 반 센서 상황판 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 아래 + 줄, 위 줄 GND → − 줄. DHT11 S → D13, 소리 센서 S → D35 에 F-F 듀폰선으로 바로, 두 모듈의 V · G 는 + − 줄. PIR 센서 V · G → + − 줄 끝, S → 보드 바깥으로 돌아 D23. 틸트 스위치(풀업): + 줄 → 13번 줄 → 10kΩ → 16번 줄(← D14) → 틸트 스위치 → 18번 줄 → − 줄. 조도 센서 모듈은 소리 센서 위(핀이 위로): VCC → + 줄 21번 칸(3.3V), GND → − 줄 22번 칸, AO → 모듈 오른쪽으로 돌아 D34. DO 핀은 비워 둔다. 가변저항 26 · 27 · 28번 줄, 가운데 27번 줄 ← VN(39)(곧게 올라감), 26번 줄 → − 줄, 28번 줄 → + 줄. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 바깥 길로 + 줄",
 };
 
 export default {

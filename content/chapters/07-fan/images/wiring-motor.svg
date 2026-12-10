@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 630" role="img" aria-labelledby="fw-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 662" role="img" aria-labelledby="fw-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title id="fw-title">작은 선풍기 배선도(ESP32 Plus 확장 보드, 브레드보드 없이 보드에 바로): 130 모터(팬) 모듈의 G 는 보드 위쪽 GND, V 는 5V, IN+ 는 io13(motor1a), IN− 는 io12(motor1b) 에 F-F 듀폰선으로. AA 건전지 6개 배터리 홀더는 보드의 외부 전원 단자에 꽂아요. 팬 날개는 배선이 모두 끝난 뒤에 끼워요</title>
   <polygon points="110,175 514.9,175 526.4,186.6 526.4,240.4 538,251.9 538,408.1 520.6,425.4 110,425.4" fill="#141619" stroke="currentColor" stroke-width="1"/>
   <circle cx="202.5" cy="188.9" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
@@ -313,4 +313,20 @@
   <rect x="112" y="607" width="14" height="14" rx="2.5" fill="#e03131" stroke="none"/><text x="132" y="614" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">V 전원(+)</text>
   <rect x="224" y="607" width="14" height="14" rx="2.5" fill="#495057" stroke="none"/><text x="244" y="614" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">G 접지(−)</text>
   <rect x="336" y="606" width="16" height="16" rx="3" fill="none" stroke="#ffd43b" stroke-width="3"/><text x="360" y="614" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">이번에 꽂는 핀 (흐린 핀은 안 써요)</text>
+  <g data-flow="signal">
+  <polygon points="254.1,164.3 242,161.3 249,152.9" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="241.7,140.3 249.7,149.8 239.1,152.5" fill="#e03131" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="304.1,158.8 316.5,160.4 310.4,169.6" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="267.8,139.7 280.2,141.3 274.1,150.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="294.5,145.5 306.9,146.5 301.3,155.9" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="77.5,311.5 66.8,317.9 66,306.9" fill="#e03131" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="61.6,326.3 67.9,315.5 74,324.7" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
+  <circle cx="241.5" cy="154.2" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="241.5" y="154.7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text>
+  <circle cx="248.8" cy="172.1" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="248.8" y="172.6" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text>
+  <circle cx="293.3" cy="154.2" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="293.3" y="154.7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text>
+  <circle cx="315.9" cy="157.5" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="315.9" y="158" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text>
+  <circle cx="62" cy="313.1" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="62" y="313.6" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text>
+  <circle cx="87.9" cy="318.4" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="87.9" y="318.9" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text>
+  </g>
+  <g data-flow="legend"><text x="16" y="646" dominant-baseline="central" font-size="13" font-weight="700" fill="currentColor" stroke="none">신호 흐름</text><circle cx="96" cy="646" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="96" y="646.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text><text x="109" y="646" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">전원</text><text x="152" y="646" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="177" cy="646" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="177" y="646.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text><text x="190" y="646" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">ESP32 → 부품</text><text x="291.2" y="646" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="316.2" cy="646" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="316.2" y="646.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text><text x="329.2" y="646" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">GND 로 돌아옴</text></g>
 </svg>

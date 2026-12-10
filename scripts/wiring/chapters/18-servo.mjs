@@ -36,7 +36,7 @@ function plus() {
 }
 
 function devkit() {
-  const bb = breadboard({ x: 74, y: 8, cols: 16, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 74, y: 30, cols: 16, rails: { top: false, bottom: false } });
   const b = makeDevkit({ x: 110, y: bb.y + bb.h + 40 });
   const L = 3, M = 4, R = 5;
   [L, M, R].forEach((c) => bb.tint(c, "bottom"));
@@ -71,7 +71,7 @@ function devkit() {
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 5V ───── */
 function expansion() {
   // 검정 G 줄은 모두 GND 라 − 줄 · + 줄 없이: 가변저항 양 끝 줄에 전원 헤더 3V · 가까운 G 핀을 바로 (선 셋)
-  const bb = breadboard({ x: 116, y: 8, cols: 25, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 116, y: 30, cols: 25, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "5V" });
   const vn = b.gpio(39), v33 = b.power("3V3", 0);
   const M = bb.nearestCol(vn.x), L = M - 1, R = M + 1;

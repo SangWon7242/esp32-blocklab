@@ -5,6 +5,19 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { endScene, startScene } from "./record.mjs";
+import { shiftColumnText } from "./common.mjs";
+import { addFlow } from "./flow.mjs";
+
+/** 그림을 그리고, 브레드보드 열 번호를 민 그림(parts.mjs breadboard 의 shift)이면 글의 "N번 줄" 도 민다 */
+function endScene_(fn) {
+  const raw = fn();
+  const scene = endScene();
+  const shifts = [...new Set(scene.breadboards.filter((b) => b.holes.length).map((b) => b.shift ?? 0))];
+  if (shifts.length > 1) console.warn(`BBWARN 브레드보드마다 열 번호 밀기가 달라요 (${shifts.join(", ")}) — 글의 열 번호를 손으로 맞추세요`);
+  const shift = shifts.length === 1 ? shifts[0] : 0;
+  if (shift) console.log(`SHIFT ${shift}`);
+  return { ...scene, svg: shift ? shiftColumnText(raw, shift) : raw };
+}
 
 // 3D 배선 보기(<이름>.3d.json): 그림의 모든 조각이 3D 로 그릴 줄 아는 부품일 때만 함께 낸다 (record.mjs 의 unsupported).
 
@@ -18,15 +31,19 @@ for (const [name, make] of Object.entries(spec)) {
   for (const [board, fn] of Object.entries(variants)) {
     const file = board === "plus" ? name : name.replace(/\.svg$/, `.${board}.svg`);
     startScene();
-    const svg = fn();
-    const scene = endScene();
+    const scene = endScene_(fn);
+    const { composed, unsupported, svg: drawn, ...recorded } = scene;
+    const is3d = composed && !unsupported && /^wiring-/.test(name);
+    // 3D 장면 높이는 신호 흐름 범례를 붙이기 전 그림 높이
+    const height = Number(/viewBox="0 0 \d+ (\d+)"/.exec(drawn)?.[1] ?? 0);
+    // 선마다 그린 길(pts)은 그림의 신호 흐름 화살표에만 쓰고 3D 장면에는 넣지 않는다
+    const sceneData = { ...recorded, wires: recorded.wires.map(({ pts, ...w }) => w) };
+    const svg = is3d ? await addFlow(drawn, { board, height, ...recorded }) : drawn;
     writeFileSync(join(dir, file), svg);
     console.log("wrote", join(dir, file));
     const out3d = join(dir, file.replace(/\.svg$/, ".3d.json"));
-    const { composed, unsupported, ...sceneData } = scene;
-    if (!(composed && !unsupported && /^wiring-/.test(name))) rmSync(out3d, { force: true });
+    if (!is3d) rmSync(out3d, { force: true });
     else {
-      const height = Number(/viewBox="0 0 \d+ (\d+)"/.exec(svg)?.[1] ?? 0);
       writeFileSync(out3d, JSON.stringify({ board, height, ...sceneData }) + "\n");
       console.log("wrote", out3d);
     }

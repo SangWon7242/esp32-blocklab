@@ -10,7 +10,7 @@ import { railCol } from "./11-button-touch.mjs";
 
 /** 부저: + 다리 (p, f), − 다리 (p+3, f). 신호는 (p, j), − 쪽은 (p+3, j) → 아래 − 줄 */
 function draw(board, bbX, p, idPrefix, title) {
-  const bb = breadboard({ x: bbX, y: 8, cols: 26, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: bbX, y: 30, cols: 26, rails: { top: false, bottom: true } });
   [p, p + 3].forEach((c) => bb.tint(c, "bottom"));
   const bz = buzzer(bb.hole(p, "f"), bb.hole(p + 3, "f"), { active: true });
   const jumper = mmWire(bb.hole(p + 3, "j"), bb.rail("bottom", "-", railCol(p + 3)), C.black);
@@ -30,7 +30,7 @@ function draw(board, bbX, p, idPrefix, title) {
  * 검정 G 핀이 모두 GND 라 − 줄 없이 부저 − 다리 줄에서 가장 가까운 G 핀으로 바로 (선 둘)
  */
 function drawExpansion() {
-  const bb = breadboard({ x: 100, y: 8, cols: 26, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 100, y: 30, cols: 26, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const sig = b.gpio(25);
   const p = Math.round((sig.x - (bb.x + 28)) / 16) + 1;

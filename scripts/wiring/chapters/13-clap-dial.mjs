@@ -49,7 +49,7 @@ function plus() {
   wires.push(mfWire(snd.pins.G, rail("-", 19), C.black, [{ x: snd.pins.G.x, y: rail("-", 19).y - 8 }], "orth"));
 
   parts.push(bb.svg, pot.svg, res.svg, ledp.svg, snd.svg);
-  parts.push(name(bb.x + bb.w + 6, bb.hole(24, "f").y + 2, "가변저항", "start", 14));
+  parts.push(potLabel(bb.hole(24, "g")));
   const rows = [
     { colors: [C.red, C.black], part: "3V3 · GND", to: "+ 줄 · − 줄" },
     { color: C.green, part: "39번(아래 줄 io39)", to: "24번 줄 가변저항 가운데 다리" },
@@ -65,35 +65,36 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 96, y: 8, cols: 22, rails: { top: false, bottom: true } });
+  // 브레드보드(실물 30열)를 왼쪽에 붙이고, 소리 센서는 그 오른쪽 빈 자리에 (예전 작은 판 자리와 같은 x 가 되게 열 번호 +5)
+  const bb = breadboard({ x: 16, y: 8 });
   const b = makeDevkit({ x: 110, y: bb.y + bb.h + 30 });
   const parts = [], wires = [], used = [];
   const v33 = b.power("3V3"), gnd = b.power("GND", 0), k39 = b.gpio(39), s36 = b.gpio(36), p26 = b.gpio(26);
   used.push(v33, gnd, k39, s36, p26);
   const rail = (s, c) => bb.rail("bottom", s, c);
 
-  // 3V3(위 줄 끝) → 보드 왼쪽 바깥 길 → + 줄 1번 칸, GND(위 줄) → − 줄
+  // 3V3(위 줄 끝) → 보드 왼쪽 바깥 길 → + 줄 6번 칸, GND(위 줄) → − 줄
   const top = b.bounds.y;
-  wires.push(mfWire(v33, rail("+", 1), C.red, [{ x: v33.x, y: v33.y + 22 }, { x: 44, y: v33.y + 22 }, { x: 44, y: rail("+", 1).y }], "orth"));
-  wires.push(mfWire(gnd, rail("-", 3), C.black));
+  wires.push(mfWire(v33, rail("+", 6), C.red, [{ x: v33.x, y: v33.y + 22 }, { x: 8, y: v33.y + 22 }, { x: 8, y: rail("+", 6).y }], "orth"));
+  wires.push(mfWire(gnd, rail("-", 8), C.black));
 
-  // LED (1장과 같은 자리): D26 → 11번 줄 j → 220Ω(h) → 6번 줄 f 긴 다리, 5번 줄 f 짧은 다리 → − 줄
-  [11, 6, 5].forEach((c) => bb.tint(c, "bottom"));
-  const res = resistor(bb.hole(11, "h"), bb.hole(6, "h"), { label: "220Ω" });
-  const ledp = led(bb.hole(6, "f"), bb.hole(5, "f"), "#e03131");
-  wires.push(mfWire(p26, bb.hole(11, "j"), C.yellow));
-  wires.push(mmWire(bb.hole(5, "j"), rail("-", 5), C.black));
+  // LED (1장과 같은 꼴): D26 → 16번 줄 j → 220Ω(h) → 11번 줄 f 긴 다리, 10번 줄 f 짧은 다리 → − 줄
+  [16, 11, 10].forEach((c) => bb.tint(c, "bottom"));
+  const res = resistor(bb.hole(16, "h"), bb.hole(11, "h"), { label: "220Ω" });
+  const ledp = led(bb.hole(11, "f"), bb.hole(10, "f"), "#e03131");
+  wires.push(mfWire(p26, bb.hole(16, "j"), C.yellow));
+  wires.push(mmWire(bb.hole(10, "j"), rail("-", 10), C.black));
 
-  // 가변저항: 18 · 19 · 20번 줄 (f 칸). 19번(가운데) ← VN(39), 18 → + 줄, 20 → − 줄
-  [18, 19, 20].forEach((c) => bb.tint(c, "bottom"));
-  const pot = potentiometer(bb.hole(18, "f"), bb.hole(19, "f"), bb.hole(20, "f"));
-  wires.push(mfWire(k39, bb.hole(19, "j"), C.green));
-  wires.push(mmWire(bb.hole(18, "j"), rail("+", 17), C.red, [], "line"));
-  wires.push(mmWire(bb.hole(20, "j"), rail("-", 21), C.black, [], "line"));
+  // 가변저항: 23 · 24 · 25번 줄 (f 칸). 24번(가운데) ← VN(39), 23 → + 줄, 25 → − 줄
+  [23, 24, 25].forEach((c) => bb.tint(c, "bottom"));
+  const pot = potentiometer(bb.hole(23, "f"), bb.hole(24, "f"), bb.hole(25, "f"));
+  wires.push(mfWire(k39, bb.hole(24, "j"), C.green));
+  wires.push(mmWire(bb.hole(23, "j"), rail("+", 22), C.red, [], "line"));
+  wires.push(mmWire(bb.hole(25, "j"), rail("-", 26), C.black, [], "line"));
 
-  // 소리 센서 모듈: 브레드보드 오른쪽. S → VP(36) F-F, V · G → + − 줄 M-F (오른쪽 끝에서 가로로)
-  const snd = sensor3(512, 120, "sound", { titleAt: { x: 550, y: 104 } });
-  const plusEnd = rail("+", 22), minusEnd = rail("-", 22);
+  // 소리 센서 모듈: 브레드보드 오른쪽. S → VP(36) F-F, V · G → + − 줄 오른쪽 끝 M-F (가로로)
+  const snd = sensor3(552, 200, "sound", { titleAt: { x: 590, y: 184 } });
+  const plusEnd = rail("+", 30), minusEnd = rail("-", 30);
   wires.push(mfWire(snd.pins.G, minusEnd, C.black, [{ x: snd.pins.G.x, y: minusEnd.y }], "orth"));
   wires.push(mfWire(snd.pins.V, plusEnd, C.red, [{ x: snd.pins.V.x, y: plusEnd.y }], "orth"));
   wires.push(ffWire(snd.pins.S, s36, C.blue, [{ x: snd.pins.S.x, y: top - 8 }, { x: s36.x, y: top - 8 }], "orth"));
@@ -101,12 +102,12 @@ function devkit() {
   parts.push(bb.svg, res.svg, ledp.svg, pot.svg, snd.svg);
   const rows = [
     { color: C.red, part: "3V3(위 줄 끝)", to: "+ 줄" }, { color: C.black, part: "GND", to: "− 줄" },
-    { color: C.green, part: k39.label, to: "19번 줄 가변저항 가운데 다리" },
-    { colors: [C.red, C.black], part: "가변저항 18 · 20번 줄", to: "+ 줄 · − 줄" },
+    { color: C.green, part: k39.label, to: "24번 줄 가변저항 가운데 다리" },
+    { colors: [C.red, C.black], part: "가변저항 23 · 25번 줄", to: "+ 줄 · − 줄" },
     { color: C.blue, part: "소리 센서 S", to: s36.label },
     { colors: [C.red, C.black], part: "소리 센서 V · G", to: "+ 줄 · − 줄" },
-    { color: C.yellow, part: "D26", to: "11번 줄 → 220Ω → 6번 줄 LED 긴 다리" },
-    { color: C.black, part: "LED 짧은 다리 5번 줄", to: "− 줄" },
+    { color: C.yellow, part: "D26", to: "16번 줄 → 220Ω → 11번 줄 LED 긴 다리" },
+    { color: C.black, part: "LED 짧은 다리 10번 줄", to: "− 줄" },
   ];
   const table = connectionTable(b.bounds.y + b.bounds.h + 16, "이렇게 꽂아요 — 3V3 · GND 는 + − 줄로 나눠 써요", rows, "devkit");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
@@ -120,7 +121,8 @@ const potLabel = (p) =>
 function expansion() {
   // 검정 G 핀이 모두 GND 라 LED 짧은 다리 줄은 가까운 G 핀에 바로. + 줄은 3.3V(전원 헤더 3V) 를 가변저항 · 소리 센서 V 에 나눠 주고,
   // − 줄은 가변저항 끝과 소리 센서 G 를 모아 G 핀 하나로 (소리 센서 G 를 보드로 바로 내리면 가운데 V 선과 엇갈린다)
-  const bb = breadboard({ x: 100, y: 8, cols: 25, rails: { top: false, bottom: true } });
+  // 브레드보드(실물 30열)를 왼쪽 끝에 붙여 오른쪽에 소리 센서 자리를 낸다
+  const bb = breadboard({ x: 8, y: 8 });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const parts = [], wires = [], used = [];
   const rail = (sg, c) => bb.rail("bottom", sg, c);
@@ -128,7 +130,7 @@ function expansion() {
   const top = b.bounds.y;
 
   // 전원 헤더 3V → (헤더 GND 핀 사이 틈으로) + 줄
-  const pIn = rail("+", 2), seam = pIn.x;
+  const pIn = rail("+", 7), seam = pIn.x;
   wires.push(mfWire(v3, pIn, C.red, [{ x: seam, y: v3.y }], "orth"));
   used.push(v3);
 
@@ -141,8 +143,8 @@ function expansion() {
   wires.push(mfWire(p26, bb.hole(c.sig, "j"), C.yellow), mfWire(gLed, caHole, C.black));
   used.push(p26, gLed);
 
-  // 가변저항: 다리 21 · 22 · 23번 줄 (f 칸). 21 → − 줄, 22(가운데) → SVN(39) 칸 S 핀, 23 → + 줄
-  const L = 21;
+  // 가변저항: 다리 26 · 27 · 28번 줄 (f 칸). 26 → − 줄, 27(가운데) → SVN(39) 칸 S 핀, 28 → + 줄
+  const L = 26;
   [L, L + 1, L + 2].forEach((x) => bb.tint(x, "bottom"));
   const pk = potentiometer(bb.hole(L, "f"), bb.hole(L + 1, "f"), bb.hole(L + 2, "f"));
   wires.push(mmWire(bb.hole(L, "j"), rail("-", L), C.black), mmWire(bb.hole(L + 2, "j"), rail("+", L + 2), C.red));
@@ -155,8 +157,8 @@ function expansion() {
 
   // 소리 센서: 브레드보드 오른쪽, 핀이 아래로 (왼→오 G V S). S → SVP(36) 칸 S 핀 F-F, V · G → + − 줄 오른쪽 끝 M-F
   // (G 를 보드 G 핀으로 바로 내리면 가운데 V 선과 엇갈려 − 줄로 보낸다)
-  const sm = sensor3(548, 96, "sound", { titleAt: { x: 586, y: 80 } });
-  const pEnd = rail("+", 25), mEnd = rail("-", 25);
+  const sm = sensor3(552, 200, "sound", { titleAt: { x: 590, y: 184 } });
+  const pEnd = rail("+", 30), mEnd = rail("-", 30);
   wires.push(mfWire(sm.pins.G, mEnd, C.black, [{ x: sm.pins.G.x, y: mEnd.y }], "orth"));
   wires.push(mfWire(sm.pins.V, pEnd, C.red, [{ x: sm.pins.V.x, y: pEnd.y }], "orth"));
   wires.push(columnRun(sm.pins.S, s36, C.blue, { lane: top - 12, x: s36.x }));
@@ -180,7 +182,7 @@ function expansion() {
 
 const T = {
   plus: "박수 스위치와 다이얼 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 아래. 아래 줄 3V3 → 브레드보드 + 줄, GND → − 줄. 가변저항 다리 셋은 23 · 24 · 25번 줄: 가운데 24번 ← 아래 줄 io39, 23번 → − 줄, 25번 → + 줄. 소리 센서 모듈 S → 아래 줄 io36, V → + 줄, G → − 줄. LED: 위 줄 io26 → 보드 바깥으로 돌아 6번 줄 → 220Ω 저항 → 10번 줄 긴 다리(+), 짧은 다리(−) 11번 줄 → − 줄",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 박수 스위치와 다이얼 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 + 줄, GND → − 줄. 가변저항 다리 셋은 18 · 19 · 20번 줄: 가운데 19번 ← VN(39), 18번 → + 줄, 20번 → − 줄. 소리 센서 모듈 S → VP(36), V → + 줄, G → − 줄. LED: D26 → 11번 줄 → 220Ω 저항 → 6번 줄 긴 다리(+), 짧은 다리(−) 5번 줄 → − 줄",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 박수 스위치와 다이얼 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 + 줄, GND → − 줄. 가변저항 다리 셋은 23 · 24 · 25번 줄: 가운데 24번 ← VN(39), 23번 → + 줄, 25번 → − 줄. 소리 센서 모듈 S → VP(36), V → + 줄, G → − 줄. LED: D26 → 16번 줄 → 220Ω 저항 → 11번 줄 긴 다리(+), 짧은 다리(−) 10번 줄 → − 줄",
 };
 
 export default {

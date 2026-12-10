@@ -30,10 +30,10 @@ materials:
   - { name: RGB LED 모듈, note: "핀 4개(R · G · B · −). S5 와 같은 모듈이에요. 저항이 기판에 있어 브레드보드 없이 보드에 바로 꽂아요" }
   - { name: F-F 듀폰선 3가닥, board: plus, note: "양쪽 모두 구멍. 모듈 R · G · B → 보드의 27 · 25 · 26번 핀" }
   - { name: F-F 듀폰선 3가닥, board: devkit, note: "양쪽 모두 구멍. 모듈 R · G · B → 보드의 27 · 25 · 26번 핀" }
-  - { name: F-F 듀폰선 4가닥, board: expansion, note: "양쪽 모두 구멍. 모듈 R · G · B → P27 · P25 · P26 칸 S 핀, 모듈 − → P13 칸 G 핀" }
+  - { name: F-F 듀폰선 4가닥, board: expansion, note: "양쪽 모두 구멍. 모듈 R · G · B → P27 · P25 · P26 칸 S 핀, 모듈 − → P12 칸 G 핀" }
   - { name: M-F 듀폰선 3가닥, board: plus, note: "한쪽은 구멍, 한쪽은 핀. 보드의 14번 핀과 GND 핀 → 브레드보드, 모듈 − → 아래 − 줄" }
   - { name: M-F 듀폰선 3가닥, board: devkit, note: "한쪽은 구멍, 한쪽은 핀. 보드의 14번 핀과 GND 핀 → 브레드보드, 모듈 − → 아래 − 줄" }
-  - { name: M-F 듀폰선 2가닥, board: expansion, note: "한쪽은 구멍, 한쪽은 핀. P14 칸 S 핀과 P35 칸 G 핀 → 브레드보드" }
+  - { name: M-F 듀폰선 2가닥, board: expansion, note: "한쪽은 구멍, 한쪽은 핀. P14 칸 S 핀과 P13 칸 G 핀 → 브레드보드" }
   - { name: 점퍼선(M-M) 2가닥, board: plus, note: "버튼 대각선 다리 줄 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
   - { name: 점퍼선(M-M) 2가닥, board: devkit, note: "버튼 대각선 다리 줄 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
   - { name: 점퍼선(M-M) 1가닥, board: expansion, note: "버튼 대각선 다리 줄 → 위 − 줄 (아래 − 줄은 안 써요)" }
@@ -41,9 +41,9 @@ materials:
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "버튼은 브레드보드 가운데 홈에 걸쳐 11 · 13번 줄에 꽂고 io14 → 11번 줄, 대각선 반대쪽 13번 줄 → 위 − 줄. 보드 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요. RGB LED 모듈은 브레드보드 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): F-F 선으로 R → io27, G → io25, B → io26, − 는 M-F 선으로 아래 − 줄"
-  captionDevkit: "버튼은 브레드보드 가운데 홈에 걸쳐 5 · 7번 줄에 꽂고 D14 → 5번 줄, 대각선 반대쪽 7번 줄 → 위 − 줄. 보드 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요. RGB LED 모듈은 브레드보드 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): F-F 선으로 R → D27, G → D25, B → D26, − 는 M-F 선으로 아래 − 줄"
-  captionExpansion: "버튼은 브레드보드 가운데 홈에 걸쳐 19 · 21번 줄에 꽂고 P14 칸 S 핀 → 19번 줄, 대각선 반대쪽 21번 줄 → 위 − 줄. 위 − 줄 → 브레드보드 오른쪽 바깥으로 곧게 → 위 줄 P35 칸 G 핀(검정 G 핀은 모두 GND). RGB LED 모듈은 브레드보드 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): F-F 선으로 R → P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀, − → P13 칸 G 핀"
+  caption: "버튼은 브레드보드 가운데 홈에 걸쳐 16 · 18번 줄에 꽂고 io14 → 16번 줄, 대각선 반대쪽 18번 줄 → 위 − 줄. 보드 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요. RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): F-F 선으로 R → io27, G → io25, B → io26, − 는 M-F 선으로 아래 − 줄"
+  captionDevkit: "버튼은 브레드보드 가운데 홈에 걸쳐 10 · 12번 줄에 꽂고 D14 → 10번 줄, 대각선 반대쪽 12번 줄 → 위 − 줄. 보드 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요. RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): F-F 선으로 R → D27, G → D25, B → D26, − 는 M-F 선으로 아래 − 줄"
+  captionExpansion: "버튼은 브레드보드 가운데 홈에 걸쳐 16 · 18번 줄에 꽂고 P14 칸 S 핀 → 16번 줄, 대각선 반대쪽 18번 줄 → 위 − 줄. 위 − 줄 왼쪽 끝 → 브레드보드 왼쪽 바깥으로 내려가 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND). RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): F-F 선으로 R → P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀, − → P12 칸 G 핀"
 principle:
   image: images/press-timeline.svg
   body: |
@@ -132,9 +132,9 @@ parts:
         minutes: 6
         scene:
           image: images/wiring-breadboard.svg
-          caption: "버튼은 가운데 홈에 걸쳐 11 · 13번 줄. 14번 선과 − 줄 선은 대각선 다리에. RGB LED 모듈은 보드에 바로"
-          captionDevkit: "버튼은 가운데 홈에 걸쳐 5 · 7번 줄. 14번 선과 − 줄 선은 대각선 다리에. RGB LED 모듈은 보드에 바로"
-          captionExpansion: "버튼은 가운데 홈에 걸쳐 19 · 21번 줄. P14 칸 선과 − 줄 선은 대각선 다리에. RGB LED 모듈은 보드에 바로"
+          caption: "버튼은 가운데 홈에 걸쳐 16 · 18번 줄. 14번 선과 − 줄 선은 대각선 다리에. RGB LED 모듈은 보드에 바로"
+          captionDevkit: "버튼은 가운데 홈에 걸쳐 10 · 12번 줄. 14번 선과 − 줄 선은 대각선 다리에. RGB LED 모듈은 보드에 바로"
+          captionExpansion: "버튼은 가운데 홈에 걸쳐 16 · 18번 줄. P14 칸 선과 − 줄 선은 대각선 다리에. RGB LED 모듈은 보드에 바로"
         body: |
           먼저 브레드보드에 버튼을 꽂고, RGB LED 모듈은 선 네 가닥으로 보드에 이어요. RGB LED 는 오늘 미션부터 쓰지만, 한 번에 꽂아 두면 편해요. 버튼은 **가운데 홈에 걸쳐**, 14번 선과 − 줄 선은 **대각선** 다리 줄에 이어요.
 

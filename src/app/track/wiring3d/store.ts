@@ -67,6 +67,12 @@ export type ViewerState = {
   oledZoom: number | null;
   /** 새 장면의 보드 실물 모델을 받는 중 (보드를 바꾼 뒤): 이전 장면을 가리고 「준비하고 있어요」 */
   loading: boolean;
+  /** 신호 흐름 표시 (선마다 화살표 · 차례 번호 · 차례대로 흐르는 알갱이) */
+  flow: boolean;
+  /** 지금 알갱이가 흐르는 차례 (1부터) — 흐름 카드가 그 줄을 밝힌다 */
+  flowStep: number | null;
+  /** 흐름 카드 줄에 마우스를 올린 차례: 그 차례의 선만 또렷하게 */
+  flowFocus: number | null;
   /** 장면이 다시 그려지게 (R3F invalidate) */
   invalidate: () => void;
   /** 화면 위 글자들이 따라갈 DOM (부품 카드 · 점선 · 설명 카드 …) */
@@ -84,12 +90,22 @@ export type ViewerState = {
   set: (p: Partial<ViewerState>) => void;
 };
 
+const FLOW_PREF = "esp32-blocklab:flow";
+function readFlowPref(): boolean {
+  try { return globalThis.localStorage?.getItem(FLOW_PREF) !== "off"; } catch { return true; }
+}
+/** 신호 흐름 켜고 끄기를 기억한다 (다음에 열어도 그대로) */
+export function saveFlowPref(on: boolean) {
+  try { globalThis.localStorage?.setItem(FLOW_PREF, on ? "on" : "off"); } catch { /* 저장 못 해도 지금 화면은 그대로 */ }
+}
+
 export function createViewerStore(): StoreApi<ViewerState> {
   return createStore<ViewerState>((set) => ({
     hover: null, selected: null, picked: null, preview: null,
     running: false, sound: false, topView: false, dragging: false,
     ledColor: {}, dim: 1, readings: [], serial: [], phone: null,
     sim: null, devices: [], step: null, assembly: null, chapterId: null, oledZoom: null, loading: false,
+    flow: readFlowPref(), flowStep: null, flowFocus: null,
     invalidate: () => {},
     dom: { partCard: null, leader: null, leaderHalo: null, leaderDot: null, tip: null, callouts: null, nodes: new Map() },
     camera: null,

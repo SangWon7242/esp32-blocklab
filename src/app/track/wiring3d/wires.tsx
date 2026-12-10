@@ -29,7 +29,7 @@ export function wirePoints(w: Wire, i: number, L: Layout): THREE.Vector3[] {
   return [a0, a1, qa, mid, qb, b1, b0];
 }
 
-export function WireView({ w, i, L, scene }: { w: Wire; i: number; L: Layout; scene: Scene3D }) {
+export function WireView({ w, i, L, scene, flowStep }: { w: Wire; i: number; L: Layout; scene: Scene3D; flowStep?: number }) {
   const api = useViewerApi();
   const pts = useMemo(() => wirePoints(w, i, L), [w, i, L]);
   const mat = useMemo(() => toonOwn({ color: w.color, transparent: true }), [w.color]);
@@ -41,7 +41,9 @@ export function WireView({ w, i, L, scene }: { w: Wire; i: number; L: Layout; sc
     const color = s.preview ?? s.hover?.wire ?? s.picked;
     // 조립 순서: 지금 잇는 선은 또렷하게, 앞 단계에서 이은 선은 옅게
     const now = s.step !== null && s.assembly ? s.assembly.wireStep[i] === s.step : null;
-    const on = now ?? (color === null || color === w.color);
+    // 신호 흐름 카드에서 고른 차례: 그 차례의 선만 또렷하게
+    const focus = s.flow && s.step === null ? s.flowFocus : null;
+    const on = now ?? (focus !== null ? flowStep === focus : color === null || color === w.color);
     for (const m of [mat, head]) {
       const op = on ? 1 : now === false ? 0.28 : 0.12;
       if (m.opacity !== op) { m.opacity = op; m.depthWrite = on; m.userData.outlineParameters = { visible: on }; s.invalidate(); }

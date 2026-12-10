@@ -356,111 +356,145 @@ const ROW_LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
  * 반환 { svg, hole(col, row), rail(side, sign, col), tint(col, half), x, y, w, h }.
  *   hole(5, "a") · rail("top", "+", 3) · tint(5, "top"|"bottom") (이어진 다섯 칸을 옅게 칠한다 — svg 보다 먼저 그려야 하므로 tints 로 모아 쓴다)
  */
-/** half: "bottom" 이면 아래 칸(f~j)만 그린 작은 띠 — 부품 몇 개만 꽂는 그림에서 자리를 아낀다 (+ − 줄 없음) */
-export function breadboard({ x, y, cols = 24, rails = { top: true, bottom: false }, railsOnly = false, half }) {
-  const LETTERS = half === "bottom" ? ROW_LETTERS.slice(5) : ROW_LETTERS;
-  if (half) rails = { top: false, bottom: false };
-  const x0 = x + 28;
-  const w = 56 + (cols - 1) * HOLE;
-  if (railsOnly) return railStrip({ x, y, cols, x0, w });
-  let cy = y + 12;
-  const railY = {};
-  if (rails.top) {
-    railY["top+"] = cy + 4;
-    railY["top-"] = cy + 20;
-    cy += 40;
-  }
-  const numTop = cy + 4;
-  const rowY = {};
-  const aY = numTop + 18;
-  LETTERS.forEach((r, i) => (rowY[r] = aY + i * HOLE + (!half && i >= 5 ? 14 : 0)));
-  cy = rowY.j + 18;
-  const numBot = cy;
-  cy += 14;
-  if (rails.bottom) {
-    railY["bottom-"] = cy + 6;
-    railY["bottom+"] = cy + 22;
-    cy += 36;
-  }
-  const h = cy - y + 6;
-  const colX = (c) => x0 + (c - 1) * HOLE;
+/*
+ * 브레드보드 = 선생님이 모델링한 400칸 브레드보드(3D: public/blocklab/models/breadboard_400.glb) 그대로:
+ * 30열 · a~j · 위아래 + − 줄 둘씩(25구멍, 다섯 개마다 한 칸 빔, 열과 반 칸 어긋남) · 가운데 홈 7.62mm.
+ * 열 번호는 왼쪽 1 → 오른쪽 30 (연결 표 · 캡션의 "N번 줄" 과 같게. 모델은 반대로 새겨져 있어 3D 가 번호 글자를 옮겨 놓는다).
+ * 판이 그림 폭(GRID_W)을 넘으면 열 번호를 밀어(shift) 판을 왼쪽으로 옮긴다: hole(c) 자리는 그대로, 새긴 번호는 c + shift.
+ * 2.54mm = 16px(K). 위 + − 줄은 바깥이 +, 아래 + − 줄은 안쪽이 +(모델과 같게).
+ *
+ * 챕터는 예전처럼 { x, y, cols, rails, half } 로 부른다. 판 왼쪽 끝 = x, 위 끝 = y, 1열은 x + 27.8.
+ * cols · rails · half 는 무시 — 판은 늘 30열 · a~j · + − 줄 넷(실물 그대로). half 회로도 f~j 를 그대로 쓴다.
+ */
+const K = HOLE / 2.54;
+const BB_MM = { left: -41.25, right: 42.35, top: 27.25, bot: -28.35, col1: -36.83, rowA: 13.97, rowF: -3.81, railTOut: 23.85, railTIn: 21.31, railBIn: -21.31, railBOut: -23.85, numT: 15.9, numB: -16.8, lineT: [25.6, 19.5], lineB: [-19.5, -25.6] };
+const BB_W = Math.round((BB_MM.right - BB_MM.left) * K * 10) / 10; // 526.6
+const BB_H = Math.round((BB_MM.top - BB_MM.bot) * K * 10) / 10; // 350.2
+const BB_LEFT = Math.round((BB_MM.col1 - BB_MM.left) * K * 10) / 10; // 27.8 (판 왼쪽 → 1열)
+const dy = (mm) => (BB_MM.top - mm) * K; // 판 위 → 그 높이(mm)
+/** 그림 폭: 판 전체가 이 안에 들어오게 민다 */
+const GRID_W = 640;
+const r2 = (n) => Math.round(n * 100) / 100;
 
+// eslint-disable-next-line no-unused-vars
+export function breadboard({ x, y, cols, rails, railsOnly = false, half }) {
+  const anchor = { colX1: x + 28 };
+  // 판(30열)이 그림 폭 안에 오게: 오른쪽으로 넘치면 판을 왼쪽으로 옮기고 열 번호를 그만큼 민다(shift).
+  // 구멍 자리는 그대로, 판에 새긴 번호만 달라진다 — build.mjs 가 그림 글의 "N번 줄" 도 같이 민다
+  const shift = Math.max(0, Math.ceil((anchor.colX1 - BB_LEFT + BB_W - (GRID_W - 4)) / HOLE));
+  const bx = r2(anchor.colX1 - shift * HOLE - BB_LEFT);
+  /** 실물 열(1~30) x */
+  const physX = (p) => bx + BB_LEFT + (p - 1) * HOLE;
+  const colX = (c) => physX(c + shift);
+  if (railsOnly) return railStrip({ bx, y, shift, physX });
+  // 세로: 판 위 끝을 챕터가 준 y 에 (판 아래로 이어 그린 보드 · 표는 bb.y + bb.h 를 따라 내려간다)
+  const by = y;
+  const rowY = {};
+  ROW_LETTERS.forEach((r, i) => (rowY[r] = r2(by + dy(i < 5 ? BB_MM.rowA - i * 2.54 : BB_MM.rowF - (i - 5) * 2.54))));
+  const railY = {
+    "top+": r2(by + dy(BB_MM.railTOut)), "top-": r2(by + dy(BB_MM.railTIn)),
+    "bottom+": r2(by + dy(BB_MM.railBIn)), "bottom-": r2(by + dy(BB_MM.railBOut)),
+  };
+  const w = BB_W, h = BB_H;
   const tints = [];
   const out = [];
-  out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#f1f3f5" stroke="#adb5bd"/>`);
-  // 가운데 홈
-  out.push(half ? "" : `<rect x="${x + 6}" y="${rowY.e + 5}" width="${w - 12}" height="${rowY.f - rowY.e - 10}" rx="2" fill="#dee2e6" stroke="none"/>`);
-  const holeSq = (hx, hy) => `<rect x="${hx - 3}" y="${hy - 3}" width="6" height="6" rx="1" fill="#868e96" stroke="none"/>`;
+  out.push(`<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="6" fill="#f1f3f5" stroke="#adb5bd"/>`);
+  out.push(`<rect x="${bx + 4}" y="${r2(rowY.e + 8)}" width="${r2(w - 8)}" height="${r2(rowY.f - rowY.e - 16)}" rx="2" fill="#dee2e6" stroke="none"/>`);
+  const holeSq = (hx, hy) => `<rect x="${r2(hx - 3)}" y="${r2(hy - 3)}" width="6" height="6" rx="1" fill="#868e96" stroke="none"/>`;
   const holes = [];
-  for (let c = 1; c <= cols; c++) for (const r of LETTERS) holes.push(holeSq(colX(c), rowY[r]));
+  for (let p = 1; p <= 30; p++) for (const r of ROW_LETTERS) holes.push(holeSq(physX(p), rowY[r]));
   out.push(`<g>${holes.join("")}</g>`);
+  const railHoleX = railHoles(physX);
+  const lines = { "top+": BB_MM.lineT[0], "top-": BB_MM.lineT[1], "bottom+": BB_MM.lineB[0], "bottom-": BB_MM.lineB[1] };
   for (const [key, ry] of Object.entries(railY)) {
     const plus = key.endsWith("+");
-    const lineY = key.startsWith("top") ? (plus ? ry - 8 : ry + 8) : plus ? ry + 8 : ry - 8;
-    out.push(`<path d="M${x + 14} ${lineY} H${x + w - 14}" stroke="${plus ? "#e03131" : "#1971c2"}" stroke-width="2"/>`);
-    const rh = [];
-    for (let c = 1; c <= cols; c++) if ((c - 1) % 6 !== 5) rh.push(holeSq(colX(c), ry));
-    out.push(`<g>${rh.join("")}</g>`);
-    out.push(`<text x="${x + 12}" y="${ry}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${plus ? "#e03131" : "#1971c2"}" stroke="none">${plus ? "+" : "−"}</text>`);
-    out.push(`<text x="${x + w - 12}" y="${ry}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${plus ? "#e03131" : "#1971c2"}" stroke="none">${plus ? "+" : "−"}</text>`);
+    const color = plus ? "#e03131" : "#1971c2";
+    out.push(`<path d="M${r2(bx + w / 2 - 35 * K)} ${r2(by + dy(lines[key]))} H${r2(bx + w / 2 + 35 * K)}" stroke="${color}" stroke-width="2"/>`);
+    out.push(`<g>${railHoleX.map((hx) => holeSq(hx, ry)).join("")}</g>`);
+    for (const tx of [bx + 11, bx + w - 11]) out.push(`<text x="${r2(tx)}" y="${ry}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${color}" stroke="none">${plus ? "+" : "−"}</text>`);
   }
-  for (const r of LETTERS) {
-    out.push(`<text x="${x + 13}" y="${rowY[r]}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">${r}</text>`);
+  for (const r of ROW_LETTERS) {
+    for (const tx of [bx + 12, bx + w - 12]) out.push(`<text x="${r2(tx)}" y="${rowY[r]}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#495057" stroke="none">${r}</text>`);
   }
-  for (let c = 1; c <= cols; c++) {
-    if (c === 1 || c % 5 === 0) {
-      out.push(`<text x="${colX(c)}" y="${numTop}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">${c}</text>`);
-      out.push(`<text x="${colX(c)}" y="${numBot}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#495057" stroke="none">${c}</text>`);
-    }
+  for (let p = 1; p <= 30; p++) {
+    for (const ny of [by + dy(BB_MM.numT), by + dy(BB_MM.numB)]) out.push(`<text x="${r2(physX(p))}" y="${r2(ny)}" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">${p}</text>`);
   }
   /** 이어진 다섯 칸 옅게 (부품이 꽂힌 줄) */
   function tint(col, half) {
     const [r0, r1] = half === "bottom" ? ["f", "j"] : ["a", "e"];
-    tints.push(`<rect x="${colX(col) - 7}" y="${rowY[r0] - 7}" width="14" height="${rowY[r1] - rowY[r0] + 14}" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>`);
+    tints.push(`<rect x="${r2(colX(col) - 7)}" y="${r2(rowY[r0] - 7)}" width="14" height="${r2(rowY[r1] - rowY[r0] + 14)}" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>`);
   }
-  /** x 에 가장 가까운 열 (railHole 이면 + − 줄의 빈칸 열(6·12·18…)은 건너뛴다) */
+  /** x 에 가장 가까운 열 (railHole 이면 그 x 에 가장 가까운 + − 줄 구멍이 있는 열 — rail(side, sign, 그 열) 이 그 구멍) */
   function nearestCol(px, railHole = false) {
-    let best = 1, bd = Infinity;
-    for (let c = 1; c <= cols; c++) {
-      if (railHole && (c - 1) % 6 === 5) continue;
-      const d = Math.abs(colX(c) - px);
-      if (d < bd) { bd = d; best = c; }
+    let best = 1 - shift, bd = Infinity;
+    for (let p = 1; p <= 30; p++) {
+      const hx = railHole ? railHoleFor(p) : physX(p);
+      const d = Math.abs(hx - px);
+      if (d < bd) { bd = d; best = p - shift; }
     }
     return best;
   }
+  /** 실물 열 p 의 + − 줄 구멍 x: 그 열 바로 오른쪽 반 칸(빈 자리면 왼쪽 반 칸) */
+  function railHoleFor(p) {
+    const right = physX(p) + HOLE / 2, left = physX(p) - HOLE / 2;
+    const has = (hx) => railHoleX.some((v) => Math.abs(v - hx) < 0.01);
+    return has(right) ? right : has(left) ? left : railHoleX.reduce((a, v) => (Math.abs(v - physX(p)) < Math.abs(a - physX(p)) ? v : a));
+  }
   {
-    const holes = [];
-    for (let c = 1; c <= cols; c++) for (const r of LETTERS) holes.push([colX(c), rowY[r]]);
-    const railRows = Object.entries(railY).map(([key, ry]) => ({ y: ry, plus: key.endsWith("+"), xs: Array.from({ length: cols }, (_, i) => i + 1).filter((c) => (c - 1) % 6 !== 5).map(colX) }));
-    rec("breadboards", { x, y, w, h, gap: half ? [rowY.f, rowY.f] : [rowY.e + 5, rowY.f - 5], holes, rails: railRows });
+    const all = [];
+    for (let p = 1; p <= 30; p++) for (const r of ROW_LETTERS) all.push([r2(physX(p)), rowY[r]]);
+    const railRows = Object.entries(railY).map(([key, ry]) => ({ y: ry, plus: key.endsWith("+"), xs: railHoleX.map(r2) }));
+    rec("breadboards", { x: bx, y: by, w, h, gap: [r2(rowY.e + 8), r2(rowY.f - 8)], holes: all, rails: railRows, ...(shift ? { shift } : {}) });
   }
   return {
     get svg() { return mark([out[0], out[1], ...tints, ...out.slice(2)].join("\n  ")); },
-    hole: (c, r) => ({ x: colX(c), y: rowY[r] }),
-    rail: (side, sign, c) => {
-      if ((c - 1) % 6 === 5) throw new Error(`+ − 줄 ${c}번 칸은 비어 있어요 (6·12·18… 은 구멍 없음)`);
-      return { x: colX(c), y: railY[`${side}${sign === "+" ? "+" : "-"}`] };
+    hole: (c, r) => {
+      const p = c + shift;
+      if (p < 1 || p > 30) console.warn(`BBWARN 브레드보드 ${c}열(실물 ${p}열)은 판 밖이에요`);
+      return { x: r2(colX(c)), y: rowY[r] };
     },
-    nearestCol, tint, x, y, w, h,
+    rail: (side, sign, c) => ({ x: r2(railHoleFor(c + shift)), y: railY[`${side}${sign === "+" ? "+" : "-"}`] }),
+    nearestCol, tint, x: bx, y: by, w, h,
   };
 }
 
-/** + − 줄 두 줄만 있는 띠 (전원 나눠 쓰기용 브레드보드 조각) */
-function railStrip({ x, y, cols, x0, w }) {
-  const colX = (c) => x0 + (c - 1) * HOLE;
-  const railY = { "+": y + 14, "-": y + 32 };
-  const h = 46;
-  const out = [`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#f1f3f5" stroke="#adb5bd"/>`];
+/** + − 줄 구멍 x (실물: 1.5열부터 2.54mm, 다섯 개마다 한 칸 빔 → 25구멍) */
+function railHoles(physX) {
+  const xs = [];
+  for (let g = 0; g < 5; g++) for (let i = 0; i < 5; i++) xs.push(physX(1 + g * 6 + i) + HOLE / 2);
+  return xs;
+}
+
+/** + − 줄 두 줄만 있는 띠 (400칸 브레드보드 위쪽에서 떼어 낸 전원 줄 — 실물 그대로 30열 길이) */
+function railStrip({ bx, y, shift, physX }) {
+  const w = BB_W;
+  const top = y, h = r2(dy(BB_MM.railTIn - 3.2));
+  const railY = { "+": r2(top + dy(BB_MM.railTOut)), "-": r2(top + dy(BB_MM.railTIn)) };
+  const xs = railHoles(physX);
+  const out = [`<rect x="${bx}" y="${top}" width="${w}" height="${h}" rx="6" fill="#f1f3f5" stroke="#adb5bd"/>`];
   for (const [sign, ry] of Object.entries(railY)) {
     const plus = sign === "+";
-    out.push(`<path d="M${x + 22} ${plus ? ry - 8 : ry + 8} H${x + w - 22}" stroke="${plus ? "#e03131" : "#1971c2"}" stroke-width="2"/>`);
-    const rh = [];
-    for (let c = 1; c <= cols; c++) if ((c - 1) % 6 !== 5) rh.push(`<rect x="${colX(c) - 3}" y="${ry - 3}" width="6" height="6" rx="1" fill="#868e96" stroke="none"/>`);
-    out.push(`<g>${rh.join("")}</g>`);
-    for (const tx of [x + 12, x + w - 12]) out.push(`<text x="${tx}" y="${ry}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${plus ? "#e03131" : "#1971c2"}" stroke="none">${plus ? "+" : "−"}</text>`);
+    const color = plus ? "#e03131" : "#1971c2";
+    out.push(`<path d="M${r2(bx + w / 2 - 35 * K)} ${r2(top + dy(plus ? BB_MM.lineT[0] : BB_MM.lineT[1]))} H${r2(bx + w / 2 + 35 * K)}" stroke="${color}" stroke-width="2"/>`);
+    out.push(`<g>${xs.map((hx) => `<rect x="${r2(hx - 3)}" y="${r2(ry - 3)}" width="6" height="6" rx="1" fill="#868e96" stroke="none"/>`).join("")}</g>`);
+    for (const tx of [bx + 11, bx + w - 11]) out.push(`<text x="${r2(tx)}" y="${ry}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="${color}" stroke="none">${plus ? "+" : "−"}</text>`);
   }
-  rec("breadboards", { x, y, w, h, gap: [y, y], holes: [], rails: Object.entries(railY).map(([sign, ry]) => ({ y: ry, plus: sign === "+", xs: Array.from({ length: cols }, (_, i) => i + 1).filter((c) => (c - 1) % 6 !== 5).map(colX) })) });
-  return { svg: mark(out.join("\n  ")), hole: () => { throw new Error("+ − 띠에는 a~j 구멍이 없어요"); }, rail: (_side, sign, c) => ({ x: colX(c), y: railY[sign === "+" ? "+" : "-"] }), tint: () => {}, x, y, w, h };
+  rec("breadboards", { x: bx, y: top, w, h, gap: [top, top], holes: [], rails: Object.entries(railY).map(([sign, ry]) => ({ y: ry, plus: sign === "+", xs: xs.map(r2) })) });
+  const holeFor = (c) => {
+    const p = c + shift, right = physX(p) + HOLE / 2, left = physX(p) - HOLE / 2;
+    return xs.find((v) => Math.abs(v - right) < 0.01) ?? xs.find((v) => Math.abs(v - left) < 0.01) ?? xs[0];
+  };
+  return {
+    svg: mark(out.join("\n  ")),
+    hole: () => { throw new Error("+ − 띠에는 a~j 구멍이 없어요"); },
+    rail: (_side, sign, c) => ({ x: r2(holeFor(c)), y: railY[sign === "+" ? "+" : "-"] }),
+    nearestCol: (px) => {
+      let best = 1, bd = Infinity;
+      for (let p = 1; p <= 30; p++) { const d = Math.abs(holeFor(p - shift) - px); if (d < bd) { bd = d; best = p - shift; } }
+      return best;
+    },
+    tint: () => {}, x: bx, y: top, w, h,
+  };
 }
 
 /* ───────────── 맨 부품 (브레드보드에 꽂음) ───────────── */

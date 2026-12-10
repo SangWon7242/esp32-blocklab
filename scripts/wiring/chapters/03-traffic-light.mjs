@@ -19,7 +19,7 @@ const KS = [6, 13, 21]; // 신호 열 (저항 → 3칸 왼쪽 LED 긴 다리, 4�
 function draw(kind) {
   const isPlus = kind === "plus";
   const bbX = isPlus ? 96 : 80;
-  const bb = breadboard({ x: bbX, y: 8, cols: 26, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: bbX, y: 30, cols: 26, rails: { top: false, bottom: true } });
   const gap = 40;
   const b = isPlus ? makePlus({ x: 56, y: bb.y + bb.h + gap }) : makeDevkit({ x: 110, y: bb.y + bb.h + gap });
   const laneAbove = bb.y + bb.h + gap / 2;
@@ -83,7 +83,7 @@ export function ledToG(bb, k, { span = 5, color = "#e03131", label = "220Ω" } =
 const XKS = [12, 17, 23]; // 신호 열 — 짧은 다리 열(8 · 13 · 19)과 함께 열 번호(5 · 10 · 15 · 20) 글자를 가리지 않게
 function expansion() {
   const b0x = 22, p13 = b0x + 200 + 4 * 19.8;
-  const bb = breadboard({ x: Math.round((p13 - 28 - 16 * (XKS[0] - 1)) * 10) / 10, y: 8, cols: 26, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: Math.round((p13 - 28 - 16 * (XKS[0] - 1)) * 10) / 10, y: 30, cols: 26, rails: { top: false, bottom: false } });
   const gap = 52;
   const b = makeExpansion({ x: b0x, y: bb.y + bb.h + gap, jumper: "3V3" });
   const top = bb.y + bb.h; // 브레드보드 아래 끝

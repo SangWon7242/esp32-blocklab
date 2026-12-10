@@ -1,7 +1,7 @@
 // 융합 F10 "감성 스마트 무드등" — RGB LED 모듈(R G B −: 빨강 27 · 초록 25 · 파랑 26, 저항은 모듈 기판에), 가변저항(가운데 → 39),
 // 모드 버튼(14, 풀업). 버튼 · 가변저항은 보드 위 브레드보드(+ − 줄은 위 · 아래 둘, 두 − 줄은 오른쪽 끝 바깥 점퍼로 잇는다),
-// RGB LED 모듈은 브레드보드 오른쪽에 핀이 아래(왼→오 − B G R)를 보게 두고 R · G · B 는 F-F 선으로 보드 핀에 바로(23장 버튼 왕과 같은 꼴).
-// 모듈 − 는 Plus · DevKit 은 아래 − 줄(M-F), 확장 보드는 버튼 왼쪽 G 핀(F-F).
+// RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 아래(왼→오 − B G R)를 보게 두고 R · G · B 는 F-F 선으로 보드 핀에 바로(23장 버튼 왕과 같은 꼴).
+// 모듈 − 는 Plus · DevKit 은 아래 − 줄(M-F), 확장 보드는 위 − 줄 오른쪽 끝(M-F, 브레드보드 오른쪽 바깥으로).
 // 버튼은 대각선: 한쪽 다리 줄(j 칸) ← 14번, 반대쪽 다리 줄(a 칸) → 위 − 줄.
 // Plus: 39 · 3V3 이 아래 줄이라 두 선만 보드 왼쪽 바깥 길로 올라와 가변저항 다리에 바로 (+ 줄 없이).
 // DevKit: VN(39) 이 위 줄이라 가변저항은 아래 + − 줄에서 3V3 · GND 를 받는다. 3V3(아래 줄)만 보드 왼쪽 바깥 길로 + 줄에.
@@ -16,7 +16,9 @@ import { breadboard, button, potentiometer } from "../parts.mjs";
 import { railCol } from "./35-random-hammer.mjs";
 import { placeBoardBelow, rgbLaneY, rgbModuleRows, rgbModuleSet } from "./rgb-module-kit.mjs";
 
-const MOD_Y = 34;
+/** 브레드보드는 위에 넓게(y 30, "크게 보기" 자리 비움), RGB LED 모듈은 브레드보드와 보드 사이 오른쪽 빈자리 */
+const BB_Y = 30;
+const modYOf = (bb) => bb.y + bb.h + 34;
 
 /** 풀업 버튼: 다리 (c,e)(c+2,e)(c,f)(c+2,f). 신호 = (c+2, j), 대각선 (c, a) → 위 − 줄 */
 function buttonUp(bb, c) {
@@ -35,14 +37,16 @@ function railLinkRight(bb, col) {
 
 /* ───── ESP32 Plus ───── */
 function plus() {
-  const bb = breadboard({ x: 60, y: 8, cols: 19, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 60, y: BB_Y, cols: 19, rails: { top: true, bottom: true } });
+  const MOD_Y = modYOf(bb), mx = 470;
   const lY = rgbLaneY(MOD_Y, bb.y + bb.h);
   const b = placeBoardBelow((y) => makePlus({ x: 96, y }), bb.y + bb.h + 34, lY);
   const parts = [bb.svg], wires = [], used = [];
 
-  // RGB LED 모듈: 브레드보드 오른쪽. R · G · B → io27 · io25 · io26 (F-F), − → 아래 − 줄 오른쪽 끝 (M-F)
+  // RGB LED 모듈: 브레드보드와 보드 사이 오른쪽. R · G · B → io27 · io25 · io26 (F-F), − → 모듈 왼쪽 위 아래 − 줄 (M-F)
   const t = { R: b.gpio(27), G: b.gpio(25), B: b.gpio(26) };
-  const rgb = rgbModuleSet({ x: bb.x + bb.w + 26, y: MOD_Y, t, laneY: lY, gnd: { hole: bb.rail("bottom", "-", railCol(17)) } });
+  const mHole = bb.rail("bottom", "-", railCol(bb.nearestCol(mx - 16, true)));
+  const rgb = rgbModuleSet({ x: mx, y: MOD_Y, t, laneY: lY, gnd: { hole: mHole } });
   wires.push(...rgb.wires);
   const [sR, sG, sB] = [t.R, t.G, t.B];
   // 버튼: 15 · 17번 줄. io14 → (17, j), (15, a) → 위 − 줄
@@ -66,7 +70,7 @@ function plus() {
 
   parts.push(rgb.svg, btn.svg);
   const rows = [
-    ...rgbModuleRows(t, (p) => p.label, "아래 − 줄 오른쪽 끝 (M-F 선)"),
+    ...rgbModuleRows(t, (p) => p.label, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { color: C.purple, part: "io14", to: "17번 줄 (버튼 한쪽 다리)" },
     { color: C.black, part: "버튼 대각선 다리 15번 줄", to: "위 − 줄" },
     { color: C.black, part: "GND (위 한 줄)", to: "아래 − 줄, 위 − 줄 ↔ 아래 − 줄 점퍼" },
@@ -80,15 +84,16 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 96, y: 8, cols: 16, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 96, y: BB_Y, cols: 16, rails: { top: true, bottom: true } });
+  const MOD_Y = modYOf(bb), mx = 476;
   const lY = rgbLaneY(MOD_Y, bb.y + bb.h);
   const b = placeBoardBelow((y) => makeDevkit({ x: 110, y }), bb.y + bb.h + 40, lY);
   const parts = [bb.svg], wires = [], used = [];
   const R = (s, c) => bb.rail("bottom", s, c);
 
-  // RGB LED 모듈: 브레드보드 오른쪽. R · G · B → D27 · D25 · D26 (F-F), − → 아래 − 줄 오른쪽 끝 (M-F)
+  // RGB LED 모듈: 브레드보드와 보드 사이 오른쪽. R · G · B → D27 · D25 · D26 (F-F), − → 모듈 왼쪽 위 아래 − 줄 (M-F)
   const t = { R: b.gpio(27), G: b.gpio(25), B: b.gpio(26) };
-  const rgb = rgbModuleSet({ x: bb.x + bb.w + 26, y: MOD_Y, t, laneY: lY, gnd: { hole: R("-", 15) } });
+  const rgb = rgbModuleSet({ x: mx, y: MOD_Y, t, laneY: lY, gnd: { hole: R("-", railCol(bb.nearestCol(mx - 16, true))) } });
   wires.push(...rgb.wires);
   const [sR, sG, sB] = [t.R, t.G, t.B];
   // 버튼: 6 · 8번 줄. D14 → (8, j), (6, a) → 위 − 줄
@@ -113,7 +118,7 @@ function devkit() {
 
   parts.push(rgb.svg, btn.svg);
   const rows = [
-    ...rgbModuleRows(t, (p) => p.label, "아래 − 줄 오른쪽 끝 (M-F 선)"),
+    ...rgbModuleRows(t, (p) => p.label, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { color: C.purple, part: "D14", to: "8번 줄 (버튼 한쪽 다리)" },
     { color: C.black, part: "버튼 대각선 다리 6번 줄", to: "위 − 줄" },
     { color: C.red, part: "3V3 (위 줄 끝)", to: "아래 + 줄 (보드 바깥으로)" },
@@ -127,10 +132,11 @@ function devkit() {
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 3.3V ───── */
 function expansion() {
-  const bb = breadboard({ x: 72, y: 12, cols: 20, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: BB_Y, cols: 20, rails: { top: true, bottom: true } });
+  const MOD_Y = modYOf(bb);
   const lane = (k) => bb.y + bb.h + 10 + k * 8;
   const lY = rgbLaneY(MOD_Y, lane(2));
-  const b = placeBoardBelow((y) => makeExpansion({ x: 22, y, jumper: "3V3" }), bb.y + bb.h + 46, lY);
+  const b = placeBoardBelow((y) => makeExpansion({ x: 22, y, jumper: "3V3" }), bb.y + bb.h + 46, lY + 12); // 모듈 − 선이 R 길 아래로 한 줄 더
   const parts = [bb.svg], wires = [], used = [];
   const R = (s, c) => bb.rail("bottom", s, c);
 
@@ -138,13 +144,13 @@ function expansion() {
   const btn = buttonUp(bb, 12);
   const s14 = b.gpio(14);
   wires.push(mfWire(s14, btn.sigHole, C.purple, [{ x: s14.x, y: lane(2) }, { x: btn.sigHole.x, y: lane(2) }], "orth"), btn.jumper);
-  // RGB LED 모듈: 브레드보드 오른쪽. R · G · B → P27 · P25 · P26 칸 S (F-F),
-  //   − → 브레드보드와 모듈 사이 틈으로 올라가 위 − 줄 오른쪽 끝 (M-F, 위 − 줄은 전원 헤더 GND 에 이어져 있다)
+  // RGB LED 모듈: 브레드보드와 보드 사이 오른쪽. R · G · B → P27 · P25 · P26 칸 S (F-F),
+  //   − → 모듈 오른쪽 · 브레드보드 오른쪽 바깥으로 올라가 위 − 줄 오른쪽 끝 (M-F, 위 − 줄은 전원 헤더 GND 에 이어져 있다)
   const t = { R: b.gpio(27), G: b.gpio(25), B: b.gpio(26) };
   const [sR, sG, sB] = [t.R, t.G, t.B];
-  const mx = bb.x + bb.w + 26, gHole = bb.rail("top", "-", railCol(20));
+  const mx = 474, gHole = bb.rail("top", "-", railCol(30));
   const mMinus = { x: mx + 43, y: MOD_Y + 158 };
-  const gx = bb.x + bb.w + 13, gy = lY - 10;
+  const gx = mx + 146 + 10, gy = lY + 3 * 12 + 10; // − 는 B · G · R 길 아래로 지나 오른쪽 바깥으로
   const rgb = rgbModuleSet({ x: mx, y: MOD_Y, t, laneY: lY, gnd: { hole: gHole }, gndVia: [{ x: mMinus.x, y: gy }, { x: gx, y: gy }, { x: gx, y: gHole.y }] });
   wires.push(...rgb.wires);
   used.push(s14, sR, sG, sB);
@@ -161,7 +167,7 @@ function expansion() {
   [17, 18, 19].forEach((c) => bb.tint(c, "bottom"));
   parts.push(potentiometer(bb.hole(17, "f"), bb.hole(18, "f"), bb.hole(19, "f")).svg);
   const k39 = b.gpio(39), hM = bb.hole(18, "j");
-  wires.push(mfWire(k39, hM, C.teal));
+  wires.push(mfWire(k39, hM, C.teal, [], "line")); // 곧은 선: 모듈 왼쪽 아래 모서리를 비켜 간다
   // 17번 줄 → 가까운 G 핀 (SVN 선 · 모듈 선과 엇갈리지 않는 칸)
   const h17 = bb.hole(17, "j");
   const gPot = b.ground(h17, { side: "top", avoid: [...used, k39, b.gpio(36)] });
@@ -171,7 +177,7 @@ function expansion() {
 
   parts.push(rgb.svg, btn.svg);
   const rows = [
-    ...rgbModuleRows(t, (p) => `${p.label} 칸 S`, "위 − 줄 오른쪽 끝 (M-F 선, 브레드보드 오른쪽 틈으로)"),
+    ...rgbModuleRows(t, (p) => `${p.label} 칸 S`, "위 − 줄 오른쪽 끝 (M-F 선, 브레드보드 오른쪽 바깥으로)"),
     { color: C.purple, part: "P14 칸 S", to: "14번 줄 (버튼 한쪽 다리)" },
     { color: C.black, part: "버튼 대각선 다리 12번 줄", to: "위 − 줄" },
     { color: C.red, part: "전원 헤더 3V", to: "아래 + 줄 (헤더 GND 핀 사이로)" },
@@ -184,9 +190,9 @@ function expansion() {
 }
 
 const T = {
-  plus: "감성 스마트 무드등 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 모듈 R → io27, G → io25, B → io26 은 F-F 선으로 보드에 바로, − → 아래 − 줄 오른쪽 끝(M-F 선). 버튼은 가운데 홈에 걸쳐 15 · 17번 줄: io14 → 17번 줄, 대각선 15번 줄 → 위 − 줄. 위쪽 GND → 아래 − 줄, 두 − 줄은 점퍼로. 가변저항은 2 · 3 · 4번 줄: 가운데 3번 줄 ← 아래 줄 io39, 4번 줄 ← 아래 줄 3V3 (두 선은 보드 바깥으로 돌아), 2번 줄 → 아래 − 줄. 220Ω 저항은 쓰지 않는다(모듈에 들어 있다)",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 감성 스마트 무드등 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). 브레드보드는 보드 위, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 모듈 R → P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀은 F-F 선으로 바로, − → 브레드보드와 모듈 사이 틈으로 올라가 위 − 줄 오른쪽 끝(M-F 선). 버튼은 가운데 홈에 걸쳐 12 · 14번 줄: P14 칸 S 핀 → 14번 줄, 대각선 12번 줄 → 위 − 줄. 전원 헤더 GND → 브레드보드 왼쪽 바깥으로 올라가 위 − 줄, 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 아래 + 줄. 가변저항은 17 · 18 · 19번 줄: 가운데 18번 줄 ← SVN(39) 칸 S 핀, 17번 줄 → 위 줄 P12 칸 G 핀(검정 G 핀은 모두 GND), 19번 줄 → 아래 + 줄",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 감성 스마트 무드등 배선도: 브레드보드는 보드 위, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 모듈 R → D27, G → D25, B → D26 은 F-F 선으로 보드에 바로, − → 아래 − 줄 오른쪽 끝(M-F 선). 버튼은 가운데 홈에 걸쳐 6 · 8번 줄: D14 → 8번 줄, 대각선 6번 줄 → 위 − 줄. GND → 아래 − 줄, 3V3 → 보드 바깥으로 돌아 아래 + 줄, 두 − 줄은 점퍼로. 가변저항은 11 · 12 · 13번 줄: 가운데 12번 줄 ← VN(39), 11번 줄 → + 줄, 13번 줄 → − 줄. 220Ω 저항은 쓰지 않는다(모듈에 들어 있다)",
+  plus: "감성 스마트 무드등 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위, RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 모듈 R → io27, G → io25, B → io26 은 F-F 선으로 보드에 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 버튼은 가운데 홈에 걸쳐 15 · 17번 줄: io14 → 17번 줄, 대각선 15번 줄 → 위 − 줄. 위쪽 GND → 아래 − 줄, 두 − 줄은 점퍼로. 가변저항은 2 · 3 · 4번 줄: 가운데 3번 줄 ← 아래 줄 io39, 4번 줄 ← 아래 줄 3V3 (두 선은 보드 바깥으로 돌아), 2번 줄 → 아래 − 줄. 220Ω 저항은 쓰지 않는다(모듈에 들어 있다)",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 감성 스마트 무드등 배선도: JUMP 점퍼는 3.3V 쪽(평소 자리). 브레드보드는 보드 위, RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 모듈 R → P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀은 F-F 선으로 바로, − → 모듈 오른쪽 · 브레드보드 오른쪽 바깥으로 올라가 위 − 줄 오른쪽 끝(M-F 선). 버튼은 가운데 홈에 걸쳐 12 · 14번 줄: P14 칸 S 핀 → 14번 줄, 대각선 12번 줄 → 위 − 줄. 전원 헤더 GND → 브레드보드 왼쪽 바깥으로 올라가 위 − 줄, 전원 헤더 3V → 헤더 GND 핀 사이로 올라가 아래 + 줄. 가변저항은 17 · 18 · 19번 줄: 가운데 18번 줄 ← SVN(39) 칸 S 핀, 17번 줄 → 위 줄 P12 칸 G 핀(검정 G 핀은 모두 GND), 19번 줄 → 아래 + 줄",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 감성 스마트 무드등 배선도: 브레드보드는 보드 위, RGB LED 모듈은 브레드보드와 보드 사이 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 모듈 R → D27, G → D25, B → D26 은 F-F 선으로 보드에 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 버튼은 가운데 홈에 걸쳐 6 · 8번 줄: D14 → 8번 줄, 대각선 6번 줄 → 위 − 줄. GND → 아래 − 줄, 3V3 → 보드 바깥으로 돌아 아래 + 줄, 두 − 줄은 점퍼로. 가변저항은 11 · 12 · 13번 줄: 가운데 12번 줄 ← VN(39), 11번 줄 → + 줄, 13번 줄 → − 줄. 220Ω 저항은 쓰지 않는다(모듈에 들어 있다)",
 };
 
 export default {

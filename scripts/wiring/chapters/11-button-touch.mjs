@@ -67,7 +67,7 @@ export function foil(x, y, label = "호일 터치 패드") {
 /* ───── 장 11 ───── */
 
 function plus() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makePlus({ x: 60, y: bb.y + bb.h + 24 });
   const btn = buttonPullup(bb, 15), lc = ledRight(bb, 21);
   const s14 = b.gpio(14), s26 = b.gpio(26), gnd = b.power("GND"), t4 = b.gpio(4);
@@ -91,7 +91,7 @@ function plus() {
 }
 
 function devkit() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makeDevkit({ x: 95, y: bb.y + bb.h + 24 });
   const btn = buttonPullup(bb, 7), lc = ledRight(bb, 11);
   const s14 = b.gpio(14), s26 = b.gpio(26), gnd = b.power("GND", 0), t4 = b.gpio(4);
@@ -120,7 +120,7 @@ function devkit() {
  * 내려와 P13 칸 G 핀. LED 는 P26 칸 바로 위에서 오른쪽으로, 짧은 다리 줄 → 바로 아래 G 핀. P4 칸 S 핀 → 아래로 악어 클립.
  */
 function expansion() {
-  const bb = breadboard({ x: 92, y: 8, cols: 26, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 92, y: 30, cols: 26, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const s14 = b.gpio(14), s26 = b.gpio(26), t4 = b.gpio(4);
   const col = (px) => Math.round((px - (bb.x + 28)) / 16) + 1;
