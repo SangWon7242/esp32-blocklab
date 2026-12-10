@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { codeBlanks } from "@/track/codeBlanks";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ChapterPage } from "@/app/track/ChapterPage";
@@ -119,9 +120,14 @@ describe("AI 점검 버튼", () => {
   });
 });
 
-/** 성찰 단계 활동만 (StepPage 는 저장소를 비동기로 읽어 서버 렌더에서는 빈 화면이므로) */
+/**
+ * 성찰 단계 활동만 (StepPage 는 저장소를 비동기로 읽어 서버 렌더에서는 빈 화면이므로).
+ * AI 점검은 2번 탭 「오늘 한 생각」에 있어, 코드 빈칸을 다 맞힌 기록으로 그 탭부터 열게 한다
+ */
 function ReflectProbe() {
   const chapter = getChapter(CHAPTER)!;
   const step = allSteps(chapter).find((s) => s.type === "reflect")!;
-  return createElement(Reflect, { step: step as never, chapter, input: {}, onInput: () => {}, teacherMode: false, attempts: 0, onComplete: () => {} });
+  const code = step.type === "reflect" ? chapter.files[step.lineExplain] ?? "" : "";
+  const input = { checkedBlanks: codeBlanks(code).map((b) => b.line) };
+  return createElement(Reflect, { step: step as never, chapter, input, onInput: () => {}, teacherMode: false, attempts: 0, onComplete: () => {} });
 }

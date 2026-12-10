@@ -37,6 +37,26 @@ async function connectInOrder(page: Page, types: string[]) {
   }, types);
 }
 
+/** 성찰 코드 빈칸을 조각을 하나씩 넣어 보며 모두 맞힌다 (정답을 모르는 채로) */
+async function solveCodeBlanks(page: Page) {
+  const slots = page.getByTestId("code-blank");
+  const n = await slots.count();
+  for (let i = 0; i < n; i++) {
+    const slot = slots.nth(i);
+    const tried = new Set<string>();
+    while ((await slot.getAttribute("data-state")) !== "ok") {
+      const free = await page.locator("[data-testid=code-piece]:not([data-used])").allTextContents();
+      const text = free.find((t) => !tried.has(t));
+      if (text === undefined) throw new Error(`빈칸 ${i + 1}: 맞는 조각이 없어요`);
+      tried.add(text);
+      await slot.click();
+      await page.locator("[data-testid=code-piece]:not([data-used])").filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).first().click();
+      await page.getByTestId("code-blanks-check").click();
+      if ((await slot.getAttribute("data-state")) !== "ok") await slot.click();
+    }
+  }
+}
+
 test("설계 단계: 빈칸 채점 → 번역표 → 흩어진 블록을 이어 조립하면 판정을 통과하고 완료된다", async ({ page }) => {
   await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission"]);
   await page.goto("/#/track/01-led/design?device=fake");
@@ -125,11 +145,15 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"], { claudeApiKey: "sk-ant-test-fake" });
   const requests = await fakeClaude(page);
   await page.goto("/#/track/01-led/reflect");
-  // 「한 줄씩」은 코드 빈칸 채우기: 4번 줄 빈칸을 누르고 코드 조각을 눌러 넣은 뒤 확인한다
+  // 1번 탭 코드 빈칸 채우기: 2번 탭은 빈칸을 다 맞히기 전엔 잠겨 있다
+  await expect(page.getByTestId("reflect-tab-thoughts")).toBeDisabled();
   await page.getByLabel("4번 줄 빈칸", { exact: true }).click();
   await page.getByTestId("code-piece").filter({ hasText: /^26, Pin\.OUT$/ }).click();
   await page.getByTestId("code-blanks-check").click();
   await expect(page.getByLabel("4번 줄 빈칸", { exact: true })).toHaveAttribute("data-state", "ok");
+  await solveCodeBlanks(page);
+  // 다 맞히면 저절로 2번 탭 「오늘 한 생각」으로 넘어간다
+  await expect(page.getByTestId("reflect-tab-thoughts")).toHaveAttribute("aria-selected", "true");
   await page.getByLabel("1. 오늘 어디에서 막혔나요?").fill("들여쓰기");
 
   await button(page, "내 설명 점검 받기").click();
@@ -154,7 +178,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
 test("AI 점검: 키가 없으면 버튼이 없고, 디버깅의 질문 받기 실패는 알림만 띄운다", async ({ page }) => {
   await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"]);
   await page.goto("/#/track/01-led/reflect");
-  await expect(page.getByRole("heading", { name: "오늘 한 생각", exact: true })).toBeVisible();
+  await expect(page.getByTestId("reflect-tab-thoughts")).toBeVisible();
   await expect(button(page, "내 설명 점검 받기")).toHaveCount(0);
 
   await page.goto("/#/settings");
