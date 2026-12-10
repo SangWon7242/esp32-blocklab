@@ -1,8 +1,9 @@
 import { stripComment } from "@/parser/normalize";
+import { seededShuffle } from "./rewrite";
 
 /*
  * 성찰 「한 줄씩」 코드 빈칸 (설명 조각 퍼즐을 바꾼 것). 완성 코드(reflect.lineExplain)를 편집기처럼 보여 주고,
- * 몇 줄에서 코드 일부만 빈칸으로 비워 학생이 그 자리에 코드를 써 넣는다. 줄 끝 주석은 힌트로 남긴다.
+ * 몇 줄에서 코드 일부만 빈칸으로 비우고, 빈칸 답을 섞은 코드 조각을 학생이 빈칸으로 옮겨 넣는다. 줄 끝 주석은 힌트로 남긴다.
  *
  * 빈칸 고르기 (챕터 YAML 없이 코드에서 저절로):
  *   - 괄호 안 값: 가장 안쪽의 비어 있지 않은 괄호 (Pin(26) → 26, range(1023) → 1023, pwm.duty(1023 - i) → 1023 - i)
@@ -143,4 +144,9 @@ export function codeBlankAnswers(code: string, typed: Readonly<Record<string, st
     const done = ok.has(b.line);
     return [{ line: b.line, prompt: `${b.line}번 줄 빈칸 ${`${b.before}____${b.after}`.trim()}`, answer: done ? b.answer : got!, ok: done }];
   });
+}
+
+/** 빈칸에 옮겨 넣을 코드 조각: 빈칸 답을 코드마다 늘 같은 순서로 섞은 것 (답은 codeBlanks 가 겹치지 않게 골랐다) */
+export function codeBlankPieces(blanks: readonly CodeBlank[], code: string): string[] {
+  return seededShuffle(blanks.map((b) => b.answer), `reflect:${code}`);
 }

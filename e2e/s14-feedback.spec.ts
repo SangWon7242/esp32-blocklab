@@ -96,27 +96,61 @@ test("디버깅: 증상 셋이 서로 다르고 살펴볼 곳(선 · 코드 줄)
   await expect(page.getByTestId("symptom-focus")).toContainText("살펴볼 곳 · 선");
 });
 
-test("성찰: 코드 빈칸에 써 넣고 확인하면 맞은 칸은 고정, 틀린 칸은 빨갛게, 두 번 틀리면 흐린 정답", async ({ page }) => {
+test("성찰: 코드 조각을 빈칸에 옮겨 넣고 확인하면 맞은 칸은 고정, 틀린 칸은 빨갛게. 빼고 되돌리면 조각 표시도 돌아온다", async ({ page }) => {
   await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite"]));
   await page.goto("/#/track/17-ultrasonic/reflect");
   const blanks = page.getByTestId("code-blanks");
   await expect(blanks).toBeVisible();
   await expect(page.getByLabel(/번 줄 설명$/)).toHaveCount(0);
+  await expect(blanks.locator("input")).toHaveCount(0);
   const blank = (line: number) => page.getByLabel(`${line}번 줄 빈칸`, { exact: true });
+  const piece = (text: string) => page.getByTestId("code-piece").filter({ hasText: new RegExp(`^${text.replace(/[.()]/g, "\\$&")}$`) });
+  await expect(page.getByTestId("code-piece")).toHaveCount(6);
 
-  // 띄어쓰기는 보지 않는다: 5번 줄 echo 핀
-  await blank(5).fill("12,Pin.IN");
-  // 틀린 답: 11번 줄 기다리는 시간
-  await blank(11).fill("5");
-  await shot(page, "7-blanks-typed");
+  // 5번 줄 echo 핀: 조각을 빈칸으로 끌어다 놓는다
+  await piece("12, Pin.IN").dragTo(blank(5));
+  await expect(blank(5)).toHaveText("12, Pin.IN");
+  await expect(piece("12, Pin.IN")).toHaveAttribute("data-used", "true");
+  // 틀린 조각: 11번 줄을 누르고 다른 조각
+  const others = (await page.getByTestId("code-piece").allTextContents()).filter((t) => t !== "10" && t !== "12, Pin.IN");
+  await blank(11).click();
+  await piece(others[0]).click();
+  await shot(page, "7-blanks-placed");
   await page.getByTestId("code-blanks-check").click();
   await expect(blank(5)).toHaveAttribute("data-state", "ok");
   await expect(blank(11)).toHaveAttribute("data-state", "wrong");
   await expect(blanks).toContainText("맞춤 1 / 6");
-  // 두 번째로 틀리면 칸을 비우고 정답을 흐리게 보여 준다
-  await blank(11).fill("7");
+
+  // 빨간 칸을 누르면 조각이 빠져 조각 칸으로 돌아간다 → 맞는 조각을 넣는다
+  await blank(11).click();
+  await expect(blank(11)).toHaveText("\u00a0");
+  await expect(piece(others[0])).not.toHaveAttribute("data-used");
+  await piece("10").click();
+  await expect(blank(11)).toHaveText("10");
+
+  // Ctrl+Z 로 되돌리면 빈칸도 비고 조각의 「넣음」 표시도 사라진다
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(blank(11)).toHaveText("\u00a0");
+  await expect(piece("10")).not.toHaveAttribute("data-used");
+  await piece("10").click();
   await page.getByTestId("code-blanks-check").click();
-  await expect(blank(11)).toHaveValue("");
-  await expect(blank(11)).toHaveAttribute("placeholder", "10");
+  await expect(blank(11)).toHaveAttribute("data-state", "ok");
+  await expect(blanks).toContainText("맞춤 2 / 6");
   await shot(page, "8-blanks-checked");
+});
+
+test("코드로 다시 쓰기 빈칸: 보기 조각을 넣고 바로 Ctrl+Z 로 되돌리면 조각의 「썼음」 표시도 사라진다", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:settings", JSON.stringify({ rewriteLevel: "blank", fakeBoard: true })));
+  await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design"]));
+  await page.goto("/#/track/17-ultrasonic/rewrite");
+  const chips = page.getByTestId("blank-choice");
+  await expect(chips.first()).toBeVisible();
+  const total = await chips.count();
+  await page.locator(".cm-content").click();
+  await chips.first().click();
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
+  // 넣자마자 (편집기가 저장하기 전에) 되돌린다
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(0);
+  await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total}개`);
 });

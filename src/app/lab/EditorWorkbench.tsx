@@ -101,6 +101,11 @@ export type EditorWorkbenchProps = {
   codeOnly?: boolean;
   /** 보기 조각(CODE_DROP_TYPE)을 코드 패널에 놓았을 때 그 줄과 글 (「코드로 다시 쓰기」 빈칸) */
   onCodeDrop?(line: number, text: string): void;
+  /**
+   * 지금 코드를 기다리지 않고 바로 (코드 패널에 치거나 되돌릴 때마다, 그 밖의 변경은 반영된 뒤).
+   * 「코드로 다시 쓰기」 보기 조각의 「썼음」 표시가 Ctrl+Z 를 바로 따라가게 한다
+   */
+  onCodeInput?(code: string): void;
   /** 코드·블록이 바뀔 때 */
   onProgram?(program: EditorProgram): void;
   /** 실행이 끝날 때: 결과(오류면 Traceback)와 그 실행의 보드 출력(stdout), 실행한 코드 */
@@ -131,7 +136,7 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onCodeDrop, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onCodeDrop, onCodeInput, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
 }: EditorWorkbenchProps) {
   const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
@@ -303,6 +308,12 @@ export function EditorWorkbench({
   useEffect(() => {
     onProgramRef.current?.({ code: state.code, blocksJson: state.blocks });
   }, [state.code, state.blocks]);
+  const onCodeInputRef = useRef(onCodeInput);
+  onCodeInputRef.current = onCodeInput;
+  // 코드 패널 밖에서 바뀐 코드(블록 · 코드 바꿔 넣기)도 알린다. 아직 반영 안 된 입력이 있으면 그쪽이 더 새것
+  useEffect(() => {
+    if (pendingCodeRef.current === null) onCodeInputRef.current?.(state.code);
+  }, [state.code]);
   const onSaveProgramRef = useRef(onSaveProgram);
   onSaveProgramRef.current = onSaveProgram;
   useEffect(() => {
@@ -351,6 +362,7 @@ export function EditorWorkbench({
   const onCodeChange = useCallback((code: string) => {
     window.clearTimeout(debounceRef.current);
     pendingCodeRef.current = code;
+    onCodeInputRef.current?.(code);
     debounceRef.current = window.setTimeout(() => {
       pendingCodeRef.current = null;
       dispatch({ type: "codeChanged", code });
