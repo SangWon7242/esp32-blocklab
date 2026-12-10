@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Armchair, Cable, ShieldAlert, TriangleAlert, ChevronLeft, Map as MapIcon, ChevronRight, CircuitBoard, Eye, Hand, ListOrdered, Loader2, LocateFixed, Minus, Play, Plus, RotateCcw, RotateCw, Square, Sun, Thermometer, Volume2, VolumeX, X as XIcon, Zap } from "lucide-react";
+import { Armchair, Cable, ShieldAlert, TriangleAlert, ChevronLeft, Map as MapIcon, ChevronRight, CircuitBoard, Eye, Hand, ListOrdered, Loader2, LocateFixed, Minus, Play, Plus, RotateCcw, RotateCw, Route, Square, Sun, Thermometer, Volume2, VolumeX, X as XIcon, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { behaviorFor } from "@/track/sim/behaviors";
@@ -23,7 +23,8 @@ import { PinoutDialog } from "./PinoutDialog";
 import { dioramaRoom } from "./diorama";
 import { Schematic, schematicRows } from "./Schematic";
 import { anchorsOf, RoomLight, Scene3DView } from "./Scene";
-import { createViewerStore, useViewer, useViewerApi, ViewerContext, type ViewerState } from "./store";
+import { createViewerStore, saveFlowPref, useViewer, useViewerApi, ViewerContext, type ViewerState } from "./store";
+import { FlowCard } from "./FlowCard";
 
 /*
  * 3D 배선 보기 (React Three Fiber).
@@ -134,6 +135,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
   if (safetyFor !== chapterId) { setSafetyFor(chapterId); setSafetyOk(false); }
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [pinout, setPinout] = useState(false);
+  const flow = useViewer((s) => s.flow);
   const [schematic, setSchematic] = useState(Boolean(stage || large));
   const boxRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -294,6 +296,13 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
             <MapIcon className="size-3.5" />핀 배치도
           </Button>
         )}
+        {/* 신호 흐름: 선마다 흐르는 쪽 화살표 · 차례 번호 · 흐름 카드 */}
+        {!site && scene.wires.length > 0 && (
+          <Button type="button" size="sm" variant="outline" className={cn("h-8", flow ? "border-[#0f2239] bg-[#0f2239] text-white hover:bg-[#0f2239]/90 hover:text-white" : "bg-background/95")} aria-pressed={flow} data-testid="wiring-3d-flow-toggle"
+            onClick={() => { saveFlowPref(!flow); set({ flow: !flow, flowFocus: null }); invalidate(); }} title="전기 신호가 어느 쪽으로, 어떤 차례로 흐르는지 봐요">
+            <Route className="size-3.5" />신호 흐름
+          </Button>
+        )}
         {behavior && has("buzzer") && (
           <Button type="button" size="icon" variant="outline" className="size-8 bg-background/95" aria-pressed={sound} aria-label={sound ? "소리 끄기" : "소리 켜기"} title={sound ? "소리 끄기" : "소리 켜기"} onClick={() => set({ sound: !sound })}>
             {sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
@@ -311,6 +320,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
           <div className="mt-2 flex justify-end"><Button type="button" size="sm" variant="outline" className="h-7 bg-white/80" onClick={() => setSafetyOpen(false)}>닫기</Button></div>
         </div>
       )}
+      {!site && flow && step === null && !(safety && safetyOpen) && <FlowCard scene={scene} />}
       {step !== null && assembly && <StepCard step={step} go={goStep} safety={step === 0 ? safety : null} safetyOk={safetyOk} onSafetyOk={setSafetyOk} />}
       {step === null && <Controls has={has} />}
       {behavior && <SerialMonitor />}

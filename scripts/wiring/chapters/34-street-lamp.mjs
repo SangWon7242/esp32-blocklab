@@ -5,7 +5,7 @@
 // 브레드보드에는 LED 와 220Ω 만 (+ − 줄 없음). 모듈 자리는 14장과 같고 AO 선만 34번 대신 36번으로 간다.
 // Plus: 3V3 · GND · io36 은 아래 줄 → 모듈은 보드 아래(핀이 위로, 14장과 같은 자리). LED 는 io26 기둥 S · G → 브레드보드는 보드 위.
 //   OLED 는 보드 오른쪽, I2C 묶음에 바로(10장과 같은 꼴).
-// DevKit: VP(36) · D26 · 3V3 은 위 줄 → 모듈 · 브레드보드 모두 보드 위(14장과 같은 꼴, 모듈 AO 가 VP 바로 위).
+// DevKit: VP(36) · D26 · 3V3 은 위 줄 → 모듈 · 브레드보드 모두 보드 위(브레드보드는 왼쪽, 모듈은 그 오른쪽 끝).
 //   위 줄 GND 는 LED, 아래 줄 가운데 GND 는 OLED 가 써서 모듈 GND 는 보드 오른쪽 바깥으로 돌아 아래 줄 오른쪽 끝 GND.
 //   모듈 핀 차례(AO DO GND VCC)와 VP · 3V3 자리 때문에 GND 선이 VCC 선과 한 번 겹친다(14장과 같다).
 //   OLED 는 보드 아래, SDA · SCL 은 아래 줄 D21 · D22, VCC 는 보드 바깥 길로 VIN.
@@ -73,8 +73,9 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 96, y: 30, cols: 18, half: "bottom" });
-  const b = makeDevkit({ x: 110, y: 236 });
+  // 400칸 브레드보드는 보드 위 왼쪽, 조도 센서 모듈은 그 오른쪽(보드 위 오른쪽 끝)
+  const bb = breadboard({ x: 8, y: 8, cols: 30 });
+  const b = makeDevkit({ x: 110, y: bb.y + bb.h + 48 });
   const wires = [], used = [], marks = [];
   const top = b.bounds.y, bot = b.bounds.y + b.bounds.h;
   const v33 = b.power("3V3"), gTop = b.power("GND", 0), vp = b.gpio(36), p26 = b.gpio(26);
@@ -85,10 +86,10 @@ function devkit() {
   wires.push(mfWire(gTop, L.caHole, C.black, [{ x: gTop.x, y: gTop.y - 28 }, { x: L.caHole.x, y: gTop.y - 28 }], "orth"));
   used.push(p26, gTop);
 
-  // 조도 센서 모듈: 보드 위 오른쪽, 핀이 아래로 (왼→오 AO DO GND VCC). AO 를 VP(36) 바로 위에
-  const mod = ldrModule(vp.x - 12, 40, { side: "bottom" });
+  // 조도 센서 모듈: 브레드보드 오른쪽(보드 위 오른쪽 끝), 핀이 아래로 (왼→오 AO DO GND VCC). AO 는 왼쪽으로 꺾어 VP(36) 위에서 내려간다
+  const mod = ldrModule(bb.x + bb.w + 12, top - 52 - 162, { side: "bottom" });
   const m = mod.pins, R = b.bounds.x + b.bounds.w + 22;
-  wires.push(ffWire(m.AO, vp, C.green));
+  wires.push(ffWire(m.AO, vp, C.green, [{ x: m.AO.x, y: top - 34 }, { x: vp.x, y: top - 34 }], "orth"));
   wires.push(ffWire(m.VCC, v33, C.red, [{ x: m.VCC.x, y: top - 22 }, { x: v33.x, y: top - 22 }], "orth"));
   // GND: 보드 오른쪽 바깥으로 돌아 아래 줄 오른쪽 끝 GND (3V3 바로 아래). 아래 줄 가운데 GND 는 OLED 가 쓴다
   // (아래 줄 GND 두 개는 이름이 같아 pin("bot:GND") 은 가운데 것을 준다 → 오른쪽 끝은 D23 옆 자리로 만들고 노란 테두리를 따로 그린다)
@@ -122,7 +123,8 @@ function devkit() {
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit): 점퍼 3.3V ───── */
 function expansion() {
-  const bb = breadboard({ x: 150, y: 30, cols: 18, half: "bottom" });
+  // 400칸 브레드보드는 보드 위 왼쪽(오른쪽 끝을 비워 조도 센서 모듈 자리로)
+  const bb = breadboard({ x: 8, y: 8, cols: 30 });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 70, jumper: "3V3" });
   const Y0 = b.bounds.y;
   const wires = [], used = [], parts = [];
@@ -137,7 +139,7 @@ function expansion() {
   // 조도 센서 모듈: SVP(36) 칸 오른쪽 위, 핀이 아래로 (왼→오 AO DO GND VCC) → SVP 칸 S · G · V (14장의 P34 칸과 같은 꼴)
   const edge = Math.min(t36.S.y, t36.G.y) - 11;
   const mx = Math.min(t36.S.x + 30, 640 - 84 - 4);
-  const mod = ldrModule(mx, edge - 34 - 12 - 8 - 150, { side: "bottom", titleAt: { x: mx - 8, y: bb.y + bb.h + 22, anchor: "end" } });
+  const mod = ldrModule(mx, edge - 34 - 12 - 8 - 150 - 26, { side: "bottom", titleAt: { x: mx - 8, y: bb.y + bb.h + 22, anchor: "end" } });
   const m = mod.pins;
   wires.push(columnRun(t36, { S: m.AO, G: m.GND, V: m.VCC }, { turnY: { S: edge - 34, G: edge - 24, V: edge - 14 }, dx: { S: -7, G: 0, V: 7 }, colors: { S: C.green, G: C.black, V: C.red } }));
   used.push(t36.S, t36.V, t36.G);
@@ -175,7 +177,7 @@ export default {
     },
     devkit: () => {
       const r = devkit();
-      const t = `기본 보드(ESP32 DevKit 38핀) 밝기 단계 가로등 배선도: 조도 센서 모듈과 브레드보드는 보드 위. 모듈 AO → VP(36), VCC → 3V3, GND → 보드 오른쪽 바깥으로 돌아 아래 줄 오른쪽 끝 GND (F-F 듀폰선 세 가닥). DO 핀은 비워 둔다. LED: D26 → ${r.k}번 줄 → 220Ω 저항 → ${r.k - 4}번 줄 긴 다리(+), 짧은 다리(−) ${r.k - 5}번 줄 → 위 줄 GND. OLED 화면은 보드 아래: SDA → D21, SCL → D22, GND → 아래 줄 가운데 GND, VCC → 보드 바깥으로 돌아 VIN 에 F-F 듀폰선으로 바로`;
+      const t = `기본 보드(ESP32 DevKit 38핀) 밝기 단계 가로등 배선도: 브레드보드는 보드 위, 조도 센서 모듈은 그 오른쪽(보드 위 오른쪽 끝). 모듈 AO → VP(36), VCC → 3V3, GND → 보드 오른쪽 바깥으로 돌아 아래 줄 오른쪽 끝 GND (F-F 듀폰선 세 가닥). DO 핀은 비워 둔다. LED: D26 → ${r.k}번 줄 → 220Ω 저항 → ${r.k - 4}번 줄 긴 다리(+), 짧은 다리(−) ${r.k - 5}번 줄 → 위 줄 GND. OLED 화면은 보드 아래: SDA → D21, SCL → D22, GND → 아래 줄 가운데 GND, VCC → 보드 바깥으로 돌아 VIN 에 F-F 듀폰선으로 바로`;
       return svgDoc("wslk", t, r.body, r.height);
     },
     expansion: () => { const r = expansion(); return svgDoc("wslx", r.title, r.body, r.height); },

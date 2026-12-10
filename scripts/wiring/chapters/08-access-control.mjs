@@ -15,7 +15,9 @@ import { ledToG } from "./03-traffic-light.mjs";
 function ledCircuit(bb, k) {
   [k, k - 5, k - 6].forEach((c) => bb.tint(c, "bottom"));
   const svg = [resistor(bb.hole(k, "h"), bb.hole(k - 5, "h"), { label: "220Ω" }).svg, led(bb.hole(k - 5, "f"), bb.hole(k - 6, "f"), "#e03131").svg];
-  const jumper = mmWire(bb.hole(k - 6, "j"), bb.rail("bottom", "-", k - 6), C.black);
+  // − 줄(바깥)로: 그 열 x 로 + 줄 구멍 사이를 지나 − 줄 높이에서 옆 구멍으로 (+ 구멍 위를 지나지 않게)
+  const jh = bb.hole(k - 6, "j"), minus = bb.rail("bottom", "-", k - 6);
+  const jumper = mmWire(jh, minus, C.black, [{ x: jh.x, y: minus.y }], "orth");
   return { svg, jumper, signalHole: bb.hole(k, "j"), cols: { sig: k, anode: k - 5, cathode: k - 6 } };
 }
 
@@ -56,24 +58,31 @@ function plus() {
 /* ───── 기본 보드 ───── */
 function devkit() {
   const bb = breadboard({ x: 96, y: 8, cols: 21, rails: { top: false, bottom: true } });
-  const b = makeDevkit({ x: 110, y: bb.y + bb.h + 30 });
+  // 서보는 브레드보드와 보드 사이 오른쪽 빈자리에 (플러그 오른쪽)
+  const svY = bb.y + bb.h + 22;
+  const b = makeDevkit({ x: 110, y: svY + 76 });
   const parts = [], wires = [], used = [];
   const r = (sign, c) => bb.rail("bottom", sign, c);
   // 보드 VIN · GND → + − 줄, (미션) LED: D26 → 11번 줄
   const vin = b.power("5V"), gTop = b.power("GND", 0), d26 = b.gpio(26);
   const circ = ledCircuit(bb, 11);
   parts.push(bb.svg, ...circ.svg);
-  wires.push(mfWire(vin, r("+", bb.nearestCol(vin.x, true)), C.red), mfWire(gTop, r("-", bb.nearestCol(gTop.x, true)), C.black));
+  // VIN → + 줄(안쪽): − 줄 구멍 사이로 올라와 + 줄 높이에서 옆 구멍으로
+  const pVin = r("+", bb.nearestCol(vin.x, true));
+  wires.push(mfWire(vin, pVin, C.red, [{ x: vin.x, y: pVin.y }], "orth"), mfWire(gTop, r("-", bb.nearestCol(gTop.x, true)), C.black));
   wires.push(mfWire(d26, circ.signalHole, C.orange), circ.jumper);
   used.push(vin, gTop, d26);
-  // 서보: 브레드보드 오른쪽, 플러그(왼쪽)의 빨강 · 갈색은 + − 줄, 주황은 보드 오른쪽 바깥 길로 D4
-  const pR = r("+", 21), pG = r("-", 21);
-  const s = servoWithPlug(536, pG.y - 12, { plugSide: "left", titleAt: { x: 570, y: pG.y + 54 } });
+  // 서보: 브레드보드 아래 오른쪽. 플러그(왼쪽, 위에서 G · V · S)의 갈색 G · 빨강 V 는 왼쪽으로 나와 위 − + 줄로,
+  //   주황 S 는 아래로 나와 서보 밑을 지나 보드 오른쪽 바깥 길로 D4
+  const s = servoWithPlug(520, svY, { plugSide: "left", titleAt: { x: 553, y: svY - 10 } });
   parts.push(s.svg);
-  wires.push(mmWire(s.pins.V, pR, C.red, [], "line"), mmWire(s.pins.G, pG, C.black, [], "line"));
+  const sc = 21, colX = (c) => bb.hole(c, "a").x;
+  const pR = r("+", sc), pG = r("-", sc);
+  wires.push(mmWire(s.pins.G, pG, C.black, [{ x: pG.x, y: s.pins.G.y }], "orth"));
+  wires.push(mmWire(s.pins.V, pR, C.red, [{ x: colX(sc), y: s.pins.V.y }, { x: colX(sc), y: pR.y }], "orth"));
   const d4 = b.gpio(4);
   const outY = b.bounds.y + b.bounds.h + 14;
-  wires.push(mfWire(d4, s.pins.S, C.yellow, [{ x: d4.x, y: outY }, { x: 622, y: outY }, { x: 622, y: s.pins.S.y }], "orth"));
+  wires.push(mfWire(d4, s.pins.S, C.yellow, [{ x: d4.x, y: outY }, { x: 630, y: outY }, { x: 630, y: svY + 64 }, { x: s.pins.S.x, y: svY + 64 }], "orth"));
   used.push(d4);
   // RFID: 보드 아래, 3V3 · 아래 GND · D21 · D22 에 바로
   const rf = rfid(150, outY + 76, { titleAt: { x: 138, y: outY + 130, anchor: "end" } });

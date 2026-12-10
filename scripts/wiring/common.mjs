@@ -6,7 +6,7 @@
  * 그림 규칙: 폭 640(글자 크기가 다른 그림과 같게), 높이는 내용에 맞춤, role="img" + <title>, 글자 12px 이상, 이모지 없음.
  */
 
-import { checkPieces, mark, pt, rec, recTitle } from "./record.mjs";
+import { checkPieces, mark, pathPts, pt, rec, recTitle } from "./record.mjs";
 
 export const W = 640;
 
@@ -62,8 +62,8 @@ const end = (p, kind, color) =>
  * 흰 테두리로 검은 보드 위에서도 보인다.
  */
 export function wire(from, to, color, { via = [], style = "vv", ends = ["f", "f"] } = {}) {
-  rec("wires", { from: pt(from), to: pt(to), color, ends: ends.map((e) => (e === "fh" ? "f" : e)) });
   const d = wirePath(from, to, via, style);
+  rec("wires", { from: pt(from), to: pt(to), color, ends: ends.map((e) => (e === "fh" ? "f" : e)), pts: pathPts(d) });
   return mark(`<path d="${d}" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="${d}" stroke="${color}" stroke-width="4"/>\n  ${end(from, ends[0], color)}${end(to, ends[1], color)}`);
 }
 export const ffWire = (from, to, color, via = [], style = "vv") => wire(from, to, color, { via, style, ends: ["f", "f"] });
@@ -123,4 +123,10 @@ export function svgDoc(idPrefix, title, body, height) {
 export function compose(b, modules, wires, extra = []) {
   checkPieces([...modules, ...wires]);
   return [b.base, ...modules, ...wires, b.labels, b.marks, ...extra].join("\n  ");
+}
+
+/** 글의 브레드보드 열 번호("22번 줄" · "2 · 9 · 17번 줄")를 shift 만큼 민다 (판을 옮겨 새긴 번호가 달라졌을 때) */
+export function shiftColumnText(text, shift) {
+  return text.replace(/(?<![\w.])(\d+)((?:\s*·\s*\d+)*)번 줄/g, (_, first, rest) =>
+    `${Number(first) + shift}${rest.replace(/\d+/g, (n) => String(Number(n) + shift))}번 줄`);
 }

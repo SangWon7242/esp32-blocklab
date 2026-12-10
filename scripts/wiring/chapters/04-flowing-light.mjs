@@ -23,7 +23,7 @@ const KS = [6, 12, 18, 24, 30]; // 신호 열 (3칸 왼쪽 LED 긴 다리, 4칸 
 const GAP = { plus: 40, devkit: 56 };
 
 function common(kind) {
-  const bb = breadboard({ x: 36, y: 8, cols: 30, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: 36, y: 30, cols: 30, rails: { top: false, bottom: true } });
   const circs = KS.map((k) => ledCircuit(bb, k, { span: 3 }));
   const top = bb.y + bb.h; // 브레드보드 아래 끝
   const b = kind === "plus" ? makePlus({ x: 76, y: top + GAP.plus }) : makeDevkit({ x: 116, y: top + GAP.devkit });
@@ -93,7 +93,7 @@ function devkit() {
 const XKS = [5, 11, 17, 25, 30]; // 실물 브레드보드(30열) 안에
 function expansion() {
   const bx = 22;
-  const bb = breadboard({ x: 20, y: 8, cols: 30, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: 20, y: 30, cols: 30, rails: { top: false, bottom: true } });
   const circs = XKS.map((k) => ledCircuit(bb, k, { span: 3 }));
   const top = bb.y + bb.h;
   const b = makeExpansion({ x: bx, y: top + 52, jumper: "3V3" });

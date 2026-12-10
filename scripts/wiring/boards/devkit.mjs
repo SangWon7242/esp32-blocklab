@@ -124,9 +124,11 @@ export function makeDevkit({ x = 85, y = 260, usbLabel = true } = {}) {
       labels.push(vtext(px, BOT_Y - 12, silk(n), dim(`bot:${n}`), 11));
     });
     {
-      const pins = [...TOP.map((n) => `top:${n}`), ...BOT.map((n) => `bot:${n}`)].map((nm) => {
+      // 아래 줄 GND 는 둘 — 오른쪽 끝 것은 "bot:GND2" 로 찾아야 제자리에 기록된다 (같은 이름으로 찾으면 왼쪽 GND 자리에 겹친다)
+      const botNames = BOT.map((n, i) => (n === "GND" && i === BOT.lastIndexOf("GND") ? "bot:GND2" : `bot:${n}`));
+      const pins = [...TOP.map((n) => `top:${n}`), ...botNames].map((nm) => {
         const p = pin(nm);
-        return { x: p.x, y: p.y, label: nm.split(":")[1], fill: "#e8c547", used: usedSet.has(nm) };
+        return { x: p.x, y: p.y, label: nm.split(":")[1].replace(/^GND2$/, "GND"), fill: "#e8c547", used: usedSet.has(nm) };
       });
       rec("boards", { kind: "devkit", name: "ESP32 DevKit (38핀)", ...BOARD, color: "#161618", chip: MODULE, usb: { x: x - 14, y: y + 57, w: 34, h: 36 }, pins });
     }

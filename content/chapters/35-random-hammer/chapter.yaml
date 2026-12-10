@@ -56,7 +56,7 @@ materials:
   - { name: USB 선, note: 배선할 때는 빼 두기. 서보가 많으면 5V 외부 전원도 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "초음파 VCC → 5V · GND → GND · Trig → io13 (위쪽 한 줄)은 보드에 바로 꽂아요. Echo 는 브레드보드 f~j 칸의 3번 줄 → 10kΩ 저항 두 개(나란히) → 6번 줄 → io12, 6번 줄 → 10kΩ 저항 하나 → 9번 줄 → io12 기둥 G. OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL, 서보 플러그 → ANALOG io4 줄 (갈색 G · 빨강 V · 주황 S). 버튼은 브레드보드 가운데 홈에 걸쳐 11 · 13번 줄에: io14 → 13번 줄, 대각선 다리 11번 줄 → io14 기둥 G"
+  caption: "초음파 VCC → 5V · GND → GND · Trig → io13 (위쪽 한 줄)은 보드에 바로 꽂아요. Echo 는 브레드보드 f~j 칸의 10번 줄 → 10kΩ 저항 두 개(나란히) → 13번 줄 → io12, 13번 줄 → 10kΩ 저항 하나 → 16번 줄 → io12 기둥 G. OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL, 서보 플러그 → ANALOG io4 줄 (갈색 G · 빨강 V · 주황 S). 버튼은 브레드보드 가운데 홈에 걸쳐 18 · 20번 줄에: io14 → 20번 줄, 대각선 다리 18번 줄 → io14 기둥 G"
   captionDevkit: "보드 VIN(5V) · GND 를 브레드보드 + − 줄에 잇고, 초음파 VCC · 서보 빨강은 + 줄, 초음파 GND · 서보 갈색은 − 줄에. 초음파 Trig → D13. Echo 는 a~e 칸의 12번 줄 → 10kΩ 저항 두 개(나란히) → 15번 줄 → D12, 15번 줄 → 10kΩ 저항 하나 → 18번 줄 → − 줄. 서보 주황 → D4. 버튼은 가운데 홈에 걸쳐 8 · 10번 줄: D14 → 8번 줄, 대각선 다리 10번 줄 → − 줄. OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22"
   captionExpansion: "JUMP 점퍼는 5V 쪽. 초음파 VCC → 위 줄 5V 칸 S · Trig → P13 칸 S 는 보드에 바로. Echo 는 위 칸(a~e)의 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → P12 칸 S, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). 서보 플러그 → 아래 줄 P4 칸 (갈색 G · 빨강 V · 주황 S). 버튼은 가운데 홈에 걸쳐 11 · 13번 줄: P14 칸 S → 13번 줄, P14 칸 G → 11번 줄. OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22"
 principle:
@@ -144,7 +144,7 @@ parts:
         minutes: 8
         scene:
           image: images/wiring-breadboard.svg
-          caption: "1부에서는 버튼만 써요: 버튼을 가운데 홈에 걸쳐 11 · 13번 줄에 꽂고 io14 → 13번 줄, 대각선 다리 11번 줄 → io14 기둥 G"
+          caption: "1부에서는 버튼만 써요: 버튼을 가운데 홈에 걸쳐 18 · 20번 줄에 꽂고 io14 → 20번 줄, 대각선 다리 18번 줄 → io14 기둥 G"
           captionDevkit: "1부에서는 버튼만 써요: 버튼을 가운데 홈에 걸쳐 8 · 10번 줄에 꽂고 D14 → 8번 줄, 대각선 다리 10번 줄 → − 줄, 보드 GND → − 줄"
           captionExpansion: "1부에서는 버튼만 써요: 버튼을 가운데 홈에 걸쳐 11 · 13번 줄에 꽂고 P14 칸 S → 13번 줄, P14 칸 G → 11번 줄"
         body: |

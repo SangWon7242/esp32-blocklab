@@ -31,7 +31,7 @@ export function ledCircuit(bb, k, { span = 5, color = "#e03131", label = "220Ω"
 export const route = (from, to, laneY) => [{ x: from.x, y: laneY }, { x: to.x, y: laneY }];
 
 function draw(board, bbX, k, idPrefix, title) {
-  const bb = breadboard({ x: bbX, y: 8, cols: 26, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: bbX, y: 30, cols: 26, rails: { top: false, bottom: true } });
   const circ = ledCircuit(bb, k);
   const b = board({ y: bb.y + bb.h + 24 });
   const sig = b.gpio(26), gnd = b.power("GND");
@@ -50,7 +50,7 @@ function draw(board, bbX, k, idPrefix, title) {
  */
 function drawExpansion(idPrefix, title) {
   // 확장 보드는 검정 G 줄이 모두 GND 라 − 줄 없이 LED 짧은 다리 줄에서 가까운 G 핀으로 바로 (선 둘)
-  const bb = breadboard({ x: 100, y: 8, cols: 26, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 100, y: 30, cols: 26, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const sig = b.gpio(26);
   const k = Math.round((sig.x - (bb.x + 28)) / 16) + 1;

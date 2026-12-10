@@ -42,7 +42,7 @@ wiring:
   image: images/wiring-breadboard.svg
   caption: "DHT11 의 G · V · S → 보드 위쪽 io13 기둥의 G · V · S 에 F-F 듀폰선으로 바로. LED 는 1장과 같은 자리: 26번(io26) → 22번 줄 → 220Ω 저항 → 17번 줄 긴 다리(+), 짧은 다리(−) 16번 줄 → − 줄 → GND"
   captionDevkit: "DHT11 S → D13, V → 3V3, G → GND(아래 줄)에 F-F 듀폰선으로 바로. LED 는 1장과 같은 자리: D26 → 11번 줄 → 220Ω 저항 → 6번 줄 긴 다리(+), 짧은 다리(−) 5번 줄 → − 줄 → GND"
-  captionExpansion: "DHT11 의 G · V · S → 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선으로 바로. LED 는 P26 칸 S 핀 → 6번 줄 → 220Ω 저항 → 10번 줄 긴 다리(+), 짧은 다리(−) 11번 줄 → 위 줄 P35 칸 G 핀(검정 G 핀은 모두 GND)"
+  captionExpansion: "DHT11 의 G · V · S → 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선으로 바로. LED 는 P26 칸 S 핀 → 16번 줄 → 220Ω 저항 → 20번 줄 긴 다리(+), 짧은 다리(−) 21번 줄 → 위 줄 P35 칸 G 핀(검정 G 핀은 모두 GND)"
 principle:
   image: images/dht-principle.svg
   body: |

@@ -8,8 +8,8 @@
 //   릴레이 단자는 아래: COM → 보드 아래로 돌아 아래 줄 VIN, NO → 아래 물통 속 펌프 +.
 //   두 센서는 보드 아래(핀이 아래로): S 는 두 모듈 사이로 올라가 아래 줄 io34 · io35, V · G 는 맨 아래 + − 줄 띠(3V3 · GND).
 //   펌프 − 는 물통 오른쪽 바깥으로 내려와 띠 − 줄 오른쪽 끝. (COM 선이 두 센서 S 선을 한 번씩 건넌다 — VIN 이 34 · 35 보다 왼쪽이라 피할 수 없다)
-// DevKit: 보드 위 왼쪽에 물통 · 릴레이 · 5V 띠(VIN · 위 줄 GND), 오른쪽에 두 센서 · 3V3 띠(3V3). 두 띠의 − 줄은 점퍼로.
-//   릴레이 S · 두 센서 S 는 띠의 구멍 없는 열(12 · 6번)로 지나 D26 · D35 · D34 에 바로. OLED 는 보드 아래(39장과 같은 꼴):
+// DevKit: 보드 위에 띠 둘을 위아래로 — 맨 위 물통 · 릴레이, 5V 띠(VIN · 위 줄 GND), 두 센서, 3V3 띠(3V3), 보드. 두 띠의 − 줄은 점퍼로.
+//   릴레이 S · 두 센서 S 는 띠의 구멍 없는 칸(또는 구멍 사이)으로 지나 D26 · D35 · D34 에 바로. OLED 는 보드 아래(39장과 같은 꼴):
 //   GND · SDA · SCL 은 아래 줄에 바로, VCC 는 보드 왼쪽 바깥 길로 5V 띠 + 줄.
 // 확장 보드: 릴레이(5V)를 P26 칸 G · V · S 에 바로 꽂으니 V 줄이 5V 여야 한다 → 이번 수업은 점퍼 5V.
 //   두 센서는 34 · 35번에 3.3V 넘게 들어가면 안 되니 G · V 를 왼쪽 위 전원 헤더 GND · 3V 에(3V 핀은 점퍼와 상관없이 3.3V),
@@ -72,26 +72,25 @@ function plus() {
   wires.push(wire(vin, r.pins.COM, C.red, { via: [{ x: vin.x, y: bot + 10 }, { x: r.pins.COM.x, y: bot + 10 }], style: "orth", ends: ["f", "m"] }));
   used.push(vin);
 
-  // + − 줄 띠 (3V3 · GND): 센서 아래
-  const strip = breadboard({ x: 150, y: under + 30, cols: 21, railsOnly: true });
+  // + − 줄 띠 (3V3 · GND): 센서 아래. 띠는 + 가 위, − 가 아래 — − 줄로 가는 선은 + 줄 구멍 사이로 내려와 옆 구멍에
+  const strip = breadboard({ x: 22, y: under + 36, cols: 30, railsOnly: true });
   const rail = (s, c) => strip.rail("top", s, c);
-  const plusY = rail("+", 1).y, minusY = rail("-", 1).y, midY = (plusY + minusY) / 2;
+  const plusY = rail("+", 1).y, minusY = rail("-", 1).y, jogY = plusY - 12;
   parts.push(strip.svg);
+  const toPlus = (p, c, color) => mfWire(p, rail("+", c), color, [{ x: p.x, y: jogY }, { x: rail("+", c).x, y: jogY }], "orth");
+  const toMinus = (p, c, color) => mfWire(p, rail("-", c), color, [{ x: p.x, y: jogY }, { x: rail("-", c).x - 8, y: jogY }, { x: rail("-", c).x - 8, y: minusY }], "orth");
   const v33 = b.power("3V3"), gnd = b.power("GND", 1);
-  wires.push(mfWire(v33, rail("+", 7), C.red, [{ x: v33.x, y: plusY - 12 }, { x: rail("+", 7).x, y: plusY - 12 }], "orth"));
-  wires.push(mfWire(gnd, rail("-", 8), C.black, [{ x: gnd.x, y: midY }, { x: rail("-", 8).x, y: midY }], "orth"));
+  wires.push(toPlus(v33, 14, C.red), toMinus(gnd, 17, C.black));
   used.push(v33, gnd);
-  // 센서 V · G → 띠 (G 는 + 줄 구멍 사이로 지나 − 줄)
-  const toPlus = (p, c, color) => mfWire(p, rail("+", c), color, [{ x: p.x, y: plusY - 12 }, { x: rail("+", c).x, y: plusY - 12 }], "orth");
-  const toMinus = (p, c, color) => mfWire(p, rail("-", c), color, [{ x: p.x, y: minusY }], "orth");
-  wires.push(toPlus(soil.pins.V, 11, C.red), toMinus(soil.pins.G, 10, C.black));
-  wires.push(toPlus(water.pins.V, 19, C.red), toMinus(water.pins.G, 20, C.black));
+  // 센서 V · G → 띠
+  wires.push(toPlus(soil.pins.V, 20, C.red), toMinus(soil.pins.G, 19, C.black));
+  wires.push(toPlus(water.pins.V, 27, C.red), toMinus(water.pins.G, 28, C.black));
 
   // 물통 · 펌프: 오른쪽 아래. NO → 펌프 +, 펌프 − → 물통 오른쪽 바깥으로 내려와 띠 − 줄 오른쪽 끝(아래에서)
   const tank = waterPump(530, sy + 40, { w: 100, h: 116, hose: "left" });
   parts.push(tank.svg);
   wires.push(bare(r.pins.NO, tank.plus, C.red, [{ x: r.pins.NO.x, y: tank.plus.y - 22 }, { x: tank.plus.x, y: tank.plus.y - 22 }]));
-  const pm = rail("-", 21), low = strip.y + strip.h + 10;
+  const pm = rail("-", 29), low = strip.y + strip.h + 10;
   wires.push(bare(tank.minus, pm, C.black, [{ x: tank.minus.x, y: tank.minus.y - 18 }, { x: 636, y: tank.minus.y - 18 }, { x: 636, y: low }, { x: pm.x, y: low }]));
 
   const rows = [
@@ -110,71 +109,91 @@ function plus() {
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
-/* ───── 기본 보드(DevKit 38핀) ───── */
+/* ───── 기본 보드(DevKit 38핀) ─────
+ * + − 줄 띠 둘을 위아래로: 위 5V 띠(VIN · 위 줄 GND) 위에 물통 · 릴레이, 그 아래 두 센서, 아래 3V3 띠(3V3), 그 아래 보드.
+ * 띠는 + 가 위(바깥), − 가 아래(안쪽). 띠를 지나는 선은 구멍 없는 칸(5 · 7번 칸 사이처럼 구멍이 빠진 자리)이나 구멍 사이로.
+ * 두 띠의 − 줄은 점퍼로 잇는다. OLED 는 보드 아래(GND · SDA · SCL 은 아래 줄에 바로, VCC 는 그림 왼쪽 바깥 길로 5V 띠 + 줄).
+ */
 function devkit() {
-  const BY = 232;
-  const b = makeDevkit({ x: 110, y: BY });
-  const bot = b.bounds.y + b.bounds.h;
   const parts = [], wires = [], used = [];
-
-  // + − 줄 띠 둘: 왼쪽 5V(VIN), 오른쪽 3V3. − 줄은 점퍼로 잇는다
-  const s5 = breadboard({ x: 40, y: BY - 80, cols: 13, railsOnly: true });
-  const s3 = breadboard({ x: 300, y: BY - 80, cols: 17, railsOnly: true });
-  const r5 = (s, c) => s5.rail("top", s, c), r3 = (s, c) => s3.rail("top", s, c);
-  const plusY = r5("+", 1).y, minusY = r5("-", 1).y, midY = (plusY + minusY) / 2;
+  const s5 = breadboard({ x: 22, y: 152, cols: 30, railsOnly: true });
+  const r5 = (sg, c) => s5.rail("top", sg, c);
+  const p5 = r5("+", 1).y, m5 = r5("-", 1).y;
+  const sy = s5.y + s5.h + 36; // 두 센서 위 끝
+  const s3 = breadboard({ x: 22, y: sy + 110 + 12 + 30, cols: 30, railsOnly: true });
+  const r3 = (sg, c) => s3.rail("top", sg, c);
+  const p3 = r3("+", 1).y, m3 = r3("-", 1).y;
+  const under = s3.y + s3.h; // 3V3 띠 아래 끝
+  const b = makeDevkit({ x: 110, y: under + 40 });
+  const BY = b.bounds.y, bot = b.bounds.y + b.bounds.h;
   parts.push(s5.svg, s3.svg);
-  wires.push(mmWire(r5("-", 13), r3("-", 1), C.black, [], "line"));
+  /** 위에서 띠로: + 줄(위)은 구멍 x 로 곧게, − 줄은 + 줄 구멍 사이(구멍 x − 8)로 내려와 옆 구멍에 */
+  const fromAbove = (pin, hole, isPlus, jogY) =>
+    isPlus ? [{ x: pin.x, y: jogY }, { x: hole.x, y: jogY }] : [{ x: pin.x, y: jogY }, { x: hole.x - 8, y: jogY }, { x: hole.x - 8, y: hole.y }];
+
+  // 5V 띠: VIN → + 줄 4번 칸, 위 줄 GND → − 줄 5번 칸 (둘 다 3V3 띠 · 센서 자리 왼쪽을 곧게 올라가)
   const vin = b.power("5V"), gTop = b.power("GND", 0), v33 = b.power("3V3");
-  wires.push(mfWire(vin, r5("+", 4), C.red, [{ x: vin.x, y: midY }, { x: r5("+", 4).x, y: midY }], "orth"));
-  wires.push(mfWire(gTop, r5("-", 11), C.black, [{ x: gTop.x, y: minusY + 14 }, { x: r5("-", 11).x, y: minusY + 14 }], "orth"));
-  wires.push(mfWire(v33, r3("+", 13), C.red, [{ x: v33.x, y: minusY + 18 }, { x: v33.x + 8, y: minusY + 18 }, { x: v33.x + 8, y: plusY }], "orth"));
+  const y1 = under + 10, y2 = under + 20;
+  const vinX = r5("+", 4).x + 8, gX = r5("-", 5).x + 8;
+  wires.push(mfWire(vin, r5("+", 4), C.red, [{ x: vin.x, y: y1 }, { x: vinX, y: y1 }, { x: vinX, y: p5 }], "orth"));
+  wires.push(mfWire(gTop, r5("-", 5), C.black, [{ x: gTop.x, y: y2 }, { x: gX, y: y2 }, { x: gX, y: m5 }], "orth"));
+  // 3V3(위 줄 끝) → 곧게 올라가 3V3 띠 + 줄 29번 칸 (− 줄은 구멍 없는 칸으로 지나)
+  const v3In = r3("+", 29);
+  wires.push(mfWire(v33, v3In, C.red, [{ x: v33.x, y: p3 }], "orth"));
+  // 두 띠의 − 줄 잇기 (3번 칸끼리, 3V3 띠 + 줄은 구멍 사이로)
+  const jA = r5("-", 3), jB = r3("-", 3);
+  wires.push(mmWire(jA, jB, C.black, fromAbove(jA, jB, false, s3.y - 6), "orth"));
   used.push(vin, gTop, v33);
 
-  // 릴레이: 5V 띠 위, 입력 핀이 아래로. G · V → 띠, S → 12번 열(구멍 없음)로 띠를 지나 D26
-  const r = relay(179, BY - 180, { title: false });
-  parts.push(r.svg, tag(320, BY - 156, "릴레이"), tag(320, BY - 140, "모듈"));
-  wires.push(mfWire(r.pins.G, r5("-", 9), C.black, [{ x: r.pins.G.x, y: minusY }], "orth"));
-  wires.push(mfWire(r.pins.V, r5("+", 11), C.red, [{ x: r.pins.V.x, y: plusY - 10 }, { x: r5("+", 11).x, y: plusY - 10 }], "orth"));
-  const d26 = b.gpio(26);
-  wires.push(ffWire(r.pins.S, d26, C.yellow, [{ x: r.pins.S.x, y: BY - 8 }, { x: d26.x, y: BY - 8 }], "orth"));
+  // 릴레이: 5V 띠 위, 입력 핀이 아래로. G · V → 5V 띠, S → 구멍 없는 칸으로 띠를 지나 센서 자리 왼쪽 → 3V3 띠 구멍 없는 칸 → D26
+  const r = relay(169, 52, { title: false });
+  parts.push(r.svg, tag(320, 76, "릴레이"), tag(320, 92, "모듈"));
+  const jog5 = s5.y + 8;
+  wires.push(mfWire(r.pins.G, r5("-", 10), C.black, fromAbove(r.pins.G, r5("-", 10), false, jog5), "orth"));
+  wires.push(mfWire(r.pins.V, r5("+", 11), C.red, fromAbove(r.pins.V, r5("+", 11), true, jog5), "orth"));
+  const d26 = b.gpio(26), gap18 = r3("+", 17).x + 16, yRs = s3.y - 16;
+  wires.push(ffWire(r.pins.S, d26, C.yellow, [{ x: r.pins.S.x, y: yRs }, { x: gap18, y: yRs }, { x: gap18, y: y1 }, { x: d26.x, y: y1 }], "orth"));
   used.push(d26);
 
-  // 물통 · 펌프: 왼쪽 위. NO → 펌프 + (위로 돌아), COM → 릴레이 왼쪽으로 내려와 5V 띠 + 줄, 펌프 − → 띠 − 줄
-  const tank = waterPump(20, BY - 208, { w: 100, h: 116, hose: "left" });
+  // 물통 · 펌프: 왼쪽 위. NO → 펌프 + (위로 돌아), COM → 릴레이 왼쪽으로 내려와 5V 띠 + 줄, 펌프 − → 구멍 없는 칸으로 − 줄
+  const tank = waterPump(20, 24, { w: 100, h: 116, hose: "left" });
   parts.push(tank.svg);
   const top = tank.plus.y - 22;
   wires.push(bare(r.pins.NO, tank.plus, C.red, [{ x: r.pins.NO.x, y: top }, { x: tank.plus.x, y: top }]));
-  const comX = 170; // 릴레이 왼쪽 바깥
-  wires.push(bare(r.pins.COM, r5("+", 8), C.red, [{ x: r.pins.COM.x, y: r.pins.COM.y - 10 }, { x: comX, y: r.pins.COM.y - 10 }, { x: comX, y: plusY - 10 }, { x: r5("+", 8).x, y: plusY - 10 }]));
-  wires.push(bare(tank.minus, r5("-", 5), C.black, [{ x: 140, y: tank.minus.y }, { x: 140, y: minusY }]));
+  const comX = 160, comIn = r5("+", 8);
+  wires.push(bare(r.pins.COM, comIn, C.red, [{ x: r.pins.COM.x, y: r.pins.COM.y - 10 }, { x: comX, y: r.pins.COM.y - 10 }, { x: comX, y: jog5 }, { x: comIn.x, y: jog5 }]));
+  const pmIn = r5("-", 7), pmX = pmIn.x - 14;
+  wires.push(bare(tank.minus, pmIn, C.black, [{ x: pmX, y: tank.minus.y }, { x: pmX, y: m5 }]));
 
-  // 두 센서: 3V3 띠 위, 핀이 아래로. S 는 6 · 12번 열(구멍 없음)로 띠를 지나 D35 · D34
-  const sy = BY - 208;
-  const water = sensor3(350, sy, "water", { title: false });
-  const soil = sensor3(446, sy, "soil", { title: false });
-  parts.push(water.svg, soil.svg, tag(388, sy - 12, "수위 센서"), tag(484, sy - 12, "토양 수분 센서"));
+  // 두 센서: 두 띠 사이, 핀이 아래로. 수위 G V S · 토양 수분 S V G. V · G → 3V3 띠, S → 3V3 띠를 지나 D35 · D34
+  const water = sensor3(340, sy, "water", { title: false });
+  const soil = sensor3(436, sy, "soil", { pins: ["S", "V", "G"], title: false });
+  parts.push(water.svg, soil.svg, tag(378, sy - 12, "수위 센서"), tag(474, sy - 12, "토양 수분 센서"));
+  const jog3 = s3.y - 6;
   const d35 = b.gpio(35), d34 = b.gpio(34);
-  wires.push(ffWire(water.pins.S, d35, C.teal, [{ x: water.pins.S.x, y: BY - 4 }, { x: d35.x, y: BY - 4 }], "orth"));
-  wires.push(ffWire(soil.pins.S, d34, C.green, [{ x: soil.pins.S.x, y: BY - 14 }, { x: d34.x, y: BY - 14 }], "orth"));
+  const wsX = r3("+", 22).x + 8, ssX = r3("+", 25).x - 16;
+  wires.push(ffWire(water.pins.S, d35, C.teal, [{ x: water.pins.S.x, y: jog3 }, { x: wsX, y: jog3 }, { x: wsX, y: y1 }, { x: d35.x, y: y1 }], "orth"));
+  wires.push(ffWire(soil.pins.S, d34, C.green, [{ x: soil.pins.S.x, y: jog3 }, { x: ssX, y: jog3 }, { x: ssX, y: y1 }, { x: d34.x, y: y1 }], "orth"));
   used.push(d35, d34);
-  wires.push(mfWire(water.pins.G, r3("-", 4), C.black, [{ x: water.pins.G.x, y: minusY }], "orth"));
-  wires.push(mfWire(water.pins.V, r3("+", 5), C.red, [{ x: water.pins.V.x, y: plusY - 10 }, { x: r3("+", 5).x, y: plusY - 10 }], "orth"));
-  wires.push(mfWire(soil.pins.G, r3("-", 10), C.black, [{ x: soil.pins.G.x, y: minusY }], "orth"));
-  wires.push(mfWire(soil.pins.V, r3("+", 11), C.red, [{ x: soil.pins.V.x, y: plusY - 10 }, { x: r3("+", 11).x, y: plusY - 10 }], "orth"));
+  const wg = r3("-", 20), wv = r3("+", 21), sv = r3("+", 27), sg = r3("-", 29);
+  wires.push(mfWire(water.pins.G, wg, C.black, fromAbove(water.pins.G, wg, false, jog3), "orth"));
+  wires.push(mfWire(water.pins.V, wv, C.red, fromAbove(water.pins.V, wv, true, jog3), "orth"));
+  wires.push(mfWire(soil.pins.V, sv, C.red, fromAbove(soil.pins.V, sv, true, jog3), "orth"));
+  wires.push(mfWire(soil.pins.G, sg, C.black, fromAbove(soil.pins.G, sg, false, jog3), "orth"));
 
-  // OLED: 보드 아래(핀이 위로). GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 왼쪽 바깥 길 → 5V 띠 + 줄 1번 칸 (39장과 같은 꼴)
+  // OLED: 보드 아래(핀이 위로). GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 그림 왼쪽 바깥 길 → 5V 띠 + 줄 1번 칸 (아래에서)
   const gBot = b.power("GND", 1);
   const o = oled(gBot.x - 24, bot + 70, { titleAt: { x: gBot.x + 30, y: bot + 200 } });
   parts.push(o.svg);
-  const sda = b.gpio(21), scl = b.gpio(22), p1 = r5("+", 1);
+  const sda = b.gpio(21), scl = b.gpio(22), p1 = r5("+", 1), p1X = p1.x - 8;
   wires.push(ffWire(o.pins.GND, gBot, C.black, [], "line"));
   wires.push(ffWire(o.pins.SDA, sda, C.blue, [{ x: o.pins.SDA.x, y: bot + 30 }, { x: sda.x, y: bot + 30 }], "orth"));
   wires.push(ffWire(o.pins.SCL, scl, C.purple, [{ x: o.pins.SCL.x, y: bot + 40 }, { x: scl.x, y: bot + 40 }], "orth"));
-  wires.push(mfWire(o.pins.VCC, p1, C.red, [{ x: o.pins.VCC.x, y: bot + 50 }, { x: 16, y: bot + 50 }, { x: 16, y: p1.y }], "orth"));
+  wires.push(mfWire(o.pins.VCC, p1, C.red, [{ x: o.pins.VCC.x, y: bot + 50 }, { x: 8, y: bot + 50 }, { x: 8, y: s5.y + s5.h + 10 }, { x: p1X, y: s5.y + s5.h + 10 }, { x: p1X, y: p1.y }], "orth"));
   used.push(gBot, sda, scl);
 
   const rows = [
-    { colors: [C.red, C.black], part: "VIN · GND (위 줄)", to: "5V 띠 + 줄 · − 줄" },
+    { colors: [C.red, C.black], part: "VIN · GND (위 줄)", to: "5V 띠 + 줄 · − 줄 (센서 자리 왼쪽으로 올라가)" },
     { color: C.red, part: "3V3 (위 줄 끝)", to: "3V3 띠 + 줄" },
     { color: C.black, part: "5V 띠 − 줄", to: "3V3 띠 − 줄 (점퍼)" },
     { colors: [C.black, C.red], part: "릴레이 G · V", to: "5V 띠 − 줄 · + 줄" },
@@ -182,11 +201,11 @@ function devkit() {
     { color: C.red, part: "릴레이 COM", to: "5V 띠 + 줄" },
     { color: C.red, part: "릴레이 NO", to: "펌프 빨강(+)" },
     { color: C.black, part: "펌프 검정(−)", to: "5V 띠 − 줄" },
-    { color: C.teal, part: "수위 센서 S", to: "D35 (띠의 구멍 없는 칸으로)" },
-    { color: C.green, part: "토양 수분 센서 S", to: "D34 (띠의 구멍 없는 칸으로)" },
+    { color: C.teal, part: "수위 센서 S", to: "D35 (3V3 띠의 구멍 사이로)" },
+    { color: C.green, part: "토양 수분 센서 S", to: "D34 (3V3 띠의 구멍 없는 칸으로)" },
     { colors: [C.red, C.black], part: "두 센서 V · G", to: "3V3 띠 + 줄 · − 줄" },
     { colors: [C.black, C.blue, C.purple], part: "OLED GND · SDA · SCL", to: "GND · D21 · D22 (아래 줄에 바로)" },
-    { color: C.red, part: "OLED VCC", to: "5V 띠 + 줄 (보드 바깥 길)" },
+    { color: C.red, part: "OLED VCC", to: "5V 띠 + 줄 (그림 왼쪽 바깥 길)" },
   ];
   const table = connectionTable(bot + 226, "이렇게 꽂아요 — 센서는 3V3 띠, 릴레이 · 펌프 · OLED 는 5V 띠", rows, "devkit");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
@@ -265,7 +284,7 @@ function expansion() {
 
 const T = {
   plus: "스마트 화분 배선도(ESP32 Plus 확장 보드): OLED 화면 GND · VCC · SCL · SDA 는 보드 위쪽 한 줄 GND · 5V · SCL · SDA 에 F-F 듀폰선으로 바로. 릴레이 모듈은 보드 옆: 입력 G · V · S → io26 기둥 G · V · S, 단자 COM → 보드 아래로 돌아 아래 줄 VIN, 단자 NO → 물통 속 미니 워터 펌프 빨강(+). 보드 아래에 토양 수분 센서와 수위 센서: S 는 아래 줄 io34 · io35, V · G 는 맨 아래 + − 줄 띠(아래 줄 3V3 → + 줄, GND → − 줄). 펌프 검정(−) → 물통 바깥으로 돌아 − 줄 끝",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 스마트 화분 배선도: 보드 위에 + − 줄 띠 둘 — 5V 띠는 VIN → + 줄, 위 줄 GND → − 줄, 3V3 띠는 3V3 → + 줄, − 줄은 5V 띠 − 줄과 점퍼. 릴레이 모듈 G · V → 5V 띠 − · + 줄, S → D26, 단자 COM → 5V 띠 + 줄, NO → 물통 속 미니 워터 펌프 빨강(+), 펌프 검정(−) → 5V 띠 − 줄. 수위 센서 S → D35, 토양 수분 센서 S → D34(두 선과 릴레이 S 는 띠의 구멍 없는 칸으로 지난다), 두 센서 V · G → 3V3 띠 + · − 줄. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 바깥 길로 5V 띠 + 줄",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 스마트 화분 배선도: 보드 위에 + − 줄 띠 둘을 위아래로 — 위 5V 띠는 VIN → + 줄, 위 줄 GND → − 줄, 아래 3V3 띠는 3V3 → + 줄, − 줄은 5V 띠 − 줄과 점퍼. 릴레이 · 물통은 5V 띠 위, 두 센서는 두 띠 사이. 릴레이 모듈 G · V → 5V 띠 − · + 줄, S → D26, 단자 COM → 5V 띠 + 줄, NO → 물통 속 미니 워터 펌프 빨강(+), 펌프 검정(−) → 5V 띠 − 줄. 수위 센서 S → D35, 토양 수분 센서 S → D34(두 선과 릴레이 S 는 띠의 구멍 없는 칸이나 구멍 사이로 지난다), 두 센서 V · G → 3V3 띠 + · − 줄. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22, VCC → 보드 바깥 길로 5V 띠 + 줄",
   expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 화분 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로 (릴레이가 V 줄 5V 를 써요). 토양 수분 센서와 수위 센서는 보드 위 맨 위에: G · V 는 왼쪽 위 전원 헤더 GND · 3V 에(3V 핀은 점퍼와 상관없이 3.3V), S 는 위 줄 P34 · P35 칸 S 핀에 F-F 듀폰선으로 바로. 릴레이 모듈 입력 G · V · S 는 P26 칸 G · V · S, 단자 COM ← 위 줄 5V 칸 S 핀, 단자 NO → 물통 속 미니 워터 펌프 빨강(+), 펌프 검정(−) → 위 줄 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더 GND · VCC · D21 · D22",
 };
 

@@ -101,7 +101,8 @@ export function columnRun(from, pin, color, { lane, x, ends = ["f", "f"] }) {
 /* ───── 확장 보드(38핀 확장 보드 + DevKit) ───── */
 function expansion() {
   // 검정 G 핀이 모두 GND 라 − 줄 없이: LED 는 P26 칸 바로 위에서 오른쪽으로 놓고, 짧은 다리 줄 → 바로 아래 G 핀 (왼쪽 P13 칸은 DHT11 자리)
-  const bb = breadboard({ x: 276, y: 8, cols: 15, rails: { top: false, bottom: false } });
+  // 브레드보드(실물 30열)를 오른쪽 끝에 붙여 왼쪽에 DHT11 자리를 낸다
+  const bb = breadboard({ x: 106, y: 8 });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 30, jumper: "3V3" });
   const parts = [], wires = [], used = [];
   const p26 = b.gpio(26);
@@ -116,7 +117,7 @@ function expansion() {
   used.push(p26, gnd);
 
   // DHT11: 브레드보드 왼쪽, 핀이 아래로 (왼→오 G V S). 세 선은 보드 위 빈 띠에서 오른쪽으로 꺾어 P13 칸으로
-  const dht = dht11(120, 150, { titleAt: { x: 158, y: 136 } });
+  const dht = dht11(20, 150, { titleAt: { x: 58, y: 136 } });
   const top = b.bounds.y;
   wires.push(
     columnRun(dht.pins.G, t.G, C.black, { lane: top - 8, x: t.G.x - 4 }),

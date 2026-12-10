@@ -58,8 +58,9 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 96, y: 30, cols: 18, half: "bottom" });
-  const b = makeDevkit({ x: 110, y: 236 });
+  // 브레드보드(실물 30열)를 왼쪽 끝에 붙이고, 조도 센서 모듈은 그 오른쪽 빈 자리에
+  const bb = breadboard({ x: 8, y: 8 });
+  const b = makeDevkit({ x: 110, y: bb.y + bb.h + 40 });
   const wires = [], used = [];
   const v33 = b.power("3V3"), gTop = b.power("GND", 0), gBot = b.power("GND", 1), a34 = b.gpio(34), p26 = b.gpio(26);
 
@@ -69,10 +70,10 @@ function devkit() {
   wires.push(mfWire(gTop, L.caHole, C.black, [{ x: gTop.x, y: gTop.y - 28 }, { x: L.caHole.x, y: gTop.y - 28 }], "orth"));
   used.push(p26, gTop);
 
-  // 조도 센서 모듈: 보드 위 오른쪽, 핀이 아래로 (왼→오 AO DO GND VCC). AO 를 D34 바로 위에
-  const mod = ldrModule(a34.x - 12, 30, { side: "bottom", titleAt: { x: a34.x + 90, y: 82, anchor: "start" } });
+  // 조도 센서 모듈: 브레드보드 오른쪽, 핀이 아래로 (왼→오 AO DO GND VCC)
+  const mod = ldrModule(548, 170, { side: "bottom", titleAt: { x: 590, y: 154, anchor: "middle" } });
   const m = mod.pins, top = b.bounds.y, R = b.bounds.x + b.bounds.w + 22;
-  wires.push(ffWire(m.AO, a34, C.green));
+  wires.push(ffWire(m.AO, a34, C.green, [{ x: m.AO.x, y: top - 34 }, { x: a34.x, y: top - 34 }], "orth"));
   wires.push(ffWire(m.VCC, v33, C.red, [{ x: m.VCC.x, y: top - 22 }, { x: v33.x, y: top - 22 }], "orth"));
   // GND: 보드 오른쪽 바깥으로 돌아 아래 줄 GND
   const below = b.bounds.y + b.bounds.h + 14;
@@ -92,8 +93,9 @@ function devkit() {
 
 /* ───── 확장 보드(38핀 확장 보드 + DevKit) ───── */
 function expansion() {
-  const bb = breadboard({ x: 150, y: 30, cols: 18, half: "bottom" });
-  const b = makeExpansion({ x: 22, y: bb.y + bb.h + 40, jumper: "3V3" });
+  // 브레드보드(실물 30열)를 왼쪽 끝에 붙이고, 조도 센서 모듈은 그 오른쪽 빈 자리에
+  const bb = breadboard({ x: 8, y: 8 });
+  const b = makeExpansion({ x: 22, y: bb.y + bb.h + 50, jumper: "3V3" });
   const wires = [], used = [];
   const p26 = b.gpio(26), t34 = b.triple(34);
 
@@ -105,9 +107,10 @@ function expansion() {
 
   // 조도 센서 모듈: P34 칸 오른쪽 위, 핀이 아래로 (왼→오 AO DO GND VCC) → P34 칸 S · G · V.
   // 칸에 들어가는 자리를 모듈 핀 차례(AO · GND · VCC)와 같게 S · G · V 로 두면 세 선이 엇갈리지 않는다
-  const mod = ldrModule(t34.S.x + 30, 30, { side: "bottom", titleAt: { x: t34.S.x + 72, y: 16, anchor: "middle" } });
-  const m = mod.pins, edge = Math.min(t34.S.y, t34.G.y) - 11;
-  wires.push(columnRun(t34, { S: m.AO, G: m.GND, V: m.VCC }, { turnY: { S: edge - 34, G: edge - 24, V: edge - 14 }, dx: { S: -7, G: 0, V: 7 }, colors: { S: C.green, G: C.black, V: C.red } }));
+  const mod = ldrModule(548, 200, { side: "bottom", titleAt: { x: 590, y: 184, anchor: "middle" } });
+  // 세 선은 보드 위 가장자리보다 위(칸 이름 글자를 가리지 않게)에서 꺾는다
+  const m = mod.pins, top = b.bounds.y;
+  wires.push(columnRun(t34, { S: m.AO, G: m.GND, V: m.VCC }, { turnY: { S: top - 30, G: top - 20, V: top - 10 }, dx: { S: -7, G: 0, V: 7 }, colors: { S: C.green, G: C.black, V: C.red } }));
   used.push(t34.S, t34.V, t34.G);
 
   const rows = [

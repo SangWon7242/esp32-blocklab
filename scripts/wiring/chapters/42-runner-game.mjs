@@ -97,7 +97,7 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 96, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 96, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makeDevkit({ x: 110, y: bb.y + bb.h + 30 });
   const top = b.bounds.y, bot = b.bounds.y + b.bounds.h;
   const parts = [], wires = [], used = [];
@@ -162,7 +162,7 @@ function devkit() {
  * 아래 + − 줄을 지나는 선은 줄 구멍이 없는 열(12 · 18 · 24)이나 구멍 사이로 내려간다.
  */
 function expansion() {
-  const bb = breadboard({ x: 100, y: 8, cols: 26, rails: { top: false, bottom: true } });
+  const bb = breadboard({ x: 100, y: 30, cols: 26, rails: { top: false, bottom: true } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 64, jumper: "3V3" });
   const top = b.bounds.y, bot = top + b.bounds.h;
   const parts = [], wires = [], used = [];

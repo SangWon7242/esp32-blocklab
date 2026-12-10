@@ -14,6 +14,8 @@ import { PanFloor, Rig } from "./rig";
 import { useViewer, useViewerApi } from "./store";
 import { expansionPinText, MODULE, pinText, TEXT } from "./texts";
 import { Flow, ledChains, WireView } from "./wires";
+import { FlowMarks } from "./flowMarks";
+import { readFlow } from "@/track/sim/flow";
 
 /* 3D 장면 전체 (Canvas 안). 화면 위 글자(설명 카드 · 점선)는 DOM 이고, 여기서 자리만 맞춰 준다. */
 
@@ -240,6 +242,8 @@ export function Scene3DView({ scene, L, anchors, cardsRoom, site = false }: { sc
   const blueLed = useMemo(() => toonOwn({ color: "#74c0fc", emissive: COLOR.signal, emissiveIntensity: 0.25, outline: false }), []);
   useEffect(() => () => blueLed.dispose(), [blueLed]);
   const chains = useMemo(() => ledChains(scene, L), [scene, L]);
+  const flows = useMemo(() => readFlow(scene).wires, [scene]);
+  const flowStepOf = useMemo(() => new Map(flows.map((f) => [f.wire, f.step])), [flows]);
   // 장치 목록이 정해지면(장면을 바꾼 직후) 다시 — LED 빛 흐름이 그 장면의 핀을 따른다
   const devices = useViewer((s) => s.devices);
   const ledPins = useMemo(() => Object.fromEntries(devices.flatMap((d) => (d.kind === "led" ? [[d.part, d.pin]] : []))), [devices]);
@@ -261,9 +265,10 @@ export function Scene3DView({ scene, L, anchors, cardsRoom, site = false }: { sc
       {scene.boards.map((b, i) => <group key={i} name={`board:${b.kind}${b.kind === "devkit" && b.seatedOn ? "@expansion" : ""}`}><Board b={b} L={L} index={i} blueLed={blueLed} /></group>)}
       {scene.parts.map((p, i) => <StepShow key={i} part={i}>{partView(p, i, L)}</StepShow>)}
       {hasIr && irPart && <StepShow part={scene.parts.indexOf(irPart)}><Remote at={new THREE.Vector3(L.X(irPart.legs[1].x) + 90, 0, L.Zp(irPart.legs[1]) + 40)} /></StepShow>}
-      {scene.wires.map((w, i) => <StepShow key={i} wire={i}><WireView w={w} i={i} L={L} scene={scene} /></StepShow>)}
+      {scene.wires.map((w, i) => <StepShow key={i} wire={i}><WireView w={w} i={i} L={L} scene={scene} flowStep={flowStepOf.get(i)} /></StepShow>)}
       <StepMarks scene={scene} L={L} />
       <Flow chains={chains} ledPins={ledPins} />
+      <FlowMarks scene={scene} L={L} flows={flows} />
       </>}
       <HoverMarks />
       <SelectionRing />

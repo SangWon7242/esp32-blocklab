@@ -52,7 +52,7 @@ function rowsFor(p, c, { a, b, buz }) {
 
 /* ───── ESP32 Plus ───── */
 function plus() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makePlus({ x: 60, y: bb.y + bb.h + 24 });
   const c = circuits(bb, { a: 13, b: 17, buz: 22 });
   const p = { a: b.gpio(14), b: b.gpio(27), buz: b.gpio(25), gnd: b.power("GND") };
@@ -82,7 +82,7 @@ function plus() {
 
 /* ───── 기본 보드(DevKit 38핀) ───── */
 function devkit() {
-  const bb = breadboard({ x: 72, y: 8, cols: 26, rails: { top: true, bottom: true } });
+  const bb = breadboard({ x: 72, y: 30, cols: 26, rails: { top: true, bottom: true } });
   const b = makeDevkit({ x: 95, y: bb.y + bb.h + 24 });
   const c = circuits(bb, { a: 7, b: 11, buz: 16 });
   const p = { a: b.gpio(14), b: b.gpio(27), buz: b.gpio(25), gnd: b.power("GND", 0) };
@@ -119,7 +119,7 @@ function devkit() {
  * 버튼 a 는 GND 다리가 왼쪽 위(길도 왼쪽), 버튼 b 는 GND 다리가 오른쪽 위(길도 오른쪽).
  */
 function expansion() {
-  const bb = breadboard({ x: 92, y: 8, cols: 26, rails: { top: false, bottom: false } });
+  const bb = breadboard({ x: 92, y: 30, cols: 26, rails: { top: false, bottom: false } });
   const b = makeExpansion({ x: 22, y: bb.y + bb.h + 56, jumper: "3V3" });
   const top = b.bounds.y;
   const lane = (k) => top - 12 - k * 9;

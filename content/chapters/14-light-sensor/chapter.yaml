@@ -40,8 +40,8 @@ materials:
 wiring:
   image: images/wiring-breadboard.svg
   caption: "조도 센서 모듈은 보드 아래, 브레드보드는 보드 위에 두어요. 모듈 VCC → 아래 줄 3V3, GND → 아래 줄 GND, AO → 아래 줄 io34 (F-F 듀폰선 세 가닥, DO 는 비워 둬요). LED: io26 기둥 S → 21번 줄 → 220Ω 저항 → 25번 줄 긴 다리(+), 짧은 다리(−) 26번 줄 → io26 기둥 G"
-  captionDevkit: "조도 센서 모듈과 브레드보드는 보드 위에 두어요. 모듈 AO → D34, VCC → 3V3(위 줄 오른쪽 끝), GND → 보드 오른쪽 바깥으로 돌아 아래 줄 GND (F-F 듀폰선 세 가닥, DO 는 비워 둬요). LED: D26 → 13번 줄 → 220Ω 저항 → 9번 줄 긴 다리(+), 짧은 다리(−) 8번 줄 → 위 줄 GND"
-  captionExpansion: "조도 센서 모듈은 P34 칸 위에, 브레드보드는 보드 위 왼쪽에 두어요. 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V (F-F 듀폰선 세 가닥, DO 는 비워 둬요). JUMP 점퍼는 3.3V 쪽. LED: P26 칸 S 핀 → 14번 줄 → 220Ω 저항 → 10번 줄 긴 다리(+), 짧은 다리(−) 9번 줄 → 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND)"
+  captionDevkit: "조도 센서 모듈과 브레드보드는 보드 위에 두어요. 모듈 AO → D34, VCC → 3V3(위 줄 오른쪽 끝), GND → 보드 오른쪽 바깥으로 돌아 아래 줄 GND (F-F 듀폰선 세 가닥, DO 는 비워 둬요). LED: D26 → 19번 줄 → 220Ω 저항 → 15번 줄 긴 다리(+), 짧은 다리(−) 14번 줄 → 위 줄 GND"
+  captionExpansion: "조도 센서 모듈은 P34 칸 위에, 브레드보드는 보드 위 왼쪽에 두어요. 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V (F-F 듀폰선 세 가닥, DO 는 비워 둬요). JUMP 점퍼는 3.3V 쪽. LED: P26 칸 S 핀 → 23번 줄 → 220Ω 저항 → 19번 줄 긴 다리(+), 짧은 다리(−) 18번 줄 → 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND)"
 principle:
   image: images/light-resistance.svg
   body: |
