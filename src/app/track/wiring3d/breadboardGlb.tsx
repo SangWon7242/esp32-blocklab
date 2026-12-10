@@ -15,7 +15,8 @@ import { noOutline } from "./materials";
  *   - 세로: a · e · f · j 줄과 + − 줄을 배선도 줄 자리에(배선도는 가운데 홈 · 줄 사이를 실물보다 좁게 그린다)
  *   - 높이: 윗면(8.5mm)이 지금 3D 의 BB_H 에 — 부품 · 선이 앉는 높이 그대로
  * + − 줄 색: 배선도는 양쪽 모두 바깥 줄이 + 다. 모델과 다르면 그쪽 빨강 · 파랑 선과 + − 표시를 바꿔 놓는다.
- * 배선도가 이 모델로 못 그리는 보드(+ − 줄만 · 구멍 간격이 다름 · 30열 넘음 · 줄 수가 10 · 5 가 아님)는 손으로 그린 브레드보드 그대로.
+ * + − 줄만 있는 띠(배선도 railStrip — 실물 브레드보드에서 떼어 낸 전원 줄)는 모델의 위쪽 + − 줄 띠만 잘라 쓴다.
+ * 배선도가 이 모델로 못 그리는 보드(구멍 간격이 다름 · 30열 넘음 · 줄 수가 10 · 5 가 아님)는 손으로 그린 브레드보드 그대로.
  */
 export const BREADBOARD_GLB_URL = `${import.meta.env.BASE_URL ?? "/"}blocklab/models/breadboard_400.glb`;
 
@@ -32,8 +33,19 @@ function shape(bb: BB) {
   return { xs, ys, pitch: xs.length > 1 ? xs[1] - xs[0] : 0 };
 }
 
+/** + − 줄만 있는 띠: 구멍 a~j 없이 줄 둘. 첫 칸 x · 칸 간격 · 칸 수(빈칸 포함) */
+function stripShape(bb: BB) {
+  if (bb.holes.length > 0 || bb.rails.length !== 2) return null;
+  const xs = bb.rails[0].xs;
+  if (xs.length < 2 || bb.rails[1].xs.length !== xs.length) return null;
+  const pitch = Math.min(...xs.slice(1).map((x, i) => x - xs[i]));
+  return { x0: xs[0], pitch, cols: Math.round((xs[xs.length - 1] - xs[0]) / pitch) + 1 };
+}
+
 /** 이 브레드보드를 모델로 그릴 수 있나 */
 export function canUseGlbBreadboard(bb: BB): boolean {
+  const strip = stripShape(bb);
+  if (strip) return strip.cols <= 30 && Math.abs(strip.pitch - 16) < 0.01;
   const { xs, ys, pitch } = shape(bb);
   return xs.length > 0 && xs.length <= 30 && (ys.length === 10 || ys.length === 5) && Math.abs(pitch - 16) < 0.01;
 }
@@ -55,24 +67,30 @@ export function BreadboardGlbBody({ bb, L, onPointerMove, onPointerOut }: {
   const gltf = useGLTF(BREADBOARD_GLB_URL);
 
   const meshes = useMemo(() => {
-    const { xs, ys, pitch } = shape(bb);
+    const strip = stripShape(bb);
+    const { xs, ys, pitch } = strip ? { xs: [strip.x0], ys: [] as number[], pitch: strip.pitch } : shape(bb);
     const k = pitch / 2.54; // px / mm
     const left = bb.x, right = bb.x + bb.w, top = bb.y, bottom = bb.y + bb.h;
     const rails = [...bb.rails].sort((a, b) => a.y - b.y);
-    const railsTop = rails.filter((r) => r.y < ys[0]);
-    const railsBot = rails.filter((r) => r.y > ys[ys.length - 1]);
+    // + − 띠는 모델 위쪽 줄 띠로 그린다(아래 a~j · 아래 줄 띠는 띠 아래 끝으로 눌러 잘라 냄)
+    const railsTop = strip ? rails : rails.filter((r) => r.y < ys[0]);
+    const railsBot = strip ? [] : rails.filter((r) => r.y > ys[ys.length - 1]);
 
     // 세로 맞춤점: 모델 y 를 뒤집은 값(-y, 위에서 아래로 커짐) → 배선도 y
     const pts: [number, number][] = [];
     if (railsTop.length === 2) pts.push([-M.top, top], [-M.railTOut, railsTop[0].y], [-M.railTIn, railsTop[1].y]);
     else pts.push([-M.rowA - (ys[0] - top) / k, top]);
-    pts.push([-M.rowA, ys[0]], [-M.rowE, ys[4]]);
-    if (ys.length === 10) {
-      pts.push([-M.rowF, ys[5]], [-M.rowJ, ys[9]]);
-      if (railsBot.length === 2) pts.push([-M.railBIn, railsBot[0].y], [-M.railBOut, railsBot[1].y], [-M.bot, bottom]);
-      else pts.push([-M.rowJ + (bottom - ys[9]) / k, bottom]);
+    if (strip) {
+      pts.push([-M.railTIn + (bottom - railsTop[1].y) / k, bottom]);
     } else {
-      pts.push([-M.rowE + (bottom - ys[4]) / k, bottom]);
+      pts.push([-M.rowA, ys[0]], [-M.rowE, ys[4]]);
+      if (ys.length === 10) {
+        pts.push([-M.rowF, ys[5]], [-M.rowJ, ys[9]]);
+        if (railsBot.length === 2) pts.push([-M.railBIn, railsBot[0].y], [-M.railBOut, railsBot[1].y], [-M.bot, bottom]);
+        else pts.push([-M.rowJ + (bottom - ys[9]) / k, bottom]);
+      } else {
+        pts.push([-M.rowE + (bottom - ys[4]) / k, bottom]);
+      }
     }
     // + − 줄 구멍: 모델은 열과 반 칸(1.27mm) 어긋나 있고, 배선도는 그쪽 rail.xs 첫 구멍에 맞춘다 — 그 차이만큼 줄 띠의 구멍을 옮긴다
     const railDx = (side: typeof railsTop) => (side.length ? (side[0].xs[0] - xs[0]) / k - (M.rail1 - M.col1) : 0);
