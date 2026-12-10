@@ -174,7 +174,7 @@ function buildStep(chapter: Chapter, reflect: StepOf<"reflect">, level: Exclude<
  * 챕터에 「코드로 다시 쓰기」 단계를 붙인 챕터 (성찰 바로 앞, 같은 부 안). off 거나 성찰이 없으면 그대로.
  * 이미 성찰까지 마친 학생에게는 건너뛸 수 있는 단계로 붙여(optional) 마친 챕터가 다시 열리지 않게 한다.
  */
-export function withRewrite<C extends Chapter & { files: Readonly<Record<string, string>> }>(chapter: C, level: RewriteLevel, records?: Records): C {
+export function withRewrite<C extends Chapter & { files: Readonly<Record<string, string>> }>(chapter: C, level: RewriteLevel, records?: Records | null): C {
   if (level === "off") return chapter;
   if (allSteps(chapter).some((s) => s.id === REWRITE_STEP_ID)) return chapter;
   const partIndex = chapter.parts.findIndex((p) => p.steps.some((s) => s.type === "reflect"));
@@ -195,7 +195,7 @@ export function withRewrite<C extends Chapter & { files: Readonly<Record<string,
  * 화면이 쓸 단계: 열람(review)이면 학생 기록에 이 단계가 있을 때만 보여 주고(단계 모양은 판정과 상관없다),
  * 아니면 호스트 설정(없으면 off).
  */
-export function rewriteLevelFor(setting: RewriteLevel | undefined, records: Records | undefined, review = false): RewriteLevel {
+export function rewriteLevelFor(setting: RewriteLevel | undefined, records: Records | null | undefined, review = false): RewriteLevel {
   if (review) return records?.[REWRITE_STEP_ID] ? "blank" : "off";
   return setting ?? "off";
 }
