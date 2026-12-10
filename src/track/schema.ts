@@ -132,7 +132,8 @@ export const PredictStep = z.object({
   ...base,
   type: z.literal("predict"),
   code: FileRef,
-  blanks: z.array(z.object({ q: z.string().min(1), unit: z.string().optional() }).strict()).min(1),
+  /** hint: 누르면 펼쳐지는 힌트 (markdown, lib-v1.23.0). 답을 바로 말하지 말고 생각할 길을 준다 */
+  blanks: z.array(z.object({ q: z.string().min(1), unit: z.string().optional(), hint: z.string().min(1).optional() }).strict()).min(1),
 }).strict();
 
 /** 코드 설명 한 줄: 코드 파일 원문의 줄 번호(1부터, 빈 줄·주석 포함) → 그 줄이 하는 일 (markdown 한 줄) */

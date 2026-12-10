@@ -92,7 +92,7 @@ export type EditorWorkbenchProps = {
    * "떨어진 블록"(orphan) 경고를 내지 않는다. 판정이 블록 조립만 보게 한다.
    */
   assemblyMode?: boolean;
-  /** 코드로 다시 쓰기 (lib-v1.22.0): 코드 모드 고정, 블록 패널 · 블록 탭을 막는다 */
+  /** 코드로 다시 쓰기 (lib-v1.23.0): 코드 모드 고정, 블록 패널 · 블록 탭을 막는다 */
   codeOnly?: boolean;
   /** 코드·블록이 바뀔 때 */
   onProgram?(program: EditorProgram): void;

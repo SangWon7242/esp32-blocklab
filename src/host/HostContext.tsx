@@ -17,7 +17,7 @@ import { ChromeContext, type Chrome } from "./chrome";
 
 export type HostUser = { id: string; name: string; grade?: string | null };
 export type HostMode = "student" | "review" | "demo";
-/** rewriteLevel (lib-v1.22.0): 「코드로 다시 쓰기」 단계 — off · blank · direct (src/track/rewrite.ts). 없으면 off */
+/** rewriteLevel (lib-v1.23.0): 「코드로 다시 쓰기」 단계 — off · blank · direct (src/track/rewrite.ts). 없으면 off */
 export type SettingsSource = { teacherMode: boolean; fakeBoard: boolean; explainGate: boolean; rewriteLevel?: RewriteLevel };
 export type AiClient = { reflect(req: ReflectRequest): Promise<AiReview>; debug(req: DebugRequest): Promise<AiReview> };
 export type NavigateOptions = {

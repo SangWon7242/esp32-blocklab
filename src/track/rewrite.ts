@@ -3,7 +3,7 @@ import { allSteps } from "./gating";
 import type { Chapter, Step, StepOf } from "./schema";
 
 /*
- * 「코드로 다시 쓰기」 (lib-v1.22.0): 모든 챕터의 성찰 바로 앞에 붙는 공통 마무리 미션.
+ * 「코드로 다시 쓰기」 (lib-v1.23.0): 모든 챕터의 성찰 바로 앞에 붙는 공통 마무리 미션.
  * 성찰에서 줄마다 설명하는 코드(reflect.lineExplain)를 블록 없이 코드로 다시 쓴다.
  * 단계(호스트 설정 rewriteLevel)는 학생마다 다르다 — 챕터를 순서대로 하지 않아도 학생 단계로 어려움이 정해진다.
  *   off    : 단계를 붙이지 않는다 (블록만)

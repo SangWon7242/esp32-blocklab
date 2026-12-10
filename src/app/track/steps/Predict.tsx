@@ -1,8 +1,10 @@
+import { Lightbulb } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { PredictInput } from "@/track/completion";
 import { CODE_SPLIT, CODE_SPLIT_CODE, CODE_SPLIT_PANEL, ReadOnlyCode } from "./ReadOnlyCode";
 import type { StepProps } from "./types";
+import { GuideBody } from "../GuideBody";
 
 /** 예측하기: 코드(읽기 전용)와 예상 빈칸을 나란히 */
 export function Predict({ step, chapter, input, onInput }: StepProps<"predict">) {
@@ -25,6 +27,16 @@ export function Predict({ step, chapter, input, onInput }: StepProps<"predict">)
                 <Input id={`blank-${i}`} value={answers[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="내 예상" />
                 {b.unit && <span className="shrink-0 text-sm text-muted-foreground">{b.unit}</span>}
               </div>
+              {b.hint && (
+                <details className="group text-sm" data-testid={`predict-hint-${i}`}>
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-muted-foreground hover:text-foreground">
+                    <Lightbulb className="size-4" aria-hidden="true" />
+                    <span className="group-open:hidden">힌트 보기</span>
+                    <span className="hidden group-open:inline">힌트 접기</span>
+                  </summary>
+                  <GuideBody text={b.hint} className="mt-2 rounded-lg bg-muted/60 p-3" />
+                </details>
+              )}
             </li>
           ))}
         </ol>
