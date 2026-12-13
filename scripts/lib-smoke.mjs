@@ -81,12 +81,23 @@ const records = {};
 for (const s of judged) {
   if (s.type === "mission") records[s.id] = rec(led.files[s.answerCode ?? s.code]);
   if (s.type === "design") records[s.id] = rec(led.files[s.targetCode]);
+  if (s.type === "debug") {
+    // 증상마다 규칙을 통과하는 고친 코드: 이 장의 미션 정답 · 설계 목표 중에서 고른다
+    const candidates = judged.map((t) => led.files[t.type === "design" ? t.targetCode : t.answerCode ?? t.code]).filter(Boolean);
+    const programs = s.symptoms.map((symptom) => {
+      const code = candidates.find((c) => lib.judge([...symptom.rules, ...s.rules], { code: c, blocksJson: lib.codeToBlocks(c).json }, led.files).pass);
+      assert.ok(code, `01-led ${s.id} 증상에 맞는 고친 코드가 없어요: ${symptom.title ?? ""}`);
+      return { code };
+    });
+    records[s.id] = { status: "done", input: { programs }, attempts: 1, updatedAt: now };
+  }
 }
 const progress = lib.emptyProgress();
 progress.chapters[led.id] = records;
 const snapshot = lib.chapterSnapshot(progress, led.id);
 assert.equal(snapshot.chapterId, led.id);
-assert.equal(snapshot.programs.length, Object.keys(records).length);
+// 디버깅 단계는 증상마다 프로그램이 하나씩
+assert.equal(snapshot.programs.length, Object.values(records).reduce((n, r) => n + (r.input.programs?.length ?? 1), 0));
 const summary = lib.judgeSnapshot(led, snapshot);
 assert.equal(summary.missions, judged.length, `01-led 판정 단계 수가 달라요: ${summary.missions}`);
 assert.ok(summary.missions >= 2, "01-led 에 미션·설계 단계가 둘 이상 있어야 해요");
