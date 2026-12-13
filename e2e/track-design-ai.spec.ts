@@ -45,14 +45,12 @@ async function solveCodeBlanks(page: Page) {
     const slot = slots.nth(i);
     const tried = new Set<string>();
     while ((await slot.getAttribute("data-state")) !== "ok") {
-      const free = await page.locator("[data-testid=code-piece]:not([data-used])").allTextContents();
+      const free = await page.locator("[data-testid=code-piece]:not([data-used])").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label")!));
       const text = free.find((t) => !tried.has(t));
       if (text === undefined) throw new Error(`빈칸 ${i + 1}: 맞는 조각이 없어요`);
       tried.add(text);
-      await slot.click();
-      await page.locator("[data-testid=code-piece]:not([data-used])").filter({ hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).first().click();
+      await slot.fill(text);
       await page.getByTestId("code-blanks-check").click();
-      if ((await slot.getAttribute("data-state")) !== "ok") await slot.click();
     }
   }
 }
@@ -147,8 +145,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   await page.goto("/#/track/01-led/reflect");
   // 1번 탭 코드 빈칸 채우기: 2번 탭은 빈칸을 다 맞히기 전엔 잠겨 있다
   await expect(page.getByTestId("reflect-tab-thoughts")).toBeDisabled();
-  await page.getByLabel("4번 줄 빈칸", { exact: true }).click();
-  await page.getByTestId("code-piece").filter({ hasText: /^26, Pin\.OUT$/ }).click();
+  await page.getByLabel("4번 줄 빈칸", { exact: true }).fill("26, Pin.OUT");
   await page.getByTestId("code-blanks-check").click();
   await expect(page.getByLabel("4번 줄 빈칸", { exact: true })).toHaveAttribute("data-state", "ok");
   await solveCodeBlanks(page);
@@ -167,7 +164,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
   expect(requests[0].headers["anthropic-version"]).toBe("2023-06-01");
   expect(requests[0].headers["anthropic-dangerous-direct-browser-access"]).toBe("true");
   expect(requests[0].body.model).toBe("claude-sonnet-5-5");
-  expect(requests[0].body.messages[0].content).toContain("빈칸에 넣은 코드: 26, Pin.OUT (맞음)");
+  expect(requests[0].body.messages[0].content).toContain("빈칸에 쓴 코드: 26, Pin.OUT (맞음)");
   expect(requests[0].body.messages[0].content).toContain("1. 오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 선 꽂기, 핀 번호, 코드 한 줄): 들여쓰기");
 
   // 응답은 단계 기록에 남는다

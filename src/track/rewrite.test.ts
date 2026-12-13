@@ -4,7 +4,7 @@ import { allSteps, stepStates } from "./gating";
 import { judge } from "./judge";
 import { blankLines } from "@/lint/blanks";
 import { computeLintView } from "@/app/lab/useLint";
-import { BLANK, REWRITE_START_FILE, REWRITE_STEP_ID, blankAnswers, blankChoices, blankCode, definedNames, directCode, planBlankFill, rewriteDiff, usedChoices, withRewrite } from "./rewrite";
+import { BLANK, REWRITE_START_FILE, REWRITE_STEP_ID, blankAnswers, blankChoices, blankCode, definedNames, directCode, rewriteDiff, usedChoices, withRewrite } from "./rewrite";
 import { judgeSnapshot } from "./snapshot";
 
 const LED = `from machine import Pin, ADC
@@ -97,17 +97,9 @@ describe("빈칸 보기 조각", () => {
     expect(a).not.toEqual(blankAnswers(LED).map((x) => x.text));
   });
 
-  it("planBlankFill: 커서가 빈칸 자리면 거기, 아니면 맨 위 빈 빈칸. 들여쓰기 · 힌트 주석은 지킨다", () => {
-    expect(planBlankFill(start, start, "value = light.read()", 8)).toEqual({ line: 8, text: "    value = light.read()  # 밝기 값" });
-    expect(planBlankFill(start, start, "led = Pin(26, Pin.OUT)", 1)).toEqual({ line: 5, text: "led = Pin(26, Pin.OUT)" });
-    // 채운 줄도 커서를 두면 다시 바꿀 수 있다
-    const filled = start.replace(/^____$/m, "led = Pin(2, Pin.OUT)");
-    expect(planBlankFill(filled, start, "led = Pin(26, Pin.OUT)", 5)?.line).toBe(5);
-    expect(planBlankFill(filled, start, "x", null)?.line).toBe(8);
-    // 끌어다 놓기(strict): 빈칸 자리가 아니면 null
-    expect(planBlankFill(start, start, "x", 4, true)).toBeNull();
-    // 다 채웠고 커서가 빈칸 자리가 아니면 null
-    expect(planBlankFill(LED, start, "x", 1)).toBeNull();
+  it("보기의 낱말 사이 공백과 스마트 따옴표를 구별한다", () => {
+    expect(usedChoices("foriinrange(1):", "____", ["for i in range(1):"])).toEqual([false]);
+    expect(usedChoices("print(“cm”)", "____", ['print("cm")'])).toEqual([true]);
   });
 
   it("usedChoices: 시작 코드보다 늘어난 만큼만 썼다고 본다", () => {
@@ -115,6 +107,7 @@ describe("빈칸 보기 조각", () => {
     const one = start.replace(/^ {8}____$/m, "        led.value(1)");
     expect(usedChoices(start, start, choices)).toEqual([false, false, false]);
     expect(usedChoices(one, start, choices)).toEqual([true, false, false]);
+    expect(usedChoices(one.replace("led.value(1)", "led . value ( 1 )"), start, choices)).toEqual([true, false, false]);
   });
 
   it("빈칸이 남으면 문법 오류 대신 빈칸 안내, 판정도 빈칸 수를 알려 준다", () => {

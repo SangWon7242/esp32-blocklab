@@ -18,7 +18,7 @@ import type { StepProps } from "./types";
 import { useStepInput } from "./useStepInput";
 import { BlankChoices } from "./BlankChoices";
 import { blankLines } from "@/lint/blanks";
-import { blankChoices, planBlankFill, usedChoices } from "@/track/rewrite";
+import { blankChoices, usedChoices } from "@/track/rewrite";
 
 type MissionStepDef = StepProps<"mission">["step"];
 
@@ -102,31 +102,13 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
 
   // 「코드로 다시 쓰기」 빈칸 단계: 빈칸마다 들어갈 코드 조각을 보기로 준다
   const blankMode = step.rewrite === "blank" && !readOnly;
-  const answerCode = step.answerCode ? chapter.files[step.answerCode] : undefined;
+  const originalAnswer = step.answerCode ? chapter.files[step.answerCode] : undefined;
+  const carryMap = carry.carried && !carry.reverted && pinMap ? new Map(carry.carried.applied.map(({ from, to }) => [from, to])) : undefined;
+  const answerCode = originalAnswer && carryMap ? applyPinMap(originalAnswer, carryMap).code : originalAnswer;
   const choices = useMemo(() => (blankMode && answerCode ? blankChoices(answerCode, `${chapter.id}/${step.id}`) : []), [blankMode, answerCode, chapter.id, step.id]);
   /** 보기 조각의 쓰임 · 남은 빈칸을 셀 지금 코드 (편집기에 치거나 Ctrl+Z 로 되돌릴 때마다 바로) */
   const [liveCode, setLiveCode] = useState(initial);
-  const [fillNote, setFillNote] = useState<string | null>(null);
-  const blankStart = startCode ?? "";
-  const fill = (text: string, at: number | null, strict: boolean) => {
-    const program = editor.current?.getProgram();
-    if (!program) return;
-    if (strict && at !== null && !planBlankFill(program.code, blankStart, text, at, true)) {
-      setFillNote("조각은 점선 빈칸에 놓아요");
-      return;
-    }
-    const plan = planBlankFill(program.code, blankStart, text, at);
-    if (!plan) {
-      setFillNote("빈칸을 모두 채웠어요. 바꾸려면 넣은 조각을 눌러 뺀 뒤 다른 조각을 넣어요");
-      return;
-    }
-    const lines = program.code.split("\n");
-    lines[plan.line - 1] = plan.text;
-    const next = lines.join("\n");
-    // 편집기가 바뀐 코드를 onCodeInput 으로 바로 알려 준다 (Ctrl+Z 도 같은 길)
-    editor.current?.setLine(plan.line, plan.text, blankLines(next)[0] ?? null);
-    setFillNote(null);
-  };
+  const blankStart = carryMap && startCode ? applyPinMap(startCode, carryMap).code : startCode ?? "";
   return (
     <div className="flex flex-1 flex-col gap-4">
       {/* 좁은 화면(md 미만)은 안내 칸이 늘 위에 쌓이므로 여기는 넓은 화면에서 접었을 때만 */}
@@ -155,8 +137,6 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
           choices={choices}
           used={usedChoices(liveCode, blankStart, choices)}
           left={blankLines(liveCode).length}
-          message={fillNote}
-          onPick={(text) => fill(text, editor.current?.cursorLine() ?? null, false)}
         />
       )}
       {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fakeBoard} />}
@@ -164,7 +144,7 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
         fill
         track={chapter.track}
         codeOnly={step.rewrite !== undefined}
-        onCodeDrop={blankMode ? (line, text) => fill(text, line, true) : undefined}
+        blockTransfer={step.rewrite !== undefined}
         blankStart={blankMode ? blankStart : undefined}
         ref={editor}
         initialCode={initial}

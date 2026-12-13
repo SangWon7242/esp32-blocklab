@@ -318,3 +318,6 @@
 .aiCardEditor .injectionDiv .blocklyFlyoutLabelText {
   font-size: 15px;
 }
+
+/* 보기 글은 선택하거나 끌어서 옮기지 않는다. */
+.choice-text::after { content: attr(data-text); white-space: pre; }
