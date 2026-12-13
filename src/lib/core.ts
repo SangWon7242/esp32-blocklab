@@ -87,3 +87,5 @@ export {
 
 /** package.json 의 version (vite.lib.config.ts 가 넣는다). 소스에서 바로 쓸 때는 개발 표시 */
 export const LIB_VERSION: string = typeof __LIB_VERSION__ === "string" ? __LIB_VERSION__ : "0.0.0-dev";
+
+export { withBugHunt, makeBugHunts, bugHuntDiff, BUG_HUNT_STEP_ID } from "@/track/bugHunt";

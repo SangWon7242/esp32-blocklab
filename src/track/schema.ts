@@ -324,8 +324,13 @@ export const AppStep = z.object({
   }),
 }).strict();
 
+export const BugHuntStep = z.object({
+  ...base, type: z.literal("bughunt"), targetCode: FileRef, expected: z.string(), level: z.enum(["blank", "direct"]),
+  problems: z.array(z.object({ kind: z.string(), code: z.string(), line: z.number(), error: z.string().optional(), errorLine: z.number().optional(), symptom: z.string(), hints: z.array(z.string()) })).min(1),
+}).strict();
+
 export const StepSchema = z.discriminatedUnion("type", [
-  ProblemStep, AnalysisStep, PredictStep, RunStep, ReadCheckStep, MissionStep, DebugStep, DesignStep, ReflectStep, AppStep,
+  ProblemStep, AnalysisStep, PredictStep, RunStep, ReadCheckStep, MissionStep, DebugStep, DesignStep, ReflectStep, AppStep, BugHuntStep,
 ]);
 export type Step = z.infer<typeof StepSchema>;
 export type StepType = Step["type"];

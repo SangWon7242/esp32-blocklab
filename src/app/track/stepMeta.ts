@@ -3,6 +3,7 @@ import type { StepType } from "@/track/schema";
 
 /** 단계 유형 이름 (목록 배지·안내 머리) */
 export const STEP_TYPE_LABEL: Record<StepType, string> = {
+  bughunt: "고장 찾기",
   problem: "문제 만나기",
   analysis: "조건 분석",
   predict: "예측하기",
@@ -22,6 +23,7 @@ export const STEP_TYPE_ICON: Partial<Record<StepType, LucideIcon>> = {
 
 /** 콘텐츠에 body 가 없을 때 왼쪽 안내 칸에 보일 기본 안내 */
 export const STEP_TYPE_GUIDE: Record<StepType, string> = {
+  bughunt: "증상을 읽고 고장 난 줄을 먼저 찾은 뒤 코드를 고쳐요.",
   problem: "정답을 맞히는 단계가 아니에요. 질문을 읽고 지금 떠오르는 생각을 내 말로 적어 보세요.\n\n모든 질문에 한 줄 이상 쓰면 완료할 수 있어요.",
   analysis: "만들 것을 세 칸으로 나눠 봅니다. 무엇을 알아야 하는지, 무엇을 정해야 하는지, 무엇을 해야 하는지 적어 보세요.\n\n세 칸을 다 쓰면 예시 답을 볼 수 있어요. 내 답과 비교한 뒤 완료하세요.",
   predict: "코드를 실행하기 전에 결과를 먼저 예상해 봅니다. 틀려도 괜찮아요. 실행해 본 뒤 예상과 무엇이 달랐는지가 중요해요.",

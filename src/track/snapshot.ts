@@ -1,8 +1,9 @@
+import { withBugHunt, bugHuntLevelFor, bugHuntDiff } from "./bugHunt";
 import { codeToBlocks } from "@/parser";
 import type { Chapter, Rule, Step, StepOf } from "./schema";
 import type { LoadedChapter } from "./content";
 import type {
-  AnalysisInput, DebugInput, DesignInput, EditorInput, MissionInput, PredictInput, ProblemInput, ReflectInput, RunInput, SavedProgram,
+  AnalysisInput, BugHuntInput, DebugInput, DesignInput, EditorInput, MissionInput, PredictInput, ProblemInput, ReflectInput, RunInput, SavedProgram,
 } from "./completion";
 import { DEBUG_EXPLAIN_PROMPT } from "./completion";
 import { codeBlankAnswers } from "./codeBlanks";
@@ -103,6 +104,11 @@ export function textAnswersOf(chapter: Chapter & { files?: Readonly<Record<strin
       case "predict": {
         const a = (input as PredictInput).answers ?? [];
         step.blanks.forEach((b, i) => add(b.unit ? `${b.q} (${b.unit})` : b.q, a[i]));
+        break;
+      }
+      case "bughunt": {
+        const d = input as BugHuntInput;
+        step.problems.forEach((_, i) => add(`문제 ${i + 1}. 무엇이 틀렸고, 어떻게 고쳤나요?`, d.explanations?.[i]));
         break;
       }
       case "debug": {
@@ -281,8 +287,8 @@ function summarizeDesign(step: StepOf<"design">, rec: StepRecord | undefined, fi
 }
 
 /** 다시 판정하는 단계인가 (미션·디버깅·설계) */
-export function isJudgedStep(step: Step): step is StepOf<"mission"> | StepOf<"debug"> | StepOf<"design"> {
-  return step.type === "mission" || step.type === "debug" || step.type === "design";
+export function isJudgedStep(step: Step): step is StepOf<"mission"> | StepOf<"debug"> | StepOf<"design"> | StepOf<"bughunt"> {
+  return step.type === "mission" || step.type === "debug" || step.type === "design" || step.type === "bughunt";
 }
 
 /**
@@ -293,12 +299,18 @@ export function isJudgedStep(step: Step): step is StepOf<"mission"> | StepOf<"de
  */
 export function judgeSnapshot(base: LoadedChapter, snapshot: ChapterSnapshot, opts: JudgeSnapshotOptions = {}): JudgeSummary {
   // 「코드로 다시 쓰기」를 한 학생이면 그 단계도 다시 판정한다 (rewrite.ts)
-  const chapter = withRewrite(base, rewriteLevelFor(undefined, snapshot.records, true));
+  const chapter = withBugHunt(withRewrite(base, rewriteLevelFor(undefined, snapshot.records, true), snapshot.records), bugHuntLevelFor(undefined, snapshot.records, true), snapshot.records);
   const steps: JudgeStepSummary[] = [];
   for (const step of allSteps(chapter)) {
     if (!isJudgedStep(step)) continue;
     const rec = snapshot.records[step.id];
-    if (step.type === "mission") steps.push(summarizeMission(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
+    if (step.type === "bughunt") {
+      const d = (rec?.input ?? {}) as BugHuntInput;
+      const present = step.problems.every((_, i) => d.programs?.[i]?.code !== undefined);
+      const pass = present && step.problems.every((_, i) => bugHuntDiff(d.programs![i]!.code, chapter.files[step.targetCode]) === null);
+      steps.push({ stepId: step.id, type: step.type, passed: present ? pass : null, failures: present && !pass ? ["아직 고장이 남았어요"] : [], notes: present ? [] : [NOTE_NO_PROGRAM] });
+    }
+    else if (step.type === "mission") steps.push(summarizeMission(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
     else if (step.type === "debug") steps.push(summarizeDebug(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
     else steps.push(summarizeDesign(step, rec, chapter.files, opts, carriedPinMap(chapter, snapshot.records, step.id)));
   }

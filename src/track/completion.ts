@@ -41,6 +41,19 @@ export type ReflectInput = {
   /** "내 설명 점검 받기" AI 결과 */
   ai?: SavedAiReview;
 };
+export type BugHuntInput = {
+  level?: "blank" | "direct";
+  selected?: (number | null)[];
+  found?: boolean[];
+  wrongCounts?: number[];
+  hintLevels?: number[];
+  programs?: (SavedProgram | null)[];
+  passed?: boolean[];
+  judgedCodes?: (string | null)[];
+  judgeMessages?: (string | null)[];
+  explanations?: string[];
+};
+
 export type EditorInput = { skipped?: boolean };
 
 /** 단계 기록에 저장한 학생 프로그램 (다시 열면 복원) */
@@ -99,6 +112,7 @@ export type DebugInput = EditorInput & {
   ai?: (SavedAiReview | null)[];
   /** 증상마다 마지막으로 판정한 코드 */
   judgedCodes?: (string | null)[];
+  judgeMessages?: (string | null)[];
   /** 증상마다 마지막 판정의 fail 문장 */
   failures?: (string[] | null)[];
   /** 증상마다 판정 통과 */
@@ -216,6 +230,10 @@ export function awaitingExplain(step: Step, input: Record<string, unknown>, opts
  */
 export function canComplete(step: Step, input: Record<string, unknown>, opts?: CompleteOptions): boolean {
   switch (step.type) {
+    case "bughunt": {
+      const b = input as BugHuntInput;
+      return step.problems.every((_, i) => b.found?.[i] === true && b.passed?.[i] === true && filled(b.explanations?.[i]));
+    }
     case "problem":
       return step.questions.every((_, i) => filled((input as ProblemInput).answers?.[i]));
     case "predict":

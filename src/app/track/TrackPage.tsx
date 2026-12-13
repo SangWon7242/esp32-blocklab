@@ -1,3 +1,4 @@
+import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Clock, ListOrdered, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -198,7 +199,7 @@ function ChapterCard({
   const { nav } = useHost();
   const { rewriteLevel } = useSettings();
   const records = progress?.chapters[ch.id] ?? {};
-  const steps = allSteps(withRewrite(ch, rewriteLevelFor(rewriteLevel, records), records));
+  const steps = allSteps(withBugHunt(withRewrite(ch, rewriteLevelFor(rewriteLevel, records), records), bugHuntLevelFor(rewriteLevel, records), records));
   const done = steps.filter((s) => records[s.id]?.status === "done").length;
   const minutes = steps.reduce((n, s) => n + (s.minutes ?? 0), 0);
   const titleSnippet = hit?.snippets.find((s) => s.field === "제목");

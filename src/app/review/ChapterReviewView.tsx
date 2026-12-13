@@ -1,3 +1,4 @@
+import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import type { ReactNode } from "react";
 import { puzzleSlots, usesPuzzle } from "@/track/linePuzzle";
 import { codeBlankAnswers, codeBlanks, wroteOwnLines } from "@/track/codeBlanks";
@@ -12,7 +13,7 @@ import { STEP_TYPE_LABEL } from "@/app/track/stepMeta";
 import { StepTypeIcon } from "@/app/track/StepTypeIcon";
 import { appCheckOptions, checkAppHtml, designItems, gradeAppReadCheck, stripCodeFence, type AppInput } from "@/track/appCheck";
 import {
-  DEBUG_EXPLAIN_PROMPT, explainableLines, type AnalysisInput, type DebugInput, type DesignInput, type MissionInput, type PredictInput, type ProblemInput, type ReadCheckInput,
+  DEBUG_EXPLAIN_PROMPT, explainableLines, type AnalysisInput, type BugHuntInput, type DebugInput, type DesignInput, type MissionInput, type PredictInput, type ProblemInput, type ReadCheckInput,
   type ReflectInput, type RunInput, type SavedProgram,
 } from "@/track/completion";
 import { getChapter, type LoadedChapter } from "@/track/content";
@@ -37,7 +38,7 @@ type Props = { chapterId: string; records: Record<string, StepRecord> };
 
 export function ChapterReviewView({ chapterId, records }: Props) {
   const base = getChapter(chapterId);
-  const chapter = base && withRewrite(base, rewriteLevelFor(undefined, records, true), records);
+  const chapter = base && withBugHunt(withRewrite(base, rewriteLevelFor(undefined, records, true), records), bugHuntLevelFor(undefined, records, true), records);
   if (!chapter) return <p className="p-4 text-sm text-muted-foreground" data-testid="chapter-review-missing">없는 챕터예요: {chapterId}</p>;
   const steps = allSteps(chapter);
   const done = steps.filter((s) => records[s.id]?.status === "done").length;
@@ -117,6 +118,7 @@ function StepBody({ chapter, step, input }: { chapter: LoadedChapter; step: Step
     case "run": return <RunReview input={input as RunInput} />;
     case "readcheck": return <ReadCheckReview step={step} input={input as ReadCheckInput} />;
     case "mission": return <MissionReview step={step} input={input as MissionInput} />;
+    case "bughunt": return <BugHuntReview step={step} input={input as BugHuntInput} />;
     case "debug": return <DebugReview step={step} input={input as DebugInput} />;
     case "design": return <DesignReview step={step} input={input as DesignInput} />;
     case "reflect": return <ReflectReview chapter={chapter} step={step} input={input as ReflectInput} />;
@@ -284,6 +286,18 @@ function MissionReview({ step, input }: { step: StepOf<"mission">; input: Missio
       <Program program={input.program} />
     </div>
   );
+}
+
+function BugHuntReview({ step, input }: { step: StepOf<"bughunt">; input: BugHuntInput }) {
+  return <div className="space-y-3">{step.problems.map((problem, i) => <section key={i} className="space-y-3 rounded-lg border p-3 text-sm">
+    <h3 className="font-semibold">문제 {i + 1}</h3>
+    <p>실제로는: {problem.symptom}</p>
+    <div className="flex flex-wrap gap-3"><Mark ok={input.found?.[i]} label={input.found?.[i] ? "줄을 찾았어요" : "아직 찾지 못했어요"} /><Mark ok={input.passed?.[i]} label={input.passed?.[i] ? "통과했어요" : "아직 통과하지 못했어요"} /></div>
+    <p>고른 줄: {input.selected?.[i] ? `${input.selected[i]}번` : "없음"} (정답 {problem.line}번) · 틀린 횟수: {input.wrongCounts?.[i] ?? 0}회 · 힌트: {input.hintLevels?.[i] ?? 0}단계</p>
+    <CodeView code={problem.code} name="고장 난 코드" />
+    {input.programs?.[i]?.code ? <CodeView code={input.programs[i]!.code} name="고친 코드" /> : <p className="text-muted-foreground">저장한 코드가 없어요</p>}
+    <div><p className="font-medium">무엇이 틀렸고, 어떻게 고쳤나요?</p><Answer text={input.explanations?.[i]} /></div>
+  </section>)}</div>;
 }
 
 function DebugReview({ step, input }: { step: StepOf<"debug">; input: DebugInput }) {
