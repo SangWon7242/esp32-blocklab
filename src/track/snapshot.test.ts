@@ -144,14 +144,14 @@ describe("textAnswersOf", () => {
 });
 
 describe("judgeSnapshot", () => {
-  it("01-led 정답 기록: 미션·설계 모두 통과 (missions 3 = 선택 도전 포함, passed 2), 저장된 주의는 그대로 붙는다", () => {
+  it("01-led 정답 기록: 미션·설계 모두 통과 (missions 4 = 디버깅·선택 도전 포함, passed 2), 저장된 주의는 그대로 붙는다", () => {
     const summary = judgeSnapshot(chapter(), snapshotOf(answerRecords()));
-    expect(summary.missions).toBe(3);
+    expect(summary.missions).toBe(4);
     expect(summary.passed).toBe(2);
-    expect(summary.steps.map((s) => [s.stepId, s.type, s.passed])).toEqual([["mission", "mission", true], ["design", "design", true], ["challenge", "mission", null]]);
+    expect(summary.steps.map((s) => [s.stepId, s.type, s.passed])).toEqual([["mission", "mission", true], ["debug", "debug", null], ["design", "design", true], ["challenge", "mission", null]]);
     expect(summary.steps[0].failures).toEqual([]);
     expect(summary.steps[0].notes).toEqual(["검사 주의 하나"]);
-    expect(summary.steps[1].notes).toEqual([]);
+    expect(summary.steps[2].notes).toEqual([]);
   });
 
   it("시작 코드 그대로인 미션은 코드로 다시 판정해 실패하고, 화면이 통과라고 적어 두었어도 알린다", () => {
@@ -178,17 +178,17 @@ describe("judgeSnapshot", () => {
 
   it("프로그램이 없으면 null, 건너뛰었으면 그렇게 알린다", () => {
     const summary = judgeSnapshot(chapter(), snapshotOf({ mission: rec({}, "open"), design: rec({ skipped: true }) }));
-    expect(summary.steps.map((s) => [s.passed, s.notes])).toEqual([[null, [NOTE_NO_PROGRAM]], [null, [NOTE_SKIPPED]], [null, [NOTE_NO_PROGRAM]]]);
-    expect(summary.missions).toBe(3);
+    expect(summary.steps.map((s) => [s.passed, s.notes])).toEqual([[null, [NOTE_NO_PROGRAM]], [null, [NOTE_NO_PROGRAM]], [null, [NOTE_SKIPPED]], [null, [NOTE_NO_PROGRAM]]]);
+    expect(summary.missions).toBe(4);
     expect(summary.passed).toBe(0);
     // 기록이 전혀 없어도 단계 수는 그대로
-    expect(judgeSnapshot(chapter(), snapshotOf({})).steps.map((s) => s.passed)).toEqual([null, null, null]);
+    expect(judgeSnapshot(chapter(), snapshotOf({})).steps.map((s) => s.passed)).toEqual([null, null, null, null]);
   });
 
   it("설계: 목표 코드와 다르면 설계 실패 문장", () => {
     const records = answerRecords();
     records.design = rec({ program: { code: file("step3_blink_once.py") }, passed: false, judgedCode: file("step3_blink_once.py") });
-    const design = judgeSnapshot(chapter(), snapshotOf(records)).steps[1];
+    const design = judgeSnapshot(chapter(), snapshotOf(records)).steps[2];
     expect(design.passed).toBe(false);
     expect(design.failures).toEqual(["순서나 값이 설계도와 달라요. 의사코드와 한 줄씩 대조해 보세요"]);
     expect(design.notes).toEqual([]);

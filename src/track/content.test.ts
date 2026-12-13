@@ -41,8 +41,8 @@ describe("챕터 YAML", () => {
     expect(chapters["10-auto-door"].title).toBe("다가가면 열리는 자동문");
   });
 
-  it("단계 수: 챕터 1 은 9 (선택 도전 포함), 챕터 10 은 14 (1부 7 + 2부 7)", () => {
-    expect(allSteps(chapters["01-led"]).map((s) => s.type)).toEqual(["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "reflect", "mission"]);
+  it("단계 수: 챕터 1 은 10 (선택 도전 포함), 챕터 10 은 14 (1부 7 + 2부 7)", () => {
+    expect(allSteps(chapters["01-led"]).map((s) => s.type)).toEqual(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "reflect", "mission"]);
     const ch10 = chapters["10-auto-door"];
     expect(ch10.parts.map((p) => p.steps.map((s) => s.id))).toEqual([
       ["problem", "analysis", "predict", "run1", "readcheck1", "mission1", "debug1"],
@@ -97,8 +97,177 @@ describe("챕터 YAML", () => {
     for (const ch of Object.values(chapters)) {
       for (const step of allSteps(ch)) {
         if (step.type !== "debug") continue;
-        for (const s of step.symptoms) expect(judge(s.rules, { code: s.code }).pass, s.title).toBe(false);
+        for (const s of step.symptoms) {
+          // 배선 증상은 코드가 이미 맞으므로 고치기 전에도 코드 규칙을 통과한다.
+          if (s.focus?.where === "wire") continue;
+          expect(judge(s.rules, { code: s.code }).pass, s.title).toBe(false);
+        }
       }
+    }
+  });
+
+  it("1~5·7장 코드 증상은 고장 코드가 실패하고 한 곳을 고친 코드는 통과한다", () => {
+    const fixed: Record<string, string[]> = {
+      "01-led": [
+        `from machine import Pin
+import time
+
+led = Pin(26, Pin.OUT)
+led.value(1)
+time.sleep(1)
+led.value(0)
+`,
+        `from machine import Pin
+import time
+
+led = Pin(26, Pin.OUT)
+
+while True:
+    led.value(1)
+    time.sleep(1)
+    led.value(0)
+    time.sleep(1)
+`,
+      ],
+      "02-breathing-led": [
+        `from machine import Pin, PWM
+import time
+
+pwm = PWM(Pin(26))
+pwm.freq(10000)
+
+for i in range(1023):
+    pwm.duty(i)
+    time.sleep_ms(1)
+`,
+        `from machine import Pin, PWM
+import time
+
+pwm = PWM(Pin(26))
+pwm.freq(10000)
+
+while True:
+    for i in range(1023):
+        pwm.duty(i)
+        time.sleep_ms(1)
+    for i in range(1023):
+        pwm.duty(1023 - i)
+        time.sleep_ms(1)
+`,
+      ],
+      "03-traffic-light": [
+        `from machine import Pin
+import time
+
+led_yellow = Pin(14, Pin.OUT)
+
+for i in range(5):
+    led_yellow.value(1)
+    time.sleep(0.5)
+    led_yellow.value(0)
+    time.sleep(0.5)
+`,
+        `from machine import Pin
+import time
+
+led_red = Pin(13, Pin.OUT)
+led_green = Pin(16, Pin.OUT)
+
+while True:
+    led_red.value(1)
+    time.sleep(5)
+    led_red.value(0)
+    led_green.value(1)
+    time.sleep(5)
+    led_green.value(0)
+`,
+      ],
+      "04-flowing-light": [
+        `from machine import Pin
+import time
+
+pins = [18, 5, 14, 17, 26]
+
+for pin in pins:
+    led = Pin(pin, Pin.OUT)
+    led.value(1)
+    time.sleep_ms(100)
+    led.value(0)
+`,
+        `from machine import Pin
+import time
+
+pins = [18, 5, 14, 17, 26]
+
+for pin in pins:
+    led = Pin(pin, Pin.OUT)
+    led.value(1)
+    time.sleep_ms(100)
+    led.value(0)
+`,
+      ],
+      "05-rgb-led": [
+        `from machine import Pin, PWM
+
+red = PWM(Pin(27))
+green = PWM(Pin(25))
+blue = PWM(Pin(26))
+
+def set_color(r, g, b):
+    red.duty(r * 10)
+    green.duty(g * 10)
+    blue.duty(b * 10)
+`,
+        `from machine import Pin, PWM
+
+red = PWM(Pin(27))
+green = PWM(Pin(25))
+blue = PWM(Pin(26))
+red.freq(1000)
+green.freq(1000)
+blue.freq(1000)
+red.duty(1000)
+green.duty(1000)
+`,
+      ],
+      "07-fan": [
+        `from machine import Pin
+import time
+
+motor1a = Pin(13, Pin.OUT)
+motor1b = Pin(12, Pin.OUT)
+def forward():
+    motor1a.value(1)
+    motor1b.value(0)
+forward()
+time.sleep(3)
+motor1a.value(0)
+`,
+        `from machine import Pin
+
+motor1a = Pin(13, Pin.OUT)
+motor1b = Pin(12, Pin.OUT)
+
+def forward():
+    motor1a.value(1)
+    motor1b.value(0)
+
+forward()
+`,
+      ],
+    };
+    for (const [id, fixes] of Object.entries(fixed)) {
+      const { yaml, files, images } = readDir(id);
+      const ch = parseChapter(yaml, files, id, images);
+      const step = allSteps(ch).find((s) => s.id === "debug");
+      if (step?.type !== "debug") throw new Error(`${id}: debug 없음`);
+      const symptoms = step.symptoms.filter((s) => s.focus?.where === "code");
+      expect(symptoms).toHaveLength(fixes.length);
+      symptoms.forEach((symptom, i) => {
+        const rules = [...step.rules, ...symptom.rules];
+        expect(judge(rules, { code: symptom.code }, files).pass, `${id}/${symptom.title} 고장`).toBe(false);
+        expect(judge(rules, { code: fixes[i] }, files).pass, `${id}/${symptom.title} 수정`).toBe(true);
+      });
     }
   });
 

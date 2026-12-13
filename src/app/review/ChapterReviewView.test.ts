@@ -34,11 +34,11 @@ describe("ChapterReviewView", () => {
     expect(html).toContain('data-testid="chapter-review"');
     expect(html).toContain("열람 모드");
     expect(html).toContain("LED 켜기");
-    expect(html).toContain("5 / 9 단계 완료");
+    expect(html).toContain("5 / 10 단계 완료");
   });
 
   it("단계마다 카드가 있고 기록이 없는 단계는 그렇게 말한다", () => {
-    for (const id of ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "reflect"]) expect(html).toContain(`data-testid="review-step-${id}"`);
+    for (const id of ["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "reflect"]) expect(html).toContain(`data-testid="review-step-${id}"`);
     expect(html).toContain('data-testid="review-step-reflect" data-status="none"');
     expect(html).toContain(NO_RECORD_TEXT);
     expect(html).toContain("기록 없음");
@@ -111,8 +111,8 @@ describe("ChapterReviewView", () => {
 
   it("빈 기록이면 모든 단계가 기록 없음", () => {
     const empty = renderToStaticMarkup(createElement(ChapterReviewView, { chapterId: CHAPTER, records: {} }));
-    expect(empty).toContain("0 / 9 단계 완료");
-    expect(empty.match(new RegExp(NO_RECORD_TEXT, "g"))).toHaveLength(9);
+    expect(empty).toContain("0 / 10 단계 완료");
+    expect(empty.match(new RegExp(NO_RECORD_TEXT, "g"))).toHaveLength(10);
   });
 });
 

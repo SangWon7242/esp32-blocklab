@@ -186,6 +186,81 @@ parts:
             fail: 노란불 반복이 끝난 바로 다음에 초록불 켜기 · 기다리기 · 끄기 묶음이 그대로 오나요?
         answerCode: mission_yellow_5times.py
 
+      - id: debug
+        type: debug
+        title: 디버깅 — 고장 난 코드 고치기
+        minutes: 6
+        scene:
+          image: images/breadboard-basics.svg
+          caption: "같은 번호 줄의 다섯 칸은 이어져요. 세 LED 의 저항 · 다리 방향 · 13 · 14 · 16번 선을 함께 봐요"
+        body: |
+          고장 난 신호등 코드 세 개가 있어요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요. 빨간 오류 글이 뜨면 줄 번호와 괄호 짝부터, 두 불이 같이 켜지면 끄는 줄부터, 색이 뒤바뀌어 켜지면 선 자리부터 봐요.
+
+          증상 카드의 **살펴볼 곳**을 읽고, "왜 이런 증상일까?" 에 내 생각부터 적어요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기** (증상 3은 선을 확인한 뒤 판정)
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: "실행하자마자 빨간 오류 글이 뜨고 신호등이 안 켜져요"
+            focus:
+              where: code
+              label: 괄호 짝
+              text: "노란불을 켜는 줄 — 여는 괄호 `(` 와 닫는 괄호 `)` 의 짝이 맞는지"
+            code: |
+              from machine import Pin
+              import time
+
+              led_yellow = Pin(14, Pin.OUT)
+
+              for i in range(5):
+                  led_yellow.value(1
+                  time.sleep(0.5)
+                  led_yellow.value(0)
+                  time.sleep(0.5)
+            question: "실행하면 `SyntaxError: invalid syntax` 오류가 8번째 줄(`time.sleep(0.5)`) 근처에서 떠요. 오류 글에 적힌 줄 번호와 **바로 윗줄**의 낱말 · 기호를 함께 읽어 봐요. 7번째 줄(`led_yellow.value(1`)에서 열고 닫지 않은 기호가 있지 않나요?"
+            rules:
+              - codeMatches: '^\s+led_yellow\.value\(\s*1\s*\)\s*$'
+                fail: "노란불을 켜는 줄에 괄호 짝이 맞게 닫혀 있나요?"
+          - title: "빨간불이 켜진 채로 초록불까지 같이 켜져요"
+            focus:
+              where: code
+              label: 불 끄는 순서
+              text: "빨간불 5초 기다리기 아래 — 초록불을 켜기 전에 빨간불을 끄는지"
+            code: |
+              from machine import Pin
+              import time
+
+              led_red = Pin(13, Pin.OUT)
+              led_green = Pin(16, Pin.OUT)
+
+              while True:
+                  led_red.value(1)
+                  time.sleep(5)
+                  led_green.value(1)
+                  time.sleep(5)
+                  led_green.value(0)
+            question: "오류는 없는데 초록불이 켜질 때 빨간불도 함께 켜져 있어요. 보드는 시키지 않으면 불을 스스로 끄지 않아요. 초록불을 켜기 전에 빠져 있는 줄은 무엇일까요?"
+            rules:
+              - codeMatches: '^(\s+)led_red\.value\(\s*1\s*\)\n\1time\.sleep\(\s*5(?:\.0)?\s*\)\n\1led_red\.value\(\s*0\s*\)\n\1led_green\.value\(\s*1\s*\)'
+                fail: "빨간불을 5초 켜 둔 다음, 초록불을 켜기 전에 빨간불을 끄는 줄이 있나요?"
+          - title: "빨간불을 켰는데 초록불이 켜지고, 초록불을 켰는데 빨간불이 켜져요"
+            focus:
+              where: wire
+              label: 핀 선 바뀜
+              text: "코드가 아니라 선 — 빨강 LED가 13번, 초록 LED가 16번 핀에 맞게 꽂혀 있는지"
+            code: |
+              from machine import Pin
+
+              led_red = Pin(13, Pin.OUT)
+              led_yellow = Pin(14, Pin.OUT)
+              led_green = Pin(16, Pin.OUT)
+              led_red.value(1)
+            question: "이번에는 코드가 맞아요. LED가 세 개라 선을 꽂을 때 두 선이 서로 바뀔 수 있어요. 배선도에서 빨강은 **13번**, 노랑은 **14번**, 초록은 **16번**이에요. 빨강과 초록 선을 제자리로 바꿔 꽂은 뒤, 코드는 그대로 둔 채 **채점하기**를 눌러요."
+            rules:
+              - codeMatches: '^led_red\s*=\s*Pin\(\s*13\s*,\s*Pin\.OUT\s*\)'
+                fail: "코드는 그대로 두고 선 자리를 확인해요. 빨간불 13번 줄이 그대로 있나요?"
+
       - id: design
         type: design
         title: 설계 — 우리말로 먼저 쓰기

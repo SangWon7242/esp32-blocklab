@@ -188,6 +188,80 @@ parts:
             fail: 주황을 켠 다음 몇 초 기다리나요? 기다리는 줄이 남아 있는지 보세요
         answerCode: mission_orange.py
 
+      - id: debug
+        type: debug
+        title: 디버깅 — 고장 난 코드 고치기
+        minutes: 6
+        scene:
+          image: images/module-pins.svg
+          caption: "모듈 기판에 적힌 이름(R · G · B · −)을 읽고, 보드 핀 번호(27 · 25 · 26 · GND)와 짝지어 봐요"
+        body: |
+          고장 난 RGB LED 코드 세 개가 있어요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요. 빨간 오류 글이 뜨면 줄 번호와 줄 끝 기호부터, 한 색만 안 나오면 그 색의 핀 번호부터, 아예 불이 안 들어오면 −(GND) 선부터 봐요.
+
+          증상 카드의 **살펴볼 곳**을 읽고, "왜 이런 증상일까?" 에 내 생각부터 적어요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기** (증상 3은 선을 확인한 뒤 판정)
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: "실행하자마자 빨간 오류 글이 뜨고 LED가 안 켜져요"
+            focus:
+              where: code
+              label: def 줄 끝
+              text: "`def set_color(r, g, b)` 줄의 맨 끝 — 함수를 만들 때 끝에 붙는 기호가 있는지"
+            code: |
+              from machine import Pin, PWM
+
+              red = PWM(Pin(27))
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+
+              def set_color(r, g, b)
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+            question: "실행하면 `SyntaxError: invalid syntax` 오류가 7번째 줄(`def set_color(r, g, b)`)에서 떠요. 오류 글에 적힌 줄 번호와 그 줄의 맨 끝을 읽어 봐요. `def` 로 함수를 만들 때 줄 끝에 어떤 기호가 빠졌나요?"
+            rules:
+              - codeMatches: '^def\s+set_color\(\s*r\s*,\s*g\s*,\s*b\s*\)\s*:\s*$'
+                fail: "7번째 줄 def set_color(r, g, b) 맨 끝에 빠진 기호가 있지 않나요?"
+          - title: "초록색을 켰는데 불이 안 들어오고, 노란색을 켰는데 빨간색만 나와요"
+            focus:
+              where: code
+              label: 초록 핀 번호
+              text: "`green = PWM(Pin(...))` 줄 — 모듈 G 핀이 꽂힌 번호와 같은지"
+            code: |
+              from machine import Pin, PWM
+
+              red = PWM(Pin(27))
+              green = PWM(Pin(14))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+              red.duty(1000)
+              green.duty(1000)
+            question: "오류는 없는데 초록빛만 아예 안 나와요. 그래서 빨강과 초록을 섞은 노랑도 빨간색으로만 보여요. 배선도에서 모듈의 **G(초록)** 핀은 보드 몇 번 핀에 이어져 있나요? 코드의 `green` 줄 숫자와 비교해 보세요."
+            rules:
+              - codeMatches: '^green\s*=\s*PWM\(\s*Pin\(\s*25\s*\)\s*\)'
+                fail: "배선도에서 모듈 G(초록) 핀은 몇 번 핀에 이어져 있나요? green 줄의 숫자와 같나요?"
+          - title: "빨간색을 켜도 초록색을 켜도 불이 하나도 안 켜져요"
+            focus:
+              where: wire
+              label: "−(GND) 선"
+              text: "코드가 아니라 선 — 모듈의 − 핀이 보드의 GND 핀에 꽂혀 있는지"
+            code: |
+              from machine import Pin, PWM
+
+              red = PWM(Pin(27))
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.duty(1000)
+              green.duty(1000)
+            question: "이번에는 코드가 맞아요. R · G · B 세 빛은 **− 핀(GND)** 하나를 함께 써요. 그래서 − 핀 선이 빠져 있거나 GND 가 아닌 곳에 꽂혀 있으면 세 색 모두 켜지지 않아요. 모듈 기판에 적힌 `-` 핀이 보드 **GND** 로 갔는지 확인해 고친 뒤, 코드는 그대로 둔 채 **채점하기**를 눌러요."
+            rules:
+              - codeMatches: '^red\s*=\s*PWM\(\s*Pin\(\s*27\s*\)\s*\)'
+                fail: "코드는 그대로 두고 −(GND) 선을 확인해요. 빨강 27번 줄이 그대로 있나요?"
+
       - id: design
         type: design
         title: 설계 — 우리말로 먼저 쓰기
