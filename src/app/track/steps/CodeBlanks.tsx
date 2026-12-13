@@ -16,7 +16,7 @@ const CONSTANTS = new Set(["True", "False", "None"]);
 const TOKEN = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
 
 /** 코드 편집기(CodeMirror 기본 색)와 같은 색으로 한 조각을 칠한다 (주석 · 글 · 숫자 · 낱말) */
-function highlight(text: string): ReactNode[] {
+export function highlight(text: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(TOKEN)) {

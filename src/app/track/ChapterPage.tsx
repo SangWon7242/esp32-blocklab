@@ -1,3 +1,4 @@
+import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Box, Cable, CheckCircle2, ChevronDown, Circle, Clock, Hourglass, Image as ImageIcon, Lightbulb, ListOrdered, Loader2, Lock, NotebookPen, Package, Target,
@@ -71,7 +72,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   // 「코드로 다시 쓰기」 단계를 학생 단계에 맞춰 성찰 앞에 붙인다 (src/track/rewrite.ts)
   const base = getChapter(chapterId);
   const level = rewriteLevelFor(rewriteLevel, records, review);
-  const chapter = useMemo(() => base && withRewrite(base, level, records), [base, level, records]);
+  const chapter = useMemo(() => base && withBugHunt(withRewrite(base, level, records), bugHuntLevelFor(rewriteLevel, records, review), records), [base, level, records]);
   const board = useBoardChoice();
   const [panel, setPanel] = useState<PanelId>("steps");
   const [view, setView] = useState<"3d" | "picture">("3d");

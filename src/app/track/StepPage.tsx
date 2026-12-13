@@ -1,3 +1,5 @@
+import { BugHuntStep } from "./steps/BugHuntStep";
+import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Cable, Check, CheckCircle2, ChevronDown, CircleCheck, ClipboardCheck, Clock, Hourglass, ListChecks, PanelLeftClose, PanelLeftOpen, SkipForward, Target,
@@ -61,7 +63,8 @@ export function StepPage({ chapterId, stepId }: { chapterId: string; stepId: str
   const review = mode === "review";
   const base = getChapter(chapterId);
   const level = rewriteLevelFor(rewriteLevel, records, review);
-  const chapter = useMemo(() => base && withRewrite(base, level, records), [base, level, records]);
+  const bugLevel = bugHuntLevelFor(rewriteLevel, records, review);
+  const chapter = useMemo(() => base && withBugHunt(withRewrite(base, level, records), bugLevel, records), [base, level, bugLevel, records]);
 
   const steps = chapter ? allSteps(chapter) : [];
   const index = steps.findIndex((s) => s.id === stepId);
@@ -167,6 +170,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
     case "reflect": activity = <Reflect step={step} {...props} />; break;
     case "run": activity = <RunStep step={step} {...props} />; break;
     case "mission": activity = <MissionStep step={step} {...props} briefInActivity={guideCollapsed} />; break;
+    case "bughunt": activity = <BugHuntStep step={step} {...props} />; break;
     case "debug": activity = <DebugStep step={step} {...props} />; break;
     case "design": activity = <DesignStep step={step} {...props} />; break;
     case "app": activity = <AppStep step={step} {...props} />; break;
