@@ -63,7 +63,7 @@ export function Reflect({ step, chapter, input, onInput, readOnly, teacherMode }
           <section>
             <h3 className="font-semibold">코드 빈칸 채우기</h3>
             <p className="mt-1 text-sm text-muted-foreground break-keep">
-              오늘 만든 코드예요. 코드 조각을 알맞은 빈칸에 옮겨 넣고 <span className="font-medium text-foreground">확인</span>을 누르세요. 줄 끝 # 뒤의 말이 힌트예요.
+              오늘 만든 코드예요. 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 <span className="font-medium text-foreground">확인</span>을 누르세요. 줄 끝 # 뒤의 말이 힌트예요.
               빈칸을 모두 맞히면 <span className="font-medium text-foreground">오늘 한 생각</span>으로 넘어가요.
             </p>
             <CodeBlanks code={code} input={r} onInput={onInput} readOnly={readOnly} />
@@ -119,7 +119,7 @@ export function Reflect({ step, chapter, input, onInput, readOnly, teacherMode }
         </section>
         <AiCheck
           label="내 설명 점검 받기"
-          ask={(ai) => ai.reflect({ code, lines: ownLines ? lines : Object.fromEntries(codeBlankAnswers(code, r.codeBlanks, r.checkedBlanks).map((a) => [a.line, `빈칸에 넣은 코드: ${a.answer}${a.ok ? " (맞음)" : " (아직 확인 전이거나 틀림)"}`])), reflections: step.prompts.map((prompt, i) => ({ prompt, answer: prompts[i] ?? "" })) })}
+          ask={(ai) => ai.reflect({ code, lines: ownLines ? lines : Object.fromEntries(codeBlankAnswers(code, r.codeBlanks, r.checkedBlanks).map((a) => [a.line, `빈칸에 쓴 코드: ${a.answer}${a.ok ? " (맞음)" : " (아직 확인 전이거나 틀림)"}`])), reflections: step.prompts.map((prompt, i) => ({ prompt, answer: prompts[i] ?? "" })) })}
           review={r.ai}
           onReview={(ai) => update(() => ({ ai }))}
         />

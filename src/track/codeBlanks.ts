@@ -3,7 +3,7 @@ import { seededShuffle } from "./rewrite";
 
 /*
  * 성찰 「한 줄씩」 코드 빈칸 (설명 조각 퍼즐을 바꾼 것). 완성 코드(reflect.lineExplain)를 편집기처럼 보여 주고,
- * 몇 줄에서 코드 일부만 빈칸으로 비우고, 빈칸 답을 섞은 코드 조각을 학생이 빈칸으로 옮겨 넣는다. 줄 끝 주석은 힌트로 남긴다.
+ * 몇 줄에서 코드 일부만 빈칸으로 비우고, 빈칸 답을 섞은 보기를 보여 주고 학생이 빈칸에 직접 쓴다 (보기는 복사 · 끌기 불가). 줄 끝 주석은 힌트로 남긴다.
  *
  * 빈칸 고르기 (챕터 YAML 없이 코드에서 저절로):
  *   - 괄호 안 값: 가장 안쪽의 비어 있지 않은 괄호 (Pin(26) → 26, range(1023) → 1023, pwm.duty(1023 - i) → 1023 - i)
@@ -101,12 +101,12 @@ export function codeBlanks(code: string): CodeBlank[] {
   return picked.map(({ line, raw, s: [a, b] }) => ({ line, before: raw.slice(0, a), answer: raw.slice(a, b), after: raw.slice(b) }));
 }
 
-/** 견줄 꼴: 문자열 밖 띄어쓰기를 지우고 작은따옴표를 큰따옴표로 */
+/** 견줄 꼴: 문자열 밖 기호 둘레 공백을 지우고 따옴표를 통일한다 */
 export function blankShape(text: string): string {
   return text
-    .trim()
+    .trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
     .split(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/)
-    .map((part, i) => (i % 2 === 1 ? `"${part.slice(1, -1)}"` : part.replace(/\s+/g, "")))
+    .map((part, i) => (i % 2 === 1 ? `"${part.slice(1, -1)}"` : part.replace(/\s+/g, " ").replace(/ ?([^\w\s]) ?/g, "$1")))
     .join("");
 }
 
@@ -146,7 +146,7 @@ export function codeBlankAnswers(code: string, typed: Readonly<Record<string, st
   });
 }
 
-/** 빈칸에 옮겨 넣을 코드 조각: 빈칸 답을 코드마다 늘 같은 순서로 섞은 것 (답은 codeBlanks 가 겹치지 않게 골랐다) */
+/** 보기로 보여 줄 코드: 빈칸 답을 코드마다 늘 같은 순서로 섞은 것 (답은 codeBlanks 가 겹치지 않게 골랐다) */
 export function codeBlankPieces(blanks: readonly CodeBlank[], code: string): string[] {
   return seededShuffle(blanks.map((b) => b.answer), `reflect:${code}`);
 }

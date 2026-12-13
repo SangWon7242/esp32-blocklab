@@ -61,7 +61,9 @@ describe("codeBlanks", () => {
 
   it("채점: 띄어쓰기 · 따옴표 종류는 보지 않는다", () => {
     expect(blankShape(" 1023-i ")).toBe(blankShape("1023 - i"));
-    expect(blankShape("'OK'")).toBe(blankShape('"OK"'));
+    expect(blankShape("'OK'")).toBe(blankShape('“OK”'));
+    expect(blankShape("not x")).not.toBe(blankShape("notx"));
+    expect(checkCodeBlanks([{ line: 1, before: "", answer: "not x", after: "" }], { 1: "notx" }, [])).toEqual({ checked: [], wrong: [1] });
     expect(blankShape('"A B"')).not.toBe(blankShape('"AB"'));
     const [first] = codeBlanks(BREATH);
     expect(blankCorrect(first, "10000")).toBe(true);

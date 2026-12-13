@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { BlocklyWorkspace, type BlocklyHandle } from "@/components/editor/BlocklyWorkspace";
-import { CodePanel, type CodePanelApi } from "@/components/editor/CodePanel";
+import { CodePanel } from "@/components/editor/CodePanel";
 import { blankLines } from "@/lint/blanks";
 import { CodeFontSizeButton } from "@/components/editor/CodeFontSize";
 import { BlockDocDialog } from "@/components/editor/BlockDocDialog";
@@ -70,10 +70,7 @@ export type EditorWorkbenchHandle = {
    * 블록으로 바뀌지 않으면(문법 오류) 코드 모드로 글을 그대로 둔다. 바꾼 뒤의 저장용 프로그램을 돌려준다
    */
   replaceCode(code: string): SaveProgram;
-  /** 코드 패널의 커서 줄 (1부터, 「코드로 다시 쓰기」 보기 조각을 넣을 빈칸 고르기) */
-  cursorLine(): number | null;
-  /** 코드 모드에서 한 줄을 바꾸고 커서를 next 줄의 ____ 로 옮긴다 (보기 조각 채우기, CodePanelApi.setLine) */
-  setLine(line: number, text: string, next: number | null): void;
+
 };
 
 export type EditorWorkbenchProps = {
@@ -99,8 +96,8 @@ export type EditorWorkbenchProps = {
   assemblyMode?: boolean;
   /** 코드로 다시 쓰기 (lib-v1.23.0): 코드 모드 고정, 블록 패널 · 블록 탭을 막는다 */
   codeOnly?: boolean;
-  /** 보기 조각(CODE_DROP_TYPE)을 코드 패널에 놓았을 때 그 줄과 글 (「코드로 다시 쓰기」 빈칸) */
-  onCodeDrop?(line: number, text: string): void;
+  /** 직접 쓰기 단계에서 붙여넣기와 끌어 놓기를 막는다. */
+  blockTransfer?: boolean;
   /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드 (코드 패널이 ____ 를 점선 빈칸으로 그린다) */
   blankStart?: string;
   /**
@@ -138,7 +135,7 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, onCodeDrop, blankStart, onCodeInput, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, blockTransfer, blankStart, onCodeInput, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
 }: EditorWorkbenchProps) {
   const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
@@ -149,7 +146,6 @@ export function EditorWorkbench({
     () => (initialBlocks ? initialEditorStateFromBlocks(initialBlocks) : initialEditorState(initialCode, assemblyMode ? "blocks" : codeOnly ? "code" : initialSource)),
   );
   const blocklyRef = useRef<BlocklyHandle>(null);
-  const codeApiRef = useRef<CodePanelApi>(null);
   const debounceRef = useRef<number | undefined>(undefined);
   /** 아직 debounce 를 기다리는 코드. 탭을 바꿀 때 먼저 반영해야 마지막 입력이 사라지지 않는다 */
   const pendingCodeRef = useRef<string | null>(null);
@@ -393,11 +389,7 @@ export function EditorWorkbench({
     getSaveProgram: () => programForSave(flushPendingCode()),
     openExample: (code: string) => openExampleRef.current(code),
     replaceCode: (code: string) => replaceCodeRef.current(code),
-    cursorLine: () => codeApiRef.current?.cursorLine() ?? null,
-    setLine: (line: number, text: string, next: number | null) => {
-      if (sourceRef.current !== "code") return;
-      codeApiRef.current?.setLine(line, text, next);
-    },
+
   }), [flushPendingCode]);
 
   const switchSource = (source: Source) => {
@@ -595,9 +587,8 @@ export function EditorWorkbench({
                 readOnly={!codeMode || readOnly === true}
                 onChange={onCodeChange}
                 errorLine={blanks.length ? null : state.parseError?.line ?? null}
-                onCodeDrop={onCodeDrop}
+                blockTransfer={blockTransfer}
                 blankStart={blankStart}
-                apiRef={codeApiRef}
                 highlightLines={highlightLines}
                 onLineClick={onLineClick}
               />

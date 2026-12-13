@@ -96,98 +96,64 @@ test("디버깅: 증상 셋이 서로 다르고 살펴볼 곳(선 · 코드 줄)
   await expect(page.getByTestId("symptom-focus")).toContainText("살펴볼 곳 · 선");
 });
 
-test("성찰: 코드 조각을 빈칸에 옮겨 넣고 확인하면 맞은 칸은 고정, 틀린 칸은 빨갛게. 빼고 되돌리면 조각 표시도 돌아온다", async ({ page }) => {
+test("성찰: 직접 쓴 글을 확인하고 붙여넣기를 막는다", async ({ page }) => {
   await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite"]));
   await page.goto("/#/track/17-ultrasonic/reflect");
-  const blanks = page.getByTestId("code-blanks");
-  await expect(blanks).toBeVisible();
-  await expect(page.getByLabel(/번 줄 설명$/)).toHaveCount(0);
-  await expect(blanks.locator("input")).toHaveCount(0);
   const blank = (line: number) => page.getByLabel(`${line}번 줄 빈칸`, { exact: true });
-  const piece = (text: string) => page.getByTestId("code-piece").filter({ hasText: new RegExp(`^${text.replace(/[.()]/g, "\\$&")}$`) });
-  await expect(page.getByTestId("code-piece")).toHaveCount(6);
-
-  // 5번 줄 echo 핀: 조각을 빈칸으로 끌어다 놓는다
-  await piece("12, Pin.IN").dragTo(blank(5));
-  await expect(blank(5)).toHaveText("12, Pin.IN");
-  await expect(piece("12, Pin.IN")).toHaveAttribute("data-used", "true");
-  // 틀린 조각: 11번 줄을 누르고 다른 조각
-  const others = (await page.getByTestId("code-piece").allTextContents()).filter((t) => t !== "10" && t !== "12, Pin.IN");
-  await blank(11).click();
-  await piece(others[0]).click();
-  await shot(page, "7-blanks-placed");
+  const chip = page.getByTestId("code-piece").first();
+  await expect(chip).toHaveAttribute("draggable", "false");
+  await expect(chip).toHaveAttribute("role", "img");
+  await expect(blank(5)).toHaveAttribute("autocomplete", "off");
+  await expect(blank(5)).toHaveAttribute("spellcheck", "false");
+  expect(await chip.evaluate((el) => !el.dispatchEvent(new Event("copy", { bubbles: true, cancelable: true })))).toBe(true);
+  await blank(5).fill("12, Pin.IN");
+  await blank(11).fill("틀린 답");
+  expect(await blank(11).evaluate((el) => !el.dispatchEvent(new Event("paste", { bubbles: true, cancelable: true })))).toBe(true);
+  expect(await blank(11).evaluate((el) => !el.dispatchEvent(new Event("drop", { bubbles: true, cancelable: true })))).toBe(true);
+  await expect(blank(11)).toHaveValue("틀린 답");
   await page.getByTestId("code-blanks-check").click();
   await expect(blank(5)).toHaveAttribute("data-state", "ok");
+  await expect(blank(5)).toHaveAttribute("readonly", "");
   await expect(blank(11)).toHaveAttribute("data-state", "wrong");
-  await expect(blanks).toContainText("맞춤 1 / 6");
-
-  // 빨간 칸을 누르면 조각이 빠져 조각 칸으로 돌아간다 → 맞는 조각을 넣는다
-  await blank(11).click();
-  await expect(blank(11)).toHaveText("\u00a0");
-  await expect(piece(others[0])).not.toHaveAttribute("data-used");
-  await piece("10").click();
-  await expect(blank(11)).toHaveText("10");
-
-  // Ctrl+Z 로 되돌리면 빈칸도 비고 조각의 「넣음」 표시도 사라진다
-  await page.keyboard.press("ControlOrMeta+z");
-  await expect(blank(11)).toHaveText("\u00a0");
-  await expect(piece("10")).not.toHaveAttribute("data-used");
-  await piece("10").click();
+  await blank(11).fill("10");
   await page.getByTestId("code-blanks-check").click();
   await expect(blank(11)).toHaveAttribute("data-state", "ok");
-  await expect(blanks).toContainText("맞춤 2 / 6");
-  await shot(page, "8-blanks-checked");
 });
 
-test("코드로 다시 쓰기 빈칸: 보기 조각을 넣고 바로 Ctrl+Z 로 되돌리면 조각의 「썼음」 표시도 사라진다", async ({ page }) => {
+test("코드로 다시 쓰기: 빈칸에 직접 쓰고 고친다", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("esp32-blocklab:settings", JSON.stringify({ rewriteLevel: "blank", fakeBoard: true })));
   await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design"]));
   await page.goto("/#/track/17-ultrasonic/rewrite");
   const chips = page.getByTestId("blank-choice");
   await expect(chips.first()).toBeVisible();
   const total = await chips.count();
-  await page.locator(".cm-content").click();
-  await chips.first().click();
-  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
-  // 넣자마자 (편집기가 저장하기 전에) 되돌린다
-  await page.keyboard.press("ControlOrMeta+z");
-  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(0);
-  await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total}개`);
-});
-
-test("코드로 다시 쓰기 빈칸: ____ 대신 점선 빈칸 — 끌어 넣기 · 고른 칸에 넣기 · 눌러 빼기", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:settings", JSON.stringify({ rewriteLevel: "blank", fakeBoard: true })));
-  await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design"]));
-  await page.goto("/#/track/17-ultrasonic/rewrite");
-  const chips = page.getByTestId("blank-choice");
-  await expect(chips.first()).toBeVisible();
-  const total = await chips.count();
-  const slots = page.getByTestId("code-blank");
-  await expect(slots).toHaveCount(total);
-  // 밑줄 글자는 화면에 보이지 않는다
-  await expect(page.locator(".cm-content")).not.toContainText("____");
-
-  // 조각을 두 번째 빈칸으로 끌어 넣는다
-  const second = slots.nth(1);
-  const secondLabel = await second.getAttribute("aria-label");
-  await chips.first().dragTo(second);
-  const placed = page.getByRole("button", { name: secondLabel!, exact: true });
-  await expect(placed).toHaveAttribute("data-filled", "true");
-  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
-
-  // 마지막 빈칸을 고른 뒤 조각을 누르면 그 칸에 들어간다
-  const last = slots.last();
-  const lastLabel = await last.getAttribute("aria-label");
-  await last.click();
-  await expect(page.getByRole("button", { name: lastLabel!, exact: true })).toHaveAttribute("data-active", "true");
-  await page.locator("[data-testid=blank-choice]:not([data-used])").first().click();
-  await expect(page.getByRole("button", { name: lastLabel!, exact: true })).toHaveAttribute("data-filled", "true");
-  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(2);
-
-  // 넣은 조각을 누르면 빠진다
-  await placed.click();
-  await expect(placed).not.toHaveAttribute("data-filled", "true");
-  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
+  const text = (await chips.first().getAttribute("aria-label"))!;
+  await expect(chips.first()).toHaveAttribute("draggable", "false");
+  expect(await chips.first().evaluate((el) => !el.dispatchEvent(new Event("copy", { bubbles: true, cancelable: true })))).toBe(true);
+  await page.getByTestId("code-blank").first().click();
+  await expect(page.getByTestId("code-blank").first()).toHaveClass(/cm-blank-active/);
+  expect(await page.locator(".cm-content").evaluate((el) => !el.dispatchEvent(new Event("paste", { bubbles: true, cancelable: true })))).toBe(true);
+  expect(await page.locator(".cm-content").evaluate((el) => !el.dispatchEvent(new Event("drop", { bubbles: true, cancelable: true })))).toBe(true);
+  await page.keyboard.insertText(text);
   await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total - 1}개`);
-  await shot(page, "9-rewrite-slots");
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
+  await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveAttribute("aria-label", /\(이미 씀\)$/);
+  await expect(page.getByTestId("code-blank-filled").first()).toBeVisible();
+  for (let i = 0; i < text.length; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Backspace");
+  await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total}개`);
+  await page.keyboard.insertText(text);
+  await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total - 1}개`);
+});
+
+test("처음부터 다시 쓰기: 붙여넣기와 끌어 놓기를 막는다", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:settings", JSON.stringify({ rewriteLevel: "direct", fakeBoard: true })));
+  await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design"]));
+  await page.goto("/#/track/17-ultrasonic/rewrite");
+  const editor = page.locator(".cm-content");
+  await expect(editor).toBeVisible();
+  for (const type of ["paste", "drop"]) {
+    expect(await editor.evaluate((el, eventType) => !el.dispatchEvent(new Event(eventType, { bubbles: true, cancelable: true })), type)).toBe(true);
+  }
+  await expect(page.getByText("붙여넣지 말고 직접 써 보세요")).toBeVisible();
 });

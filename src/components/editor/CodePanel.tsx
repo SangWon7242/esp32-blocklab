@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useEffect, useRef } from "react";
 import { EditorState, Compartment, StateEffect, StateField, type Extension } from "@codemirror/state";
 import { EditorView, Decoration, type DecorationSet, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { codeFontSize, CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR, CODE_LINE_HEIGHT, useCodeFontSize } from "@/host/codeFontSize";
 import { createEchoGuard } from "./echoGuard";
 import { pinCommentFollow } from "./pinCommentFollow";
+import { toast } from "sonner";
 import { blankSlotsExtension } from "./blankSlots";
 
 type Props = {
@@ -25,26 +26,11 @@ type Props = {
   onLineClick?: (line: number) => void;
   /** 학생이 고른 글자 크기가 이보다 작으면 이 크기 (px, 행사용 AiCardEditor 의 큰 글씨) */
   minFontSize?: number;
-  /** CODE_DROP_TYPE 조각을 편집기에 놓았을 때 그 줄(1부터)과 글 (「코드로 다시 쓰기」 보기 조각). 없으면 보통 끌어 놓기 */
-  onCodeDrop?: (line: number, text: string) => void;
+  /** 직접 쓰기 단계에서 붙여넣기와 끌어 놓기를 막는다. */
+  blockTransfer?: boolean;
   /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드. 있으면 ____ 를 점선 빈칸으로 그린다 (blankSlots.ts) */
   blankStart?: string;
-  /** 커서 줄 읽기 · 한 줄 바꾸기 (보기 조각 채우기) */
-  apiRef?: Ref<CodePanelApi>;
   className?: string;
-};
-
-/** 보기 조각을 끌 때 dataTransfer 에 싣는 종류 */
-export const CODE_DROP_TYPE = "application/x-blocklab-code";
-
-export type CodePanelApi = {
-  /** 지금 커서가 있는 줄 (1부터) */
-  cursorLine(): number | null;
-  /**
-   * line 줄 전체를 text 로 바꾼다 (학생 입력처럼 onChange · 되돌리기에 남는다). 그다음 커서는 next 줄의 ____ 를 고른 채로
-   * (없으면 첫 줄 맨 앞 — 방금 채운 줄에 남아 다음 조각이 그 줄을 덮지 않게)
-   */
-  setLine(line: number, text: string, next: number | null): void;
 };
 
 export type HighlightKind = "error" | "warning" | "info" | "focus" | "mark";
@@ -105,7 +91,7 @@ const theme = EditorView.theme({
 /** 학생이 고른 글자 크기 (px). 기본 테마의 CSS 변수보다 앞선다 */
 const fontSizeTheme = (px: number) => EditorView.theme({ "&": { fontSize: `${px}px` } });
 
-export function CodePanel({ value, readOnly, onChange, errorLine = null, highlightLines = NO_HIGHLIGHTS, onLineClick, minFontSize = 0, onCodeDrop, blankStart, apiRef, className }: Props) {
+export function CodePanel({ value, readOnly, onChange, errorLine = null, highlightLines = NO_HIGHLIGHTS, onLineClick, minFontSize = 0, blockTransfer, blankStart, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const readOnlyComp = useRef(new Compartment());
@@ -115,32 +101,11 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
   onChangeRef.current = onChange;
   const onLineClickRef = useRef(onLineClick);
   onLineClickRef.current = onLineClick;
-  const onCodeDropRef = useRef(onCodeDrop);
-  onCodeDropRef.current = onCodeDrop;
+  const blankStartRef = useRef(blankStart);
+  blankStartRef.current = blankStart;
+  const blockTransferRef = useRef(blockTransfer);
+  blockTransferRef.current = blockTransfer;
 
-  useImperativeHandle(apiRef, () => ({
-    cursorLine: () => {
-      const view = viewRef.current;
-      return view ? view.state.doc.lineAt(view.state.selection.main.head).number : null;
-    },
-    setLine: (n, text, next) => {
-      const view = viewRef.current;
-      if (!view || view.state.readOnly || n < 1 || n > view.state.doc.lines) return;
-      const line = view.state.doc.line(n);
-      view.dispatch({ changes: { from: line.from, to: line.to, insert: text }, userEvent: "input" });
-      const doc = view.state.doc;
-      if (next !== null && next >= 1 && next <= doc.lines) {
-        const target = doc.line(next);
-        const at = target.text.indexOf("____");
-        const from = target.from + Math.max(0, at);
-        view.dispatch({ selection: at >= 0 ? { anchor: from, head: from + 4 } : { anchor: from }, effects: EditorView.scrollIntoView(from, { y: "nearest" }) });
-      } else {
-        view.dispatch({ selection: { anchor: 0 } });
-      }
-      // 보기 조각을 누르거나 끌어 넣은 뒤 Ctrl+Z 가 바로 편집기로 가게
-      view.focus();
-    },
-  }), []);
   /** 편집기가 보낸 글. 늦게 돌아온 메아리로 문서를 덮어 막 친 글자를 지우지 않게 한다 */
   const echoRef = useRef(createEchoGuard());
   /** value 를 문서에 넣는 동안은 onChange 를 다시 보내지 않는다 */
@@ -169,21 +134,21 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
       readOnlyComp.current.of(EditorState.readOnly.of(readOnly)),
       errorLineField, highlightField, theme, fontSizeComp.current.of(fontSizeTheme(Math.max(minFontSize, codeFontSize()))),
       blankComp.current.of(blankStart === undefined ? [] : blankSlotsExtension(blankStart)),
-      // 보기 조각(CODE_DROP_TYPE)을 놓으면 그 줄을 알린다. 다른 끌어 놓기(글 · 파일)는 편집기 기본대로
+      EditorState.transactionFilter.of((tr) => {
+        if (blockTransferRef.current && (tr.isUserEvent("input.paste") || tr.isUserEvent("input.drop"))) return [];
+        return tr;
+      }),
       EditorView.domEventHandlers({
-        dragover(event, view) {
-          if (!onCodeDropRef.current || view.state.readOnly || !event.dataTransfer?.types.includes(CODE_DROP_TYPE)) return false;
+        paste(event) {
+          if (!blockTransferRef.current) return false;
           event.preventDefault();
-          event.dataTransfer.dropEffect = "copy";
+          toast.info(blankStartRef.current === undefined ? "붙여넣지 말고 직접 써 보세요" : "보기를 보고 직접 써 보세요", { id: "write-code" });
           return true;
         },
-        drop(event, view) {
-          const handler = onCodeDropRef.current;
-          const text = event.dataTransfer?.getData(CODE_DROP_TYPE);
-          if (!handler || view.state.readOnly || !text) return false;
+        drop(event) {
+          if (!blockTransferRef.current) return false;
           event.preventDefault();
-          const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
-          handler(pos === null ? view.state.doc.lines : view.state.doc.lineAt(pos).number, text);
+          toast.info(blankStartRef.current === undefined ? "붙여넣지 말고 직접 써 보세요" : "보기를 보고 직접 써 보세요", { id: "write-code" });
           return true;
         },
       }),
