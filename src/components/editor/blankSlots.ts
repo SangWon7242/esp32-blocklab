@@ -1,5 +1,5 @@
-import { RangeSetBuilder, EditorState, type Extension } from "@codemirror/state";
-import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from "@codemirror/view";
+import { ChangeSet, EditorSelection, EditorState, Prec, RangeSetBuilder, type ChangeSpec, type Extension, type Transaction, type TransactionSpec } from "@codemirror/state";
+import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { BLANK, blankLines } from "@/lint/blanks";
 import { stripComment } from "@/parser/normalize";
 
@@ -97,6 +97,58 @@ const slotTheme = EditorView.baseTheme({
   ".cm-blank-active, .cm-blank-active:hover": { outline: "2px solid #0f172a", outlineOffset: "-2px", boxShadow: "0 0 0 3px rgba(15, 23, 42, 0.15)" },
 });
 
+/** 칸마다 고칠 수 있는 자리: 칸 글 + 바로 뒤 띄어쓰기(주석 앞까지). 띄어쓰기를 넣어 가며 쓸 수 있게 */
+function editZones(state: EditorState, startCode: string) {
+  return blankSlots(state, startCode).map((s) => {
+    const line = state.doc.line(s.line);
+    const space = /^[ \t]*/.exec(line.text.slice(s.to - line.from))![0].length;
+    return { ...s, end: s.to + space };
+  });
+}
+
+/**
+ * 빈칸 단계에서는 칸 안만 고칠 수 있다. 칸 밖을 지우거나 Tab 으로 들여쓰거나 줄을 바꾸는 입력은 막는다.
+ * 빈 칸(____) 옆에서 글을 치면 ____ 를 통째로 바꾼다 (____ 가 글 옆에 남지 않게).
+ * 되돌리기 · 처음 코드로 같은 프로그램 바꿈(사용자 입력이 아닌 것)은 그대로 둔다.
+ */
+function lockToSlots(tr: Transaction, startCode: string, lineCount: number): Transaction | TransactionSpec | readonly TransactionSpec[] {
+  if (!tr.docChanged || tr.startState.doc.lines !== lineCount) return tr;
+  if (!tr.isUserEvent("input") && !tr.isUserEvent("delete") && !tr.isUserEvent("move")) return tr;
+  const zones = editZones(tr.startState, startCode);
+  const specs: ChangeSpec[] = [];
+  let ok = true;
+  let rewritten = false;
+  let caret: { at: number; len: number } | null = null;
+  tr.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
+    const text = inserted.toString();
+    const zone = zones.find((z) => z.from <= fromA && toA <= z.end);
+    if (!zone || text.includes("\n")) { ok = false; return; }
+    if (zone.text === null && zone.to > zone.from) {
+      // 빈 칸: 지울 것은 없고, 쓰면 ____ 자리를 그 글로
+      if (!text) { ok = false; return; }
+      specs.push({ from: zone.from, to: Math.max(zone.to, toA), insert: text });
+      caret = { at: zone.from, len: text.length };
+      rewritten = true;
+    } else specs.push({ from: fromA, to: toA, insert: text });
+  });
+  if (!ok) return [];
+  if (!rewritten) return tr;
+  const changes = ChangeSet.of(specs, tr.startState.doc.length);
+  return { changes, selection: EditorSelection.cursor(changes.mapPos(caret!.at, -1) + caret!.len), userEvent: "input.type", scrollIntoView: true };
+}
+
+/** Tab · Enter 는 다음 칸으로, Shift+Tab 은 앞 칸으로 (빈 칸은 ____ 를 고르고, 쓴 칸은 글 끝에 커서) */
+function jumpSlot(view: EditorView, startCode: string, dir: 1 | -1): boolean {
+  const slots = blankSlots(view.state, startCode);
+  if (!slots.length) return false;
+  const here = view.state.doc.lineAt(view.state.selection.main.head).number;
+  const ordered = dir === 1 ? slots : [...slots].reverse();
+  const next = ordered.find((s) => (dir === 1 ? s.line > here : s.line < here)) ?? ordered[0];
+  const selection = next.text === null ? EditorSelection.range(next.from, next.to) : EditorSelection.cursor(next.to);
+  view.dispatch({ selection, scrollIntoView: true });
+  return true;
+}
+
 /** 빈칸 그리기 (startCode = 시작 코드) */
 export function blankSlotsExtension(startCode: string): Extension {
   const plugin = ViewPlugin.fromClass(class {
@@ -106,10 +158,18 @@ export function blankSlotsExtension(startCode: string): Extension {
       if (u.docChanged || u.selectionSet) this.decorations = build(u.view, startCode);
     }
   }, { decorations: (v) => v.decorations });
+  const lineCount = startCode.split("\n").length;
   return [
     plugin,
     slotTheme,
     EditorView.atomicRanges.of((view) => build(view, startCode, true)),
+    Prec.highest(keymap.of([
+      { key: "Tab", run: (view) => view.state.doc.lines === lineCount && jumpSlot(view, startCode, 1) },
+      { key: "Shift-Tab", run: (view) => view.state.doc.lines === lineCount && jumpSlot(view, startCode, -1) },
+      { key: "Enter", run: (view) => view.state.doc.lines === lineCount && jumpSlot(view, startCode, 1) },
+    ])),
+    // 먼저 칸 밖 고침을 막고, 그 다음에 다 지운 칸을 ____ 로 되살린다 (거르개는 차례대로 돈다)
+    EditorState.transactionFilter.of((tr) => lockToSlots(tr, startCode, lineCount)),
     EditorState.transactionFilter.of((tr) => {
       if (!tr.docChanged || tr.state.doc.lines !== startCode.split("\n").length) return tr;
       const empty = blankSlots(tr.state, startCode).find((s) => s.text === null && s.from >= s.to);
