@@ -42,7 +42,7 @@ class SlotWidget extends WidgetType {
   eq(o: SlotWidget) { return o.line === this.line && o.active === this.active; }
   toDOM(view: EditorView) {
     const el = document.createElement("span");
-    el.setAttribute("role", "button");
+    el.setAttribute("role", "textbox");
     el.setAttribute("aria-label", `${this.line}번 줄 빈칸`);
     el.dataset.testid = "code-blank";
     el.className = this.active ? "cm-blank-slot cm-blank-active" : "cm-blank-slot";
@@ -75,24 +75,26 @@ function build(view: EditorView, startCode: string, emptyOnly = false): Decorati
   return b.finish();
 }
 
+/*
+ * 칸 모양: 성찰 빈칸과 같게. 빈 칸은 점선, 쓴 칸은 실선, 지금 쓰는 칸은 흰 바탕 그대로 진한 테두리 + 옅은 둘레.
+ * 쓴 칸도 빈 칸과 같은 최소 폭(8ch)을 지켜서, 글자를 치기 시작해도 칸이 줄어들지 않는다.
+ */
+const slotBox = {
+  display: "inline-block",
+  minWidth: "8ch",
+  padding: "0 0.6ch",
+  borderRadius: "6px",
+  backgroundColor: "#ffffff",
+  lineHeight: "inherit",
+  verticalAlign: "baseline",
+  cursor: "text",
+};
 const slotTheme = EditorView.baseTheme({
-  ".cm-blank-slot": {
-    display: "inline-block",
-    minWidth: "8ch",
-    padding: "0 0.6ch",
-    borderRadius: "6px",
-    // 테두리 대신 outline — 줄 높이를 바꾸지 않는다
-    outline: "1.5px dashed #94a3b8",
-    outlineOffset: "-1.5px",
-    backgroundColor: "#ffffff",
-    cursor: "pointer",
-    lineHeight: "inherit",
-    verticalAlign: "baseline",
-  },
-  // 쓴 칸은 예전처럼 실선 + 옅은 바탕 (빈 칸만 점선)
-  ".cm-blank-filled": { outline: "1.5px solid #94a3b8", outlineOffset: "-1.5px", borderRadius: "6px", backgroundColor: "#f8fafc" },
-  ".cm-blank-active": { outline: "2px solid #3b82f6", outlineOffset: "-2px", backgroundColor: "rgba(59, 130, 246, 0.08)" },
-  ".cm-blank-slot:hover": { backgroundColor: "rgba(59, 130, 246, 0.06)" },
+  // 테두리 대신 outline — 줄 높이를 바꾸지 않는다
+  ".cm-blank-slot": { ...slotBox, outline: "1.5px dashed #94a3b8", outlineOffset: "-1.5px" },
+  ".cm-blank-filled": { ...slotBox, outline: "1.5px solid #94a3b8", outlineOffset: "-1.5px" },
+  ".cm-blank-slot:hover, .cm-blank-filled:hover": { outlineColor: "#64748b" },
+  ".cm-blank-active, .cm-blank-active:hover": { outline: "2px solid #0f172a", outlineOffset: "-2px", boxShadow: "0 0 0 3px rgba(15, 23, 42, 0.15)" },
 });
 
 /** 빈칸 그리기 (startCode = 시작 코드) */
