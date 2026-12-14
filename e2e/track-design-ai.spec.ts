@@ -56,7 +56,7 @@ async function solveCodeBlanks(page: Page) {
 }
 
 test("설계 단계: 빈칸 채점 → 번역표 → 흩어진 블록을 이어 조립하면 판정을 통과하고 완료된다", async ({ page }) => {
-  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission"]);
+  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "debug"]);
   await page.goto("/#/track/01-led/design?device=fake");
 
   // ① 빈칸: 틀린 빈칸은 표시되고 번역표가 아직 안 열린다
@@ -140,7 +140,7 @@ async function fakeClaude(page: Page, status = 200) {
 }
 
 test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 되묻는 질문을 카드로 보여 주고 저장한다", async ({ page }) => {
-  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"], { claudeApiKey: "sk-ant-test-fake" });
+  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite", "bughunt"], { claudeApiKey: "sk-ant-test-fake" });
   const requests = await fakeClaude(page);
   await page.goto("/#/track/01-led/reflect");
   // 1번 탭 코드 빈칸 채우기: 2번 탭은 빈칸을 다 맞히기 전엔 잠겨 있다
@@ -173,7 +173,7 @@ test("AI 점검: 키가 있으면 성찰 단계에서 내 설명을 보내고 �
 });
 
 test("AI 점검: 키가 없으면 버튼이 없고, 디버깅의 질문 받기 실패는 알림만 띄운다", async ({ page }) => {
-  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "design", "rewrite"]);
+  await seed(page, "01-led", ["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite", "bughunt"]);
   await page.goto("/#/track/01-led/reflect");
   await expect(page.getByTestId("reflect-tab-thoughts")).toBeVisible();
   await expect(button(page, "내 설명 점검 받기")).toHaveCount(0);

@@ -19,7 +19,7 @@ async function seed(page: Page, chapterId: string, steps: Step[], reflect?: Reco
   const at = "2026-12-10T00:00:00.000Z";
   const done = (input: Record<string, unknown> = {}) => ({ status: "done", input, attempts: 1, updatedAt: at });
   const before = steps.slice(0, steps.findIndex((s) => s.type === "reflect"));
-  const records: Record<string, unknown> = Object.fromEntries([...before.map((s) => s.id), "rewrite"].map((id) => [id, done()]));
+  const records: Record<string, unknown> = Object.fromEntries([...before.map((s) => s.id), "rewrite", "bughunt"].map((id) => [id, done()]));
   if (reflect) records.reflect = { ...done(reflect), status: "open" };
   const progress = JSON.stringify({ version: 1, chapters: { [chapterId]: records } });
   await page.addInitScript(([key, value]) => {
