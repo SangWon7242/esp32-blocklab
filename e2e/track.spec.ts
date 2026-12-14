@@ -21,7 +21,7 @@ async function seedDone(page: Page, chapterId: string, stepIds: string[]) {
 
 /** 챕터 10 단계 수: YAML 단계 + 성찰 앞에 붙는 「코드로 다시 쓰기」(rewrite) 한 단계 */
 const ch10 = parse(readFileSync(new URL("../content/chapters/10-auto-door/chapter.yaml", import.meta.url), "utf8")) as { parts: { steps: unknown[] }[] };
-const CH10_STEPS = ch10.parts.reduce((n, p) => n + p.steps.length, 0) + 1;
+const CH10_STEPS = ch10.parts.reduce((n, p) => n + p.steps.length, 0) + 2; // + 코드로 다시 쓰기 · 고장 난 코드 고치기
 const ch10At = (n: number) => `${n} / ${CH10_STEPS}`;
 
 const stepRow = (page: Page, id: string) => page.getByTestId(`step-row-${id}`);

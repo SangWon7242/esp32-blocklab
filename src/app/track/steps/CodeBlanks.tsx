@@ -76,37 +76,53 @@ export function CodeBlanks({ code, input, onInput, readOnly }: {
     const text = placed[b.line];
     const ok = checked.has(b.line);
     const bad = wrong.includes(b.line);
+    // 예전 칸 모양 그대로: 빈 칸은 점선, 쓴 칸은 실선 + 코드 색. 글자는 뒤의 거울 글이 그리고 입력 칸은 투명하게 위에 얹는다
     return (
-      <input
-        ref={(el) => { inputs.current[b.line] = el; }}
-        value={text ?? ""}
-        readOnly={readOnly || ok}
-        onChange={(e) => {
-          setWrong((w) => w.filter((n) => n !== b.line));
-          onInput({ ...input, codeBlanks: compact({ ...placed, [b.line]: e.target.value }) });
-        }}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        onBeforeInput={(e) => {
-          if (["insertFromPaste", "insertFromDrop", "insertFromYank"].includes((e.nativeEvent as InputEvent).inputType)) blockTransfer(e);
-        }}
-        onPaste={blockTransfer}
-        onDrop={blockTransfer}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-          e.preventDefault();
-          const next = blanks.find((item) => item.line > b.line && !checked.has(item.line));
-          if (next) inputs.current[next.line]?.focus();
-          else if (canCheck && !readOnly) check();
-        }}
-        aria-label={`${b.line}번 줄 빈칸`}
-        style={{ width: `${Math.max((text ?? "").length + 2, 10)}ch` }}
-        className={cn("box-content mx-0.5 inline-block rounded-md border-2 border-dashed bg-background px-[0.5ch] align-middle leading-normal outline-none focus:border-primary", ok ? "border-emerald-500 bg-emerald-50" : bad ? "border-destructive bg-red-50" : "border-muted-foreground/40")}
-        data-testid="code-blank"
-        data-state={ok ? "ok" : bad ? "wrong" : undefined}
-      />
+      <span
+        style={{ minWidth: `${Math.max(b.answer.length, 3) + 2}ch` }}
+        className={cn(
+          "relative mx-0.5 inline-block rounded-md border-2 bg-background pl-[0.5ch] pr-[1ch] text-left align-middle leading-normal whitespace-pre transition-colors",
+          ok ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+            : bad ? "border-destructive bg-red-50 dark:bg-red-950/40"
+              : text ? "border-foreground/30 hover:border-primary"
+                : "border-dashed border-muted-foreground/40 hover:border-primary",
+          !readOnly && !ok && "cursor-text focus-within:border-solid focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30",
+        )}
+      >
+        <span aria-hidden="true">{text ? highlight(text) : "\u00a0"}</span>
+        <input
+          ref={(el) => { inputs.current[b.line] = el; }}
+          value={text ?? ""}
+          readOnly={readOnly || ok}
+          onChange={(e) => {
+            setWrong((w) => w.filter((n) => n !== b.line));
+            onInput({ ...input, codeBlanks: compact({ ...placed, [b.line]: e.target.value }) });
+          }}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onBeforeInput={(e) => {
+            if (["insertFromPaste", "insertFromDrop", "insertFromYank"].includes((e.nativeEvent as InputEvent).inputType)) blockTransfer(e);
+          }}
+          onPaste={blockTransfer}
+          onDrop={blockTransfer}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            const next = blanks.find((item) => item.line > b.line && !checked.has(item.line));
+            if (next) inputs.current[next.line]?.focus();
+            else if (canCheck && !readOnly) check();
+          }}
+          aria-label={`${b.line}번 줄 빈칸`}
+          className={cn(
+            "absolute inset-0 size-full bg-transparent pl-[0.5ch] pr-0 text-transparent caret-foreground outline-none selection:bg-primary/25 [font:inherit] [letter-spacing:inherit]",
+            (readOnly || ok) && "cursor-default",
+          )}
+          data-testid="code-blank"
+          data-state={ok ? "ok" : bad ? "wrong" : undefined}
+        />
+      </span>
     );
   };
 

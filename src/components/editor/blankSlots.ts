@@ -67,7 +67,10 @@ function build(view: EditorView, startCode: string, emptyOnly = false): Decorati
       const active = view.state.selection.ranges.some((r) => r.from <= s.to && r.to >= s.from);
       b.add(s.from, s.to, Decoration.replace({ widget: new SlotWidget(s.line, active) }));
     }
-    else if (!emptyOnly) b.add(s.from, s.to, Decoration.mark({ class: "cm-blank-filled", attributes: { "data-testid": "code-blank-filled" } }));
+    else if (!emptyOnly) {
+      const active = view.state.selection.ranges.some((r) => r.from <= s.to && r.to >= s.from);
+      b.add(s.from, s.to, Decoration.mark({ class: active ? "cm-blank-filled cm-blank-active" : "cm-blank-filled", attributes: { "data-testid": "code-blank-filled" } }));
+    }
   }
   return b.finish();
 }
@@ -86,7 +89,8 @@ const slotTheme = EditorView.baseTheme({
     lineHeight: "inherit",
     verticalAlign: "baseline",
   },
-  ".cm-blank-filled": { outline: "1.5px dashed #94a3b8", outlineOffset: "-1.5px", borderRadius: "6px" },
+  // 쓴 칸은 예전처럼 실선 + 옅은 바탕 (빈 칸만 점선)
+  ".cm-blank-filled": { outline: "1.5px solid #94a3b8", outlineOffset: "-1.5px", borderRadius: "6px", backgroundColor: "#f8fafc" },
   ".cm-blank-active": { outline: "2px solid #3b82f6", outlineOffset: "-2px", backgroundColor: "rgba(59, 130, 246, 0.08)" },
   ".cm-blank-slot:hover": { backgroundColor: "rgba(59, 130, 246, 0.06)" },
 });

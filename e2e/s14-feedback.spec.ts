@@ -97,7 +97,7 @@ test("디버깅: 증상 셋이 서로 다르고 살펴볼 곳(선 · 코드 줄)
 });
 
 test("성찰: 직접 쓴 글을 확인하고 붙여넣기를 막는다", async ({ page }) => {
-  await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite"]));
+  await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission", "debug", "design", "rewrite", "bughunt"]));
   await page.goto("/#/track/17-ultrasonic/reflect");
   const blank = (line: number) => page.getByLabel(`${line}번 줄 빈칸`, { exact: true });
   const chip = page.getByTestId("code-piece").first();
