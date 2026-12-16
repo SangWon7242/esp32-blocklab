@@ -29,6 +29,7 @@ import { ProjectSaveTargetContext, projectSaveTarget } from "./TrackSaveButton";
 import { GuideBody } from "./GuideBody";
 import { JUDGE_LABEL, JudgeActionContext } from "./judgeAction";
 import { useGuideCollapsed } from "./guidePanel";
+import { GuideSlotContext } from "./guideSlot";
 import { WiringFigure } from "./WiringFigure";
 import { Illustration } from "./Illustration";
 import { MaterialChips } from "./Materials";
@@ -134,6 +135,8 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
   const doneCount = steps.filter((s) => states[s.id] === "done").length;
   const boardSelect = chapterShowsBoardSelect(chapter);
   const [guideCollapsed, setGuideCollapsed] = useGuideCollapsed();
+  /** 안내 칸 안 자리 (코드 쓰는 단계의 보기 · 증상이 여기로 온다) */
+  const [guideSlot, setGuideSlot] = useState<HTMLElement | null>(null);
   /** 하단 줄 「채점하기」가 부를 함수 (판정 패널이 있을 때만) */
   const [judge, setJudge] = useState<(() => void) | null>(null);
   const registerJudge = useCallback((fn: (() => void) | null) => setJudge(() => fn), []);
@@ -181,6 +184,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
   activity = <ProjectSaveTargetContext.Provider value={saveTarget}>{activity}</ProjectSaveTargetContext.Provider>;
   // 판정 패널이 「채점하기」를 하단 줄에 올린다
   activity = <JudgeActionContext.Provider value={registerJudge}>{activity}</JudgeActionContext.Provider>;
+  activity = <GuideSlotContext.Provider value={guideCollapsed ? null : guideSlot}>{activity}</GuideSlotContext.Provider>;
 
   const ready = canComplete(step, input, { explainGate });
   const showJudge = judge !== null && !readOnly;
@@ -242,7 +246,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
           data-testid="step-guide"
           className={cn("border-b p-4 sm:p-6 lg:overflow-y-auto lg:border-r lg:border-b-0", guideCollapsed && "md:hidden")}
         >
-          <StepGuide chapter={chapter} step={step} partTitle={part?.title} done={done} awaiting={awaiting} input={input} teacherMode={teacherMode} />
+          <StepGuide chapter={chapter} step={step} partTitle={part?.title} done={done} awaiting={awaiting} input={input} teacherMode={teacherMode} slotRef={setGuideSlot} />
         </aside>
         {/* 활동 칸 (기본 글자 16 → md 17px, lib-v1.0.6): 세로로 꽉 차게 (편집기·입력 칸이 남는 높이를 채운다). 칸 폭에 따라 안쪽 배치가 바뀐다(@container) */}
         <section className="@container flex min-h-0 flex-col p-4 text-base sm:p-6 md:text-md lg:overflow-y-auto" aria-label="활동" data-testid="step-activity">
@@ -322,12 +326,13 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
  * 미션 지시문을 활동 칸에 따로 두지 않아 편집기가 위로 올라온다
  */
 function StepGuide({
-  chapter, step, partTitle, done, awaiting, input, teacherMode,
+  chapter, step, partTitle, done, awaiting, input, teacherMode, slotRef,
 }: {
   chapter: LoadedChapter; step: Step; partTitle?: string; done: boolean; awaiting: boolean;
-  input: Record<string, unknown>; teacherMode: boolean;
+  input: Record<string, unknown>; teacherMode: boolean; slotRef: (el: HTMLElement | null) => void;
 }) {
   const board = useBoardChoice();
+  const codeTask = codeTaskText(step);
   const hasKit = Boolean(materialsForBoard(chapter.materials, board).length || chapter.wiring);
 
   // 조건 분석의 세 칸 그림은 활동 칸에서 입력 칸 바로 위에 보인다 (두 번 그리지 않게)
@@ -354,7 +359,13 @@ function StepGuide({
       </div>
       <h1 className="mt-3 text-xl leading-snug font-bold tracking-tight break-keep sm:text-2xl xl:text-3xl xl:leading-tight">{step.title}</h1>
 
-      {step.type === "mission" ? (
+      {codeTask ? (
+        <>
+          {/* 코드 쓰는 단계: 할 일 한두 문장 + 보기 · 증상(활동 칸이 이 자리로 옮겨 그린다). 부품과 배선은 앞 단계에서 끝냈으니 뺀다 */}
+          <GuideBody text={codeTask} className="mt-3 text-base md:text-md" />
+          <div ref={slotRef} className="mt-4 space-y-5" data-testid="guide-slot" />
+        </>
+      ) : step.type === "mission" ? (
         <Tabs defaultValue="mission" className="mt-4" data-testid="guide-tabs">
           <TabsList className="h-11 w-full group-data-horizontal/tabs:h-11">
             <TabsTrigger value="mission" className="text-base" data-testid="guide-tab-mission"><Target />미션</TabsTrigger>
@@ -395,7 +406,7 @@ function StepGuide({
         </Card>
       )}
 
-      {hasKit && (
+      {hasKit && !codeTask && (
         <Collapsible className="mt-4 rounded-lg border" data-testid="step-kit">
           <CollapsibleTrigger asChild>
             <Button variant="ghost" className="group h-11 w-full justify-start rounded-lg text-base">
@@ -420,6 +431,15 @@ function StepGuide({
       )}
     </>
   );
+}
+
+/** 코드 쓰는 단계(코드로 다시 쓰기 · 고장 난 코드 고치기)의 짧은 할 일. 다른 단계는 null */
+function codeTaskText(step: Step): string | null {
+  if (step.type === "bughunt") return "고장 난 줄을 찾아 고치고, 무엇이 틀렸는지 적어요.";
+  if (step.type !== "mission" || !step.rewrite) return null;
+  return step.rewrite === "blank"
+    ? "아래 **보기**를 보고 코드의 점선 빈칸에 직접 써요. 다 쓰면 「채점하기」를 눌러요."
+    : "블록 없이 **처음부터** 코드를 써요. 주석의 이름을 그대로 쓰고, 다 쓰면 「채점하기」를 눌러요.";
 }
 
 /** 지금 할 일 카드 */

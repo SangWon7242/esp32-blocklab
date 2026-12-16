@@ -68,8 +68,13 @@ function build(view: EditorView, startCode: string, emptyOnly = false): Decorati
       b.add(s.from, s.to, Decoration.replace({ widget: new SlotWidget(s.line, active) }));
     }
     else if (!emptyOnly) {
-      const active = view.state.selection.ranges.some((r) => r.from <= s.to && r.to >= s.from);
-      b.add(s.from, s.to, Decoration.mark({ class: active ? "cm-blank-filled cm-blank-active" : "cm-blank-filled", attributes: { "data-testid": "code-blank-filled" } }));
+      // 쓴 글 뒤 띄어쓰기도 칸 안에 (「echo = 」처럼 치는 중에 커서가 칸 밖으로 나가 보이지 않게). 주석 앞 띄어쓰기 두 칸은 남긴다
+      const line = view.state.doc.line(s.line);
+      const rest = line.text.slice(s.to - line.from);
+      const space = /^[ \t]*/.exec(rest)![0].length;
+      const end = s.to + (rest.length === space ? space : Math.max(0, space - 2));
+      const active = view.state.selection.ranges.some((r) => r.from <= end && r.to >= s.from);
+      b.add(s.from, end, Decoration.mark({ class: active ? "cm-blank-filled cm-blank-active" : "cm-blank-filled", attributes: { "data-testid": "code-blank-filled" } }));
     }
   }
   return b.finish();

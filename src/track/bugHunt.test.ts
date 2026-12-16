@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bugHuntDiff, makeBugHunts } from "./bugHunt";
+import { bugHuntDiff, errorMeaning, makeBugHunts } from "./bugHunt";
 
 describe("고장 찾기", () => {
   const code = 'from machine import Pin\nled = Pin(26, Pin.OUT)\nwhile True:\n    led.value(1)\n';
@@ -102,4 +102,20 @@ it("time 모듈 호출에서만 시간 단위 고장을 만든다", () => {
 
 it("기존 들여쓰기 단계와 맞지 않는 내어쓰기는 실패한다", () => {
   expect(bugHuntDiff("if x:\n    if y:\n        a()\n  b()", "if x:\n    if y:\n        a()\n    b()" )).toBe(4);
+});
+
+describe("errorMeaning", () => {
+  it("오류 글을 낱말마다 쉬운 말로 풀고 정답은 말하지 않는다", () => {
+    const rows = errorMeaning("SyntaxError: invalid syntax", 16);
+    expect(rows.map(([w]) => w)).toEqual(["line 16", "SyntaxError", "invalid syntax"]);
+    expect(rows.join(" ")).not.toMatch(/콜론|:을/);
+  });
+  it("이름 오류는 모르는 이름을 짚는다", () => {
+    const rows = errorMeaning("NameError: name 'ehco' isn't defined", 5);
+    expect(rows[1][0]).toBe("NameError");
+    expect(rows[2][1]).toContain("ehco");
+  });
+  it("들여쓰기 오류", () => {
+    expect(errorMeaning("IndentationError: expected an indented block").map(([w]) => w)).toEqual(["IndentationError", "expected an indented block"]);
+  });
 });

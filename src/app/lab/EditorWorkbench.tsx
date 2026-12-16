@@ -172,6 +172,8 @@ export function EditorWorkbench({
 
   /** 지금 보여야 할 패널. 그룹이 크기를 잰 뒤의 onResize 에서도 읽는다 */
   const wantRef = useRef({ blocks: showBlocks, code: showCode });
+  const codeOnlyRef = useRef(codeOnly);
+  codeOnlyRef.current = codeOnly;
   wantRef.current = { blocks: showBlocks, code: showCode };
 
   // 보일 패널을 펼치고 숨길 패널을 접는다. 둘 다 접을 수는 없으므로 펼치기를 먼저 한다.
@@ -193,7 +195,8 @@ export function EditorWorkbench({
    */
   const onPanelResize = useCallback((key: "blocks" | "code", size: PanelSize) => {
     const open = size.asPercentage > 0;
-    if (narrowRef.current) {
+    // 코드만 쓰는 단계: 작업판은 늘 접혀 있다 (처음 크기를 잴 때 펼쳐진 것으로 읽혀 작업판이 반을 차지하던 것)
+    if (narrowRef.current || (codeOnlyRef.current && key === "blocks" && open)) {
       if (open !== wantRef.current[key]) requestAnimationFrame(applyVisibility);
       return;
     }
@@ -512,7 +515,7 @@ export function EditorWorkbench({
       <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
         <ResizablePanel
           panelRef={blocksPanelRef}
-          defaultSize="62"
+          defaultSize={codeOnly ? "0" : "62"}
           minSize="35"
           collapsible
           collapsedSize="0"
@@ -544,10 +547,10 @@ export function EditorWorkbench({
             </div>
           </div>
         </ResizablePanel>
-        <ResizableHandle withHandle className={cn(narrow && "hidden")} disabled={narrow} />
+        <ResizableHandle withHandle className={cn((narrow || codeOnly) && "hidden")} disabled={narrow || codeOnly} />
         <ResizablePanel
           panelRef={codePanelRef}
-          defaultSize="38"
+          defaultSize={codeOnly ? "100" : "38"}
           minSize="25"
           collapsible
           collapsedSize="0"
