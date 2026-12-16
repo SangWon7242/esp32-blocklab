@@ -1,4 +1,4 @@
-import { appCompleted, type AppInput } from "./appCheck";
+import { appCheckPassed, appCompleted, type AppInput } from "./appCheck";
 import { checkAnswer } from "./judge";
 import type { ReadQuestion, Step } from "./schema";
 
@@ -255,13 +255,25 @@ export function completionHint(step: Step, input: Record<string, unknown>, opts?
     }
     case "run":
       return "보드를 연결하고 「실행」을 눌러 코드를 돌려 봐요";
+    case "design": {
+      // 설계는 빈칸 → 번역표 → 블록 조립 순서로 열린다. 아직 채점하기 버튼이 없는 단계에서는 지금 할 일을 말한다
+      const d = input as DesignInput;
+      if (d.blanksDone !== true) return "설계도 빈칸을 채우고 「빈칸 확인」을 눌러요";
+      if (d.tableDone !== true) return "번역표를 확인하면 블록 조립이 열려요";
+      return "블록을 조립하고 「채점하기」를 눌러 통과해요";
+    }
     case "mission":
-    case "design":
       return awaitingExplain(step, input, opts) ? "선생님 확인을 받으면 누를 수 있어요" : "「채점하기」를 눌러 통과해요";
     case "debug": {
       if (awaitingExplain(step, input, opts)) return "선생님 확인을 받으면 누를 수 있어요";
       const left = step.symptoms.filter((_, i) => (input as DebugInput).passed?.[i] !== true).length;
       return `고치지 않은 증상이 ${left}개 남았어요`;
+    }
+    case "app": {
+      const a = input as AppInput;
+      if (!appCheckPassed(step, a)) return "AI 결과를 붙여 넣고 「검사」를 통과해요";
+      const left = step.readcheck.filter((_, i) => a.results?.[i] !== true).length;
+      return `아래 읽기 체크를 모두 맞혀요 (남은 문항 ${left}개)`;
     }
     case "bughunt": {
       const b = input as BugHuntInput;

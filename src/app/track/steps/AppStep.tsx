@@ -279,7 +279,7 @@ function AppReadCheck({ questions, input, update, teacherMode, readOnly }: ReadC
                   {q.options.map((opt, k) => (
                     <div key={k} className="flex items-center gap-2">
                       <RadioGroupItem value={String(k)} id={`${id}-${k}`} />
-                      <Label htmlFor={`${id}-${k}`} className="font-mono font-normal">{opt}</Label>
+                      <Label htmlFor={`${id}-${k}`} className={/[가-힣]/.test(opt) ? "font-normal leading-snug" : "font-mono font-normal"}>{opt}</Label>
                     </div>
                   ))}
                 </RadioGroup>

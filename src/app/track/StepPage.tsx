@@ -76,7 +76,9 @@ export function StepPage({ chapterId, stepId }: { chapterId: string; stepId: str
     if (!chapter) nav.go(nav.href.track(), { replace: true });
     else if (index < 0) nav.go(nav.href.chapter(chapter.id), { replace: true });
     else if (records && state === "locked") {
-      toast.warning(LOCKED_MESSAGE, { id: "step-locked" });
+      // 어느 단계를 끝내야 하는지 이름으로 알려 준다 (끝내지 않은 첫 단계)
+      const blocker = steps.find((s) => states[s.id] !== "done" && states[s.id] !== "locked");
+      toast.warning(blocker ? `「${blocker.title}」 단계를 먼저 끝내 주세요` : LOCKED_MESSAGE, { id: "step-locked" });
       nav.go(nav.href.chapter(chapter.id), { replace: true });
     }
   }, [chapter, index, records, state, nav]);

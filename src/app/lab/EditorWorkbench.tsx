@@ -251,10 +251,11 @@ export function EditorWorkbench({
     blocklyRef.current?.setFocusBlock(focus.blockId ?? null);
   }, [focus.blockId, view]);
 
-  // 오류가 처음 생기면 하단 패널을 한 번 펼쳐 준다 (그 뒤로는 학생이 접은 대로 둔다)
+  // 오류가 처음 생기면 하단 패널을 한 번 펼쳐 준다 (그 뒤로는 학생이 접은 대로 둔다).
+  // 블록 조립(설계)은 흩어 둔 블록이라 시작부터 "먼저 준비해 주세요" 오류가 있다. 아무것도 안 했는데 빨간 줄이 펼쳐져 작업판을 가리지 않게 한다
   const autoOpenedRef = useRef(false);
   useEffect(() => {
-    if (autoOpenedRef.current || !issues.some((i) => i.level === "error")) return;
+    if (assemblyMode || autoOpenedRef.current || !issues.some((i) => i.level === "error")) return;
     autoOpenedRef.current = true;
     setPanels((p) => (p.bottom ? p : { ...p, bottom: true }));
   }, [issues]);
@@ -537,7 +538,7 @@ export function EditorWorkbench({
                 </div>
               ) : codeMode && (
                 <div className="pointer-events-auto absolute inset-0 flex items-start justify-end bg-background/40 px-3 pt-3" data-testid="blocks-overlay">
-                  <Badge variant="secondary" className="max-w-[70%] text-center whitespace-normal">코드를 고치는 중이에요. 블록은 코드를 따라 바뀌어요</Badge>
+                  <Badge variant="secondary" className="h-auto max-w-[70%] py-1 text-center leading-snug whitespace-normal">코드를 고치는 중이에요. 블록은 코드를 따라 바뀌어요</Badge>
                 </div>
               )}
             </div>
@@ -553,14 +554,20 @@ export function EditorWorkbench({
           onResize={onCodeResize}
           className="flex flex-col"
         >
-          <div className={cn("flex h-full min-h-0 flex-col", !showCode && "hidden")}>
+          <div className={cn("@container/code flex h-full min-h-0 flex-col", !showCode && "hidden")}>
             <div className="flex h-9 shrink-0 items-center gap-2 overflow-hidden border-b px-3 text-sm whitespace-nowrap">
               {!narrow && !codeOnly && !panels.blocks && <PanelToggle label="블록 패널 펼치기" icon={PanelLeftOpen} text="블록" onClick={() => setSidePanel("blocks", true)} />}
               <span className="font-medium">main.py</span>
               {unconvertedCount > 0 && !codeOnly && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Badge variant="outline" className="gap-1" data-testid="unconverted-badge"><AlertTriangle className="size-3" />블록으로 바꾸지 못한 줄 {unconvertedCount}개</Badge>
+                    <Badge variant="outline" className="shrink-0 gap-1 whitespace-nowrap" data-testid="unconverted-badge" aria-label={`블록으로 바꾸지 못한 줄 ${unconvertedCount}개`}>
+                      <AlertTriangle className="size-3 shrink-0" />
+                      {/* 좁은 코드 칸에서는 끝(개수)이 잘리지 않게 짧은 말로 */}
+                      <span className="hidden @md/code:inline">블록으로 바꾸지 못한 줄 {unconvertedCount}개</span>
+                      <span className="hidden @xs/code:inline @md/code:hidden">블록 안 된 줄 {unconvertedCount}개</span>
+                      <span className="@xs/code:hidden">{unconvertedCount}줄</span>
+                    </Badge>
                   </TooltipTrigger>
                   <TooltipContent className="whitespace-pre-line">
                     {codeMode ? state.unparsed.map((u) => `${u.line}줄: ${u.text}`).join("\n") : "작업판에 코드 블록으로 남아 있어요"}
