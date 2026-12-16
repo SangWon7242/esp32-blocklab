@@ -1,6 +1,6 @@
 import { parser } from "@lezer/python";
 import type { SyntaxNode } from "@lezer/common";
-import { syntaxErrorInfo } from "@/parser/syntaxError";
+import { syntaxErrorInfo } from "../parser/syntaxError";
 
 /*
  * 메이커 데이 「색깔 카드 AI」 코딩 단계 (lib-v1.7.0). 노트북 AI 가 카드를 알아보면 보드에서 `on_card("<색>")` 을 부른다.
