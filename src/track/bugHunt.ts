@@ -146,3 +146,27 @@ export function withBugHunt<C extends Chapter & { files: Readonly<Record<string,
     todo: ["증상 읽기", "고장 난 줄 찾기", "코드 고치기", "무엇이 틀렸는지 말하기"], level, problems, ...(records?.[reflect.id]?.status === "done" && records?.[BUG_HUNT_STEP_ID]?.status !== "done" ? { optional: true } : {}) };
   return { ...chapter, parts: chapter.parts.map((p, i) => i === partIndex ? { ...p, steps: [...p.steps.slice(0, at), step, ...p.steps.slice(at)] } : p) };
 }
+
+/**
+ * 콘솔 오류 글을 쉬운 말로 (정답은 말하지 않는다). [영어 조각, 뜻] 쌍을 화면에 보이는 차례대로.
+ * 맨 앞은 「line N」(몇 번 줄을 읽다가 멈췄는지), 다음은 오류 이름, 그 다음은 설명 글.
+ */
+export function errorMeaning(error: string, line?: number): [string, string][] {
+  const out: [string, string][] = [];
+  if (line) out.push([`line ${line}`, `${line}번 줄을 읽다가 멈췄어요. 그 줄이나 바로 위 줄을 먼저 봐요.`]);
+  const [, name = "", detail = ""] = /^(\w+):\s*(.*)$/.exec(error.trim()) ?? [];
+  const names: Record<string, string> = {
+    SyntaxError: "문법 오류예요. 파이썬의 글쓰기 규칙에 맞지 않는 곳이 있어서, 프로그램을 시작하기도 전에 멈췄어요.",
+    IndentationError: "들여쓰기 오류예요. 줄 앞의 띄어쓰기(안쪽으로 들어간 정도)가 맞지 않아요.",
+    NameError: "이름 오류예요. 파이썬이 모르는 이름을 썼어요.",
+    TypeError: "자료 종류 오류예요. 숫자 · 글자처럼 종류가 맞지 않는 값을 함께 썼어요.",
+    ValueError: "값 오류예요. 종류는 맞지만 쓸 수 없는 값이에요.",
+    AttributeError: "속성 오류예요. 그 부품(변수)에는 없는 기능을 부르려고 했어요.",
+  };
+  if (names[name]) out.push([name, names[name]]);
+  const undefinedName = /^name '([^']+)' is(?:n't| not) defined$/.exec(detail);
+  if (detail === "invalid syntax") out.push([detail, "「잘못된 문법」이라는 뜻이에요. 빠진 기호나 잘못 쓴 기호가 있는지 봐요."]);
+  else if (detail === "expected an indented block") out.push([detail, "「안쪽으로 들여 쓴 줄이 와야 해요」라는 뜻이에요. 콜론(:)으로 끝나는 줄 바로 아래를 봐요."]);
+  else if (undefinedName) out.push([detail, `「${undefinedName[1]} 라는 이름은 만든 적이 없어요」라는 뜻이에요. 앞에서 만든 이름과 글자 하나하나 견줘 봐요.`]);
+  return out;
+}

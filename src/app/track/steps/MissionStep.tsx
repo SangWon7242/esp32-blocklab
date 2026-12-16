@@ -17,6 +17,7 @@ import { PinCarryNotice, useCarriedStart } from "./PinCarryNotice";
 import type { StepProps } from "./types";
 import { useStepInput } from "./useStepInput";
 import { BlankChoices } from "./BlankChoices";
+import { InGuide } from "../guideSlot";
 import { blankLines } from "@/lint/blanks";
 import { blankChoices, usedChoices } from "@/track/rewrite";
 
@@ -133,11 +134,14 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
         />
       )}
       {blankMode && choices.length > 0 && (
-        <BlankChoices
-          choices={choices}
-          used={usedChoices(liveCode, blankStart, choices)}
-          left={blankLines(liveCode).length}
-        />
+        // 보기는 왼쪽 안내 칸에 (오른쪽은 코드 칸을 크게)
+        <InGuide>
+          <BlankChoices
+            choices={choices}
+            used={usedChoices(liveCode, blankStart, choices)}
+            left={blankLines(liveCode).length}
+          />
+        </InGuide>
       )}
       {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fakeBoard} />}
       <TrackEditor

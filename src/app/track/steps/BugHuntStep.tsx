@@ -5,8 +5,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR, CODE_LINE_HEIGHT } from "@/host/codeFontSize";
 import { cn } from "@/lib/utils";
-import { bugHuntDiff, type BugHuntProblem } from "@/track/bugHunt";
+import { bugHuntDiff, errorMeaning, type BugHuntProblem } from "@/track/bugHunt";
 import { filled, judgeIsStale, type BugHuntInput } from "@/track/completion";
+import { InGuide } from "../guideSlot";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
 import { highlight } from "./CodeBlanks";
 import type { StepProps } from "./types";
@@ -49,6 +50,16 @@ function Situation({ problem, expected }: { problem: BugHuntProblem; expected: s
           <pre className="overflow-x-auto px-3 py-2 text-sm leading-relaxed" style={{ fontFamily: CODE_FONT_FAMILY }}>
             <span className="text-red-700 dark:text-red-400">{`Traceback (most recent call last):\n  File "main.py", line ${problem.errorLine}, in <module>\n${problem.error}`}</span>
           </pre>
+          {/* 영어 오류를 쉬운 말로: 낱말마다 뜻 (정답은 말하지 않는다) */}
+          <dl className="space-y-2 border-t px-3 py-2.5 text-sm" data-testid="bughunt-error-meaning">
+            <dt className="sr-only">오류 글 뜻</dt>
+            {errorMeaning(problem.error, problem.errorLine).map(([word, meaning]) => (
+              <div key={word} className="break-keep">
+                <span className="mr-2 text-red-700 dark:text-red-400" style={{ fontFamily: CODE_FONT_FAMILY }}>{word}</span>
+                <span className="text-muted-foreground">{meaning}</span>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
       <p className="text-sm text-muted-foreground">고장 난 곳은 한 군데예요.</p>
@@ -247,10 +258,14 @@ export function BugHuntStep({ step, chapter, input, onInput, readOnly }: StepPro
       )}
 
       <div role="tabpanel" id={`bughunt-panel-${current}`} aria-labelledby={step.problems.length > 1 ? `bughunt-tab-${current}` : undefined} className="flex flex-1 flex-col gap-6">
-        <Situation problem={problem} expected={step.expected} />
+        {/* 증상 · 오류 · 힌트는 왼쪽 안내 칸에 (오른쪽은 코드 칸을 크게) */}
+        <InGuide>
+          <Situation problem={problem} expected={step.expected} />
+          <Hints problem={problem} level={hints} found={found} onOpen={() => save((d) => ({ hintLevels: setAt(d.hintLevels, current, nextHintLevel(hints, found), 0) }))} />
+        </InGuide>
 
-        <div className="grid flex-1 items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_15rem]">
-          <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
             <p className={cn("font-semibold break-keep", wrongPick && "text-destructive", passed && "text-emerald-700 dark:text-emerald-400")} data-testid="bughunt-now">{instruction}</p>
             {!found ? (
               <section className="overflow-hidden rounded-md border" aria-label="고장 난 줄 찾기">
@@ -287,7 +302,6 @@ export function BugHuntStep({ step, chapter, input, onInput, readOnly }: StepPro
               />
             )}
           </div>
-          <Hints problem={problem} level={hints} found={found} onOpen={() => save((d) => ({ hintLevels: setAt(d.hintLevels, current, nextHintLevel(hints, found), 0) }))} />
         </div>
       </div>
     </div>
