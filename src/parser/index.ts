@@ -7,6 +7,7 @@ import { isStandardHelper, matchSetupAt, namesDefinedBy } from "./devices";
 import { escapeCommentLine, withComment } from "./builders";
 import { convertStatements } from "./statements";
 import { children } from "./tree";
+import { syntaxErrorInfo } from "./syntaxError";
 import { AI_CARD_FUNCTION, AI_CARD_PARAM } from "@/aicard/cards";
 import type { BlockJson, ParseOptions, ParseResult, WorkspaceJson } from "./types";
 
@@ -125,7 +126,7 @@ export function codeToBlocks(code: string, options: ParseOptions = {}): ParseRes
 
   let errorAt = -1;
   tree.iterate({ enter(n) { if (errorAt < 0 && n.type.isError) { errorAt = n.from; } } });
-  if (errorAt >= 0) return { ok: false, error: { line: ctx.src.lineOf(errorAt), message: "문법 오류가 있어요. 이 줄을 다시 읽어 보세요." } };
+  if (errorAt >= 0) return { ok: false, error: syntaxErrorInfo(code, errorAt) };
 
   const script = tree.topNode;
   survey(script, ctx);

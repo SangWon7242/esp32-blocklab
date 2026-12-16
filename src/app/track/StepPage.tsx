@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HostLink, useHost, useHostSlots } from "@/host/HostContext";
 import { cn } from "@/lib/utils";
 import { figureCaption, materialsForBoard } from "@/track/board";
-import { awaitingExplain, canComplete, isEditorStep, type MissionInput } from "@/track/completion";
+import { awaitingExplain, canComplete, completionHint, isEditorStep, type MissionInput } from "@/track/completion";
 import { getChapter, type LoadedChapter } from "@/track/content";
 import { allSteps, stepStates } from "@/track/gating";
 import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
@@ -184,6 +184,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
   const showJudge = judge !== null && !readOnly;
   /** 판정은 통과했는데 교사 "설명 확인"만 남았다 */
   const awaiting = !done && awaitingExplain(step, input, { explainGate });
+  const hint = done || readOnly ? null : completionHint(step, input, { explainGate });
   const part = chapter.parts.find((p) => p.steps.some((s) => s.id === step.id));
 
   return (
@@ -279,6 +280,9 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
             <span className="hidden items-center gap-1 text-sm text-muted-foreground sm:flex" data-testid="step-not-done">아직 끝내지 않은 단계예요</span>
           ) : (
             <>
+              {hint && !awaiting && (
+                <span className="hidden max-w-xs truncate text-sm text-muted-foreground md:inline" title={hint} data-testid="step-hint">{hint}</span>
+              )}
               {awaiting && (
                 <span className="hidden items-center gap-1 text-sm text-amber-700 sm:flex dark:text-amber-400" data-testid="step-awaiting">
                   <Hourglass className="size-4" />확인 대기
@@ -289,7 +293,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
               <Button
                 onClick={() => complete()}
                 disabled={!ready}
-                title={ready ? undefined : awaiting ? "선생님 확인을 받으면 누를 수 있어요" : "활동을 마치면 누를 수 있어요"}
+                title={ready ? undefined : hint ?? (awaiting ? "선생님 확인을 받으면 누를 수 있어요" : "활동을 마치면 누를 수 있어요")}
               >
                 <Check className="size-4" />완료
               </Button>

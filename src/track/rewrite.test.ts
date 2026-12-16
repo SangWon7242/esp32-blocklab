@@ -177,3 +177,12 @@ describe("withRewrite", () => {
     expect(none.steps.some((s) => s.stepId === REWRITE_STEP_ID)).toBe(false);
   });
 });
+
+describe("rewriteOf 판정 말", () => {
+  it("학생 코드가 짧으면 없는 줄 번호 대신 「N번째 줄에서 끝나요」", () => {
+    const rule = { rewriteOf: { file: "a.py" }, fail: "아직 원래 코드와 달라요" } as unknown as Parameters<typeof judge>[0][number];
+    const expected = "import time\nwhile True:\n    time.sleep(1)\n    print(1)\n";
+    const r = judge([rule], { code: "import time\nwhile True:\n    time.sleep(1)\n" }, { "a.py": expected });
+    expect(r.failures).toEqual(["아직 원래 코드와 달라요 — 내 코드는 3번째 줄에서 끝나요. 그 뒤에 이어질 줄을 더 써 봐요"]);
+  });
+});

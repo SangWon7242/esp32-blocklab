@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awaitingExplain, canComplete, explainableLines, gradeReadCheck, isEditorStep, judgePassed, onEditedProgram, parseGiven, type MissionInput } from "./completion";
+import { awaitingExplain, canComplete, completionHint, explainableLines, gradeReadCheck, isEditorStep, judgePassed, onEditedProgram, parseGiven, type MissionInput } from "./completion";
 import type { ReadQuestion, Step, StepOf } from "./schema";
 
 const problem: StepOf<"problem"> = { id: "p", type: "problem", title: "p", questions: ["a?", "b?"] };
@@ -60,6 +60,21 @@ describe("gradeReadCheck", () => {
     expect(parseGiven("0.3")).toBe(0.3);
     expect(parseGiven("")).toBeNull();
     expect(parseGiven("x")).toBeNull();
+    // 단위를 붙여 써도 숫자로 (읽기 체크에서 "1초" 를 틀렸다고 하지 않게)
+    expect(parseGiven("1초")).toBe(1);
+    expect(parseGiven(" 8 번 ")).toBe(8);
+    expect(parseGiven("0.5초")).toBe(0.5);
+    expect(parseGiven("1과 2")).toBeNull();
+  });
+});
+
+describe("completionHint", () => {
+  it("완료가 꺼져 있으면 남은 일을 한 문장으로", () => {
+    expect(completionHint(analysis, {})).toBe("세 칸을 모두 적어요");
+    expect(completionHint(analysis, { know: "a", decide: "b", act: "c" })).toBe("「예시 답 보기」를 눌러 내 답과 견줘요");
+    expect(completionHint(analysis, { know: "a", decide: "b", act: "c", revealed: true })).toMatch(/대조했어요/);
+    expect(completionHint(analysis, { know: "a", decide: "b", act: "c", revealed: true, compared: true })).toBeNull();
+    expect(completionHint(readcheck, { results: [true] })).toBe(`문항을 모두 맞히면 끝나요 (남은 문항 ${questions.length - 1}개)`);
   });
 });
 

@@ -97,7 +97,8 @@ function BlocklabChrome({ children }: { children: ReactNode }) {
     <div className="blocklab" style={style}>
       <ChromeContext.Provider value={chrome}>
         <TooltipProvider>{children}</TooltipProvider>
-        <Toaster />
+        {/* 아래쪽 「완료 · 다음」 버튼을 가리지 않게 띄운다 */}
+        <Toaster offset={{ bottom: 88 }} mobileOffset={{ bottom: 88 }} />
       </ChromeContext.Provider>
       {/* Dialog·Tooltip 포털이 body 대신 여기 붙어 `.blocklab` 범위 CSS 를 받는다 */}
       <div ref={setPortal} data-slot="blocklab-portal" style={{ display: "contents" }} />

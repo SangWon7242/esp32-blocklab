@@ -34,7 +34,10 @@ export function judge(rules: readonly Rule[], input: JudgeInput, files: Readonly
       }
       const expected = files[r.rewriteOf.file];
       const at = expected === undefined ? 1 : rewriteDiff(input.code ?? "", expected);
-      if (at !== null) failures.push(`${r.fail} — 내 코드 ${at}번째 줄부터 다시 봐요`);
+      if (at !== null) {
+        const last = (input.code ?? "").replace(/\s+$/, "").split("\n").length;
+        failures.push(at > last ? `${r.fail} — 내 코드는 ${last}번째 줄에서 끝나요. 그 뒤에 이어질 줄을 더 써 봐요` : `${r.fail} — 내 코드 ${at}번째 줄부터 다시 봐요`);
+      }
     } else if (!passes(r, input, files)) failures.push(r.fail);
   }
   return { pass: failures.length === 0, failures };
