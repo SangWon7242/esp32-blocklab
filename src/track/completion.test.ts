@@ -76,6 +76,14 @@ describe("completionHint", () => {
     expect(completionHint(analysis, { know: "a", decide: "b", act: "c", revealed: true, compared: true })).toBeNull();
     expect(completionHint(readcheck, { results: [true] })).toBe(`문항을 모두 맞히면 끝나요 (남은 문항 ${questions.length - 1}개)`);
   });
+
+  it("설계는 빈칸 → 번역표 → 조립 순서로 지금 할 일을 말한다", () => {
+    const design = { id: "d", type: "design", title: "d" } as unknown as Step;
+    expect(completionHint(design, {})).toMatch(/빈칸 확인/);
+    expect(completionHint(design, { blanksDone: true })).toMatch(/번역표/);
+    expect(completionHint(design, { blanksDone: true, tableDone: true })).toMatch(/채점하기/);
+    expect(completionHint(design, { blanksDone: true, tableDone: true, passed: true })).toBeNull();
+  });
 });
 
 describe("explainableLines", () => {

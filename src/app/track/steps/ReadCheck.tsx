@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CheckCircle2, MousePointerClick, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,10 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
   const [activeLine, setActiveLine] = useState<number | undefined>(lineQuestions[0]);
   /** 코드 설명에서 고른 줄 (코드에서 강조) */
   const [noteLine, setNoteLine] = useState<number | undefined>();
+  const root = useRef<HTMLDivElement>(null);
+  /** 좁은 화면에서는 코드가 문항 위에 있어 화면 밖으로 나가 있다. 줄을 고르러 코드로, 고른 뒤 문항으로 돌아온다 */
+  const showCode = () => root.current?.querySelector("figure")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  const showQuestion = (i: number) => root.current?.querySelector(`[data-testid="readcheck-q-${i}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 
   const setAnswer = (i: number, text: string) => {
     const nextAnswers = [...answers];
@@ -49,7 +53,7 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
   const allAnswered = step.questions.every((_, i) => (answers[i] ?? "").trim() !== "");
 
   return (
-    <div className={CODE_SPLIT}>
+    <div ref={root} className={CODE_SPLIT}>
       <ReadOnlyCode
         code={chapter.files[step.code] ?? ""}
         name={step.code}
@@ -57,6 +61,7 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
         onLineClick={activeLine === undefined ? undefined : (line) => {
           setNoteLine(undefined);
           setAnswer(activeLine, String(line));
+          showQuestion(activeLine);
         }}
         className={CODE_SPLIT_CODE}
         panelClassName={CODE_SPLIT_PANEL}
@@ -79,14 +84,15 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
               >
                 <Label htmlFor={q.kind === "number" ? id : undefined} className="text-base leading-snug break-keep md:text-md">{i + 1}. {q.q}</Label>
                 {q.kind === "number" && (
-                  <Input id={id} inputMode="decimal" className="max-w-40" value={answers[i] ?? ""} onChange={(e) => setAnswer(i, e.target.value)} placeholder="숫자" />
+                  <Input id={id} inputMode="decimal" className="max-w-40" value={answers[i] ?? ""} onChange={(e) => setAnswer(i, e.target.value)} placeholder="숫자"
+                    onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && !readOnly && allAnswered && !allRight) { e.preventDefault(); check(); } }} />
                 )}
                 {q.kind === "choice" && (
                   <RadioGroup value={answers[i] ?? ""} onValueChange={(v) => setAnswer(i, v)} aria-label={q.q}>
                     {q.options.map((opt, k) => (
                       <div key={k} className="flex items-center gap-2">
                         <RadioGroupItem value={String(k)} id={`${id}-${k}`} />
-                        <Label htmlFor={`${id}-${k}`} className="font-mono font-normal">{opt}</Label>
+                        <Label htmlFor={`${id}-${k}`} className={/[가-힣]/.test(opt) ? "font-normal leading-snug" : "font-mono font-normal"}>{opt}</Label>
                       </div>
                     ))}
                   </RadioGroup>
@@ -97,9 +103,9 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
                       {answers[i] ? `고른 줄: ${answers[i]}번` : "아직 고르지 않았어요"}
                     </span>
                     {readOnly ? null : activeLine === i ? (
-                      <span className="flex items-center gap-1 text-muted-foreground"><MousePointerClick className="size-4" />코드의 줄 번호를 눌러 고르세요</span>
+                      <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={showCode}><MousePointerClick className="size-4" />코드의 줄 번호를 눌러 고르세요</Button>
                     ) : (
-                      <Button variant="outline" size="sm" onClick={() => setActiveLine(i)}>코드에서 줄 고르기</Button>
+                      <Button variant="outline" size="sm" onClick={() => { setActiveLine(i); showCode(); }}>코드에서 줄 고르기</Button>
                     )}
                   </div>
                 )}

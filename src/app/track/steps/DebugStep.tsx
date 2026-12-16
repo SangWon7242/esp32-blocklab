@@ -14,6 +14,7 @@ import { judgeCodeOf, type CarriedCode } from "@/track/pinCarry";
 import { useSettings } from "../../settings/settings";
 import { GuideInline } from "../GuideBody";
 import { judgeNotes } from "../judgeNotes";
+import { unusedSetup } from "@/track/notes";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
 import { AiCheck } from "./AiCheck";
 import { JudgePanel } from "./JudgePanel";
@@ -67,7 +68,8 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
     const judged = pinMap?.size ? { ...program, code: judgeCodeOf(program.code, pinMap) } : program;
     const result = judge(rules, judgeInputOf(judged, output.current), chapter.files);
     // 통과했을 때만 주의를 모은다 (증상 코드는 한두 줄만 고치는 것이라 "바꾸지 않았어요" 는 보지 않는다)
-    const notes = result.pass ? judgeNotes({ program, rules }) : null;
+    // 증상 코드는 프로그램의 한 조각이라 처음부터 "준비만 하고 안 쓴" 장치가 있다. 학생이 만든 것이 아니니 처음 코드에도 있던 주의는 뺀다
+    const notes = result.pass ? withoutStartNotes(judgeNotes({ program, rules }), symptom.code) : null;
     update((cur) => ({
       programs: setAt(cur.programs, current, { code: program.code, blocksJson: program.blocksJson }, null),
       passed: setAt(cur.passed, current, result.pass, false),
@@ -222,4 +224,10 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
       )}
     </div>
   );
+}
+
+/** 처음 증상 코드에서도 나오던 "준비만 하고 쓰지 않았어요" 주의는 빼고, 학생이 고치며 새로 생긴 주의만 남긴다 */
+export function withoutStartNotes(notes: string[], startCode: string): string[] {
+  const before = new Set(unusedSetup(startCode));
+  return notes.filter((n) => !before.has(n));
 }

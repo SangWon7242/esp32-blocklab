@@ -99,6 +99,8 @@ export function DesignStep({ step, chapter, input, onInput, teacherMode, readOnl
                             disabled={d.blanksDone}
                             placeholder={teacherMode && line.blank?.answer !== undefined ? String(line.blank.answer) : undefined}
                             onChange={(e) => setBlank(i, e.target.value)}
+                            // 칸에서 Enter 를 누르면 「빈칸 확인」 (입력 칸에서 Enter 로 내는 흔한 습관)
+                            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && !readOnly) { e.preventDefault(); checkBlanks(); } }}
                           />
                         )}
                       </Fragment>

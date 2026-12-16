@@ -80,7 +80,8 @@ test("챕터 목록 → 챕터 10 → 첫 단계 글 쓰고 완료 → 둘째 �
 test("잠긴 단계로 바로 가면 챕터로 돌아가며 알려 준다", async ({ page }) => {
   await page.goto("/#/track/10-auto-door/reflect");
   await expect(page).toHaveURL(/#\/track\/10-auto-door$/);
-  await expect(page.getByText("앞 단계를 먼저 끝내 주세요")).toBeVisible();
+  // 끝내야 할 첫 단계를 이름으로 알려 준다 (아무것도 안 했으면 첫 단계)
+  await expect(page.getByText(/^「.+」 단계를 먼저 끝내 주세요$/)).toBeVisible();
 });
 
 test("읽기 체크: 틀리면 힌트, 고쳐서 맞히면 완료", async ({ page }) => {
