@@ -178,7 +178,9 @@ export function analysisCompared(input: AnalysisInput): boolean {
 /** 학생이 적은 글을 문항 답 숫자로. 비었거나 숫자가 아니면 null */
 export function parseGiven(text: string | undefined): number | null {
   if (text === undefined || text.trim() === "") return null;
-  const n = Number(text.trim());
+  // "1초" · "8번" · "2 회" 처럼 숫자 뒤에 단위를 붙여 써도 숫자로 본다 (숫자가 섞인 다른 글은 그대로 null)
+  const m = /^\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*[^\d\s.+-]*\s*$/.exec(text);
+  const n = Number(m ? m[1] : text.trim());
   return Number.isFinite(n) ? n : null;
 }
 
@@ -221,6 +223,54 @@ export function awaitingExplain(step: Step, input: Record<string, unknown>, opts
   if (opts?.explainGate !== true) return false;
   if (step.type !== "mission" && step.type !== "debug") return false;
   return judgePassed(step, input) && (input as MissionInput | DebugInput).explained !== true;
+}
+
+/** 완료 버튼이 꺼져 있을 때 무엇이 남았는지 한 문장. 다 됐거나 알려 줄 말이 없으면 null */
+export function completionHint(step: Step, input: Record<string, unknown>, opts?: CompleteOptions): string | null {
+  if (canComplete(step, input, opts)) return null;
+  const firstEmpty = (n: number, get: (i: number) => unknown) => Array.from({ length: n }, (_, i) => i).find((i) => !filled(get(i)));
+  switch (step.type) {
+    case "problem": {
+      const i = firstEmpty(step.questions.length, (i) => (input as ProblemInput).answers?.[i]);
+      return i === undefined ? null : `${i + 1}번 질문에 내 생각을 적어요`;
+    }
+    case "predict": {
+      const i = firstEmpty(step.blanks.length, (i) => (input as PredictInput).answers?.[i]);
+      return i === undefined ? null : `${i + 1}번 예상을 적어요`;
+    }
+    case "analysis": {
+      const a = input as AnalysisInput;
+      if (!analysisFilled(a)) return "세 칸을 모두 적어요";
+      if (a.revealed !== true) return "「예시 답 보기」를 눌러 내 답과 견줘요";
+      return "예시 답에서 내 답에도 있는 것을 체크하거나 「대조했어요」를 눌러요";
+    }
+    case "readcheck": {
+      const results = (input as ReadCheckInput).results ?? [];
+      const left = step.questions.filter((_, i) => results[i] !== true).length;
+      return `문항을 모두 맞히면 끝나요 (남은 문항 ${left}개)`;
+    }
+    case "reflect": {
+      const i = firstEmpty(step.prompts.length, (i) => (input as ReflectInput).prompts?.[i]);
+      return i === undefined ? null : `${i + 1}번 칸에 오늘 생각을 적어요`;
+    }
+    case "run":
+      return "보드를 연결하고 「실행」을 눌러 코드를 돌려 봐요";
+    case "mission":
+    case "design":
+      return awaitingExplain(step, input, opts) ? "선생님 확인을 받으면 누를 수 있어요" : "「채점하기」를 눌러 통과해요";
+    case "debug": {
+      if (awaitingExplain(step, input, opts)) return "선생님 확인을 받으면 누를 수 있어요";
+      const left = step.symptoms.filter((_, i) => (input as DebugInput).passed?.[i] !== true).length;
+      return `고치지 않은 증상이 ${left}개 남았어요`;
+    }
+    case "bughunt": {
+      const b = input as BugHuntInput;
+      const i = step.problems.findIndex((_, n) => !(b.found?.[n] === true && b.passed?.[n] === true && filled(b.explanations?.[n])));
+      return i < 0 ? null : `문제 ${i + 1}을 끝내요`;
+    }
+    default:
+      return null;
+  }
 }
 
 /**

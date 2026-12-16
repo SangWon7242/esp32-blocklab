@@ -1,4 +1,7 @@
 import { useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR, CODE_LINE_HEIGHT } from "@/host/codeFontSize";
+import { highlight } from "./CodeBlanks";
 import { judgeInputOf } from "../judgeInput";
 import { Cable, CheckCircle2, Code2, Lock, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -74,8 +77,16 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
     }), { attempt: true });
   };
 
+  const top = useRef<HTMLDivElement>(null);
+  const nextOpen = step.symptoms.findIndex((_, i) => i !== current && d.passed?.[i] !== true);
+  const goTo = (i: number) => {
+    output.current = "";
+    setCurrent(i);
+    top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div ref={top} className="flex flex-1 scroll-mt-4 flex-col gap-4">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="증상">
         {step.symptoms.map((s, i) => (
           <Button
@@ -84,10 +95,7 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             aria-selected={i === current}
             variant={i === current ? "default" : "outline"}
             size="sm"
-            onClick={() => {
-              output.current = "";
-              setCurrent(i);
-            }}
+            onClick={() => goTo(i)}
             title={s.title}
           >
             {d.passed?.[i] && <CheckCircle2 className="size-4" />}증상 {i + 1}{s.focus && <span className="font-normal opacity-80">· {s.focus.label}</span>}
@@ -104,7 +112,13 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             <span><span className="font-medium">살펴볼 곳 · {symptom.focus.where === "wire" ? "선" : "코드"}</span> — <GuideInline text={symptom.focus.text} /></span>
           </p>
         )}
-        <pre className="mt-2 overflow-x-auto rounded bg-muted p-2 text-xs">{symptomCode}</pre>
+        {/* 고장 난 코드: 편집기와 같은 글꼴 · 크기 · 줄 간격 */}
+        <pre
+          className="mt-2 overflow-x-auto rounded-md border bg-background px-3 py-2"
+          style={{ fontFamily: CODE_FONT_FAMILY, fontSize: `var(${CODE_FONT_SIZE_VAR}, ${CODE_FONT_SIZE_DEFAULT}px)`, lineHeight: String(CODE_LINE_HEIGHT), fontVariantLigatures: "none" }}
+        >
+          {symptomCode.replace(/\n+$/, "").split("\n").map((line, i) => <div key={i}>{highlight(line || " ")}</div>)}
+        </pre>
         {/* 되묻기의 `코드` · **굵게** 를 글자 그대로 두지 않고 그린다 */}
         <p className="mt-2 text-sm"><GuideInline text={symptom.question} /></p>
       </section>
@@ -163,6 +177,11 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
                 : undefined
             }
           />
+          {passed && nextOpen >= 0 && !readOnly && (
+            <Button variant="outline" className="self-start" onClick={() => goTo(nextOpen)}>
+              증상 {nextOpen + 1}로 가기<ArrowRight className="size-4" />
+            </Button>
+          )}
           {carried && !reverted.includes(current) && (
             <PinCarryNotice
               carried={carried}

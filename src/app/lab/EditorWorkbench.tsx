@@ -536,8 +536,8 @@ export function EditorWorkbench({
                   <Badge variant="secondary">보기만 할 수 있어요</Badge>
                 </div>
               ) : codeMode && (
-                <div className="pointer-events-auto absolute inset-0 flex items-start justify-center bg-background/40 pt-6" data-testid="blocks-overlay">
-                  <Badge variant="secondary">코드 편집 중 — 블록은 코드에 따라 갱신됩니다</Badge>
+                <div className="pointer-events-auto absolute inset-0 flex items-start justify-end bg-background/40 px-3 pt-3" data-testid="blocks-overlay">
+                  <Badge variant="secondary" className="max-w-[70%] text-center whitespace-normal">코드를 고치는 중이에요. 블록은 코드를 따라 바뀌어요</Badge>
                 </div>
               )}
             </div>
@@ -591,6 +591,7 @@ export function EditorWorkbench({
                 blankStart={blankStart}
                 highlightLines={highlightLines}
                 onLineClick={onLineClick}
+                onReadOnlyEdit={!codeMode && !readOnly ? () => toast.info("코드를 고치려면 위의 「코드」를 먼저 눌러요", { id: "code-readonly" }) : undefined}
               />
             </div>
           </div>

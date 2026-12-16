@@ -1,5 +1,6 @@
 import { parser } from "@lezer/python";
 import type { SyntaxNode } from "@lezer/common";
+import { syntaxErrorInfo } from "@/parser/syntaxError";
 
 /*
  * 메이커 데이 「색깔 카드 AI」 코딩 단계 (lib-v1.7.0). 노트북 AI 가 카드를 알아보면 보드에서 `on_card("<색>")` 을 부른다.
@@ -58,7 +59,7 @@ export function checkAiCardCode(code: string): AiCardCheck {
   const tree = parser.parse(code);
   let errorAt = -1;
   tree.iterate({ enter(n) { if (errorAt < 0 && n.type.isError) errorAt = n.from; } });
-  if (errorAt >= 0) return { ok: false, reason: "syntax", line: lineOf(code, errorAt), message: "문법 오류가 있어요. 이 줄을 다시 읽어 보세요." };
+  if (errorAt >= 0) return { ok: false, reason: "syntax", ...syntaxErrorInfo(code, errorAt) };
   const defs = childrenOf(tree.topNode).filter((n) => {
     if (n.name !== "FunctionDefinition") return false;
     const name = childrenOf(n).find((k) => k.name === "VariableName");

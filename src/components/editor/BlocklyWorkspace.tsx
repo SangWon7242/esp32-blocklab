@@ -67,6 +67,16 @@ export type WorkspaceVariant = {
   codegen?: (ws: Blockly.WorkspaceSvg) => { code: string; map: LineMap };
 };
 
+/** 세로로 스크롤할 수 있는 조상이 있는지 (페이지 안에 끼워 넣은 편집기) */
+function scrollableAncestor(el: HTMLElement): boolean {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p);
+    if ((overflowY === "auto" || overflowY === "scroll") && p.scrollHeight > p.clientHeight + 1) return true;
+  }
+  const root = document.scrollingElement;
+  return !!root && root.scrollHeight > root.clientHeight + 1;
+}
+
 /** 검사가 단 경고 아이콘의 id (다른 경고와 섞이지 않게) */
 const LINT_WARNING = "lint";
 const LINT_FOCUS = "lint-focus";
@@ -212,7 +222,18 @@ export const BlocklyWorkspace = forwardRef<BlocklyHandle, Props>(function Blockl
       if (needsRevealRef.current && revealProgram(ws)) needsRevealRef.current = false;
     });
     observer.observe(host);
+    // 단계 화면처럼 페이지가 스크롤되는 곳에서는 휠을 굴리면 페이지가 내려가야 한다. 작업판이 휠을 가로채
+    // 블록이 작아지면(최소 크기까지) 페이지가 멈춘 것처럼 보인다. Ctrl(트랙패드 핀치)+휠 · +/− 버튼으로는 그대로 확대한다.
+    // 스크롤할 조상이 없는 자유 코딩 화면에서는 예전처럼 휠로 확대한다.
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      // 블록 꾸러미(툴박스 · 플라이아웃)는 휠로 목록을 넘겨야 하니 그대로 둔다
+      if ((e.target as Element | null)?.closest?.(".blocklyFlyout, .blocklyToolboxDiv, .blocklyToolbox")) return;
+      if (scrollableAncestor(host)) e.stopPropagation();
+    };
+    host.addEventListener("wheel", onWheel, { capture: true });
     return () => {
+      host.removeEventListener("wheel", onWheel, { capture: true });
       observer.disconnect();
       ws.removeChangeListener(listener);
       ws.removeChangeListener(Blockly.Events.disableOrphans);

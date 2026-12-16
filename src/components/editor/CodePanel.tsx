@@ -30,6 +30,8 @@ type Props = {
   blockTransfer?: boolean;
   /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드. 있으면 ____ 를 점선 빈칸으로 그린다 (blankSlots.ts) */
   blankStart?: string;
+  /** 읽기 전용(블록 모드)인데 글자를 치려 할 때. 왜 안 써지는지 알려 준다 */
+  onReadOnlyEdit?: () => void;
   className?: string;
 };
 
@@ -91,7 +93,7 @@ const theme = EditorView.theme({
 /** 학생이 고른 글자 크기 (px). 기본 테마의 CSS 변수보다 앞선다 */
 const fontSizeTheme = (px: number) => EditorView.theme({ "&": { fontSize: `${px}px` } });
 
-export function CodePanel({ value, readOnly, onChange, errorLine = null, highlightLines = NO_HIGHLIGHTS, onLineClick, minFontSize = 0, blockTransfer, blankStart, className }: Props) {
+export function CodePanel({ value, readOnly, onChange, errorLine = null, highlightLines = NO_HIGHLIGHTS, onLineClick, minFontSize = 0, blockTransfer, blankStart, onReadOnlyEdit, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const readOnlyComp = useRef(new Compartment());
@@ -105,6 +107,8 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
   blankStartRef.current = blankStart;
   const blockTransferRef = useRef(blockTransfer);
   blockTransferRef.current = blockTransfer;
+  const onReadOnlyEditRef = useRef(onReadOnlyEdit);
+  onReadOnlyEditRef.current = onReadOnlyEdit;
 
   /** 편집기가 보낸 글. 늦게 돌아온 메아리로 문서를 덮어 막 친 글자를 지우지 않게 한다 */
   const echoRef = useRef(createEchoGuard());
@@ -161,7 +165,13 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
     ];
     const view = new EditorView({ state: EditorState.create({ doc: value, extensions }), parent: host });
     viewRef.current = view;
-    return () => { view.destroy(); viewRef.current = null; };
+    // 블록 모드의 코드 칸은 읽기 전용: 글자 · 지우기 · 줄 바꿈을 치면 그냥 무시되지 않고 이유를 알려 준다
+    const onKey = (event: KeyboardEvent) => {
+      if (!view.state.readOnly || !onReadOnlyEditRef.current || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.length === 1 || ["Backspace", "Delete", "Enter", "Tab", "Process"].includes(event.key)) onReadOnlyEditRef.current();
+    };
+    host.addEventListener("keydown", onKey, true);
+    return () => { host.removeEventListener("keydown", onKey, true); view.destroy(); viewRef.current = null; };
     // value 는 아래 effect 가 따로 맞춘다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
