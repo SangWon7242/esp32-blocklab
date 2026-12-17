@@ -409,12 +409,14 @@ parts:
               - codeMatches: '\.duty\(512\)'
                 fail: 진동수를 정한 다음, 소리를 켜는 줄이 있나요?
             answer:
-              fix: 25번 핀을 `PWM(Pin(25))` 로 준비하고, 반복 안에서 `buzzer.freq(440)` 로 음 높이를 정한 뒤 `buzzer.duty(512)` 로 켜고 `buzzer.duty(0)` 로 꺼요.
+              fix: "블록이면 「부저를 핀 25 에 준비」를 「소리 나는 부저를 핀 25 에 준비」로 바꾸고, 반복 안을 「buzzer 로 440 Hz 음을 0.5 초 울리기」와 「0.5 초 기다리기」로 바꿔요. 코드로는 `PWM(Pin(25))` 로 준비하고 `freq(440)` → `duty(512)` → 0.5초 → `duty(0)` 이에요."
               code: |
                 from machine import Pin, PWM
                 import time
 
                 buzzer = PWM(Pin(25))
+                buzzer.freq(440)
+                buzzer.duty(0)
 
                 while True:
                     buzzer.freq(440)

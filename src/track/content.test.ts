@@ -350,6 +350,19 @@ describe("저장소 전체 보호: 미션·디버깅 규칙", () => {
     expect(missing, "강사 정답(answer)이 없는 증상").toEqual([]);
   });
 
+  it("고장 코드가 블록으로 다 바뀌면 강사 정답 코드도 블록으로 다 바뀐다 (블록으로 고칠 수 있는 정답)", () => {
+    const raw = (code: string) => JSON.stringify(codeToBlocks(code)).match(/"type":"code_(stmt|expr)"/g)?.length ?? 0;
+    for (const ch of loadAll()) {
+      for (const step of allSteps(ch)) {
+        if (step.type !== "debug") continue;
+        step.symptoms.forEach((s, i) => {
+          if (!s.answer?.code || !codeToBlocks(s.code).ok || raw(s.code) > 0) return;
+          expect(raw(s.answer.code), `${ch.id}/${step.id} 증상 ${i + 1}: 정답에 블록이 없는 코드 줄이 있다`).toBe(0);
+        });
+      }
+    }
+  });
+
   it("시작 코드(code)는 적어도 한 규칙에 실패한다 (startPasses: true 인 미션만 예외)", () => {
     const passing: string[] = [];
     for (const ch of loadAll()) {
