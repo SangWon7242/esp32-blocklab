@@ -300,15 +300,15 @@ parts:
         minutes: 6
         scene:
           image: images/direction-table.svg
-          caption: "IN+ 1 · IN− 0 은 앞으로, 0 · 1 은 뒤로, 둘 다 0 은 정지. 전원(5V)과 두 핀 값을 함께 봐요"
+          caption: "IN+ 1 · IN− 0 은 앞으로, 0 · 1 은 뒤로, 둘 다 0 은 정지. 두 핀 값을 함께 봐요"
         body: |
-          고장 난 선풍기 코드 두 개가 있어요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요. 빨간 오류 글이 뜨면 줄 번호와 함수 이름부터, 팬이 꼼짝 안 하면 두 핀의 값부터 봐요.
+          고장 난 선풍기 코드 세 개가 있어요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요. 빨간 오류 글이 뜨면 줄 번호와 함수 이름부터, 팬이 꼼짝 안 하면 두 핀의 값부터, 되풀이 횟수가 이상하면 맨 아래 반복 줄부터 봐요.
 
           증상 카드의 **살펴볼 곳**을 읽고, "왜 이런 증상일까?" 에 내 생각부터 적어요.
         todo:
           - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
           - 편집기에서 고장 난 곳을 고치고 **채점하기**
-          - 두 증상을 모두 고치기
+          - 세 증상을 모두 고치기
         symptoms:
           - title: "실행하자마자 빨간 오류 글이 뜨고 선풍기가 안 돌아요"
             focus:
@@ -378,6 +378,78 @@ parts:
                     motor1b.value(0)
 
                 forward()
+          - title: "앞으로 · 뒤로를 다섯 번 되풀이해야 하는데 딱 한 번만 하고 끝나요"
+            focus:
+              where: code
+              label: 맨 아래 반복 줄
+              text: "맨 아래에서 `test()` 를 부르는 곳 — 몇 번 부를지 정하는 `for` 줄이 있는지"
+            code: |
+              from machine import Pin
+              import time
+
+              motor1a = Pin(13, Pin.OUT)
+              motor1b = Pin(12, Pin.OUT)
+
+              def forward():
+                  motor1a.value(1)
+                  motor1b.value(0)
+
+              def backward():
+                  motor1a.value(0)
+                  motor1b.value(1)
+
+              def stop():
+                  motor1a.value(0)
+                  motor1b.value(0)
+
+              def test():
+                  forward()
+                  time.sleep(5)
+                  stop()
+                  time.sleep(2)
+                  backward()
+                  time.sleep(5)
+                  stop()
+                  time.sleep(2)
+
+              test()
+            question: "오류는 없고 앞으로 5초 → 정지 → 뒤로 5초 → 정지까지는 잘 돌아요. 그런데 그다음에 끝나 버려요. `test()` 안은 \"무엇을 할지\", 맨 아래는 \"몇 번 할지\"를 맡았지요? 맨 아래에 다섯 번을 정하는 줄이 있나요?"
+            rules:
+              - codeMatches: '^for \w+ in range\(\s*5\s*\)\s*:\n +test\(\)'
+                fail: "맨 아래에서 test() 를 다섯 번 부르도록 정하는 반복이 있나요?"
+            answer:
+              fix: "맨 아래 `test()` 위에 `for i in range(5):` 를 쓰고, `test()` 를 그 안으로 들여 써요."
+              code: |
+                from machine import Pin
+                import time
+
+                motor1a = Pin(13, Pin.OUT)
+                motor1b = Pin(12, Pin.OUT)
+
+                def forward():
+                    motor1a.value(1)
+                    motor1b.value(0)
+
+                def backward():
+                    motor1a.value(0)
+                    motor1b.value(1)
+
+                def stop():
+                    motor1a.value(0)
+                    motor1b.value(0)
+
+                def test():
+                    forward()
+                    time.sleep(5)
+                    stop()
+                    time.sleep(2)
+                    backward()
+                    time.sleep(5)
+                    stop()
+                    time.sleep(2)
+
+                for i in range(5):
+                    test()
 
       - id: design
         type: design

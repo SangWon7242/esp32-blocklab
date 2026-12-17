@@ -15,6 +15,7 @@ import { judge } from "@/track/judge";
 import { judgeCodeOf, type CarriedCode } from "@/track/pinCarry";
 import { useSettings } from "../../settings/settings";
 import { GuideInline } from "../GuideBody";
+import { InGuide } from "../guideSlot";
 import { judgeNotes } from "../judgeNotes";
 import { unusedSetup } from "@/track/notes";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
@@ -106,48 +107,53 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
 
   return (
     <div ref={top} className="flex flex-1 scroll-mt-4 flex-col gap-4">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="증상">
-        {step.symptoms.map((s, i) => (
-          <Button
-            key={i}
-            role="tab"
-            aria-selected={i === current}
-            variant={i === current ? "default" : "outline"}
-            size="sm"
-            onClick={() => { setArrived(null); goTo(i); }}
-            title={s.title}
-          >
-            {d.passed?.[i] && <CheckCircle2 className="size-4" />}증상 {i + 1}{s.focus && <span className="font-normal opacity-80">· {s.focus.label}</span>}
-          </Button>
-        ))}
-      </div>
+      {/* 증상 탭 · 증상 카드는 왼쪽 안내 칸으로 (오른쪽은 내 생각 · 편집기만 넓게) */}
+      <InGuide>
+        <div className="space-y-4" data-testid="debug-symptoms">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="증상">
+            {step.symptoms.map((s, i) => (
+              <Button
+                key={i}
+                role="tab"
+                aria-selected={i === current}
+                variant={i === current ? "default" : "outline"}
+                size="sm"
+                onClick={() => { setArrived(null); goTo(i); }}
+                title={s.title}
+              >
+                {d.passed?.[i] && <CheckCircle2 className="size-4" />}증상 {i + 1}{s.focus && <span className="font-normal opacity-80">· {s.focus.label}</span>}
+              </Button>
+            ))}
+          </div>
 
-      {arrived !== null && arrived !== current && (
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="symptom-advanced">
-          <CheckCircle2 className="size-4 text-primary" />증상 {arrived + 1}을 고쳤어요. 이어서 증상 {current + 1}을 고쳐요.
-        </p>
-      )}
+          {arrived !== null && arrived !== current && (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="symptom-advanced">
+              <CheckCircle2 className="size-4 text-primary" />증상 {arrived + 1}을 고쳤어요. 이어서 증상 {current + 1}을 고쳐요.
+            </p>
+          )}
 
-      <section className="rounded-lg border p-4" data-testid="symptom-card">
-        <h3 className="font-semibold">증상 {current + 1}. {symptom.title}</h3>
-        {symptom.focus && (
-          // 무엇에 대한 증상인지: 선을 볼지 코드의 어느 줄을 볼지
-          <p className="mt-2 flex items-start gap-1.5 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-sm" data-testid="symptom-focus">
-            {symptom.focus.where === "wire" ? <Cable className="mt-0.5 size-4 shrink-0 text-primary" /> : <Code2 className="mt-0.5 size-4 shrink-0 text-primary" />}
-            <span><span className="font-medium">살펴볼 곳 · {symptom.focus.where === "wire" ? "선" : "코드"}</span> — <GuideInline text={symptom.focus.text} /></span>
-          </p>
-        )}
-        {/* 고장 난 코드: 편집기와 같은 글꼴 · 크기 · 줄 간격 */}
-        <pre
-          className="mt-2 overflow-x-auto rounded-md border bg-background px-3 py-2"
-          style={{ fontFamily: CODE_FONT_FAMILY, fontSize: `var(${CODE_FONT_SIZE_VAR}, ${CODE_FONT_SIZE_DEFAULT}px)`, lineHeight: String(CODE_LINE_HEIGHT), fontVariantLigatures: "none" }}
-        >
-          {symptomCode.replace(/\n+$/, "").split("\n").map((line, i) => <div key={i}>{highlight(line || " ")}</div>)}
-        </pre>
-        {/* 되묻기의 `코드` · **굵게** 를 글자 그대로 두지 않고 그린다 */}
-        <p className="mt-2 text-sm"><GuideInline text={symptom.question} /></p>
-        {teacherMode && symptom.answer && <TeacherAnswer key={current} answer={symptom.answer} broken={symptom.code} />}
-      </section>
+          <section className="rounded-lg border p-4" data-testid="symptom-card">
+            <h3 className="font-semibold">증상 {current + 1}. {symptom.title}</h3>
+            {symptom.focus && (
+              // 무엇에 대한 증상인지: 선을 볼지 코드의 어느 줄을 볼지
+              <p className="mt-2 flex items-start gap-1.5 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-sm" data-testid="symptom-focus">
+                {symptom.focus.where === "wire" ? <Cable className="mt-0.5 size-4 shrink-0 text-primary" /> : <Code2 className="mt-0.5 size-4 shrink-0 text-primary" />}
+                <span><span className="font-medium">살펴볼 곳 · {symptom.focus.where === "wire" ? "선" : "코드"}</span> — <GuideInline text={symptom.focus.text} /></span>
+              </p>
+            )}
+            {/* 고장 난 코드: 편집기와 같은 글꼴 · 크기 · 줄 간격 */}
+            <pre
+              className="mt-2 overflow-x-auto rounded-md border bg-background px-3 py-2"
+              style={{ fontFamily: CODE_FONT_FAMILY, fontSize: `var(${CODE_FONT_SIZE_VAR}, ${CODE_FONT_SIZE_DEFAULT}px)`, lineHeight: String(CODE_LINE_HEIGHT), fontVariantLigatures: "none" }}
+            >
+              {symptomCode.replace(/\n+$/, "").split("\n").map((line, i) => <div key={i}>{highlight(line || " ")}</div>)}
+            </pre>
+            {/* 되묻기의 `코드` · **굵게** 를 글자 그대로 두지 않고 그린다 */}
+            <p className="mt-2 text-sm"><GuideInline text={symptom.question} /></p>
+            {teacherMode && symptom.answer && <TeacherAnswer key={current} answer={symptom.answer} broken={symptom.code} />}
+          </section>
+        </div>
+      </InGuide>
 
       <section className="space-y-2">
         <Label htmlFor={`explain-${current}`} className="text-base md:text-md">{DEBUG_EXPLAIN_PROMPT}</Label>
