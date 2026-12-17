@@ -333,6 +333,49 @@ parts:
             rules:
               - codeMatches: '^\s+if (d\s*<\s*10|10\s*>\s*d)\s*:$'
                 fail: 가까울 때 d 는 10 보다 클까요, 작을까요? 그때 참이 되는 부등호는 무엇일까요?
+            answer:
+              fix: "`if d > 10:` 의 부등호를 뒤집어 `if d < 10:` 으로 바꿔요. 가까울 때(10cm 안) 초록불이 켜져요."
+              code: |
+                from machine import Pin, PWM, time_pulse_us
+                import time
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+                while True:
+                    d = get_distance()
+                    print(d, "cm")
+                    if d < 10:
+                        set_color(0, 100, 0)
+                    else:
+                        set_color(100, 0, 0)
+                    time.sleep_ms(300)
           - title: 차단기가 한 번 올라간 뒤 손을 떼어도 내려오지 않아요. 색은 잘 바뀌어요
             code: |
               from machine import Pin, PWM, time_pulse_us
@@ -387,6 +430,58 @@ parts:
             rules:
               - codeMatches: '^\s+else:\s*$[\s\S]*set_angle\(servo,\s*0\)'
                 fail: 멀어졌을 때 차단기를 몇 도로 되돌려야 하나요? else 갈래에 그 줄이 있나요?
+            answer:
+              fix: "else 갈래의 `set_color(100, 0, 0)` 다음 줄에 `set_angle(servo, 0)` 을 넣어 차단기를 0° 로 내려요."
+              code: |
+                from machine import Pin, PWM, time_pulse_us
+                import time
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+                while True:
+                    d = get_distance()
+                    print(d, "cm")
+                    if d < 10:
+                        set_color(0, 100, 0)
+                        set_angle(servo, 90)
+                    else:
+                        set_color(100, 0, 0)
+                        set_angle(servo, 0)
+                    time.sleep_ms(300)
 
       - id: design
         type: design

@@ -36,6 +36,7 @@ import { MaterialChips } from "./Materials";
 import { saveStepRecord, useChapterRecords } from "./progressState";
 import { STEP_TYPE_GUIDE, STEP_TYPE_LABEL } from "./stepMeta";
 import { StepTypeIcon } from "./StepTypeIcon";
+import { LockedNextButton } from "./TeacherUnlock";
 import { AppStep } from "./steps/AppStep";
 import { ANALYSIS_IMAGE, Analysis } from "./steps/Analysis";
 import { DebugStep } from "./steps/DebugStep";
@@ -161,7 +162,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
     const finalInput = extra ? { ...input, ...extra } : input;
     setInput(finalInput);
     save(finalInput, attempts, "done");
-    toast.success(extra?.skipped ? "건너뛰었어요. 다음 단계가 열렸어요" : "완료했어요. 다음 단계가 열렸어요", { id: "step-done" });
+    toast.success(extra?.teacherUnlocked ? "선생님이 다음 단계를 열었어요" : extra?.skipped ? "건너뛰었어요. 다음 단계가 열렸어요" : "완료했어요. 다음 단계가 열렸어요", { id: "step-done" });
   };
 
   const saveTarget = useMemo(() => projectSaveTarget(chapter, step), [chapter, step]);
@@ -308,6 +309,9 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
           {next ? (
             nextOpen ? (
               <Button variant={done ? "default" : "outline"} asChild><HostLink to={nav.href.step(chapter.id, next.id)}>다음<ArrowRight className="size-4" /></HostLink></Button>
+            ) : !readOnly && !done ? (
+              // 선생님이 5번 누르고 비밀번호를 넣으면 이 단계를 끝낸 것으로 하고 다음을 연다
+              <LockedNextButton onUnlock={() => complete({ teacherUnlocked: true })} />
             ) : (
               <Button variant="outline" disabled>다음<ArrowRight className="size-4" /></Button>
             )

@@ -274,6 +274,18 @@ parts:
             rules:
               - codeMatches: '^\s*for\s+i\s+in\s+range\(\s*1023\s*\)\s*:\s*$'
                 fail: "7번째 줄 for 문 맨 끝에 빠진 기호가 있지 않나요?"
+            answer:
+              fix: "7번째 줄 `for i in range(1023)` 끝에 쌍점 `:` 을 붙여요."
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                pwm = PWM(Pin(26))
+                pwm.freq(10000)
+
+                for i in range(1023):
+                    pwm.duty(i)
+                    time.sleep_ms(1)
           - title: "점점 밝아지기만 하다가 뚝 꺼지고, 서서히 어두워지지 않아요"
             focus:
               where: code
@@ -297,6 +309,22 @@ parts:
             rules:
               - codeMatches: '^\s+pwm\.duty\(\s*i\s*\)[\s\S]*^\s+pwm\.duty\(\s*1023\s*-\s*i\s*\)\s*$'
                 fail: "두 번째 for 에서도 세기(duty)가 커지기만 하지 않나요? 가장 큰 숫자에서 i 를 빼면 어떻게 될까요?"
+            answer:
+              fix: "두 번째 `for` 안의 `pwm.duty(i)` 를 `pwm.duty(1023 - i)` 로 바꿔 세기가 점점 작아지게 해요."
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                pwm = PWM(Pin(26))
+                pwm.freq(10000)
+
+                while True:
+                    for i in range(1023):
+                        pwm.duty(i)
+                        time.sleep_ms(1)
+                    for i in range(1023):
+                        pwm.duty(1023 - i)
+                        time.sleep_ms(1)
           - title: "코드가 잘 돌아가는데 LED가 전혀 켜지지 않아요"
             focus:
               where: wire
@@ -312,6 +340,8 @@ parts:
             rules:
               - codeMatches: '^pwm\s*=\s*PWM\(\s*Pin\(\s*26\s*\)\s*\)'
                 fail: "코드는 그대로 두고 GND 선을 확인해요. 26번 핀을 PWM 으로 준비하는 줄이 그대로 있나요?"
+            answer:
+              fix: "코드는 그대로 두고, LED 짧은 다리(−) 쪽 점퍼선을 브레드보드 − 줄에, − 줄을 보드 GND 핀에 끝까지 꽂아요."
 
       - id: design
         type: design

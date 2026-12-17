@@ -308,6 +308,23 @@ parts:
             rules:
               - codeMatches: 'sound\.read\(\)\s*>\s*(1[5-9]\d\d|[23]\d\d\d)\s*:'
                 fail: 조용할 때 값과 박수 칠 때 값 사이에 기준이 있나요? 두 값을 재서 비교해 보세요
+            answer:
+              fix: 기준값 100 을 2000 으로 올려요. 조용할 때 값보다 크고 박수 칠 때 값보다 작은 숫자여야 해요.
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                sound = ADC(Pin(36))
+                sound.atten(ADC.ATTN_11DB)
+                sound.width(ADC.WIDTH_12BIT)
+
+                count = 0
+                while True:
+                    if sound.read() > 2000:
+                        count = count + 1
+                        print("clap", count)
+                        time.sleep(0.3)
+                    time.sleep_ms(10)
           - title: "실행하자마자 빨간 글씨로 ValueError: pin can only be input 이 떠요"
             code: |
               from machine import Pin, ADC
@@ -334,6 +351,27 @@ parts:
                 fail: 소리 센서 S 는 배선도에서 몇 번 핀으로 갔나요? 아날로그 센서는 어느 번호대 핀에 꽂아야 할까요?
               - pinIs: { name: led, pin: 26 }
                 fail: LED 처럼 전기를 내보내는 부품을 입력 전용 핀에 둘 수 있을까요? LED 는 몇 번 핀에 꽂았나요?
+            answer:
+              fix: 두 핀 번호를 바꿔요. 소리 센서는 `ADC(Pin(36))`, LED 는 `Pin(26, Pin.OUT)` 이에요. 36번은 입력 전용 핀이라 LED 를 둘 수 없어요.
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                sound = ADC(Pin(36))
+                sound.atten(ADC.ATTN_11DB)
+                sound.width(ADC.WIDTH_12BIT)
+                led = Pin(26, Pin.OUT)
+
+                count = 0
+                while True:
+                    if sound.read() > 2000:
+                        count = count + 1
+                        if count % 2 == 1:
+                            led.value(1)
+                        else:
+                            led.value(0)
+                        time.sleep(0.3)
+                    time.sleep_ms(10)
           - title: 박수를 한 번 쳤는데 횟수가 3, 4씩 올라가요
             code: |
               from machine import Pin, ADC
@@ -353,6 +391,23 @@ parts:
             rules:
               - codeMatches: '^ {8}time\.(sleep\(0?\.\d+\)|sleep\(1\)|sleep_ms\(\d{3,4}\))$'
                 fail: 횟수를 센 다음, 같은 박수 소리가 잦아들 때까지 기다리는 줄이 if 안에 있나요?
+            answer:
+              fix: 횟수를 센 다음 if 안에 `time.sleep(0.3)` 줄을 넣어, 박수 소리가 잦아들 때까지 기다려요.
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                sound = ADC(Pin(36))
+                sound.atten(ADC.ATTN_11DB)
+                sound.width(ADC.WIDTH_12BIT)
+
+                count = 0
+                while True:
+                    if sound.read() > 2000:
+                        count = count + 1
+                        print("clap", count)
+                        time.sleep(0.3)
+                    time.sleep_ms(10)
 
       - id: design
         type: design

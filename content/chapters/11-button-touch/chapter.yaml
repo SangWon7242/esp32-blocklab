@@ -309,6 +309,17 @@ parts:
             rules:
               - codeMatches: 'Pin\(\d+, Pin\.IN, Pin\.PULL_UP\)'
                 fail: 준비 줄을 원리 그림의 "손을 뗐을 때" 칸과 비교해 보세요. 핀을 1 쪽으로 붙잡아 주는 것이 있나요?
+            answer:
+              fix: 버튼 준비 줄을 `Pin(14, Pin.IN, Pin.PULL_UP)` 으로 바꿔요. 풀업을 넣으면 손을 뗐을 때 핀이 1 로 붙잡혀서 값이 흔들리지 않아요.
+              code: |
+                from machine import Pin
+                import time
+
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+                while True:
+                    print(button.value())
+                    time.sleep(0.1)
           - title: 누르지 않으면 켜지고, 누르면 꺼져요
             code: |
               from machine import Pin
@@ -327,6 +338,21 @@ parts:
             rules:
               - codeMatches: 'button\.value\(\) == 0:\n\s+led\.value\(1\)|button\.value\(\) == 1:\n\s+led\.value\(0\)'
                 fail: 버튼을 눌렀을 때 조건은 참일까요, 거짓일까요? 그때 LED 에게 무엇을 시키나요?
+            answer:
+              fix: 조건을 `button.value() == 0` 으로 바꿔요. 풀업 버튼은 눌렀을 때 값이 0 이에요.
+              code: |
+                from machine import Pin
+                import time
+
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+                led = Pin(26, Pin.OUT)
+
+                while True:
+                    if button.value() == 0:
+                        led.value(1)
+                    else:
+                        led.value(0)
+                    time.sleep(0.1)
           - title: 한 번 눌렀는데 켜졌다 꺼졌다 제멋대로예요
             code: |
               from machine import Pin
@@ -349,6 +375,27 @@ parts:
             rules:
               - codeMatches: 'while (\w+\.value\(\) == 0|not \w+\.value\(\)):'
                 fail: 버튼을 누르고 있는 동안에도 반복은 계속 돌아요. 손을 뗄 때까지 기다리는 곳이 있나요?
+            answer:
+              fix: 상태를 바꾼 뒤 `while button.value() == 0:` 반복을 넣어 손을 뗄 때까지 기다려요. 그러면 한 번 누를 때 한 번만 바뀌어요.
+              code: |
+                from machine import Pin
+                import time
+
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+                led = Pin(26, Pin.OUT)
+
+                state = 0
+                while True:
+                    if button.value() == 0:
+                        if state == 0:
+                            state = 1
+                            led.value(1)
+                        else:
+                            state = 0
+                            led.value(0)
+                        while button.value() == 0:
+                            time.sleep(0.01)
+                    time.sleep(0.05)
 
       - id: design
         type: design

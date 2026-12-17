@@ -325,6 +325,20 @@ parts:
             rules:
               - codeMatches: 'oled\.text\("Ready", 0, 40\)\noled\.show\(\)'
                 fail: 다 적은 뒤에 화면에 나타나게 하는 줄이 있나요? 그 줄은 적는 줄들보다 앞일까요, 뒤일까요?
+            answer:
+              fix: "맨 끝 `oled.text(\"Ready\", 0, 40)` 아래에 `oled.show()` 줄을 넣어 적어 둔 글자를 화면에 내보내요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                oled.fill(0)
+                oled.text("Hello, ESP32!", 0, 0)
+                oled.text("Smart Door", 0, 20)
+                oled.text("Ready", 0, 40)
+                oled.show()
           - title: 화면에 "Tag your card..." 는 뜨는데, 카드를 대도 아무 일도 없어요
             code: |
               from machine import Pin, SoftI2C
@@ -353,12 +367,44 @@ parts:
             rules:
               - codeMatches: '^rc522 = mfrc522\(22, 21, 0x28\)'
                 fail: RFID 를 부르는 이름표(주소)가 RFID 의 것인가요? 그림의 두 이름표를 다시 비교해 보세요
+            answer:
+              fix: "RFID 이름표를 OLED 것(`0x3C`)이 아니라 RFID 것으로 바꿔 `mfrc522(22, 21, 0x28)` 로 고쳐요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
+
+
+                def show(a, b):
+                    oled.fill(0)
+                    oled.text(a, 0, 20)
+                    oled.text(b, 0, 36)
+                    oled.show()
+
+
+                show("Tag your", "card...")
+                while True:
+                    if card_present(rc522):
+                        print(card_uid(rc522))
           - title: "실행하자마자 빨간 글씨로 ImportError: no module named 'oled' 가 떠요"
             code: "import oled\n\ni2c = SoftI2C(scl=Pin(22), sda=Pin(21))\noled = ssd1306.SSD1306_I2C(128, 64, i2c)"
             question: 보드에 올라가는 라이브러리 4개 중 화면용 파일의 이름은 무엇이었나요? 아래 줄에서 SSD1306_I2C 앞에 붙은 이름과 import 줄의 이름이 같나요?
             rules:
               - codeMatches: '^import ssd1306$'
                 fail: 화면 설명서(라이브러리) 파일 이름과 import 줄의 이름이 같나요? 아래 줄에서 점(.) 앞에 쓴 이름을 보세요
+            answer:
+              fix: "첫 줄 `import oled` 를 화면 라이브러리 파일 이름 `import ssd1306` 으로 고쳐요."
+              code: |
+                import ssd1306
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
 
       - id: design
         type: design

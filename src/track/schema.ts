@@ -229,6 +229,14 @@ export const DebugStep = z.object({
     code: z.string().min(1),
     question: z.string().min(1),
     rules: z.array(RuleSchema).default([]),
+    /**
+     * 강사 정답: fix 는 무엇을 고치는지 한두 문장, code 는 고친 코드 전체.
+     * 선을 고치는 증상(코드는 그대로)은 code 를 적지 않는다
+     */
+    answer: z.object({
+      fix: z.string().min(1),
+      code: z.string().min(1).optional(),
+    }).strict().optional(),
   }).strict()).min(1),
   /** 증상 전체에 거는 규칙 (선택) */
   rules: z.array(RuleSchema).default([]),

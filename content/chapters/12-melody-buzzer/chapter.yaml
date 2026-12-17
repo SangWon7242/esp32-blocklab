@@ -333,6 +333,22 @@ parts:
             rules:
               - codeMatches: '\.duty\(512\)(?![\s\S]*\.duty\(512\))[\s\S]*\.duty\(0\)'
                 fail: 마지막으로 소리를 켠 다음, 소리를 끄는 줄이 있나요?
+            answer:
+              fix: 마지막 음을 울린 뒤 반복 밖에 `beeper.duty(0)` 줄을 넣어 소리를 꺼요.
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                beeper = PWM(Pin(25))
+                beeper.freq(440)
+                beeper.duty(0)
+
+                notes = [262, 294, 330]
+                for hz in notes:
+                    beeper.freq(hz)
+                    beeper.duty(512)
+                    time.sleep(0.4)
+                beeper.duty(0)
           - title: "여섯 음은 잘 나오다가 일곱 번째 음에서 빨간 글씨로 IndexError: list index out of range 가 뜨고 소리가 계속 나요"
             code: |
               from machine import Pin, PWM
@@ -354,6 +370,24 @@ parts:
             rules:
               - codeMatches: 'beats = \[\s*\d+(\s*,\s*\d+){6}\s*\]'
                 fail: 두 목록의 칸 수를 다시 세어 보세요. 마지막 솔은 몇 박이었나요?
+            answer:
+              fix: "`beats` 목록 끝에 마지막 솔의 박자 2 를 넣어 `[1, 1, 1, 1, 1, 1, 2]` 로 만들어요. 그러면 notes 와 칸 수가 7 칸으로 같아져요."
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                beeper = PWM(Pin(25))
+                beeper.freq(440)
+                beeper.duty(0)
+
+                notes = [262, 262, 392, 392, 440, 440, 392]
+                beats = [1, 1, 1, 1, 1, 1, 2]
+                for i in range(len(notes)):
+                    beeper.freq(notes[i])
+                    beeper.duty(512)
+                    time.sleep(beats[i] * 0.4)
+                    beeper.duty(0)
+                    time.sleep(0.1)
           - title: 수동 부저를 꽂았더니 "틱… 틱…" 작은 소리만 나요
             code: |
               from machine import Pin
@@ -374,6 +408,20 @@ parts:
                 fail: 1초에 몇 번 떨지(진동수)를 정하는 줄이 있나요?
               - codeMatches: '\.duty\(512\)'
                 fail: 진동수를 정한 다음, 소리를 켜는 줄이 있나요?
+            answer:
+              fix: 25번 핀을 `PWM(Pin(25))` 로 준비하고, 반복 안에서 `buzzer.freq(440)` 로 음 높이를 정한 뒤 `buzzer.duty(512)` 로 켜고 `buzzer.duty(0)` 로 꺼요.
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                buzzer = PWM(Pin(25))
+
+                while True:
+                    buzzer.freq(440)
+                    buzzer.duty(512)
+                    time.sleep(0.5)
+                    buzzer.duty(0)
+                    time.sleep(0.5)
 
       - id: design
         type: design

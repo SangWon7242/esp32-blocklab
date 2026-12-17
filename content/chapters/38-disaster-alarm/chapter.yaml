@@ -340,6 +340,29 @@ parts:
             rules:
               - codeMatches: 'f\s*>=\s*[1-9]\d{3}'
                 fail: 불꽃 기준이 평소 값(수백)보다 충분히 큰가요? 리모컨을 비췄을 때 값(수천)보다는 작은가요?
+            answer:
+              fix: "불꽃 기준 `f >= 100` 을 평소 값(수백)보다 크고 리모컨 값(수천)보다 작은 `f >= 1500` 으로 올려요."
+              code: |
+                from machine import Pin, ADC
+                import time
+                import dht
+
+                flame = ADC(Pin(34))
+                flame.atten(ADC.ATTN_11DB)
+                flame.width(ADC.WIDTH_12BIT)
+                dht11 = dht.DHT11(Pin(13))
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    f = flame.read()
+                    if f >= 1500 and t >= 27:
+                        state = "FIRE"
+                    else:
+                        state = "OK"
+                    print(state)
+                    print(f, t)
+                    time.sleep(1)
           - title: "책상을 흔들면서 리모컨을 비추고 온도도 올렸는데 QUAKE 만 뜨고 FIRE 는 안 떠요"
             code: |
               from machine import Pin, ADC
@@ -368,6 +391,31 @@ parts:
             rules:
               - codeMatches: 'if\s+f\s*>=\s*\d+\s+and\s+t\s*>=\s*\d+\s*:\n\s+state\s*=\s*"FIRE"\n\s+elif\s+tilt\.value\(\)\s*==\s*1\s*:\n\s+state\s*=\s*"QUAKE"'
                 fail: 화재 조건이 사슬의 맨 위 if 에 있고, 지진은 그다음 elif 인가요? 더 급한 것이 위에 있어야 가려지지 않아요
+            answer:
+              fix: "화재를 묻는 칸을 맨 위 `if` 로 올리고, 지진을 묻는 칸을 그 아래 `elif` 로 내려 두 칸의 순서를 바꿔요."
+              code: |
+                from machine import Pin, ADC
+                import time
+                import dht
+
+                flame = ADC(Pin(34))
+                flame.atten(ADC.ATTN_11DB)
+                flame.width(ADC.WIDTH_12BIT)
+                dht11 = dht.DHT11(Pin(13))
+                tilt = Pin(14, Pin.IN)
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    f = flame.read()
+                    if f >= 1500 and t >= 27:
+                        state = "FIRE"
+                    elif tilt.value() == 1:
+                        state = "QUAKE"
+                    else:
+                        state = "OK"
+                    print(state)
+                    time.sleep(1)
           - title: "상태가 OK 인데도 부저가 1초마다 계속 삐 울려요"
             code: |
               from machine import Pin, PWM
@@ -393,6 +441,29 @@ parts:
             rules:
               - codeMatches: 'if\s+state\s*(?:==\s*"QUAKE"|!=\s*"OK")\s*:\n\s+beeper\.freq\(\d+\)\n\s+beeper\.duty\(512\)\n\s+time\.sleep\([\d.]+\)\n\s+beeper\.duty\(0\)'
                 fail: 부저를 울리는 네 줄이 상태를 묻는 if 안으로 들어갔나요? OK 일 때는 울리지 않아야 해요
+            answer:
+              fix: "부저를 울리는 네 줄 위에 `if state == \"QUAKE\":` 를 넣고, 네 줄을 한 칸 들여써 그 안으로 넣어요."
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                tilt = Pin(14, Pin.IN)
+                beeper = PWM(Pin(25))
+                beeper.freq(440)
+                beeper.duty(0)
+
+                while True:
+                    if tilt.value() == 1:
+                        state = "QUAKE"
+                    else:
+                        state = "OK"
+                    print(state)
+                    if state == "QUAKE":
+                        beeper.freq(880)
+                        beeper.duty(512)
+                        time.sleep(0.5)
+                        beeper.duty(0)
+                    time.sleep(1)
 
       - id: design
         type: design

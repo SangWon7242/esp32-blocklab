@@ -288,18 +288,46 @@ parts:
             rules:
               - codeMatches: 'dht11\.measure\(\)\n\s*t\s*=\s*dht11\.temperature\(\)'
                 fail: 온도를 꺼내기 전에 센서가 먼저 해야 할 일은 무엇일까요? 그 줄은 몇 번째에 와야 할까요?
+            answer:
+              fix: 온도를 꺼내기 바로 전에 `dht11.measure()` 줄을 넣어, 센서에게 먼저 새로 재 달라고 해요.
+              code: |
+                dht11 = dht.DHT11(Pin(13))
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    print(t)
+                    time.sleep(2)
           - title: "몇 번 출력하다가 OSError: [Errno 116] ETIMEDOUT 이 나며 멈춰요"
             code: "dht11 = dht.DHT11(Pin(13))\n\nwhile True:\n    dht11.measure()\n    print(dht11.temperature())\n    time.sleep(0.1)"
             question: 0.1초마다 재 달라고 하면 센서는 쉴 틈이 있을까요? DHT11 은 한 번 잰 뒤 얼마나 쉬어야 했나요?
             rules:
               - codeMatches: 'time\.sleep\([1-9]\d*(\.\d+)?\)'
                 fail: 기다리는 시간이 센서가 한 번 잰 뒤 쉬어야 하는 시간보다 긴가요?
+            answer:
+              fix: 기다리는 시간을 `time.sleep(0.1)` 에서 `time.sleep(2)` 로 늘려요. DHT11 은 한 번 잰 뒤 쉬어야 해요.
+              code: |
+                dht11 = dht.DHT11(Pin(13))
+
+                while True:
+                    dht11.measure()
+                    print(dht11.temperature())
+                    time.sleep(2)
           - title: 배선을 바꿔 꽂았더니 measure() 줄에서 OSError 가 나요
             code: "dht11 = dht.DHT11(Pin(34))\n\nwhile True:\n    dht11.measure()\n    print(dht11.temperature())\n    time.sleep(2)"
             question: S11 에서 조도 센서를 꽂던 34번은 값을 받기만 하는 핀이었어요. 보드가 "재 줘" 신호를 보내야 하는 DHT11 에 맞을까요? 배선도에서 S 선은 몇 번 핀으로 가나요?
             rules:
               - pinIs: { name: dht11, pin: 13 }
                 fail: 배선도에서 S 선은 몇 번 핀으로 가나요? 그 핀은 신호를 보내고 받을 수 있는 핀인가요?
+            answer:
+              fix: 센서 핀을 34 에서 13 으로 바꿔 `dht.DHT11(Pin(13))` 으로 만들어요. 34번은 읽기만 하는 핀이라 DHT11 에 맞지 않아요.
+              code: |
+                dht11 = dht.DHT11(Pin(13))
+
+                while True:
+                    dht11.measure()
+                    print(dht11.temperature())
+                    time.sleep(2)
 
       - id: design
         type: design

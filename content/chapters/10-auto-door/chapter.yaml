@@ -213,12 +213,22 @@ parts:
             rules:
               - codeMatches: 'trig = Pin\(13'
                 fail: 쏘는 선과 듣는 선, 어느 쪽이 13번이죠?
+            answer:
+              fix: "trig 와 echo 의 핀 번호를 서로 바꿔 `trig = Pin(13, Pin.OUT)`, `echo = Pin(12, Pin.IN)` 으로 고쳐요."
+              code: |
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
           - title: 빨간 글씨로 IndentationError 가 떠요
             code: "if d < 15:\nprint(\"가까워요!\")"
             question: 빨간 글씨가 몇 번째 줄이라고 하나요? 그 줄이 if 안에 있으려면 무엇이 빠졌나요?
             rules:
               - codeMatches: "    print"
                 fail: 에러가 몇 번째 줄이라고 하나요?
+            answer:
+              fix: "`print(\"가까워요!\")` 줄 앞에 칸(스페이스 4칸)을 띄워 `if` 안으로 들여 써요."
+              code: |
+                if d < 15:
+                    print("가까워요!")
           - title: 에러는 없는데 10초에 한 번만 재요
             code: |
               from machine import Pin
@@ -233,6 +243,17 @@ parts:
             rules:
               - codeMatches: 'sleep_us\(10\)'
                 fail: _us 가 붙고 안 붙고가 뭘 바꿀까요?
+            answer:
+              fix: "`time.sleep(10)` 을 `time.sleep_us(10)` 으로 바꿔 10초가 아니라 10마이크로초만 쏘게 해요."
+              code: |
+                from machine import Pin
+                import time
+
+                trig = Pin(13, Pin.OUT)
+
+                trig.value(1)
+                time.sleep_us(10)
+                trig.value(0)
 
   - id: part2
     title: 2부 · 자동문 만들기
@@ -382,6 +403,24 @@ parts:
             rules:
               - codeMatches: 'oled.show\(\)'
                 fail: 적어 두는 것과 보여 주는 것은 같나요?
+            answer:
+              fix: "`show` 함수 안 `oled.text(b, 0, 36)` 아래에 `oled.show()` 줄을 넣어 적어 둔 글자를 화면에 보여 줘요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+
+                def show(a, b):
+                    oled.fill(0)
+                    oled.text(a, 0, 20)
+                    oled.text(b, 0, 36)
+                    oled.show()
+
+
+                show("AUTO DOOR", "Come closer")
 
       - id: extra
         type: mission

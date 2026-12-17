@@ -253,6 +253,30 @@ parts:
                 fail: 마지막 클릭을 뗀 시각을 어딘가에 적어 두었나요? 그래야 "그 뒤로 얼마나 지났나"를 잴 수 있어요.
               - codeMatches: 'time\.ticks_diff\(time\.ticks_ms\(\), \w+\) (>|>=) \d+'
                 fail: 판정을 언제 하나요? 마지막 클릭 뒤 몇 ms 동안 조용히 기다렸다가 판정하고 있나요?
+            answer:
+              fix: "손을 뗄 때마다 `last = time.ticks_ms()` 로 시각을 적어 두고, 판정은 버튼 `if` 밖에서 `clicks > 0` 이고 마지막 클릭 뒤 400ms 가 지났을 때 해요."
+              code: |
+                from machine import Pin
+                import time
+
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+                clicks = 0
+                last = time.ticks_ms()
+                while True:
+                    if button.value() == 0:
+                        while button.value() == 0:
+                            time.sleep(0.01)
+                        time.sleep(0.05)
+                        clicks = clicks + 1
+                        last = time.ticks_ms()
+                    if clicks > 0 and time.ticks_diff(time.ticks_ms(), last) > 400:
+                        if clicks == 1:
+                            print("한 번")
+                        else:
+                            print("두 번")
+                        clicks = 0
+                    time.sleep(0.01)
           - title: 선생님 보드는 며칠 켜 두었더니 누른 시간이 -1073741000 처럼 이상하게 나왔대요
             code: |
               from machine import Pin
@@ -272,6 +296,22 @@ parts:
             rules:
               - codeMatches: '^\s+\w+ = time\.ticks_diff\(time\.ticks_ms\(\), \w+\)$'
                 fail: 누른 시간을 구하는 줄이 여전히 그냥 빼기인가요? 원리 카드에서 시각끼리 뺄 때 쓴다고 한 것을 찾아보세요.
+            answer:
+              fix: "그냥 빼기 대신 `held = time.ticks_diff(time.ticks_ms(), start)` 로 바꿔요."
+              code: |
+                from machine import Pin
+                import time
+
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+                while True:
+                    if button.value() == 0:
+                        start = time.ticks_ms()
+                        while button.value() == 0:
+                            time.sleep(0.01)
+                        held = time.ticks_diff(time.ticks_ms(), start)
+                        print(held)
+                    time.sleep(0.01)
           - title: 한 번만 눌렀는데 가끔 2 가 찍혀요
             code: |
               from machine import Pin
@@ -295,6 +335,27 @@ parts:
             rules:
               - codeMatches: '^ {4}( {4})?time\.sleep(\(0\.(0[3-9]|1)\d*\)|_ms\(([3-9]\d|1\d\d)\))$'
                 fail: 손을 뗀 뒤 떨림이 끝날 때까지 기다리는 곳이 있나요? 몇 ms 쯤 기다리면 떨림이 끝날까요?
+            answer:
+              fix: "손을 떼기를 기다리는 반복 바로 다음 줄에 `time.sleep(0.05)` 를 넣어 떨림이 끝날 때까지 기다려요."
+              code: |
+                from machine import Pin
+                import time
+
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+                clicks = 0
+                last = time.ticks_ms()
+                while True:
+                    if button.value() == 0:
+                        while button.value() == 0:
+                            time.sleep(0.01)
+                        time.sleep(0.05)
+                        clicks = clicks + 1
+                        last = time.ticks_ms()
+                    if clicks > 0 and time.ticks_diff(time.ticks_ms(), last) > 400:
+                        print(clicks)
+                        clicks = 0
+                    time.sleep(0.01)
 
       - id: design
         type: design

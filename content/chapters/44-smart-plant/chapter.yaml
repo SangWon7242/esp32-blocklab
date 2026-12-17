@@ -364,6 +364,25 @@ parts:
             rules:
               - codeMatches: 'if\s+(?:s|soil\.read\(\))\s*<\s*\d+\s*:\n\s+relay\.value\(1\)'
                 fail: 흙이 말랐을 때(값이 작을 때) 펌프가 켜지나요? 비교 기호의 방향을 다시 볼까요?
+            answer:
+              fix: "`if s > 1500:` 의 부등호를 뒤집어 `if s < 1500:` 으로 바꿔요. 흙이 말라 값이 작을 때 펌프가 켜져요."
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                soil = ADC(Pin(34))
+                soil.atten(ADC.ATTN_11DB)
+                soil.width(ADC.WIDTH_12BIT)
+                relay = Pin(26, Pin.OUT)
+
+                while True:
+                    s = soil.read()
+                    print(s)
+                    if s < 1500:
+                        relay.value(1)
+                    else:
+                        relay.value(0)
+                    time.sleep(1)
           - title: "WiFi 를 켠 뒤로 폰 페이지의 흙 값이 늘 같은 숫자예요. 물을 줘도 안 바뀌어요"
             code: |
               from machine import Pin, ADC
@@ -383,6 +402,22 @@ parts:
             rules:
               - codeMatches: 'soil\s*=\s*ADC\(Pin\(3[2-9]\)\)'
                 fail: 토양 수분 센서 핀이 WiFi 와 함께 쓸 수 있는 32~39번인가요? 25번은 WiFi 를 켜면 아날로그 값을 읽을 수 있을까요?
+            answer:
+              fix: "토양 수분 센서 선을 25번에서 34번 핀으로 옮기고, 코드의 `Pin(25)` 도 `Pin(34)` 로 바꿔요."
+              code: |
+                from machine import Pin, ADC
+                from blocklab_net import *
+
+                soil = ADC(Pin(34))
+                soil.atten(ADC.ATTN_11DB)
+                soil.width(ADC.WIDTH_12BIT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                while True:
+                    conn, path, query = web_accept(server)
+                    web_send(conn, web_page("Smart Plant", "", "SOIL: " + str(soil.read()), 2))
           - title: "폰 페이지를 닫았더니 펌프가 멈추지 않고 물통 물을 다 퍼내요"
             code: |
               from machine import Pin, ADC
@@ -406,6 +441,28 @@ parts:
             rules:
               - codeMatches: 'relay\.value\(1\)\n\s+time\.sleep\((?:0?\.\d+|[1-5](?:\.\d+)?)\)\n\s+relay\.value\(0\)'
                 fail: 펌프를 켠 바로 뒤에 잠깐 기다렸다가 끄나요? 다음 요청을 기다리는 동안에도 펌프가 켜져 있으면 어떻게 될까요?
+            answer:
+              fix: "`relay.value(1)` 다음에 `time.sleep(1)` 과 `relay.value(0)` 을 넣어 펌프를 1초만 켰다가 꺼요."
+              code: |
+                from machine import Pin, ADC
+                import time
+                from blocklab_net import *
+
+                soil = ADC(Pin(34))
+                soil.atten(ADC.ATTN_11DB)
+                soil.width(ADC.WIDTH_12BIT)
+                relay = Pin(26, Pin.OUT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                while True:
+                    conn, path, query = web_accept(server)
+                    if soil.read() < 1500:
+                        relay.value(1)
+                        time.sleep(1)
+                        relay.value(0)
+                    web_send(conn, web_page("Smart Plant", "", "SOIL: " + str(soil.read()), 2))
 
       - id: design
         type: design

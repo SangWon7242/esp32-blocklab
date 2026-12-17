@@ -291,18 +291,38 @@ parts:
             rules:
               - codeMatches: 'if value > ([1-9]\d{2}|[1-3]\d{3}):'
                 fail: 가렸을 때 값과 폈을 때 값을 재 봤나요? 기준은 그 두 숫자 사이 어디쯤이어야 할까요?
+            answer:
+              fix: 기준값 4000 을 2500 으로 낮춰요. 가렸을 때 값과 폈을 때 값 사이의 숫자여야 해요.
+              code: |
+                if value > 2500:
+                    led.value(1)
+                else:
+                    led.value(0)
           - title: 값이 0 근처에서 꿈쩍도 안 해요
             code: "light = ADC(Pin(35))\nlight.atten(ADC.ATTN_11DB)\nlight.width(ADC.WIDTH_12BIT)"
             question: 조도 센서 모듈의 AO 는 실제로 몇 번 핀에 이어져 있나요? 코드의 번호와 짝지어 보세요. 번호가 맞는데도 그대로라면 34번 선이 AO 가 아니라 DO 에 꽂히지 않았는지, VCC · GND 가 3.3V · GND 에 이어졌는지도 보세요
             rules:
               - codeMatches: 'ADC\(Pin\(34\)\)'
                 fail: 배선도에서 모듈의 AO 는 몇 번 핀으로 가나요? 코드의 숫자와 같나요?
+            answer:
+              fix: 센서 핀 번호를 35 에서 34 로 바꿔 `ADC(Pin(34))` 로 만들어요. 배선도에서 AO 는 34번 핀으로 가요.
+              code: |
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
           - title: 밝을 때 켜지고, 가리면 꺼져요
             code: "if value < 2500:\n    led.value(1)\nelse:\n    led.value(0)"
             question: 이 센서는 가리면 값이 커졌나요, 작아졌나요? 어두울 때 참이 되려면 부등호는 어느 쪽을 향해야 할까요?
             rules:
               - codeMatches: 'if value > \d+:'
                 fail: 가렸을 때 값은 기준보다 클까요, 작을까요? 그때 참이 되는 부등호는 무엇일까요?
+            answer:
+              fix: 부등호를 `<` 에서 `>` 로 바꿔 `if value > 2500:` 으로 만들어요. 이 센서는 가리면 값이 커져요.
+              code: |
+                if value > 2500:
+                    led.value(1)
+                else:
+                    led.value(0)
 
       - id: design
         type: design

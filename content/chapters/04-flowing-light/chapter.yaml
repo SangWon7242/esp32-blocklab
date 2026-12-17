@@ -281,6 +281,19 @@ parts:
             rules:
               - codeMatches: '^\s*for\s+pin\s+in\s+pins\s*:\s*$'
                 fail: "4번째 줄에서 만든 목록 이름과 6번째 줄 for 문에 적은 이름이 똑같나요?"
+            answer:
+              fix: "6번째 줄의 `pns` 를 4번째 줄에서 만든 목록 이름 `pins` 로 고쳐 써요."
+              code: |
+                from machine import Pin
+                import time
+
+                pins = [18, 5, 14, 17, 26]
+
+                for pin in pins:
+                    led = Pin(pin, Pin.OUT)
+                    led.value(1)
+                    time.sleep_ms(100)
+                    led.value(0)
           - title: "물빛이 너무 느려서 LED 하나 켜지고 한참을 기다려요"
             focus:
               where: code
@@ -301,6 +314,19 @@ parts:
             rules:
               - codeMatches: '^\s+time\.(?:sleep_ms\(\s*100\s*\)|sleep\(\s*0?\.1\s*\))\s*$'
                 fail: "100초가 아니라 0.1초(100밀리초)만 기다리게 고쳤나요? sleep 과 sleep_ms 는 단위가 어떻게 다를까요?"
+            answer:
+              fix: "`time.sleep(100)` 을 `time.sleep_ms(100)` 으로 바꿔 100초가 아니라 0.1초만 기다리게 해요."
+              code: |
+                from machine import Pin
+                import time
+
+                pins = [18, 5, 14, 17, 26]
+
+                for pin in pins:
+                    led = Pin(pin, Pin.OUT)
+                    led.value(1)
+                    time.sleep_ms(100)
+                    led.value(0)
           - title: "LED 네 개는 차례로 켜지는데 세 번째 LED 하나만 건너뛰고 안 켜져요"
             focus:
               where: wire
@@ -321,6 +347,8 @@ parts:
             rules:
               - codeMatches: '^pins\s*=\s*\[\s*18\s*,\s*5\s*,\s*14\s*,\s*17\s*,\s*26\s*\]'
                 fail: "코드는 그대로 두고 안 켜지는 LED의 줄과 다리를 확인해요. pins 목록이 그대로 있나요?"
+            answer:
+              fix: "코드는 그대로 두고, 세 번째 LED(14번 핀 쪽)의 긴 다리를 저항과 같은 번호 줄로 옮기고, 긴 다리(+)가 저항 쪽 · 짧은 다리(−)가 GND 쪽이 되게 꽂아요."
 
       - id: design
         type: design

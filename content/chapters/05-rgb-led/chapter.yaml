@@ -224,6 +224,19 @@ parts:
             rules:
               - codeMatches: '^def\s+set_color\(\s*r\s*,\s*g\s*,\s*b\s*\)\s*:\s*$'
                 fail: "7번째 줄 def set_color(r, g, b) 맨 끝에 빠진 기호가 있지 않나요?"
+            answer:
+              fix: "7번째 줄 `def set_color(r, g, b)` 끝에 쌍점 `:` 을 붙여요."
+              code: |
+                from machine import Pin, PWM
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
           - title: "초록색을 켰는데 불이 안 들어오고, 노란색을 켰는데 빨간색만 나와요"
             focus:
               where: code
@@ -244,6 +257,19 @@ parts:
             rules:
               - codeMatches: '^green\s*=\s*PWM\(\s*Pin\(\s*25\s*\)\s*\)'
                 fail: "배선도에서 모듈 G(초록) 핀은 몇 번 핀에 이어져 있나요? green 줄의 숫자와 같나요?"
+            answer:
+              fix: "`green = PWM(Pin(14))` 의 14를 모듈 G 핀이 꽂힌 25로 고쳐요."
+              code: |
+                from machine import Pin, PWM
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+                red.duty(1000)
+                green.duty(1000)
           - title: "빨간색을 켜도 초록색을 켜도 불이 하나도 안 켜져요"
             focus:
               where: wire
@@ -261,6 +287,8 @@ parts:
             rules:
               - codeMatches: '^red\s*=\s*PWM\(\s*Pin\(\s*27\s*\)\s*\)'
                 fail: "코드는 그대로 두고 −(GND) 선을 확인해요. 빨강 27번 줄이 그대로 있나요?"
+            answer:
+              fix: "코드는 그대로 두고, 모듈의 − 핀 선을 보드 GND 핀에 꽂아요."
 
       - id: design
         type: design
