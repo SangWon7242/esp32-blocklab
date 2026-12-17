@@ -293,6 +293,25 @@ parts:
             rules:
               - codeMatches: '^    web_send\(conn, web_page\('
                 fail: 어떤 요청이 와도 답이 가려면 페이지 응답이 어디에 있어야 할까요? if 안에 둔 응답은 조건이 거짓이면 어떻게 되나요?
+            answer:
+              fix: "두 `if` 안의 `web_send` 줄을 빼고, 반복 맨 끝(`if` 밖)에 `web_send` 한 줄만 둬서 어떤 요청에도 답하게 해요."
+              code: |
+                from machine import Pin
+                from blocklab_net import *
+
+                led = Pin(2, Pin.OUT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    if query.get("led", "") == "on":
+                        led.value(1)
+                    if query.get("led", "") == "off":
+                        led.value(0)
+                    web_send(conn, web_page("LED", "led=on,led=off", "", 0))
           - title: 폰으로 한 번은 켜지는데, 두 번째 버튼부터는 아무리 눌러도 안 돼요
             code: |
               from machine import Pin
@@ -315,6 +334,25 @@ parts:
             rules:
               - codeMatches: '^\s+conn, path, query = web_accept\(server\)$'
                 fail: 두 번째 손님을 받으려면 요청 받기가 어디에 있어야 할까요? 반복이 한 바퀴 돌 때마다 무엇을 해야 하나요?
+            answer:
+              fix: "`conn, path, query = web_accept(server)` 줄을 `while True:` 안 맨 앞으로 옮겨요."
+              code: |
+                from machine import Pin
+                from blocklab_net import *
+
+                led = Pin(2, Pin.OUT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    if query.get("led", "") == "on":
+                        led.value(1)
+                    if query.get("led", "") == "off":
+                        led.value(0)
+                    web_send(conn, web_page("LED", "led=on,led=off", "", 0))
           - title: 페이지는 잘 뜨고 led=off 는 되는데, led=on 을 눌러도 LED 가 안 켜져요
             code: |
               from machine import Pin
@@ -337,6 +375,25 @@ parts:
             rules:
               - codeMatches: 'query\.get\("led", ""\) == "on":\n\s+led\.value\(1\)'
                 fail: 컴퓨터는 on 과 ON 을 같은 글로 볼까요? 버튼 글과 비교하는 글이 똑같은가요?
+            answer:
+              fix: "비교하는 글 `\"ON\"` 을 버튼이 보내는 글과 같은 소문자 `\"on\"` 으로 바꿔요."
+              code: |
+                from machine import Pin
+                from blocklab_net import *
+
+                led = Pin(2, Pin.OUT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    if query.get("led", "") == "on":
+                        led.value(1)
+                    if query.get("led", "") == "off":
+                        led.value(0)
+                    web_send(conn, web_page("LED", "led=on,led=off", "", 0))
 
       - id: design
         type: design

@@ -299,6 +299,27 @@ parts:
             rules:
               - codeMatches: '^\s+level = (.*//|int\()'
                 fail: 단계가 아직 소수로 나오지 않나요? 소수점 아래를 버리는 나누기는 무엇이었나요?
+            answer:
+              fix: "단계를 구하는 나누기 `/` 를 소수점 아래를 버리는 `//` 로 바꿔요. 그러면 단계가 0, 1, 2, 3 같은 정수가 돼요."
+              code: |
+                from machine import Pin, SoftI2C, ADC
+                import ssd1306
+                import time
+
+                light = ADC(Pin(36))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                names = ["DARK", "DIM", "MEDIUM", "BRIGHT"]
+                while True:
+                    level = ((light.read() - 3500) * (3 - 0) // (500 - 3500) + 0)
+                    print(level)
+                    oled.fill(0)
+                    oled.text(names[level], 0, 0)
+                    oled.show()
+                    time.sleep(0.5)
           - title: 손으로 꽉 덮으면 DARK 가 아니라 BRIGHT 가 떠요
             code: |
               from machine import Pin, SoftI2C, ADC
@@ -323,6 +344,28 @@ parts:
             rules:
               - codeMatches: 'min\(max\(level, 0\), 3\)|max\(min\(level, 3\), 0\)'
                 fail: 단계가 0 보다 작거나 3 보다 크면 어떻게 해야 할까요? 두 수 중 큰 수 · 작은 수를 고르는 블록으로 가둘 수 있을까요?
+            answer:
+              fix: "단계를 구한 바로 다음 줄에 `level = min(max(level, 0), 3)` 을 넣어 단계를 0~3 안에 가둬요."
+              code: |
+                from machine import Pin, SoftI2C, ADC
+                import ssd1306
+                import time
+
+                light = ADC(Pin(36))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                names = ["DARK", "DIM", "MEDIUM", "BRIGHT"]
+                while True:
+                    level = ((light.read() - 3500) * (3 - 0) // (500 - 3500) + 0)
+                    level = min(max(level, 0), 3)
+                    print(level)
+                    oled.fill(0)
+                    oled.text(names[level], 0, 0)
+                    oled.show()
+                    time.sleep(0.5)
           - title: 밝은 창가에서 LED 가 가장 밝고, 손으로 덮으면 꺼져요
             code: |
               from machine import Pin, PWM, ADC
@@ -344,6 +387,24 @@ parts:
             rules:
               - codeMatches: '\(0 - 100\)|\(3 - level\)|\[100, |100 - level'
                 fail: 단계 0 일 때 밝기가 100 이 되나요? 단계가 커질수록 밝기는 작아지나요?
+            answer:
+              fix: "밝기를 정하는 범위 바꾸기의 마지막 두 칸을 100, 0 으로 바꿔요. 단계 0(어두움)이면 밝기 100, 단계 3(밝음)이면 0 이 돼요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                light = ADC(Pin(36))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                led = PWM(Pin(26))
+                led.freq(1000)
+
+                while True:
+                    level = ((light.read() - 3500) * (3 - 0) // (500 - 3500) + 0)
+                    power = ((level - 0) * (0 - 100) // (3 - 0) + 100)
+                    print(level, power)
+                    led.duty(power * 10)
+                    time.sleep(0.5)
 
       - id: design
         type: design

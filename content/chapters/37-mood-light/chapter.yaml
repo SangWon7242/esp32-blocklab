@@ -353,6 +353,59 @@ parts:
             rules:
               - codeMatches: '(if mode (== 3|> 2|>= 3):\n\s+mode = 0|mode = \(mode \+ 1\) % 3|mode % 3)'
                 fail: 모드를 키운 뒤 3 이 되었는지 확인하는 줄이 있나요? 3 이면 몇으로 되돌려야 다시 끄기 모드가 될까요?
+            answer:
+              fix: "`mode = mode + 1` 바로 다음에 `if mode == 3:` 과 그 안에 `mode = 0` 을 넣어요. 그러면 모드가 0 · 1 · 2 를 돌아요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+                knob = ADC(Pin(39))
+                knob.atten(ADC.ATTN_11DB)
+                knob.width(ADC.WIDTH_12BIT)
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                def knob_color():
+                    value = knob.read()
+                    if value < 800:
+                        set_color(100, 0, 0)
+                    elif value < 1600:
+                        set_color(0, 100, 0)
+                    elif value < 2400:
+                        set_color(0, 0, 100)
+                    elif value < 3200:
+                        set_color(100, 0, 100)
+                    else:
+                        set_color(100, 100, 100)
+
+
+                mode = 0
+                while True:
+                    if button.value() == 0:
+                        mode = mode + 1
+                        if mode == 3:
+                            mode = 0
+                        print(mode)
+                        time.sleep(0.3)
+                    if mode == 0:
+                        set_color(0, 0, 0)
+                    elif mode == 1:
+                        knob_color()
+                    else:
+                        set_color(100, 41, 71)
+                    time.sleep_ms(50)
           - title: 손잡이를 돌리면 맨 앞 조금에서만 네 색이 휙 지나가고, 나머지 넓은 자리는 모두 흰색이에요
             code: |
               from machine import Pin, PWM, ADC
@@ -392,6 +445,42 @@ parts:
             rules:
               - codeMatches: 'if value < 800:[\s\S]*elif value < 1600:[\s\S]*elif value < 2400:[\s\S]*elif value < 3200:'
                 fail: 우리 보드의 손잡이 값은 0~4095 예요. 0~1023 표의 경계 200 · 400 · 600 · 800 에 4 를 곱하면 각각 얼마가 되나요?
+            answer:
+              fix: "경계 숫자에 4 를 곱해 200 · 400 · 600 · 800 을 800 · 1600 · 2400 · 3200 으로 바꿔요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+                knob = ADC(Pin(39))
+                knob.atten(ADC.ATTN_11DB)
+                knob.width(ADC.WIDTH_12BIT)
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                while True:
+                    value = knob.read()
+                    if value < 800:
+                        set_color(100, 0, 0)
+                    elif value < 1600:
+                        set_color(0, 100, 0)
+                    elif value < 2400:
+                        set_color(0, 0, 100)
+                    elif value < 3200:
+                        set_color(100, 0, 100)
+                    else:
+                        set_color(100, 100, 100)
+                    time.sleep_ms(50)
           - title: 폰 페이지는 잘 뜨는데 빨강 · 초록 · 파랑 버튼을 눌러도 색이 안 바뀌고, 끄기만 돼요
             code: |
               from machine import Pin, PWM
@@ -431,6 +520,42 @@ parts:
             rules:
               - codeMatches: '(?=[\s\S]*c == "red":\n\s+set_color\(100, 0, 0\))(?=[\s\S]*c == "green":)(?=[\s\S]*c == "blue":)'
                 fail: 버튼 글 c=red 가 보내는 값은 소문자 red 예요. 비교하는 글자가 버튼 글과 똑같은가요? 세 색 모두 확인했나요?
+            answer:
+              fix: "비교하는 글자 `\"RED\"` · `\"GREEN\"` · `\"BLUE\"` 를 버튼 글과 같은 소문자 `\"red\"` · `\"green\"` · `\"blue\"` 로 바꿔요."
+              code: |
+                from machine import Pin, PWM
+                from blocklab_net import *
+
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    c = query.get("c", "")
+                    if c == "red":
+                        set_color(100, 0, 0)
+                    elif c == "green":
+                        set_color(0, 100, 0)
+                    elif c == "blue":
+                        set_color(0, 0, 100)
+                    elif c == "off":
+                        set_color(0, 0, 0)
+                    web_send(conn, web_page("Mood Light", "c=red,c=green,c=blue,c=off", c, 0))
 
       - id: design
         type: design

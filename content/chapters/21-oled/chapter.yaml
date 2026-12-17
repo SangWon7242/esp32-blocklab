@@ -293,6 +293,20 @@ parts:
             rules:
               - codeMatches: 'oled\.text\("Ready", 0, 40\)\noled\.show\(\)'
                 fail: 다 적은 뒤에 화면에 나타나게 하는 줄이 있나요? 그 줄은 적는 줄들보다 앞일까요, 뒤일까요?
+            answer:
+              fix: "글자를 다 적은 뒤 맨 끝에 `oled.show()` 를 넣어 화면으로 내보내요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                oled.fill(0)
+                oled.text("Hello, ESP32!", 0, 0)
+                oled.text("Sensor Track", 0, 20)
+                oled.text("Ready", 0, 40)
+                oled.show()
           - title: 숫자가 커질수록 글자가 겹쳐서 뭉개져요
             code: |
               from machine import Pin, SoftI2C
@@ -312,6 +326,23 @@ parts:
             rules:
               - codeMatches: '^\s+oled\.fill\(0\)$'
                 fail: 되풀이 안에서 앞 숫자를 지우는 줄이 있나요? 지우기는 되풀이 밖에 한 번이면 될까요?
+            answer:
+              fix: "되풀이 안 맨 앞(숫자를 적기 전)에 `oled.fill(0)` 을 넣어 앞 숫자를 지워요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+                import time
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                count = 0
+                while True:
+                    oled.fill(0)
+                    oled.text(str(count), 0, 0)
+                    oled.show()
+                    count = count + 1
+                    time.sleep(1)
           - title: 첫 줄 글이 끝에서 잘리고, OK 는 아예 안 보여요
             code: |
               from machine import Pin, SoftI2C
@@ -332,6 +363,19 @@ parts:
                 fail: 온도 숫자 25 도 화면에 남아 있나요?
               - codeMatches: 'oled\.text\("OK", (\d|\d\d|10\d|11[0-2]), 30\)'
                 fail: OK 두 자(점 16개)가 다 보이려면 x 는 얼마까지 될 수 있을까요? 128 에서 16 을 빼 보세요
+            answer:
+              fix: "한 줄은 16자까지예요. 첫 줄을 `\"Temp: 25\"` 처럼 16자 안으로 줄이고, OK 의 x 를 112 이하(예: 100)로 바꿔요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                oled.fill(0)
+                oled.text("Temp: 25", 0, 0)
+                oled.text("OK", 100, 30)
+                oled.show()
 
       - id: design
         type: design

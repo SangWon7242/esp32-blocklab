@@ -314,6 +314,22 @@ parts:
             rules:
               - codeMatches: '^time\.sleep\(([3-9]\d|\d{3,})\)$'
                 fail: 센서가 자리를 잡을 시간을 주었나요? 반복이 시작되기 전에 몇 초쯤 기다려야 할까요?
+            answer:
+              fix: 반복이 시작되기 전에 `time.sleep(30)` 줄을 넣어, PIR 센서가 자리를 잡을 때까지 30초 기다려요.
+              code: |
+                from machine import Pin
+                import time
+
+                pir = Pin(23, Pin.IN)
+                led = Pin(26, Pin.OUT)
+
+                time.sleep(30)
+                while True:
+                    if pir.value() == 1:
+                        led.value(1)
+                        time.sleep(5)
+                        led.value(0)
+                    time.sleep(0.1)
           - title: 세워 두면 경보가 울리고, 눕히면 조용해져요
             code: |
               from machine import Pin
@@ -332,6 +348,21 @@ parts:
             rules:
               - codeMatches: 'if tilt\.value\(\) == 1:\n\s+buzzer\.value\(1\)|if tilt\.value\(\) == 0:\n\s+buzzer\.value\(0\)'
                 fail: 넘어졌을 때 내 틸트 스위치의 값은 몇이었나요? 그때 조건이 참이 되고, 부저가 켜지나요?
+            answer:
+              fix: 조건을 `tilt.value() == 1` 로 바꿔요. 이 틸트 스위치는 눕혔을 때(넘어졌을 때) 값이 1 이에요.
+              code: |
+                from machine import Pin
+                import time
+
+                tilt = Pin(14, Pin.IN)
+                buzzer = Pin(25, Pin.OUT)
+
+                while True:
+                    if tilt.value() == 1:
+                        buzzer.value(1)
+                    else:
+                        buzzer.value(0)
+                    time.sleep(0.1)
           - title: 눕혀 둔 채로 실행하면 한 번 삐 울리고, 그 뒤로는 아무리 눕혀도 조용해요
             code: |
               from machine import Pin
@@ -349,6 +380,22 @@ parts:
             rules:
               - codeMatches: 'while True:\n\s+if tilt\.value\(\) == 1:'
                 fail: 틸트 값을 묻는 줄은 몇 번 실행되나요? 계속 지켜보게 하려면 무엇으로 감싸야 할까요?
+            answer:
+              fix: 틸트 값을 묻는 if 를 `while True:` 반복으로 감싸서 계속 지켜보게 해요. 반복 끝에 `time.sleep(0.1)` 도 넣어요.
+              code: |
+                from machine import Pin
+                import time
+
+                tilt = Pin(14, Pin.IN)
+                buzzer = Pin(25, Pin.OUT)
+
+                time.sleep(1)
+                while True:
+                    if tilt.value() == 1:
+                        buzzer.value(1)
+                        time.sleep(0.5)
+                        buzzer.value(0)
+                    time.sleep(0.1)
 
       - id: design
         type: design

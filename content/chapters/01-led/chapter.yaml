@@ -216,6 +216,16 @@ parts:
             rules:
               - codeMatches: '^\s*led\.value\(\s*1\s*\)\s*$'
                 fail: "4번째 줄에서 붙인 이름과 5번째 줄에서 부르는 이름의 철자가 같나요?"
+            answer:
+              fix: "5번째 줄의 `lde` 를 4번째 줄에서 붙인 이름 `led` 로 고쳐 써요."
+              code: |
+                from machine import Pin
+                import time
+
+                led = Pin(26, Pin.OUT)
+                led.value(1)
+                time.sleep(1)
+                led.value(0)
           - title: "LED가 깜빡이지 않고 계속 켜져 있는 것처럼 보여요"
             focus:
               where: code
@@ -235,6 +245,19 @@ parts:
             rules:
               - codeMatches: '^(\s+)led\.value\(\s*0\s*\)\n\1time\.sleep(?:_ms)?\(\s*(?:0?\.\d*[1-9]\d*|[1-9]\d*(?:\.\d+)?)\s*\)'
                 fail: "LED를 끈 다음 바로 다시 켜지고 있지 않나요? 꺼진 채로 기다리는 줄이 있나요?"
+            answer:
+              fix: "`led.value(0)` 아래에 `time.sleep(1)` 줄을 넣어 꺼진 채로 1초 기다리게 해요."
+              code: |
+                from machine import Pin
+                import time
+
+                led = Pin(26, Pin.OUT)
+
+                while True:
+                    led.value(1)
+                    time.sleep(1)
+                    led.value(0)
+                    time.sleep(1)
           - title: "오류도 없는데 LED가 한 번도 안 켜져요"
             focus:
               where: wire
@@ -249,6 +272,8 @@ parts:
             rules:
               - codeMatches: '^led\s*=\s*Pin\(\s*26\s*,\s*Pin\.OUT\s*\)'
                 fail: "코드는 그대로 두고 LED 다리와 선을 확인해요. 26번 핀을 준비하는 줄이 그대로 있나요?"
+            answer:
+              fix: "코드는 그대로 두고, LED 긴 다리(+)를 저항 · 26번 핀 쪽에, 짧은 다리(−)를 GND 쪽에 오도록 바꿔 꽂아요. 다리와 저항이 같은 번호 줄에 있는지도 맞춰요."
 
       - id: design
         type: design

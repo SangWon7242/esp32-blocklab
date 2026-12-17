@@ -251,6 +251,20 @@ parts:
                 fail: 번호를 꺼내기 전에 카드가 왔는지(번호를 읽었는지) 먼저 묻고 있나요?
               - codeMatches: '^\s+time\.sleep\('
                 fail: 반복 한 바퀴마다 쉬는 틈이 있나요? 쉬지 않으면 출력 칸은 어떻게 될까요?
+            answer:
+              fix: "`if card_present(rc522):` 로 카드가 왔는지 먼저 묻고 그 안에서 번호를 출력해요. 반복 끝에는 `time.sleep(0.5)` 를 넣고, 맨 위에 `import time` 도 넣어요."
+              code: |
+                import time
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
+
+                while True:
+                    if card_present(rc522):
+                        print(card_uid(rc522))
+                    time.sleep(0.5)
           - title: 공책에 적은 내 카드 번호를 그대로 넣었는데 DENY 만 나와요
             code: |
               import time
@@ -274,6 +288,26 @@ parts:
             rules:
               - codeMatches: '^allowed = \[\[\d+, \d+, \d+, \d+\]'
                 fail: allowed 의 한 칸이 숫자 넷이 든 목록인가요, 따옴표로 감싼 글자인가요?
+            answer:
+              fix: "`allowed` 의 따옴표를 빼고, 한 칸 한 칸을 숫자 넷이 든 목록 `[180, 180, 170, 219]` 꼴로 바꿔요."
+              code: |
+                import time
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
+
+                allowed = [[180, 180, 170, 219], [231, 185, 101, 101]]
+                while True:
+                    if card_present(rc522):
+                        uid = card_uid(rc522)
+                        print(uid)
+                        if uid in allowed:
+                            print("OPEN")
+                        else:
+                            print("DENY")
+                    time.sleep(0.5)
           - title: 카드를 한 번 댔을 뿐인데 OPEN 이 여러 번 찍혀요
             code: |
               import time
@@ -297,6 +331,27 @@ parts:
             rules:
               - codeMatches: '^ {8}time\.sleep\((1|2|1\.\d+)\)$'
                 fail: 카드를 읽은 뒤(카드가 있을 때 들어가는 덩어리 안, OPEN · DENY 갈림길 다음)에 기다리는 줄이 있나요? 몇 초면 카드를 뗄 수 있을까요?
+            answer:
+              fix: "OPEN · DENY 갈림길 다음(`if card_present` 안)에 `time.sleep(1)` 을 넣어 카드를 뗄 시간을 줘요."
+              code: |
+                import time
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
+
+                allowed = [[180, 180, 170, 219], [231, 185, 101, 101]]
+                while True:
+                    if card_present(rc522):
+                        uid = card_uid(rc522)
+                        print(uid)
+                        if uid in allowed:
+                            print("OPEN")
+                        else:
+                            print("DENY")
+                        time.sleep(1)
+                    time.sleep(0.5)
 
       - id: design
         type: design

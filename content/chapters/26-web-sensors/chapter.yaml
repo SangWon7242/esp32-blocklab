@@ -330,6 +330,33 @@ parts:
             rules:
               - codeMatches: 'light = ADC\(Pin\(3[2-9]\)\)'
                 fail: 주의 글이 알려 주는 핀 범위에 들어가나요? 코드의 핀과 배선도의 핀이 같나요?
+            answer:
+              fix: "WiFi 를 켜면 25번은 아날로그로 못 읽어요. 배선도대로 `light = ADC(Pin(34))` 로 바꿔요."
+              code: |
+                from machine import Pin, ADC
+                import dht
+                from blocklab_net import *
+
+                dht11 = dht.DHT11(Pin(13))
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    dht11.measure()
+                    t = dht11.temperature()
+                    h = dht11.humidity()
+                    if path == "/data":
+                        web_send(conn, "{\"temp\": " + str(t) + ", \"hum\": " + str(h) + "}", "application/json")
+                    elif path == "/light":
+                        web_send(conn, "{\"light\": " + str(light.read()) + "}", "application/json")
+                    else:
+                        web_send(conn, web_page("교실 상황판", "", "T: " + str(t) + "C,H: " + str(h) + "%", 2))
           - title: 페이지를 열자 출력 칸에 TypeError 가 나고 화면은 비어 있어요
             code: |
               from machine import Pin
@@ -353,6 +380,25 @@ parts:
             rules:
               - codeMatches: '"T: " \+ str\([^)]*\) \+ "C,H: " \+ str\([^)]*\)'
                 fail: 글과 숫자를 바로 더하면 보드가 거절해요. 숫자를 글자로 바꾸는 블록이 있었나요?
+            answer:
+              fix: "숫자 `t` 와 `h` 를 `str(t)` · `str(h)` 로 감싸 글자로 바꾼 뒤 이어 붙여요."
+              code: |
+                from machine import Pin
+                import dht
+                from blocklab_net import *
+
+                dht11 = dht.DHT11(Pin(13))
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    dht11.measure()
+                    t = dht11.temperature()
+                    h = dht11.humidity()
+                    web_send(conn, web_page("교실 상황판", "", "T: " + str(t) + "C,H: " + str(h) + "%", 2))
           - title: /data 를 열면 값은 오는데 출력 칸에 OSError 가 나고, 다음 요청부터 멈춰요
             code: |
               from machine import Pin, ADC
@@ -380,6 +426,31 @@ parts:
             rules:
               - codeMatches: '^\s*else:\n\s+web_send\(conn, web_page\('
                 fail: 한 요청에 응답은 하나예요. JSON 을 보냈을 때는 페이지를 보내지 않게 하려면 if 에 무엇을 더해야 할까요?
+            answer:
+              fix: "페이지를 보내는 `web_send` 줄 위에 `else:` 를 넣고 그 줄을 한 칸 들여 써서, `/data` 가 아닐 때만 페이지를 보내요."
+              code: |
+                from machine import Pin, ADC
+                import dht
+                from blocklab_net import *
+
+                dht11 = dht.DHT11(Pin(13))
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                while True:
+                    conn, path, query = web_accept(server)
+                    dht11.measure()
+                    t = dht11.temperature()
+                    h = dht11.humidity()
+                    if path == "/data":
+                        web_send(conn, "{\"temp\": " + str(t) + ", \"hum\": " + str(h) + "}", "application/json")
+                    else:
+                        web_send(conn, web_page("교실 상황판", "", "T: " + str(t) + "C,H: " + str(h) + "%", 2))
 
       - id: design
         type: design

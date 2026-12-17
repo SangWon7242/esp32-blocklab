@@ -345,6 +345,20 @@ parts:
             rules:
               - codeMatches: 'for \w+ in range\((0, )?len\(\w+\)\):'
                 fail: 리스트 첫 칸의 번호는 몇 번이었나요? 반복이 그 칸부터 마지막 칸까지 모두 보나요?
+            answer:
+              fix: "`range(1, len(problem))` 을 `range(len(problem))` 으로 바꿔요. 리스트 첫 칸은 0번이라 0번부터 비교해야 해요."
+              code: |
+                problem = [0, 2, 1]
+                answer = [0, 2, 1]
+                correct = 0
+                for i in range(len(problem)):
+                    if answer[i] == problem[i]:
+                        correct += 1
+                print(correct)
+                if correct == len(problem):
+                    print("OK")
+                else:
+                    print("END")
           - title: 1단계는 OK 인데, 2단계에서 패드 하나만 만져도 바로 비교해요
             code: |
               import random
@@ -364,6 +378,23 @@ parts:
             rules:
               - codeMatches: 'if \w+ == len\(\w+\):[\s\S]*(answer\.clear\(\)|answer = \[\])'
                 fail: OK 가 난 뒤 입력 리스트에는 무엇이 남아 있나요? 다음 단계를 시작하기 전에 할 일이 있지 않을까요?
+            answer:
+              fix: "OK 가 난 뒤 문제를 하나 늘린 다음 줄에 `answer.clear()` 를 넣어 입력 리스트를 비워요."
+              code: |
+                import random
+
+                problem = [0, 2, 1]
+                answer = [0, 2, 1]
+                correct = 0
+                for i in range(len(problem)):
+                    if answer[i] == problem[i]:
+                        correct += 1
+                if correct == len(problem):
+                    print("OK")
+                    problem.append(random.randint(0, 2))
+                    answer.clear()
+                print(problem)
+                print(answer)
           - title: 두 번째 판도 똑같이 다 맞혔는데 END 가 나와요
             code: |
               problem = [0, 2, 1]
@@ -382,6 +413,21 @@ parts:
             rules:
               - codeMatches: '^ +correct = 0$'
                 fail: 두 번째 판을 시작할 때 맞은 개수는 몇이어야 하나요? 0 으로 되돌리는 줄이 판마다 실행되나요?
+            answer:
+              fix: "`correct = 0` 줄을 `for game in range(2):` 안 맨 위로 옮겨요. 판마다 맞은 개수를 0 부터 다시 세요."
+              code: |
+                problem = [0, 2, 1]
+                answer = [0, 2, 1]
+                for game in range(2):
+                    correct = 0
+                    for i in range(len(problem)):
+                        if answer[i] == problem[i]:
+                            correct += 1
+                    print(correct)
+                    if correct == len(problem):
+                        print("OK")
+                    else:
+                        print("END")
 
       - id: design
         type: design

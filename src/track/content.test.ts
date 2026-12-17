@@ -331,6 +331,25 @@ describe("저장소 전체 보호: 미션·디버깅 규칙", () => {
     }
   });
 
+  it("디버깅 증상마다 강사 정답이 있고, 정답 코드는 그 증상의 규칙을 모두 통과한다", () => {
+    const missing: string[] = [];
+    for (const ch of loadAll()) {
+      for (const step of allSteps(ch)) {
+        if (step.type !== "debug") continue;
+        step.symptoms.forEach((s, i) => {
+          const name = `${ch.id}/${step.id} 증상 ${i + 1}`;
+          if (!s.answer) return void missing.push(name);
+          // 선을 고치는 증상은 코드가 그대로라 고장 코드가 곧 정답 코드다
+          const code = s.answer.code ?? s.code;
+          expect(code.trim() !== s.code.trim() || s.focus?.where === "wire", `${name}: 코드를 고치는 증상인데 정답 코드가 고장 코드와 같다`).toBe(true);
+          const rules = [...step.rules, ...s.rules];
+          expect(judge(rules, { code, blocksJson: blocksOf(code) }, ch.files), name).toEqual({ pass: true, failures: [] });
+        });
+      }
+    }
+    expect(missing, "강사 정답(answer)이 없는 증상").toEqual([]);
+  });
+
   it("시작 코드(code)는 적어도 한 규칙에 실패한다 (startPasses: true 인 미션만 예외)", () => {
     const passing: string[] = [];
     for (const ch of loadAll()) {

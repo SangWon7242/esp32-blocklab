@@ -356,12 +356,28 @@ parts:
             rules:
               - codeMatches: '^rc522 = mfrc522\(22, 21, 0x28\)'
                 fail: SCL 선과 SDA 선은 보드의 몇 번 핀에 꽂았나요? 괄호 안의 첫째 숫자가 SCL, 둘째 숫자가 SDA 예요
+            answer:
+              fix: "`mfrc522(21, 22, 0x28)` 의 두 숫자 자리를 바꿔 `mfrc522(22, 21, 0x28)` 로 고쳐요. 첫째가 SCL(22번), 둘째가 SDA(21번)예요."
+              code: |
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
+
+                while True:
+                    if card_present(rc522):
+                        print(card_uid(rc522))
           - title: "실행하자마자 빨간 글씨로 ImportError: no module named 'mfrc522' 가 떠요"
             code: "from mfrc522 import mfrc522"
             question: 보드에 올라간 RFID 설명서(라이브러리) 파일의 이름은 무엇이었나요? import 줄의 이름과 같은가요? 라이브러리 파일 3개가 한 세트라는 것도 떠올려 보세요
             rules:
               - codeMatches: '^from mfrc522_i2c import mfrc522'
                 fail: 파일 이름 mfrc522_i2c.py 와 import 줄의 이름이 같나요?
+            answer:
+              fix: "import 줄의 `mfrc522` 를 라이브러리 파일 이름 `mfrc522_i2c` 로 고쳐 `from mfrc522_i2c import mfrc522` 로 써요."
+              code: |
+                from mfrc522_i2c import mfrc522
           - title: 번호는 찍히는데, 내 카드를 대도 문이 안 열려요
             code: |
               from machine import Pin, PWM
@@ -383,6 +399,24 @@ parts:
             rules:
               - codeMatches: '^allowed = \[\[\d+, \d+, \d+, \d+\]'
                 fail: allowed 의 한 칸이 카드 한 장(숫자 넷)이 되었나요?
+            answer:
+              fix: "`allowed` 를 카드 한 장(숫자 넷)이 한 칸이 되게 대괄호로 한 번 더 감싸 `[[180, 180, 170, 219]]` 로 고쳐요."
+              code: |
+                from machine import Pin, PWM
+
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)
+
+
+                allowed = [[180, 180, 170, 219]]
+                uid = [180, 180, 170, 219]  # 리더가 읽은 내 카드 번호
+                if uid in allowed:
+                    set_angle(servo, 180)
 
       - id: design
         type: design

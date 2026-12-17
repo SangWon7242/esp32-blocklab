@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR, CODE_LINE_HEIGHT } from "@/host/codeFontSize";
 import { highlight } from "./CodeBlanks";
 import { judgeInputOf } from "../judgeInput";
-import { Cable, CheckCircle2, Code2, Lock, Save } from "lucide-react";
+import { Cable, CheckCircle2, ChevronDown, Code2, Lock, Save } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,6 +72,15 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
     // 통과했을 때만 주의를 모은다 (증상 코드는 한두 줄만 고치는 것이라 "바꾸지 않았어요" 는 보지 않는다)
     // 증상 코드는 프로그램의 한 조각이라 처음부터 "준비만 하고 안 쓴" 장치가 있다. 학생이 만든 것이 아니니 처음 코드에도 있던 주의는 뺀다
     const notes = result.pass ? withoutStartNotes(judgeNotes({ program, rules }), symptom.code) : null;
+    // 고쳤으면 잠깐 뒤 아직 못 고친 다음 증상으로 넘어간다
+    if (result.pass && nextOpen >= 0 && !readOnly) {
+      window.clearTimeout(advance.current);
+      const from = current;
+      advance.current = window.setTimeout(() => {
+        setArrived(from);
+        goTo(nextOpen);
+      }, ADVANCE_DELAY);
+    }
     update((cur) => ({
       programs: setAt(cur.programs, current, { code: program.code, blocksJson: program.blocksJson }, null),
       passed: setAt(cur.passed, current, result.pass, false),
@@ -81,7 +92,13 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
 
   const top = useRef<HTMLDivElement>(null);
   const nextOpen = step.symptoms.findIndex((_, i) => i !== current && d.passed?.[i] !== true);
+  /** 고친 뒤 다음 증상으로 넘어가는 타이머 */
+  const advance = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(advance.current), []);
+  /** 방금 고치고 넘어온 증상 번호 (넘어온 증상 위에 한 줄 알림) */
+  const [arrived, setArrived] = useState<number | null>(null);
   const goTo = (i: number) => {
+    window.clearTimeout(advance.current);
     output.current = "";
     setCurrent(i);
     top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -97,13 +114,19 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             aria-selected={i === current}
             variant={i === current ? "default" : "outline"}
             size="sm"
-            onClick={() => goTo(i)}
+            onClick={() => { setArrived(null); goTo(i); }}
             title={s.title}
           >
             {d.passed?.[i] && <CheckCircle2 className="size-4" />}증상 {i + 1}{s.focus && <span className="font-normal opacity-80">· {s.focus.label}</span>}
           </Button>
         ))}
       </div>
+
+      {arrived !== null && arrived !== current && (
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="symptom-advanced">
+          <CheckCircle2 className="size-4 text-primary" />증상 {arrived + 1}을 고쳤어요. 이어서 증상 {current + 1}을 고쳐요.
+        </p>
+      )}
 
       <section className="rounded-lg border p-4" data-testid="symptom-card">
         <h3 className="font-semibold">증상 {current + 1}. {symptom.title}</h3>
@@ -123,6 +146,7 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
         </pre>
         {/* 되묻기의 `코드` · **굵게** 를 글자 그대로 두지 않고 그린다 */}
         <p className="mt-2 text-sm"><GuideInline text={symptom.question} /></p>
+        {teacherMode && symptom.answer && <TeacherAnswer key={current} answer={symptom.answer} broken={symptom.code} />}
       </section>
 
       <section className="space-y-2">
@@ -171,7 +195,7 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             onJudge={onJudge}
             failures={d.failures?.[current]}
             passed={passed}
-            passText={allPassed ? "모든 증상을 고쳤어요. 아래 완료를 누르세요." : "이 증상은 고쳤어요. 다음 증상으로 가 보세요."}
+            passText={allPassed ? "모든 증상을 고쳤어요. 아래 완료를 누르세요." : nextOpen >= 0 ? `이 증상은 고쳤어요. 곧 증상 ${nextOpen + 1}로 넘어가요.` : "이 증상은 고쳤어요."}
             notes={d.notes?.[current]}
             explainGate={
               explainGate && allPassed
@@ -223,6 +247,45 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
         </Button>
       )}
     </div>
+  );
+}
+
+/** 고친 뒤 다음 증상으로 넘어가기까지 (통과 글을 읽을 틈) */
+const ADVANCE_DELAY = 1500;
+
+/**
+ * 강사 정답 (교사 모드에서만): 무엇을 고치는지 한두 문장 + 고친 코드. 고장 코드에 없던 줄은 왼쪽 선으로 표시.
+ * 학생이 볼 수도 있는 화면이라 처음에는 접어 둔다
+ */
+function TeacherAnswer({ answer, broken }: { answer: { fix: string; code?: string }; broken: string }) {
+  const before = new Set(broken.split("\n").map((l) => l.trimEnd()));
+  const lines = answer.code?.replace(/\n+$/, "").split("\n");
+  return (
+    <Collapsible className="mt-3 border-t pt-3" data-testid="teacher-answer">
+      <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <ChevronDown className="size-4 transition-transform group-data-[state=closed]:-rotate-90" />강사 정답
+      </CollapsibleTrigger>
+      <CollapsibleContent className="mt-2 space-y-2">
+        <p className="text-sm"><GuideInline text={answer.fix} /></p>
+        {lines ? (
+          <pre
+            className="overflow-x-auto rounded-md border bg-background py-2"
+            style={{ fontFamily: CODE_FONT_FAMILY, fontSize: `var(${CODE_FONT_SIZE_VAR}, ${CODE_FONT_SIZE_DEFAULT}px)`, lineHeight: String(CODE_LINE_HEIGHT), fontVariantLigatures: "none" }}
+          >
+            {lines.map((line, i) => {
+              const changed = !before.has(line.trimEnd());
+              return (
+                <div key={i} className={cn("border-l-2 px-3", changed ? "border-primary bg-primary/5" : "border-transparent")} data-changed={changed || undefined}>
+                  {highlight(line || " ")}
+                </div>
+              );
+            })}
+          </pre>
+        ) : (
+          <p className="text-sm text-muted-foreground">코드는 그대로 두고 선만 고쳐요.</p>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 

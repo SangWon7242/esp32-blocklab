@@ -264,6 +264,37 @@ parts:
                 fail: 두 손을 다 든 경우를 맨 처음 if 에서 묻고 있나요?
               - codeMatches: 'elif right > head:\s*\n\s+led_red\.value\(1\)'
                 fail: 오른손만 든 빨간불은 어디로 갔나요?
+            answer:
+              fix: "두 손을 다 든 경우(노랑)를 맨 처음 `if` 로 올리고, 오른손만 든 경우(빨강)를 그 아래 `elif` 로 내려요."
+              code: |
+                from machine import Pin
+
+                led_red = Pin(13, Pin.OUT)  # IO13 → 빨강
+                led_yellow = Pin(14, Pin.OUT)  # IO14 → 노랑
+                led_green = Pin(16, Pin.OUT)  # IO16 → 초록
+
+
+                def all_off():
+                    led_red.value(0)
+                    led_yellow.value(0)
+                    led_green.value(0)
+
+
+                def on_body(head, left, right):
+                    print("머리", head)
+                    print("왼손", left)
+                    print("오른손", right)
+                    all_off()
+                    if left > head and right > head:
+                        led_yellow.value(1)
+                    elif right > head:
+                        led_red.value(1)
+                    elif left > head:
+                        led_green.value(1)
+
+
+                all_off()
+                print("AI 눈을 기다려요")
         answerCode: mission2_both.py
 
       - id: reflect

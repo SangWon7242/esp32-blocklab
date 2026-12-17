@@ -310,18 +310,60 @@ parts:
             rules:
               - codeMatches: 'dht11\.measure\(\)\n\s*t\s*=\s*dht11\.temperature\(\)'
                 fail: 온도를 꺼내기 전에 센서가 먼저 해야 할 일은 무엇일까요? 그 줄은 몇 번째에 와야 할까요?
+            answer:
+              fix: "`t = dht11.temperature()` 바로 위에 `dht11.measure()` 를 넣어 먼저 재게 해요."
+              code: |
+                dht11 = dht.DHT11(Pin(4))
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    oled.fill(0)
+                    oled.text("T: " + str(t) + "C", 0, 16)
+                    oled.show()
+                    time.sleep(2)
           - title: "몇 번 바뀌다가 OSError: [Errno 116] ETIMEDOUT 이 나며 멈춰요"
             code: "dht11 = dht.DHT11(Pin(4))\ni2c = SoftI2C(scl=Pin(22), sda=Pin(21))\noled = ssd1306.SSD1306_I2C(128, 64, i2c)\n\nwhile True:\n    dht11.measure()\n    t = dht11.temperature()\n    oled.fill(0)\n    oled.text(\"T: \" + str(t) + \"C\", 0, 16)\n    oled.show()\n    time.sleep(0.2)"
             question: 0.2초마다 재 달라고 하면 센서는 쉴 틈이 있을까요? DHT11 은 한 번 잰 뒤 얼마나 쉬어야 했나요?
             rules:
               - codeMatches: 'time\.sleep\((?:[2-9]|[1-9]\d+)(?:\.\d+)?\)'
                 fail: 쉬는 시간이 센서가 한 번 잰 뒤 쉬어야 하는 시간보다 넉넉한가요? 알리미가 쓰던 간격은 몇 초였나요?
+            answer:
+              fix: "쉬는 시간을 `time.sleep(2)` 로 늘려 센서가 쉴 틈을 줘요."
+              code: |
+                dht11 = dht.DHT11(Pin(4))
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    oled.fill(0)
+                    oled.text("T: " + str(t) + "C", 0, 16)
+                    oled.show()
+                    time.sleep(2)
           - title: "실행하자마자 TypeError 가 나며 화면이 켜지지 않아요"
             code: "dht11 = dht.DHT11(Pin(4))\ni2c = SoftI2C(scl=Pin(22), sda=Pin(21))\noled = ssd1306.SSD1306_I2C(128, 64, i2c)\n\nwhile True:\n    dht11.measure()\n    t = dht11.temperature()\n    oled.fill(0)\n    oled.text(\"T: \" + t + \"C\", 0, 16)\n    oled.show()\n    time.sleep(2)"
             question: "\"T: \" 는 글이고 t 는 숫자예요. 글과 숫자를 + 로 바로 이을 수 있을까요? 화면에 적으려면 t 를 무엇으로 바꿔야 할까요?"
             rules:
               - codeMatches: 'oled\.text\("T: "\s*\+\s*str\(t\)\s*\+\s*"C"'
                 fail: 화면에는 글자만 적을 수 있어요. 숫자 t 를 이어 붙이기 전에 어떤 블록으로 감쌌나요?
+            answer:
+              fix: "숫자 `t` 를 `str(t)` 로 감싸 글자로 바꾼 뒤 이어 붙여요."
+              code: |
+                dht11 = dht.DHT11(Pin(4))
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    oled.fill(0)
+                    oled.text("T: " + str(t) + "C", 0, 16)
+                    oled.show()
+                    time.sleep(2)
 
       - id: design
         type: design

@@ -303,6 +303,27 @@ parts:
                 fail: 가만히 둔 값보다 한참 작은 곳에 Left 기준이 있나요? 가만히 둔 값과 0 사이 어디쯤이 좋을까요?
               - codeMatches: 'elif x\s*>\s*(2[6-9]\d\d|3[0-5]\d\d|3600)\s*:'
                 fail: Right 기준도 가만히 둔 값에서 충분히 떨어져 있나요? 가만히 둔 값과 4095 사이 어디쯤이 좋을까요?
+            answer:
+              fix: Left 기준을 `x < 1000`, Right 기준을 `x > 3000` 으로 바꿔요. 가만히 둔 값 근처는 Center 가 되도록 기준을 멀리 떨어뜨려요.
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                rocker_x = ADC(Pin(36))
+                rocker_y = ADC(Pin(39))
+                rocker_x.atten(ADC.ATTN_11DB)
+                rocker_y.atten(ADC.ATTN_11DB)
+                button_z = Pin(26, Pin.IN, Pin.PULL_UP)
+
+                while True:
+                    x = rocker_x.read()
+                    if x < 1000:
+                        print("Left")
+                    elif x > 3000:
+                        print("Right")
+                    else:
+                        print("Center")
+                    time.sleep(0.2)
           - title: "블록에 \"각도는 0~180 사이여야 해요\" 오류가 뜨고, 손잡이를 누르면 팔이 끝에서 드르륵 떨어요"
             code: |
               from machine import Pin, PWM, ADC
@@ -334,6 +355,32 @@ parts:
                 fail: 각도 칸에 넣은 숫자가 서보가 갈 수 있는 범위 안에 있나요?
               - codeMatches: 'set_angle\(servo,\s*(1[0-7]\d|180)\)'
                 fail: 손잡이를 누르면 팔을 크게 여는 줄까지 지우지는 않았나요? 서보가 가장 크게 돌 수 있는 각도는 몇 도예요?
+            answer:
+              fix: "`set_angle(servo, 200)` 을 `set_angle(servo, 180)` 으로 바꿔요. 서보는 0도부터 180도까지만 돌 수 있어요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                rocker_x = ADC(Pin(36))
+                rocker_y = ADC(Pin(39))
+                rocker_x.atten(ADC.ATTN_11DB)
+                rocker_y.atten(ADC.ATTN_11DB)
+                button_z = Pin(26, Pin.IN, Pin.PULL_UP)
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)
+
+
+                while True:
+                    if button_z.value() == 0:
+                        set_angle(servo, 180)
+                    else:
+                        set_angle(servo, 90)
+                    time.sleep_ms(20)
           - title: "블록에 \"23번 핀은 아날로그 입력을 할 수 없어요\" 오류가 뜨고, 실행하면 ValueError 가 나요"
             code: |
               from machine import Pin, ADC
@@ -354,6 +401,23 @@ parts:
             rules:
               - pinIs: { name: rocker_x, pin: 36 }
                 fail: 조이스틱 X 는 몇 번 핀에 꽂았나요? 코드의 핀 번호와 같은가요?
+            answer:
+              fix: 조이스틱 X 핀을 23 에서 36 으로 바꿔 `ADC(Pin(36))` 으로 만들어요. 아날로그 값은 36번 같은 핀에서만 읽을 수 있어요.
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                rocker_x = ADC(Pin(36))
+                rocker_y = ADC(Pin(39))
+                rocker_x.atten(ADC.ATTN_11DB)
+                rocker_y.atten(ADC.ATTN_11DB)
+                button_z = Pin(26, Pin.IN, Pin.PULL_UP)
+
+                while True:
+                    x = rocker_x.read()
+                    y = rocker_y.read()
+                    print(x, y)
+                    time.sleep(0.2)
 
       - id: design
         type: design

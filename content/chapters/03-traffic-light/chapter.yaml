@@ -222,6 +222,19 @@ parts:
             rules:
               - codeMatches: '^\s+led_yellow\.value\(\s*1\s*\)\s*$'
                 fail: "노란불을 켜는 줄에 괄호 짝이 맞게 닫혀 있나요?"
+            answer:
+              fix: "7번째 줄 `led_yellow.value(1` 끝에 닫는 괄호 `)` 를 붙여요."
+              code: |
+                from machine import Pin
+                import time
+
+                led_yellow = Pin(14, Pin.OUT)
+
+                for i in range(5):
+                    led_yellow.value(1)
+                    time.sleep(0.5)
+                    led_yellow.value(0)
+                    time.sleep(0.5)
           - title: "빨간불이 켜진 채로 초록불까지 같이 켜져요"
             focus:
               where: code
@@ -244,6 +257,22 @@ parts:
             rules:
               - codeMatches: '^(\s+)led_red\.value\(\s*1\s*\)\n\1time\.sleep\(\s*5(?:\.0)?\s*\)\n\1led_red\.value\(\s*0\s*\)\n\1led_green\.value\(\s*1\s*\)'
                 fail: "빨간불을 5초 켜 둔 다음, 초록불을 켜기 전에 빨간불을 끄는 줄이 있나요?"
+            answer:
+              fix: "빨간불 5초 기다리기 아래, 초록불을 켜기 전에 `led_red.value(0)` 줄을 넣어 빨간불을 꺼요."
+              code: |
+                from machine import Pin
+                import time
+
+                led_red = Pin(13, Pin.OUT)
+                led_green = Pin(16, Pin.OUT)
+
+                while True:
+                    led_red.value(1)
+                    time.sleep(5)
+                    led_red.value(0)
+                    led_green.value(1)
+                    time.sleep(5)
+                    led_green.value(0)
           - title: "빨간불을 켰는데 초록불이 켜지고, 초록불을 켰는데 빨간불이 켜져요"
             focus:
               where: wire
@@ -260,6 +289,8 @@ parts:
             rules:
               - codeMatches: '^led_red\s*=\s*Pin\(\s*13\s*,\s*Pin\.OUT\s*\)'
                 fail: "코드는 그대로 두고 선 자리를 확인해요. 빨간불 13번 줄이 그대로 있나요?"
+            answer:
+              fix: "코드는 그대로 두고, 서로 바뀐 빨강 · 초록 선을 바꿔 꽂아 빨강 LED 를 13번, 초록 LED 를 16번 핀에 이어요."
 
       - id: design
         type: design

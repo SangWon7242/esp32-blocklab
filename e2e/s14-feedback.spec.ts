@@ -77,13 +77,13 @@ test("설계: 미션 탭(빈칸 · 번역표) → 코드 탭(블록 조립), 앞
   await expect(host.locator(".blocklyMainBackground")).toBeVisible();
 });
 
-test("디버깅: 증상 셋이 서로 다르고 살펴볼 곳(선 · 코드 줄)이 보인다", async ({ page }) => {
+test("디버깅: 증상 둘이 서로 다르고 살펴볼 곳(코드 줄)이 보인다", async ({ page }) => {
   await seed(page, before(["problem", "analysis", "predict", "run", "readcheck", "mission"]));
   await page.goto("/#/track/17-ultrasonic/debug?device=fake");
   const tabs = page.getByRole("tablist", { name: "증상" });
   await expect(tabs).toContainText("Echo 핀 번호");
   await expect(tabs).toContainText("거리 공식");
-  await expect(tabs).toContainText("VCC 전원 선");
+  await expect(tabs.getByRole("tab")).toHaveCount(2);
   const card = page.getByTestId("symptom-card");
   await expect(card).toContainText("999 만 계속");
   await expect(page.getByTestId("symptom-focus")).toContainText("살펴볼 곳 · 코드");
@@ -92,8 +92,6 @@ test("디버깅: 증상 셋이 서로 다르고 살펴볼 곳(선 · 코드 줄)
   await expect(card).toContainText("두 배");
   await expect(card).toContainText("cm = t // 29");
   await shot(page, "6-debug-2");
-  await tabs.getByRole("tab").nth(2).click();
-  await expect(page.getByTestId("symptom-focus")).toContainText("살펴볼 곳 · 선");
 });
 
 test("성찰: 직접 쓴 글을 확인하고 붙여넣기를 막는다", async ({ page }) => {

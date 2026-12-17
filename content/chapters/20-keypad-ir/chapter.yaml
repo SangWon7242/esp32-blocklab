@@ -249,6 +249,22 @@ parts:
             rules:
               - codeMatches: '^\s+time\.sleep\((0\.[2-9]\d*|[1-9](\.\d+)?)\)$|while keypad\.scan\(\)'
                 fail: 키를 받은 뒤 바로 다음 바퀴로 가면 손가락은 아직 키 위에 있지 않을까요? 한 번 받은 뒤 무엇을 기다려야 할까요?
+            answer:
+              fix: "키를 받아 리스트에 넣은 바로 다음 줄(같은 `if` 안)에 `time.sleep(0.3)` 을 넣어, 손가락을 뗄 때까지 기다려요."
+              code: |
+                import time
+                from keypad import KeyPad
+
+                keypad = KeyPad(26, 25, 17, 16, 27, 14, 12, 13)
+
+                keys = []
+                while True:
+                    key = keypad.scan()
+                    if key:
+                        print(key)
+                        keys.append(key)
+                        time.sleep(0.3)
+                    time.sleep(0.05)
           - title: 처음엔 OK 가 나왔는데, 그다음부터는 키 하나만 눌러도 NO 가 나와요
             code: |
               import time
@@ -273,6 +289,28 @@ parts:
             rules:
               - codeMatches: '^ {8,}\w+ = \[\]$|^\s+\w+\.clear\(\)$'
                 fail: 비교가 끝난 뒤에도 지난번 키가 리스트에 남아 있지 않나요? 비교한 다음 무엇을 해야 할까요?
+            answer:
+              fix: "OK · NO 비교가 끝난 뒤(`if len(keys) >= 4:` 안 맨 끝)에 `keys = []` 를 넣어 리스트를 비워요."
+              code: |
+                import time
+                from keypad import KeyPad
+
+                keypad = KeyPad(26, 25, 17, 16, 27, 14, 12, 13)
+
+                answer = ["2", "0", "2", "6"]
+                keys = []
+                while True:
+                    key = keypad.scan()
+                    if key:
+                        keys.append(key)
+                        time.sleep(0.3)
+                    if len(keys) >= 4:
+                        if keys == answer:
+                            print("OK")
+                        else:
+                            print("NO")
+                        keys = []
+                    time.sleep(0.1)
           - title: 아무 키도 안 눌렀는데 키가 제멋대로 찍혀요
             code: |
               import time
@@ -289,6 +327,19 @@ parts:
             rules:
               - codeMatches: 'KeyPad\(\d+, \d+, \d+, \d+, (?!3[4-9]\b)\d+, (?!3[4-9]\b)\d+, (?!3[4-9]\b)\d+, (?!3[4-9]\b)\d+\)'
                 fail: 열 핀 가운데 안쪽 풀다운 저항이 없는 핀이 남아 있지 않나요? 선을 옮길 핀 번호와 준비 줄의 번호가 같은지도 보세요.
+            answer:
+              fix: "34 · 35 · 36 · 39번은 안쪽 풀다운이 없어요. 열 핀 선 네 개를 27 · 14 · 12 · 13번으로 옮기고, 준비 줄도 `KeyPad(26, 25, 17, 16, 27, 14, 12, 13)` 으로 바꿔요."
+              code: |
+                import time
+                from keypad import KeyPad
+
+                keypad = KeyPad(26, 25, 17, 16, 27, 14, 12, 13)
+
+                while True:
+                    key = keypad.scan()
+                    if key:
+                        print(key)
+                    time.sleep(0.1)
 
   - id: part2
     title: 2부 · IR 리모컨

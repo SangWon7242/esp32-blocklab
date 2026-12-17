@@ -270,6 +270,24 @@ parts:
             rules:
               - hasLine: { text: "if second == 60:" }
                 fail: 초가 몇이 되는 순간 분으로 넘겨야 할까요?
+            answer:
+              fix: "`if second == 61:` 을 `if second == 60:` 으로 고쳐 60초가 되는 순간 분으로 넘겨요."
+              code: |
+                from machine import Pin
+                import tm1637
+                import time
+
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+                minute = 0
+                second = 0
+                while True:
+                    tm.numbers(minute, second, True)
+                    time.sleep(1)
+                    second = second + 1
+                    if second == 60:
+                        second = 0
+                        minute = minute + 1
           - title: 00:00 과 00:01 만 번갈아 보이고 더 올라가지 않아요
             code: |
               from machine import Pin
@@ -291,6 +309,24 @@ parts:
             rules:
               - hasLine: { text: "second = 0", inside: top }
                 fail: second 를 0 으로 정하는 줄은 반복 밖(처음 한 번)에 있나요?
+            answer:
+              fix: "`second = 0` 줄을 `while True:` 안에서 빼서 `minute = 0` 아래(반복 밖)로 옮겨요."
+              code: |
+                from machine import Pin
+                import tm1637
+                import time
+
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+                minute = 0
+                second = 0
+                while True:
+                    tm.numbers(minute, second, True)
+                    time.sleep(1)
+                    second = second + 1
+                    if second == 60:
+                        second = 0
+                        minute = minute + 1
           - title: "NameError: name 'tm1637' isn't defined"
             code: |
               from machine import Pin
@@ -311,6 +347,24 @@ parts:
             rules:
               - hasLine: { text: "import tm1637" }
                 fail: 숫자 화면 도구(tm1637)를 불러오는 줄이 있나요?
+            answer:
+              fix: "맨 위 `from machine import Pin` 아래에 `import tm1637` 줄을 넣어 숫자 화면 도구를 불러와요."
+              code: |
+                from machine import Pin
+                import tm1637
+                import time
+
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+                minute = 0
+                second = 0
+                while True:
+                    tm.numbers(minute, second, True)
+                    time.sleep(1)
+                    second = second + 1
+                    if second == 60:
+                        second = 0
+                        minute = minute + 1
         answerCode: step1_stopwatch.py
 
   - id: part2

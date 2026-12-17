@@ -377,6 +377,15 @@ parts:
             rules:
               - codeMatches: 'if bricks\[1\] == 1 and jump == 0:'
                 fail: 디콘 x 가 8 이면 칸 번호는 몇일까요? 비교하는 칸을 디콘 칸에 맞추었나요?
+            answer:
+              fix: "`bricks[2]` 를 디콘 칸인 `bricks[1]` 로 바꿔요. 디콘 x 가 8 이라 8 ÷ 8 = 1번 칸이에요."
+              code: |
+                bricks = [0, 1, 0, 0]
+                jump = 0
+                if bricks[1] == 1 and jump == 0:
+                    print("GAME OVER")
+                else:
+                    print("SAFE")
           - title: 벽돌이 눈에 띄게 적게 나와요. 300번 가운데 0 이 75번쯤밖에 안 나와요
             code: |
               import random
@@ -390,6 +399,16 @@ parts:
             rules:
               - codeMatches: 'random\.randint\(0, 2\) == 0'
                 fail: 0 이 세 가지 가운데 하나로 나와야 1/3 이에요. 끝 수를 몇으로 해야 0 · 1 · 2 세 가지일까요?
+            answer:
+              fix: "`random.randint(0, 3)` 을 `random.randint(0, 2)` 로 바꿔요. 0 · 1 · 2 세 가지 가운데 0 이 나와 1/3 이 돼요."
+              code: |
+                import random
+
+                count = 0
+                for i in range(300):
+                    if random.randint(0, 2) == 0:
+                        count = count + 1
+                print(count)
           - title: 버튼을 한 번 눌렀는데 착지하자마자 다시 뛰어요. 출력이 1, 2, 1, 2 예요
             code: |
               pressed = True
@@ -407,6 +426,21 @@ parts:
             rules:
               - codeMatches: 'if pressed:\n\s+pressed = False'
                 fail: 깃발을 한 번 봤으면 바로 내려야 다음 프레임에 또 점프하지 않아요. 내리는 줄이 if pressed 바로 안에 있나요?
+            answer:
+              fix: "`if pressed:` 바로 안에 `pressed = False` 를 넣어 깃발을 한 번 본 뒤 바로 내려요."
+              code: |
+                pressed = True
+                jump = 0
+                for i in range(4):
+                    if jump > 0:
+                        jump = jump + 1
+                        if jump > 2:
+                            jump = 0
+                    if pressed:
+                        pressed = False
+                        if jump == 0:
+                            jump = 1
+                    print(jump)
 
       - id: design
         type: design

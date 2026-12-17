@@ -314,6 +314,23 @@ parts:
             rules:
               - codeMatches: 'if d < 30:'
                 fail: 가까울 때 d 는 30 보다 큰가요, 작은가요? 그때 참이 되는 부등호는 무엇일까요?
+            answer:
+              fix: "부등호를 거꾸로 바꿔 `if d < 30:` 으로 고쳐요. 가까울수록 d 가 작아요."
+              code: |
+                from machine import Pin, PWM
+                import time
+
+                beeper = PWM(Pin(25))
+                beeper.freq(440)
+                beeper.duty(0)
+
+                d = 10
+                if d < 30:
+                    beeper.freq(880)
+                    beeper.duty(512)
+                    time.sleep(0.1)
+                    beeper.duty(0)
+                    time.sleep(0.3)
           - title: 지팡이를 눕혀도 아무 일도 일어나지 않아요
             code: |
               from machine import Pin
@@ -333,6 +350,23 @@ parts:
             rules:
               - codeMatches: '^\s+check_tilt\(\)$'
                 fail: 함수를 만들어 두기만 하면 실행될까요? 반복 안에서 무엇을 해야 할까요?
+            answer:
+              fix: "`while True:` 안(`time.sleep(0.1)` 위)에 `check_tilt()` 를 넣어 함수를 불러요."
+              code: |
+                from machine import Pin
+                import time
+
+                tilt = Pin(14, Pin.IN)
+
+
+                def check_tilt():
+                    if tilt.value() == 1:
+                        print("지팡이가 누웠어요")
+
+
+                while True:
+                    check_tilt()
+                    time.sleep(0.1)
           - title: 밝은 교실에서도 LED 가 계속 깜빡여요
             code: |
               from machine import Pin, ADC
@@ -358,6 +392,28 @@ parts:
             rules:
               - codeMatches: 'light\.read\(\) > ([1-9]\d{2}|[1-3]\d{3}):'
                 fail: 밝을 때 값과 가렸을 때 값을 재 봤나요? 기준은 그 두 숫자 사이 어디쯤이어야 할까요?
+            answer:
+              fix: "기준 10 을 밝을 때와 가렸을 때 값 사이인 2500 쯤으로 바꿔요. 교실 밝기에 따라 숫자는 조금 달라도 돼요."
+              code: |
+                from machine import Pin, ADC
+                import time
+
+                led = Pin(26, Pin.OUT)
+                light = ADC(Pin(36))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+
+
+                def check_light():
+                    if light.read() > 2500:
+                        led.value(1)
+                        time.sleep(0.1)
+                        led.value(0)
+
+
+                while True:
+                    check_light()
+                    time.sleep(0.1)
 
       - id: design
         type: design
