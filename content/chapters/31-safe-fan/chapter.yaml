@@ -295,19 +295,19 @@ parts:
 
       - id: debug
         type: debug
-        title: 디버깅 — 이상한 선풍기 두 대
+        title: 디버깅 — 이상한 선풍기 세 대
         minutes: 9
         scene:
           image: images/mode-cycle.svg
           caption: 고장 난 코드를 그림의 화살표와 비교해 봐요. 어느 화살표가 빠졌거나 잘못되었나요?
         body: |
-          고장 난 선풍기 코드 두 개가 있어요. 둘 다 빨간 글씨(에러)는 뜨지 않고 **이상하게만** 굴어요. 바로 고치지 말고 출력 창의 숫자와 그림의 화살표를 비교해 어디부터 볼지 정해요.
+          고장 난 선풍기 코드 세 개가 있어요. 셋 다 빨간 글씨(에러)는 뜨지 않고 **이상하게만** 굴어요. 바로 고치지 말고 출력 창의 숫자와 그림의 화살표를 비교해 어디부터 볼지 정해요.
 
           최소 3분은 혼자 해 봐요.
         todo:
           - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
           - 편집기에서 고장 난 곳을 고치고 **채점하기**
-          - 두 증상을 모두 고치기
+          - 세 증상을 모두 고치기
         symptoms:
           - title: B 를 누를수록 출력 창 세기가 1200, 1500 … 끝없이 커져요
             code: |
@@ -489,6 +489,133 @@ parts:
                             speed = 300
                         while button_b.value() == 0:
                             time.sleep(0.01)
+                    forward(speed)
+                    time.sleep(0.1)
+          - title: 손을 5 cm 에 대도 팬이 계속 돌고, 손이 없으면 켜자마자 멈춰요
+            code: |
+              from machine import Pin, PWM, time_pulse_us
+              import time
+
+              motor1a = PWM(Pin(13))
+              motor1b = PWM(Pin(12))
+              motor1a.freq(1000)
+              motor1b.freq(1000)
+              button_a = Pin(14, Pin.IN, Pin.PULL_UP)
+              trig = Pin(18, Pin.OUT)
+              echo = Pin(19, Pin.IN)
+
+
+              def forward(speed):
+                  motor1a.duty(speed)
+                  motor1b.duty(0)
+
+
+              def backward(speed):
+                  motor1a.duty(0)
+                  motor1b.duty(speed)
+
+
+              def stop():
+                  motor1a.duty(0)
+                  motor1b.duty(0)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              mode = 0
+              speed = 0
+              while True:
+                  if button_a.value() == 0:
+                      if mode == 0:
+                          mode = 1
+                          speed = 300
+                      else:
+                          mode = 0
+                          speed = 0
+                      print("speed", speed)
+                      while button_a.value() == 0:
+                          time.sleep(0.01)
+                  d = get_distance()
+                  if d > 2 and d > 8:
+                      mode = 0
+                      speed = 0
+                      print("danger", d)
+                  forward(speed)
+                  time.sleep(0.1)
+            question: 손이 없을 때 출력 창에 "danger 40" 처럼 큰 거리가 찍혀요. 멈춰야 하는 거리는 몇 cm 보다 크고 몇 cm 보다 작을 때였나요? 코드의 두 조건이 그 범위를 묻고 있나요?
+            rules:
+              - codeMatches: 'if ((\w+(?:\(\))?) > 2 and \2 < 8|(\w+(?:\(\))?) < 8 and \3 > 2|2 < (\w+(?:\(\))?) and \4 < 8|2 < (\w+(?:\(\))?) < 8):\n(\s+.*\n)*?\s+(mode = 0\n\s+speed = 0|speed = 0\n\s+mode = 0)'
+                fail: 손이 5 cm 에 있을 때 두 조건이 모두 참이 되나요? 8 과 비교하는 부등호는 어느 쪽을 향해야 하나요?
+            answer:
+              fix: "`if d > 2 and d > 8:` 의 두 번째 조건을 `d < 8` 로 바꿔 `if d > 2 and d < 8:` 로 만들어요. 그래야 2 cm 초과 8 cm 미만일 때만 멈춰요."
+              code: |
+                from machine import Pin, PWM, time_pulse_us
+                import time
+
+                motor1a = PWM(Pin(13))
+                motor1b = PWM(Pin(12))
+                motor1a.freq(1000)
+                motor1b.freq(1000)
+                button_a = Pin(14, Pin.IN, Pin.PULL_UP)
+                trig = Pin(18, Pin.OUT)
+                echo = Pin(19, Pin.IN)
+
+
+                def forward(speed):
+                    motor1a.duty(speed)
+                    motor1b.duty(0)
+
+
+                def backward(speed):
+                    motor1a.duty(0)
+                    motor1b.duty(speed)
+
+
+                def stop():
+                    motor1a.duty(0)
+                    motor1b.duty(0)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                mode = 0
+                speed = 0
+                while True:
+                    if button_a.value() == 0:
+                        if mode == 0:
+                            mode = 1
+                            speed = 300
+                        else:
+                            mode = 0
+                            speed = 0
+                        print("speed", speed)
+                        while button_a.value() == 0:
+                            time.sleep(0.01)
+                    d = get_distance()
+                    if d > 2 and d < 8:
+                        mode = 0
+                        speed = 0
+                        print("danger", d)
                     forward(speed)
                     time.sleep(0.1)
 

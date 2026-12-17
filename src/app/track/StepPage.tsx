@@ -440,6 +440,7 @@ function StepGuide({
 /** 코드 쓰는 단계(코드로 다시 쓰기 · 고장 난 코드 고치기)의 짧은 할 일. 다른 단계는 null */
 function codeTaskText(step: Step): string | null {
   if (step.type === "bughunt") return "고장 난 줄을 찾아 고치고, 무엇이 틀렸는지 적어요.";
+  if (step.type === "debug") return "증상을 하나씩 골라 오른쪽에 **왜 이렇게 됐는지** 내 생각을 적어 저장하고, 편집기에서 고쳐 「채점하기」를 눌러요.";
   if (step.type !== "mission" || !step.rewrite) return null;
   return step.rewrite === "blank"
     ? "아래 **보기**를 보고 코드의 점선 빈칸에 직접 써요. 다 쓰면 「채점하기」를 눌러요."

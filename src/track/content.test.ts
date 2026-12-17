@@ -254,6 +254,37 @@ def forward():
 
 forward()
 `,
+        `from machine import Pin
+import time
+
+motor1a = Pin(13, Pin.OUT)
+motor1b = Pin(12, Pin.OUT)
+
+def forward():
+    motor1a.value(1)
+    motor1b.value(0)
+
+def backward():
+    motor1a.value(0)
+    motor1b.value(1)
+
+def stop():
+    motor1a.value(0)
+    motor1b.value(0)
+
+def test():
+    forward()
+    time.sleep(5)
+    stop()
+    time.sleep(2)
+    backward()
+    time.sleep(5)
+    stop()
+    time.sleep(2)
+
+for i in range(5):
+    test()
+`,
       ],
     };
     for (const [id, fixes] of Object.entries(fixed)) {
