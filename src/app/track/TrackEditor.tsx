@@ -1,6 +1,7 @@
 import { toolboxForTrack } from "@/blocks";
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type Ref } from "react";
-import { useReadOnly } from "@/host/HostContext";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { useHost, useReadOnly } from "@/host/HostContext";
+import { sameTarget, tailOutput, useLiveStep, type LiveEditorState, type LiveMark, type LiveSource } from "@/host/live";
 import { cn } from "@/lib/utils";
 import { EditorWorkbench, type EditorProgram, type EditorWorkbenchHandle } from "../lab/EditorWorkbench";
 import type { RunEndResult } from "../lab/useDevice";
@@ -39,6 +40,8 @@ type Props = {
   fill?: boolean;
   /** 챕터의 트랙 (피지컬 AI 면 툴박스에 「AI 눈」 카테고리) */
   track?: string;
+  /** 실시간 함께 보기 (lib-v1.38.0): 한 단계에 편집기가 여럿이면 그 번호 (디버깅 증상 · 고장 찾기 문제). 기본 0 */
+  liveSlot?: number;
   ref?: Ref<TrackEditorHandle>;
 };
 
@@ -47,7 +50,7 @@ type Props = {
  * "보드에 저장"만 숨기고, 가짜 보드(호스트 설정 fakeBoard; 체험판은 ?device=fake 도 여기에 섞는다)를 따른다.
  * 열람 모드면 편집기 대신 저장한 코드를 읽기 전용으로 보여 준다.
  */
-export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly, blockTransfer, blankStart, onCodeInput, onProgram, onRunEnd, compact, fill, track, ref }: Props) {
+export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly, blockTransfer, blankStart, onCodeInput, onProgram, onRunEnd, compact, fill, track, liveSlot = 0, ref }: Props) {
   const { fakeBoard: fake } = useSettings();
   const readOnly = useReadOnly();
   const inner = useRef<EditorWorkbenchHandle>(null);
@@ -85,6 +88,12 @@ export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly
   // 화면을 떠날 때 기다리던 저장을 마친다
   useEffect(() => flush, [flush]);
 
+  const live = useLiveEditor(liveSlot, readOnly, initialCode, (code) => inner.current?.replaceCode(code));
+  const runEnd = useCallback<NonNullable<Props["onRunEnd"]>>((result, output) => {
+    live.onRunEnd(result, output);
+    onRunEnd?.(result, output);
+  }, [live, onRunEnd]);
+
   // 「작품으로 저장」 (lib-v1.0.3): 단계 화면 안 + 호스트 onSaveProject 가 있을 때만 그려진다
   const getProgram = useCallback(() => inner.current?.getSaveProgram() ?? { code: initialCode, blocksJson: null }, [initialCode]);
   const actions = useMemo(() => <TrackSaveButton getProgram={getProgram} />, [getProgram]);
@@ -104,7 +113,73 @@ export function TrackEditor({ initialCode, initialBlocks, assemblyMode, codeOnly
       )}
       data-testid="track-editor"
     >
-      <EditorWorkbench ref={inner} initialCode={initialCode} initialBlocks={initialBlocks} assemblyMode={assemblyMode} codeOnly={codeOnly} blockTransfer={blockTransfer} blankStart={blankStart} onCodeInput={onCodeInput} fake={fake} hideSave onProgram={onChange} onRunEnd={onRunEnd} actions={actions} toolbox={toolboxForTrack(track)} />
+      <EditorWorkbench ref={inner} initialCode={initialCode} initialBlocks={initialBlocks} assemblyMode={assemblyMode} codeOnly={codeOnly} blockTransfer={blockTransfer} blankStart={blankStart} onCodeInput={onCodeInput} fake={fake} hideSave onProgram={onChange} onLive={live.enabled ? live.onLive : undefined} onRunEnd={live.enabled || onRunEnd ? runEnd : undefined} actions={actions} toolbox={toolboxForTrack(track)} readOnly={live.driving || undefined} readOnlyLabel={live.driving ? "선생님이 고치는 중이에요" : undefined} markLines={live.mark} banner={live.banner} />
     </div>
   );
+}
+
+/**
+ * 실시간 함께 보기 · 고치기 (lib-v1.38.0). 호스트 live 가 있고 단계 화면 안일 때만 켜진다.
+ *   - 편집기 모습(모드 · 코드 · 마지막 실행 출력)을 publish 한다(호스트가 솎는다).
+ *   - 선생님 명령: sync(지금 모습 다시) · mark(줄 강조 + 메모) · drive(편집기 잠금) · replace(코드 바꿔 넣기).
+ */
+function useLiveEditor(slot: number, readOnly: boolean, initialCode: string, replace: (code: string) => void) {
+  const { live } = useHost();
+  const step = useLiveStep();
+  const enabled = Boolean(live && step && !readOnly);
+  const [mark, setMark] = useState<LiveMark | null>(null);
+  const [driving, setDriving] = useState(false);
+  const last = useRef<LiveEditorState | null>(null);
+  const replaceRef = useRef(replace);
+  replaceRef.current = replace;
+
+  const publish = useCallback((patch: Partial<Pick<LiveEditorState, "source" | "code" | "output" | "error">>) => {
+    if (!live || !step) return;
+    const base: LiveEditorState = last.current ?? { chapterId: step.chapterId, stepId: step.stepId, slot, source: "blocks", code: initialCode, output: "", error: null };
+    const next = { ...base, ...patch, chapterId: step.chapterId, stepId: step.stepId, slot };
+    last.current = next;
+    live.publish(next);
+  }, [live, step, slot, initialCode]);
+
+  const onLive = useCallback((state: { source: LiveSource; code: string }) => publish(state), [publish]);
+  const onRunEnd = useCallback((result: RunEndResult, output: string) => {
+    publish({ output: tailOutput(output), error: result.ok ? null : result.error?.traceback || result.error?.message || null });
+  }, [publish]);
+
+  useEffect(() => {
+    if (!enabled || !live || !step) return;
+    const target = { chapterId: step.chapterId, stepId: step.stepId, slot };
+    const off = live.subscribe((command) => {
+      if (command.type === "sync") {
+        if (last.current) live.publish(last.current);
+        return;
+      }
+      if (command.type === "drive") {
+        setDriving(command.on);
+        return;
+      }
+      if (!sameTarget(command, target)) return;
+      if (command.type === "mark") setMark(command.mark);
+      else if (command.type === "replace") replaceRef.current(command.code);
+    });
+    return () => {
+      off();
+      setDriving(false);
+      live.leave?.(target);
+    };
+  }, [enabled, live, step, slot]);
+
+  const banner = enabled && (driving || mark) ? (
+    <div className="space-y-1 border-b bg-muted/40 px-3 py-2 text-sm" data-testid="live-banner">
+      {driving && <p className="font-medium">선생님이 함께 고치는 중이에요. 바뀌는 코드를 지켜봐 주세요.</p>}
+      {mark && (
+        <p className="border-l-2 border-foreground pl-2" data-testid="live-mark-note">
+          <span className="mr-2 text-muted-foreground">선생님 메모 · {mark.start === mark.end ? `${mark.start}줄` : `${mark.start}–${mark.end}줄`}</span>
+          {mark.note}
+        </p>
+      )}
+    </div>
+  ) : null;
+
+  return { enabled, onLive, onRunEnd, driving: enabled && driving, mark: enabled && mark ? { start: mark.start, end: mark.end } : null, banner };
 }

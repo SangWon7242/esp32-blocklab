@@ -227,6 +227,7 @@ export function DebugStep({ step, chapter, input, onInput, teacherMode, readOnly
             track={chapter.track}
             fill
             key={current}
+            liveSlot={current}
             ref={editor}
             initialCode={d.programs?.[current]?.code ?? carried?.code ?? symptom.code}
             onProgram={(code, blocksJson) => update((cur) => ({

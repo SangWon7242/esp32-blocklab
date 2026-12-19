@@ -107,6 +107,11 @@ export type EditorWorkbenchProps = {
   onCodeInput?(code: string): void;
   /** 코드·블록이 바뀔 때 */
   onProgram?(program: EditorProgram): void;
+  /**
+   * 실시간 함께 보기 (lib-v1.38.0): 코드 칸에 칠 때마다(기다리지 않고), 블록 · 모드가 바뀔 때마다 지금 모드와 코드.
+   * 호스트가 솎아 보낸다
+   */
+  onLive?(state: { source: "blocks" | "code"; code: string }): void;
   /** 실행이 끝날 때: 결과(오류면 Traceback)와 그 실행의 보드 출력(stdout), 실행한 코드 */
   onRunEnd?(result: RunEndResult, output: string, code: string): void;
   /** 저장용 프로그램(programForSave)이 바뀔 때 (lib-v1.1.0, 코치 편집기: 문법 오류 여부까지 넘긴다). 처음 실린 것도 한 번 알린다 */
@@ -122,6 +127,8 @@ export type EditorWorkbenchProps = {
   markLines?: { start: number; end: number } | null;
   /** 보기만 한다 (lib-v1.1.0): 코드·블록 편집과 보드 단추를 막는다. 블록·코드 탭은 오갈 수 있다 */
   readOnly?: boolean;
+  /** 보기만 할 때 작업판 위 알림 글 (lib-v1.38.0). 기본 「보기만 할 수 있어요」 */
+  readOnlyLabel?: string;
   /** 블록 툴박스 (없으면 기본). 처음 마운트할 때만 읽는다 — 피지컬 AI 트랙은 「AI 눈」 카테고리를 더한다 (lib-v1.14.0) */
   toolbox?: Blockly.utils.toolbox.ToolboxDefinition;
   ref?: Ref<EditorWorkbenchHandle>;
@@ -135,7 +142,7 @@ export type EditorWorkbenchProps = {
 const ASSEMBLY_IGNORED_RULES = ["orphan"] as const;
 
 export function EditorWorkbench({
-  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, blockTransfer, blankStart, onCodeInput, onProgram, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, toolbox, ref,
+  initialCode, initialExample, initialBlocks, initialSource, fake, hideSave, assemblyMode, codeOnly, blockTransfer, blankStart, onCodeInput, onProgram, onLive, onRunEnd, onSaveProgram, actions, toolbarStart, toolbarEnd, banner, markLines, readOnly, readOnlyLabel, toolbox, ref,
 }: EditorWorkbenchProps) {
   const [variant] = useState(() => (toolbox ? { toolbox } : undefined));
   /** 핸들의 openExample 이 최신 openExample 을 부르게 (useImperativeHandle 의존성에 넣지 않으려고) */
@@ -312,6 +319,12 @@ export function EditorWorkbench({
   }, [state.code, state.blocks]);
   const onCodeInputRef = useRef(onCodeInput);
   onCodeInputRef.current = onCodeInput;
+  const onLiveRef = useRef(onLive);
+  onLiveRef.current = onLive;
+  // 실시간 함께 보기: 반영된 코드 · 모드가 바뀌면(블록 · 바꿔 넣기 · 모드 전환). 코드 칸 입력은 onCodeChange 가 바로 알린다
+  useEffect(() => {
+    if (pendingCodeRef.current === null) onLiveRef.current?.({ source: state.source, code: state.code });
+  }, [state.source, state.code]);
   // 코드 패널 밖에서 바뀐 코드(블록 · 코드 바꿔 넣기)도 알린다. 아직 반영 안 된 입력이 있으면 그쪽이 더 새것
   useEffect(() => {
     if (pendingCodeRef.current === null) onCodeInputRef.current?.(state.code);
@@ -365,6 +378,7 @@ export function EditorWorkbench({
     window.clearTimeout(debounceRef.current);
     pendingCodeRef.current = code;
     onCodeInputRef.current?.(code);
+    onLiveRef.current?.({ source: sourceRef.current, code });
     debounceRef.current = window.setTimeout(() => {
       pendingCodeRef.current = null;
       dispatch({ type: "codeChanged", code });
@@ -537,7 +551,7 @@ export function EditorWorkbench({
               <BlocklyWorkspace ref={blocklyRef} variant={variant} onChange={onBlocksChange} onSelect={onBlockSelect} onWarningOpen={onWarningOpen} onDocRequest={setDocRequest} />
               {readOnly ? (
                 <div className="pointer-events-auto absolute inset-0 flex items-start justify-center bg-background/20 pt-6" data-testid="blocks-readonly">
-                  <Badge variant="secondary">보기만 할 수 있어요</Badge>
+                  <Badge variant="secondary">{readOnlyLabel ?? "보기만 할 수 있어요"}</Badge>
                 </div>
               ) : codeMode && (
                 <div className="pointer-events-auto absolute inset-0 flex items-start justify-end bg-background/40 px-3 pt-3" data-testid="blocks-overlay">
