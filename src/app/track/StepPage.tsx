@@ -1,4 +1,5 @@
 import { BugHuntStep } from "./steps/BugHuntStep";
+import { LiveStepContext } from "@/host/live";
 import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -166,6 +167,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
   };
 
   const saveTarget = useMemo(() => projectSaveTarget(chapter, step), [chapter, step]);
+  const liveStep = useMemo(() => ({ chapterId: chapter.id, stepId: step.id }), [chapter.id, step.id]);
   const props = { chapter, input, onInput, teacherMode, attempts, onComplete: complete, readOnly, pinMap };
   let activity: ReactNode;
   switch (step.type) {
@@ -186,6 +188,8 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
   // 판정 패널이 「채점하기」를 하단 줄에 올린다
   activity = <JudgeActionContext.Provider value={registerJudge}>{activity}</JudgeActionContext.Provider>;
   activity = <GuideSlotContext.Provider value={guideCollapsed ? null : guideSlot}>{activity}</GuideSlotContext.Provider>;
+  // 실시간 함께 보기 (lib-v1.38.0): 편집기가 지금 챕터 · 단계를 실어 보낸다
+  activity = <LiveStepContext.Provider value={liveStep}>{activity}</LiveStepContext.Provider>;
 
   const ready = canComplete(step, input, { explainGate });
   const showJudge = judge !== null && !readOnly;

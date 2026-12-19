@@ -281,7 +281,7 @@ export function BugHuntStep({ step, chapter, input, onInput, readOnly }: StepPro
             ) : (
               <section className="flex flex-1 flex-col gap-3" aria-label="고치기">
                 {lineMessage && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">{lineMessage}</p>}
-                <TrackEditor key={current} ref={editor} track={chapter.track} codeOnly fill initialCode={data.programs?.[current]?.code ?? problem.code}
+                <TrackEditor key={current} liveSlot={current} ref={editor} track={chapter.track} codeOnly fill initialCode={data.programs?.[current]?.code ?? problem.code}
                   onCodeInput={saveCode} onProgram={(code) => { if (editor.current?.getProgram().code === code) saveCode(code); }} />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={judge}>판정 받기</Button>

@@ -19,11 +19,13 @@ const StepPage = lazy(() => import("@/app/track/StepPage").then((m) => ({ defaul
 const LabPage = lazy(() => import("@/app/lab/LabPage").then((m) => ({ default: m.LabPage })));
 const CoachEditor = lazy(() => import("@/app/coach/CoachEditor").then((m) => ({ default: m.CoachEditor })));
 const AiCardEditorImpl = lazy(() => import("@/app/aicard/AiCardEditor").then((m) => ({ default: m.AiCardEditor })));
+const LiveEditorMirrorImpl = lazy(() => import("@/app/live/LiveEditorMirror").then((m) => ({ default: m.LiveEditorMirror })));
 const AssemblyStageImpl = lazy(() => import("@/app/track/wiring3d/AssemblyStage").then((m) => ({ default: m.AssemblyStage })));
 
 export type { CoachEditorViewProps, CoachProgram, CoachProposal, CoachRunEvent } from "@/app/coach/types";
 export type { AssemblyStageProps } from "@/app/track/wiring3d/AssemblyStage";
 export type { AiCardEditorProps } from "@/app/aicard/AiCardEditor";
+export type { LiveEditorMirrorProps } from "@/app/live/LiveEditorMirror";
 export type { AssemblyCue } from "@/app/track/wiring3d/assemblyCue";
 export type { Scene3D } from "@/track/wiring3d";
 
@@ -131,5 +133,14 @@ export function AiCardEditor(props: AiCardEditorProps) {
     <Suspense fallback={<div className={cn("flex h-full w-full items-center justify-center bg-background text-muted-foreground", props.className)} aria-busy="true">불러오는 중…</div>}>
       <AiCardEditorImpl {...props} />
     </Suspense>
+  );
+}
+
+/** 실시간 함께 보기 (lib-v1.38.0): 선생님 화면에서 학생 편집기를 비춘다. BlocklabProvider 안에서 그린다 */
+export function LiveEditorMirror(props: import("@/app/live/LiveEditorMirror").LiveEditorMirrorProps) {
+  return (
+    <Loading>
+      <LiveEditorMirrorImpl {...props} />
+    </Loading>
   );
 }

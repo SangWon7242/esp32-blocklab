@@ -1,4 +1,5 @@
 import type { RewriteLevel } from "@/track/rewrite";
+import type { LiveHost } from "./live";
 import { createContext, useContext, useMemo, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { AiReview, DebugRequest, ReflectRequest } from "@/ai/claude";
 import { Toaster } from "@/components/ui/sonner";
@@ -65,6 +66,11 @@ export type HostProps = {
    * 없으면 공식 저장소(jsDelivr · Google)에서 받는다
    */
   mediapipePath?: string;
+  /**
+   * 실시간 함께 보기 · 고치기 (lib-v1.38.0, 선택). 학생 단계 편집기가 지금 모습을 내보내고 선생님 명령(짚어 주기 · 함께 고치기)을 받는다.
+   * 없으면 아무 일도 하지 않는다
+   */
+  live?: LiveHost;
 };
 
 const HostContext = createContext<HostProps | null>(null);
