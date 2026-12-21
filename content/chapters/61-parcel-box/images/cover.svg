@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="pb-cover-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="pb-cover-title">택배함 알리미: 현관 앞 택배함 안의 장애물 감지 센서가 택배를 알아채면 RGB LED 가 파랑으로 바뀌고, 폰 화면에 택배 도착이 떠요. 폰의 열기 버튼을 누르면 서보 잠금쇠가 풀렸다가 3초 뒤 다시 잠겨요</title>
+  <text x="24" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">택배함 알리미 — 오면 알리고, 폰으로 열기</text>
+
+  <!-- 현관문 -->
+  <rect x="28" y="60" width="128" height="250" rx="4" fill="#d9b48f" stroke="#8a5a2b" stroke-width="3"/>
+  <rect x="44" y="78" width="96" height="96" rx="3" fill="none" stroke="#8a5a2b" stroke-width="2"/>
+  <rect x="44" y="190" width="96" height="104" rx="3" fill="none" stroke="#8a5a2b" stroke-width="2"/>
+  <circle cx="138" cy="190" r="6" fill="#868e96" stroke="none"/>
+  <path d="M10 310 H630" stroke-width="3" opacity="0.5"/>
+  <text x="92" y="332" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">현관문</text>
+
+  <!-- 택배함 몸통 -->
+  <rect x="190" y="170" width="190" height="140" rx="6" fill="#e9ecef" stroke="#495057" stroke-width="3"/>
+  <!-- 뚜껑 (살짝 열린 모습) -->
+  <path d="M186 170 L382 146 L386 158 L190 182 Z" fill="#ced4da" stroke="#495057" stroke-width="3"/>
+  <!-- 안의 택배 상자 -->
+  <rect x="236" y="236" width="80" height="62" rx="3" fill="#d8a46c" stroke="#8a5a2b"/>
+  <path d="M276 236 V298 M236 254 H316" stroke="#8a5a2b"/>
+  <!-- 장애물 감지 센서 (안쪽 벽) -->
+  <rect x="348" y="226" width="22" height="44" rx="3" fill="#1c5fa8" stroke="none"/>
+  <circle cx="354" cy="262" r="4" fill="#e7f5ff" stroke="none"/>
+  <circle cx="364" cy="262" r="4" fill="#212529" stroke="none"/>
+  <path d="M344 262 L322 262" stroke="#e03131" stroke-dasharray="4 4"/>
+  <text x="412" y="250" font-size="12" font-weight="700" fill="currentColor" stroke="none">장애물 감지 17번</text>
+  <!-- 서보 잠금쇠 -->
+  <rect x="356" y="178" width="26" height="22" rx="3" fill="#1c7ed6" stroke="none"/>
+  <path d="M369 189 L392 176" stroke="#fab005" stroke-width="5"/>
+  <text x="412" y="190" font-size="12" font-weight="700" fill="currentColor" stroke="none">서보 잠금쇠 4번</text>
+  <!-- RGB 상태 등 -->
+  <circle cx="214" cy="198" r="10" fill="#4dabf7" stroke="#1971c2"/>
+  <circle cx="214" cy="198" r="17" stroke="#4dabf7" opacity="0.5"/>
+  <text x="200" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">RGB 27·25·26</text>
+  <text x="285" y="332" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">택배함</text>
+
+  <!-- WiFi 신호 -->
+  <g stroke="#0f7c8c" stroke-width="3">
+    <path d="M440 118 Q458 100 476 118"/>
+    <path d="M430 106 Q458 78 486 106"/>
+  </g>
+  <circle cx="458" cy="126" r="4" fill="#0f7c8c" stroke="none"/>
+
+  <!-- 폰 -->
+  <rect x="500" y="64" width="112" height="210" rx="16" fill="#212529" stroke="none"/>
+  <rect x="510" y="84" width="92" height="170" rx="4" fill="#ffffff" stroke="none"/>
+  <text x="556" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#212529" stroke="none">Parcel Box</text>
+  <rect x="518" y="122" width="76" height="34" rx="6" fill="#e7f5ff" stroke="#1971c2"/>
+  <text x="556" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#1971c2" stroke="none">택배 도착</text>
+  <rect x="526" y="176" width="60" height="28" rx="6" fill="#2f9e44" stroke="none"/>
+  <text x="556" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" stroke="none">open=yes</text>
+  <text x="556" y="232" text-anchor="middle" font-size="12" fill="#495057" stroke="none">2초마다 확인</text>
+  <text x="556" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">내 폰</text>
+</svg>

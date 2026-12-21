@@ -14,6 +14,7 @@ import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
 import { REACTION_ROOM, ReactionBoard } from "./reaction";
 import { AutoBlind, BLIND_ROOM } from "./blind";
 import { ClimateKeeper, KEEPER_ROOM } from "./climate2";
+import { PARCEL_ROOM, ParcelBox } from "./parcel";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -49,6 +50,7 @@ const SPECS: Record<string, Spec> = {
   "47": { room: REACTION_ROOM, name: "현장 모형 · 반응속도 측정기", text: "상자에 담은 측정판이에요. 불이 켜지면 같은 번호 버튼을 눌러요. 먼저 누르면 반칙이고 부저가 울려요. 다섯 번 재면 평균과 가장 빠른 기록을 번갈아 보여 줘요. 실행을 누르고 불이 켜진 번호의 버튼을 눌러 보세요.", view: () => <ReactionBoard /> },
   "49": { room: BLIND_ROOM, name: "현장 모형 · 자동 블라인드", text: "창가에 단 자동 블라인드예요. 창틀 바깥의 빛 센서가 밝기를 재면 블라인드 통 끝의 서보가 블라인드를 닫거나(밝음) 반만 열거나(중간) 활짝 열어요(어두움). 도구 줄의 빛 밀대를 내리면(어두워지면) 반 열림 → 열림이 되고, 빛 센서를 눌러 손으로 가려도 열려요. 버튼을 누르면 수동 모드가 되어 손잡이를 돌린 만큼 움직여요.", view: () => <AutoBlind /> },
   "46": { room: PARKING_ROOM, name: "현장 모형 · 두 칸 주차장", text: "두 칸짜리 장난감 주차장이에요. 빨간 차를 1번 칸 벽(초음파 센서) 쪽으로 끌고, 파란 차를 눌러 2번 칸(장애물 감지 센서)에 넣어 보세요. 입구 안내판에 빈자리 수가 뜨고, 빈자리가 있으면 초록 · 꽉 차면 빨강이 켜져요.", view: () => <ParkingLot /> },
+  "61": { room: PARCEL_ROOM, name: "현장 모형 · 택배함 알리미", text: "현관 앞 택배함이에요. 택배 상자를 누르면 택배함에 들어가 안쪽 벽의 장애물 감지 센서가 알아채요. 실행하고 폰 화면을 보면 2초 안에 「택배 도착」으로 바뀌고 앞면 등이 파랑이 돼요. 폰의 open=yes 를 누르면 잠금쇠가 풀려 뚜껑이 들렸다가 3초 뒤 다시 잠겨요.", view: () => <ParcelBox /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);
