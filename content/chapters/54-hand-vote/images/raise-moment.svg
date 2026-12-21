@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>오른손 높이를 시간에 따라 그린 그래프: 손을 머리보다 높이 든 동안 AI 는 높이를 여러 번 보낸다. 보낼 때마다 세면 한 번 든 손이 다섯 표가 되고, 내려 있던 손을 막 든 순간에만 세면 두 번 든 손이 정확히 두 표가 된다</title>
+  <text x="320" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">한 번 들면 한 표: 「막 든 순간」 에만 세요</text>
+  <!-- 그래프 판 -->
+  <rect x="40" y="46" width="560" height="160" rx="12" fill="var(--card)"/>
+  <path d="M70 190 H580" stroke-width="1.5"/>
+  <text x="580" y="186" text-anchor="end" font-size="13" fill="currentColor" stroke="none">시간 →</text>
+  <text x="76" y="64" font-size="13" fill="#e8590c" stroke="none">오른손 높이</text>
+  <path d="M70 110 H580" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text x="586" y="114" font-size="13" fill="#7048e8" stroke="none">머리</text>
+  <path d="M70 170 C 110 170, 120 170, 140 90 C 160 80, 180 86, 200 80 C 220 74, 240 88, 260 82 C 280 78, 290 84, 300 170 C 330 172, 350 172, 380 170 C 400 168, 410 120, 420 86 C 440 78, 470 88, 500 84 C 520 82, 530 170, 560 170" stroke="#e8590c" stroke-width="3"/>
+  <!-- AI 가 보낸 때 (손을 든 동안) -->
+  <g fill="#e8590c" stroke="#fff" stroke-width="1.5">
+    <circle cx="140" cy="90" r="5"/><circle cx="175" cy="84" r="5"/><circle cx="210" cy="78" r="5"/><circle cx="245" cy="86" r="5"/><circle cx="280" cy="80" r="5"/>
+    <circle cx="420" cy="86" r="5"/><circle cx="455" cy="84" r="5"/><circle cx="490" cy="86" r="5"/>
+  </g>
+  <!-- 매번 세기 -->
+  <rect x="40" y="220" width="560" height="56" rx="12" fill="var(--muted)"/>
+  <text x="56" y="252" font-size="15" font-weight="700" fill="#e03131" stroke="none">보낼 때마다 세면</text>
+  <g font-size="15" font-weight="700" fill="#e03131" stroke="none" text-anchor="middle">
+    <text x="140" y="270">1</text><text x="175" y="270">2</text><text x="210" y="270">3</text><text x="245" y="270">4</text><text x="280" y="270">5</text>
+    <text x="420" y="270">6</text><text x="455" y="270">7</text><text x="490" y="270">8</text>
+  </g>
+  <text x="590" y="252" text-anchor="end" font-size="15" font-weight="700" fill="#e03131" stroke="none">8표?</text>
+  <!-- 든 순간만 세기 -->
+  <rect x="40" y="286" width="560" height="56" rx="12" fill="var(--muted)"/>
+  <text x="56" y="318" font-size="15" font-weight="700" fill="#2f9e44" stroke="none">막 든 순간만 세면</text>
+  <g font-size="15" font-weight="700" fill="#2f9e44" stroke="none" text-anchor="middle">
+    <text x="140" y="336">1</text><text x="420" y="336">2</text>
+  </g>
+  <text x="590" y="318" text-anchor="end" font-size="15" font-weight="700" fill="#2f9e44" stroke="none">2표</text>
+</svg>

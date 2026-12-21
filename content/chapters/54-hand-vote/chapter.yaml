@@ -1,0 +1,390 @@
+# 피지컬 AI P4 · 손 들기 투표 — 형식 설명은 src/track/README.md
+id: 54-hand-vote
+order: 54
+track: physical
+label: P4
+prerequisites: [52-arm-signal, 06-seven-segment]
+subjects: [사회, 수학, 정보]
+sessions: 2
+teacherNotes: |
+  **준비** 6장 숫자 화면(TM1637) 배선 그대로(CLK 18 · DIO 19, VCC 3.3V). 버튼 · 부저는 빼도 된다. 카메라에서 1.5~2m 떨어져 머리와 두 손이 다 보이게 선다.
+
+  - 몸 인식 AI 는 52장과 같다: 머리 · 왼손 · 오른손 높이(0~100)를 `on_body(head, left, right)` 로 보낸다. 높이가 3 넘게 바뀔 때만 보내지만, 손을 든 채 조금만 흔들려도 여러 번 보낸다.
+  - 이번 장의 핵심은 **상태 기억(변수)** 이다. 1부는 일부러 "보낼 때마다 세는" 코드로 시작해 숫자가 마구 올라가는 것을 보게 한다. 2부에서 `right_up` 으로 "아까 들고 있었는지" 를 기억해, 내려 있던 손을 **막 든 순간**에만 센다 (에지 검출).
+  - 숫자 화면은 `tm.numbers(찬성, 반대, True)` 로 "찬성:반대" 를 보인다. 두 수는 각각 99 에서 멈춘다(100 표가 넘어도 99 로 보인다). 한 반 투표에는 충분하다.
+  - 두 손을 함께 들면 찬성 · 반대가 하나씩 오른다. 추가 미션에서 "두 손 = 다시 시작" 규칙을 토론할 때, 손을 드는 도중 한 손이 먼저 머리를 넘는 문제(52장 조건 순서와 이어짐)가 나온다.
+  - 토론 거리: 기계 투표는 누가 손을 들었는지 기록하지 않는다(비밀 투표). 영상은 저장 · 전송하지 않는다.
+title: 손 들기 투표
+subtitle: 오른손은 찬성, 왼손은 반대 — 한 번 들면 한 표
+summary: |
+  학급 회의에서 손을 들어 투표하면, 노트북 카메라 속 **몸 인식 AI** 가 손을 보고 ESP32 의 **숫자 화면**이 찬성 · 반대 수를 세어 보여 줘요.
+  그런데 손을 들고 있는 동안 AI 는 높이를 여러 번 보내요. 한 번 든 손을 한 표로만 세려면, 보드가 **"아까 손을 들고 있었는지" 를 기억**해야 해요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북 (카메라), note: "Chrome 이나 Edge. 카메라에서 1.5~2m 떨어져 머리와 두 손이 보이게 서요" }
+  - { name: 숫자 화면 (TM1637), note: "6장과 같은 모듈 · 같은 핀이에요. 핀 4개가 옆으로 누워 있어요: 위부터 CLK · DIO · VCC · GND" }
+  - { name: F-F 듀폰선 4가닥, board: plus, note: "숫자 화면 CLK · DIO → 위 줄 io18 · io19, VCC · GND → 아래 줄 3V3 · GND 에 바로" }
+  - { name: F-F 듀폰선 4가닥, board: devkit, note: "숫자 화면 CLK · DIO · GND → 아래 줄 D18 · D19 · GND, VCC → 위 줄 3V3 에 바로" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로 — 숫자 화면 VCC 가 V 줄을 써요" }
+  - { name: F-F 듀폰선 4가닥, board: expansion, note: "숫자 화면 CLK → P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V, GND → P21 칸 G" }
+  - { name: USB 선, note: 데이터가 되는 선 }
+wiring:
+  image: images/wiring-display.svg
+  caption: "6장과 같은 숫자 화면 배선이에요(버튼 · 부저 없이). F-F 선으로 CLK → 위 줄 io18, DIO → 위 줄 io19, VCC → 아래 줄 3V3, GND → 아래 줄 GND"
+  captionDevkit: "6장과 같은 숫자 화면 배선이에요(버튼 · 부저 없이). F-F 선으로 CLK → 아래 줄 D18, DIO → D19, GND → 아래 줄 GND, VCC → 위 줄 3V3"
+  captionExpansion: "6장과 같은 숫자 화면 배선이에요(버튼 · 부저 없이). F-F 선으로 CLK → 아래 줄 P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V(점퍼 3.3V), GND → P21 칸 G"
+principle:
+  image: images/raise-moment.svg
+  body: |
+    몸 인식 AI 는 52장처럼 **머리 · 왼손 · 오른손 높이**를 숫자로 재서, 높이가 바뀔 때마다 보드에서 `on_body(head, left, right)` 를 불러요.
+
+    손을 들고 있는 동안에도 손은 조금씩 흔들려서, AI 는 높이를 **여러 번** 보내요. 불릴 때마다 한 표씩 세면 한 번 든 손이 다섯 표, 열 표가 돼요.
+
+    그래서 보드가 **"아까 손을 들고 있었나?"** 를 변수 하나(`right_up`)에 기억해요. 손이 머리보다 높은데 **아까는 내려 있었으면**, 그때가 바로 "막 든 순간" 이에요. 그 순간에만 한 표를 세요.
+goals:
+  content: 몸 인식 AI 가 보낸 높이를 on_body 로 받아, 손을 막 든 순간에만 찬성 · 반대를 세어 숫자 화면에 보인다
+  thinking: 같은 신호가 여러 번 와도 한 번만 반응하도록, 지난 상태를 변수에 기억해 지금과 견준다
+successCriteria:
+  - 보낼 때마다 세면 왜 숫자가 너무 많이 올라가는지 설명할 수 있다
+  - "right_up 이 True · False 일 때 각각 무슨 뜻인지 말할 수 있다"
+  - 손을 내렸을 때 right_up 을 False 로 되돌려야 하는 까닭을 설명할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 손을 들면 한 표?
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 손 든 사람을 기계가 셀 수 있을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 오른손을 들면 찬성, 왼손을 들면 반대. 숫자 화면에 찬성 · 반대 수가 보여요
+        body: |
+          학급 회의에서 "찬성하는 사람 손 드세요!" 하면 누군가 손을 하나하나 세야 해요. 오늘은 **카메라와 AI 가 손을 보고**, ESP32 의 숫자 화면이 표를 세는 투표 기계를 만들어요.
+
+          오른손을 들면 **찬성**, 왼손을 들면 **반대**예요. 그런데 손을 들고 있는 동안 기계는 몇 번 세야 할까요?
+        todo:
+          - 준비물(보드, 숫자 화면 배선, 노트북 카메라)을 꺼내 놓기
+          - 카메라에서 한두 걸음 떨어져 머리와 두 손이 다 보이는지 확인하기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 사람이 손 든 사람 수를 셀 때, 한 사람이 손을 오래 들고 있으면 몇 번 세나요?
+          - AI 가 1초에 여러 번 "손이 머리보다 높아요" 라고 알려 준다면, 보드는 어떻게 해야 한 표로만 셀 수 있을까요?
+          - 기계로 투표를 세면 좋은 점과 걱정되는 점은 무엇일까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 언제 한 표를 셀까?
+        minutes: 5
+        scene:
+          image: images/body-points.svg
+          caption: AI 는 머리 · 왼손 · 오른손 높이를 보내요. 표를 세는 규칙은 내 코드가 정해요
+        body: |
+          일을 셋으로 나눠요. **AI** 는 몸의 높이를 재고, **내 코드** 는 표를 셀지 정하고, **보드** 는 숫자 화면에 보여요.
+
+          "손이 머리보다 높으면 센다" 만으로 충분할까요? 손을 들고 있는 동안 on_body 가 여러 번 불린다는 것을 떠올리며 세 칸을 채워요.
+        todo:
+          - "**알아야 할 것**: AI 가 보내는 것과 보드가 기억해야 할 것 적기"
+          - "**정해야 할 것**: 한 표를 세는 때 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["머리 · 왼손 · 오른손 높이 (0~100)", "아까 손을 들고 있었는지 (기억)", "숫자 화면 핀 (CLK 18 · DIO 19)"]
+          decide: ["손이 머리보다 높은데 아까는 내려 있었으면 = 막 든 순간", "오른손이면 찬성, 왼손이면 반대"]
+          act: ["찬성 · 반대 수를 1 올리기", "숫자 화면에 찬성:반대 보이기"]
+
+      - id: run-sliders
+        type: run
+        title: 복사 · 실행 — 불릴 때마다 세어 보기
+        minutes: 8
+        scene:
+          image: images/body-points.svg
+          caption: 오른손 밀대를 머리보다 높게 둔 채 조금씩 움직여 보세요
+        body: |
+          먼저 가장 쉬운 규칙으로 해 봐요: **오른손이 머리보다 높으면 찬성을 1 올린다**. 카메라를 켜기 전에 **AI 대신 밀대**로 높이를 보내요.
+
+          **실행**한 뒤 「오른손 들기」를 눌러 보세요. 찬성이 1 이 되나요? 이번에는 오른손 밀대를 머리보다 높은 곳에서 **조금씩 움직여** 보세요. 손은 그대로 들고 있는데 숫자가 어떻게 되나요?
+        todo:
+          - "**부품과 배선**대로 숫자 화면 꽂기 (6장과 같아요)"
+          - 보드 연결 → **실행** 으로 on_body 올리기
+          - 「오른손 들기」를 누르고 숫자 화면 보기
+          - 오른손 밀대를 머리 위에서 조금씩 움직이며 숫자 보기
+        code: step1_count.py
+        vision: { kind: body, mode: buttons }
+        expected: '「오른손 들기」를 누르면 숫자 화면이 01:00 이 돼요. 그런데 오른손 밀대를 머리(70)보다 높은 곳에서 움직이면, 손을 한 번만 들었는데도 움직일 때마다 찬성이 1씩 올라가요.'
+        codeNotes:
+          - { line: 4, note: "6장처럼 숫자 화면을 CLK 18 · DIO 19 핀에 준비해요" }
+          - { line: 7, note: "`on_body(head, left, right)`: AI 가 높이를 보낼 때마다 불리는 함수예요" }
+          - { line: 8, note: "`global yes`: 함수 밖에서 만든 찬성 수를 이 함수 안에서 바꾸겠다는 약속이에요" }
+          - { line: 10, note: "오른손이 머리보다 높으면 찬성을 1 올려요 — 불릴 때마다요!" }
+          - { line: 12, note: "`tm.numbers(찬성, 반대, True)`: 가운데 점(:)을 사이에 두고 두 수를 보여요" }
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 카메라 앞에서는?
+        minutes: 4
+        scene:
+          image: images/raise-moment.svg
+          caption: 손을 들고 있는 동안 AI 는 높이를 여러 번 보내요
+        body: |
+          카메라를 켜면 진짜 AI 가 높이를 보내요. 진짜 손은 밀대보다 훨씬 많이 흔들려요. 코드는 그대로예요. 켜기 전에 예측해 봐요.
+        todo:
+          - 그림에서 AI 가 높이를 보낸 점 세어 보기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_count.py
+        blanks:
+          - q: 카메라 앞에서 오른손을 3초 동안 들고 있으면 찬성은 몇쯤 될까요?
+          - q: 손을 들고 있는 동안 보드는 몇 번 "손이 머리보다 높아요" 를 알게 될까요?
+          - q: 한 번 든 손을 한 표로만 세려면 보드가 무엇을 알고 있어야 할까요?
+
+      - id: run-camera
+        type: run
+        title: 실행 — 카메라 앞에서 손 들어 보기
+        minutes: 6
+        scene:
+          image: images/raise-moment.svg
+          caption: 보낼 때마다 세면 한 번 든 손이 여러 표가 돼요
+        body: |
+          AI 눈 칸에서 **카메라 켜기**를 누르고, 오른손을 머리 위로 들고 3초 동안 있어 보세요. 숫자 화면과 콘솔에 찍히는 오른손 높이를 함께 보세요.
+
+          예측과 같았나요? 이 투표 기계를 학급 회의에 써도 될까요?
+        todo:
+          - 보드 연결 → **실행** 으로 on_body 올리기
+          - "**카메라 켜기** 를 누르고 카메라를 허락하기"
+          - 오른손을 3초 들고 있으며 찬성 수 보기
+        code: step1_count.py
+        vision: { kind: body, mode: camera }
+        expected: 오른손을 들고 있기만 해도 콘솔에 오른손 높이가 여러 번 찍히고, 그때마다 찬성이 올라가요. 한 사람이 여러 표를 던진 셈이에요.
+        codeNotes:
+          - { line: 9, note: "AI 가 보낸 오른손 높이를 콘솔에 찍어요. 몇 번 찍히는지 세어 봐요" }
+          - { line: 10, note: "이 조건은 「지금 들고 있다」 만 물어요. 「막 들었다」 는 묻지 않아요" }
+
+  - id: part2
+    title: 2부 · 한 번 들면 한 표
+    steps:
+      - id: run-memory
+        type: run
+        title: 실행 — 아까를 기억하는 투표 기계
+        minutes: 10
+        scene:
+          image: images/vote-rule.svg
+          caption: 손이 머리보다 높은데 아까는 내려 있었으면 = 막 든 순간
+        body: |
+          보드에 **기억 칸** `right_up` 을 하나 만들어요. "지금 오른손을 들고 있다" 면 `True`, 내리고 있으면 `False` 예요.
+
+          손이 머리보다 높을 때 `right_up` 이 아직 `False` 라면, 방금 막 든 거예요. 그때만 찬성을 1 올리고 `right_up` 을 `True` 로 바꿔요. 손을 내리면 다시 `False` 로 돌려놓아요.
+
+          **실행**한 뒤 손을 들고 흔들어 보고, 내렸다 다시 들어 보세요.
+        todo:
+          - 보드 연결 → **실행** 으로 새 on_body 올리기
+          - "**카메라 켜기** (또는 밀대로) 오른손을 든 채 흔들어 보기"
+          - 손을 내렸다가 다시 들어 찬성이 하나 오르는지 보기
+        code: step2_raise.py
+        vision: { kind: body, mode: camera }
+        expected: 오른손을 든 채 흔들어도 찬성은 하나만 올라요. 손을 머리 아래로 내렸다가 다시 들면 그때 하나가 더 올라요.
+        codeNotes:
+          - { line: 9, note: "기억 칸 `right_up` 도 함수 안에서 바꾸니 global 로 약속해요" }
+          - { line: 11, note: "`if not right_up:` 아까는 들고 있지 않았다면 = 막 든 순간이에요" }
+          - { line: 13, note: "이제 들고 있다고 기억해요. 다음에 불려도 세지 않아요" }
+          - { line: 15, note: "손을 내리면 기억을 지워요. 그래야 다음에 다시 들 때 셀 수 있어요" }
+          - { line: 21, note: "처음에는 아무도 손을 들고 있지 않아요 (False)" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          `right_up` 이 언제 바뀌는지 코드로 따라가 봐요. 줄마다 손가락으로 짚으며 읽어요.
+        todo:
+          - "`def on_body(head, left, right):` 아래 줄들을 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_raise.py
+        questions:
+          - { kind: choice, q: "right_up 이 True 일 때 AI 가 on_body(70, 30, 95) 를 보냈어요. 찬성은 어떻게 될까요?", options: ["1 올라가요", "그대로예요", "0 이 돼요"], answer: 1, hint: "11번 줄: 아까 들고 있었나요?" }
+          - { kind: choice, q: "오른손을 내리면 right_up 은 무엇이 되나요?", options: ["True", "False", "그대로"], answer: 1 }
+          - { kind: line, q: "찬성 수를 1 올리는 줄의 줄 번호를 클릭하세요", answer: 12 }
+
+      - id: mission-no
+        type: mission
+        title: 미션 1 — 왼손은 반대
+        minutes: 12
+        scene:
+          image: images/vote-rule.svg
+          caption: 왼손에도 자기 기억 칸이 필요해요
+        body: |
+          왼손을 들면 **반대**가 하나 오르게 만들어요. 오른손 규칙과 똑같은 꼴인데, 왼손은 **자기 기억 칸** `left_up` 을 따로 가져야 해요. 오른손 기억을 같이 쓰면 어떻게 될지도 생각해 봐요.
+
+          다시 **실행**한 뒤 카메라나 밀대로 확인하고 **채점하기**를 눌러요.
+        todo:
+          - "`left_up = False` 를 함수 아래 기억 칸들 옆에 더하기"
+          - "함수 안에 `global no` · `global left_up` 더하기"
+          - 오른손 규칙 아래에 왼손 규칙(no 1 올리기, left_up 바꾸기) 더하기
+          - 왼손을 든 채 흔들어도 반대가 하나만 오르는지 보고 **채점하기**
+        instructions: 왼손을 새로 들 때마다 반대(no)가 하나 오르도록 on_body 를 고치세요. 들고 있는 동안은 더 세지 않아야 해요
+        hint: "`if left > head:` 안에 `if not left_up:` → `no = no + 1`, 그다음 `left_up = True`, `else:` 에는 `left_up = False`"
+        code: step2_raise.py
+        vision: { kind: body, mode: camera }
+        rules:
+          - codeMatches: 'left_up = False'
+            fail: 왼손을 들고 있는지 기억할 칸(left_up)을 처음에 만들었나요?
+          - codeMatches: '^ +global [\w, ]*\bno\b'
+            fail: 함수 안에서 반대 수를 바꾸려면 어떤 약속이 먼저 필요할까요?
+          - codeMatches: '^ +global [\w, ]*\bleft_up\b'
+            fail: 함수 안에서 왼손 기억 칸(left_up)을 바꾸려면 어떤 약속이 먼저 필요할까요? 오른손 기억 칸은 어떻게 했나요?
+          - codeMatches: '^( +)if left > head:\n\1( +)if not left_up:\n\1\2 +no (?:= no \+ 1|\+= 1)\n\1\2left_up = True\n\1else:\n\1\2left_up = False'
+            fail: 왼손이 머리보다 높고 아까는 내려 있었을 때만 반대를 세나요? 왼손을 내리면 기억을 지우나요?
+          - codeMatches: 'if not right_up:\s*\n\s+yes = yes \+ 1'
+            fail: 오른손 찬성 규칙은 그대로 남아 있나요?
+        answerCode: mission1_no.py
+
+      - id: debug-memory
+        type: debug
+        title: 디버깅 — 반대가 한 번만 올라가요
+        minutes: 8
+        scene:
+          image: images/vote-rule.svg
+          caption: 기억을 지우지 않으면 무슨 일이 생길까요?
+        body: |
+          친구의 투표 기계는 처음 왼손을 들 때 반대가 1 이 되었어요. 그런데 왼손을 **내렸다가 다시 들어도** 반대가 더 오르지 않는대요. 에러도 없어요.
+
+          `left_up` 이 언제 `True` 가 되고, 언제 `False` 로 돌아오는지 따라가 보세요.
+        todo:
+          - 증상의 "왜 이런 증상일까?" 에 내 생각 적기
+          - 고장 난 곳을 찾아 고치기
+          - 다시 실행해 왼손을 두 번 들었다 내려 반대가 2 가 되는지 보고 **채점하기**
+        symptoms:
+          - title: 왼손을 다시 들어도 반대가 1 에서 멈춰요
+            code: |
+              from machine import Pin
+              import tm1637
+
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))  # 숫자 화면 (CLK 18번, DIO 19번)
+
+
+              def on_body(head, left, right):
+                  global yes
+                  global no
+                  global right_up
+                  global left_up
+                  if right > head:
+                      if not right_up:
+                          yes = yes + 1
+                      right_up = True
+                  else:
+                      right_up = False
+                  if left > head:
+                      if not left_up:
+                          no = no + 1
+                      left_up = True
+                  tm.numbers(yes, no, True)
+
+
+              yes = 0  # 찬성 수
+              no = 0  # 반대 수
+              right_up = False  # 지금 오른손을 들고 있는지 기억해요
+              left_up = False  # 지금 왼손을 들고 있는지 기억해요
+              tm.numbers(yes, no, True)
+              print("AI 눈을 기다려요")
+            question: 왼손을 한 번 든 뒤 left_up 은 무엇이 되나요? 왼손을 내렸을 때 left_up 을 바꾸는 줄이 있나요?
+            rules:
+              - codeMatches: 'left_up = True\s*\n\s+else:\s*\n\s+left_up = False'
+                fail: 왼손을 내렸을 때 기억 칸 left_up 은 무엇으로 돌아가야 할까요?
+              - codeMatches: 'if not left_up:\s*\n\s+no = no \+ 1'
+                fail: 막 든 순간에만 반대를 세는 규칙은 그대로 남아 있나요?
+            answer:
+              fix: "`left_up = True` 다음에 `else:` 를 더하고, 그 안에 `left_up = False` 를 넣어 왼손을 내리면 기억을 지워요."
+              code: |
+                from machine import Pin
+                import tm1637
+
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))  # 숫자 화면 (CLK 18번, DIO 19번)
+
+
+                def on_body(head, left, right):
+                    global yes
+                    global no
+                    global right_up
+                    global left_up
+                    if right > head:
+                        if not right_up:
+                            yes = yes + 1
+                        right_up = True
+                    else:
+                        right_up = False
+                    if left > head:
+                        if not left_up:
+                            no = no + 1
+                        left_up = True
+                    else:
+                        left_up = False
+                    tm.numbers(yes, no, True)
+
+
+                yes = 0  # 찬성 수
+                no = 0  # 반대 수
+                right_up = False  # 지금 오른손을 들고 있는지 기억해요
+                left_up = False  # 지금 왼손을 들고 있는지 기억해요
+                tm.numbers(yes, no, True)
+                print("AI 눈을 기다려요")
+        answerCode: mission1_no.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/raise-moment.svg
+          caption: 같은 신호가 여러 번 와도, 막 바뀐 순간에만 반응해요
+        body: |
+          오늘은 보드가 **아까를 기억**하게 했어요. 엘리베이터 단추, 게임 점수처럼 "한 번 누르면 한 번만" 이 필요한 기계는 모두 이렇게 기억 칸을 써요.
+
+          먼저 코드 빈칸에 알맞은 코드를 보기를 보고 직접 쓰고, 네 칸에 오늘 있었던 일을 적어요.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 질문에 모두 답하기
+        lineExplain: mission1_no.py
+        lineCards:
+          - { from: 1, to: 2, text: "핀 기능과 숫자 화면 라이브러리를 가져와요", given: true }
+          - { from: 4, text: "숫자 화면을 CLK 18 · DIO 19 핀에 준비해요", given: true }
+          - { from: 7, text: "AI 가 머리 · 왼손 · 오른손 높이를 보낼 때마다 불리는 함수 on_body 를 만들어요" }
+          - { from: 8, to: 11, text: "함수 밖의 찬성 · 반대 수와 기억 칸 둘을 함수 안에서 바꾸겠다고 약속해요" }
+          - { from: 12, to: 15, text: "오른손이 머리보다 높으면, 아까 들고 있지 않았을 때(막 든 순간)만 찬성을 1 올리고 들고 있다고 기억해요" }
+          - { from: 16, to: 17, text: "오른손이 내려가 있으면 기억을 지워요" }
+          - { from: 18, text: "왼손이 머리보다 높은지 물어요" }
+          - { from: 19, to: 20, text: "아까 왼손을 들고 있지 않았다면 반대를 1 올려요" }
+          - { from: 21, text: "왼손을 들고 있다고 기억해요" }
+          - { from: 22, to: 23, text: "왼손이 내려가 있으면 기억을 지워요" }
+          - { from: 24, text: "숫자 화면에 찬성:반대를 보여요" }
+          - { from: 27, to: 28, text: "찬성 · 반대 수를 0 에서 시작해요" }
+          - { from: 29, to: 30, text: "처음에는 두 손 다 들고 있지 않다고 기억해요" }
+          - { from: 31, text: "처음 숫자 화면에 00:00 을 보여요" }
+          - { from: 32, text: "AI 눈을 기다린다고 콘솔에 알려요" }
+        prompts:
+          - "오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 선 꽂기, 핀 번호, 코드 한 줄)"
+          - "막혔을 때 무엇을 해 봤나요? (예: 선을 다시 꽂았다, 숫자를 바꿔 봤다, 짝에게 물어봤다)"
+          - "알고 보니 무엇 때문에 안 됐나요? 고친 곳을 적어요"
+          - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 선이 맞게 꽂혔는지, 핀 번호, 빨간 글씨가 알려 주는 줄)"
+
+      - id: extra-reset
+        type: problem
+        title: 추가 미션 — 두 손을 들면 다시 시작
+        optional: true
+        minutes: 8
+        scene:
+          image: images/cover.svg
+          caption: 투표가 끝나면 00:00 으로 돌려야 다음 안건을 셀 수 있어요
+        body: |
+          안건이 바뀔 때마다 보드를 다시 실행하기는 번거로워요. **두 손을 다 들면 찬성 · 반대를 0 으로** 되돌리는 규칙을 만들어 봐요.
+
+          그런데 두 손을 들다 보면 한 손이 먼저 머리를 넘어요. 그 순간 찬성이나 반대가 하나 오를 거예요. 52장에서 배운 조건 순서를 떠올리며 어떻게 하면 좋을지 생각해요.
+        todo:
+          - 두 손을 다 들었는지 묻는 조건 적기
+          - 그 조건을 어디에(먼저 · 나중에) 둘지 정하기
+          - 코드로 만들어 실행해 보기
+        questions:
+          - 두 손을 다 들었는지는 어떤 숫자 비교 두 개로 알 수 있나요?
+          - 두 손을 드는 도중 한 손이 먼저 머리를 넘으면 무슨 일이 생기나요? 어떻게 막을 수 있을까요?
+          - 손을 들어 투표하면 누가 어디에 투표했는지 모두가 봐요. 비밀 투표가 필요하다면 이 기계를 어떻게 바꾸면 좋을까요?

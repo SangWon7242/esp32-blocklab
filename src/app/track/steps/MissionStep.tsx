@@ -12,6 +12,7 @@ import { GuideBody } from "../GuideBody";
 import { judgeNotes } from "../judgeNotes";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
 import { VisionPanel } from "../../vision/VisionPanel";
+import { TeachPanel } from "../../teach/TeachPanel";
 import { JudgePanel } from "./JudgePanel";
 import { PinCarryNotice, useCarriedStart } from "./PinCarryNotice";
 import type { StepProps } from "./types";
@@ -144,6 +145,7 @@ export function MissionStep({ step, chapter, input, onInput, teacherMode, briefI
         </InGuide>
       )}
       {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fakeBoard} />}
+      {step.teach && <TeachPanel chapterId={chapter.id} teach={step.teach} fake={fakeBoard} />}
       <TrackEditor
         fill
         track={chapter.track}

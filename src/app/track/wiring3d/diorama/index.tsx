@@ -6,9 +6,18 @@ import { Entrance, ENTRANCE_ROOM } from "./entrance";
 import { ALARM_ROOM, AlarmRoom, BOARD_ROOM, CHICK_ROOM, ChickPen, CLIMATE_ROOM, ClimateRoom, CONSOLE_ROOM, DeskFan, FAN_ROOM, GameConsole, HAMMER_ROOM, HammerGame, MOOD_ROOM, MoodLamp, SensorBoard } from "./rooms";
 import { CANE_ROOM, SmartCane } from "./cane";
 import { PLANT_ROOM, SmartPlant } from "./garden";
+import { SAFE_ROOM, SecretSafe } from "./safe";
+import { PARKING_ROOM, ParkingLot } from "./parking";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
+import { REACTION_ROOM, ReactionBoard } from "./reaction";
+import { AutoBlind, BLIND_ROOM } from "./blind";
+import { ClimateKeeper, KEEPER_ROOM } from "./climate2";
+import { PARCEL_ROOM, ParcelBox } from "./parcel";
+import { MIRROR_ROOM, MirrorRoom, SORTER_ROOM, SorterRoom, VOTE_ROOM, VoteRoom } from "./aiwork";
+import { CLAP_ROOM, ClapStage, COMFORT_ROOM, ComfortRoom } from "./numberlab";
+import { RHYTHM_ROOM, RhythmArcade } from "./rhythm";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -34,11 +43,23 @@ const SPECS: Record<string, Spec> = {
   "40": { room: CROSSWALK_ROOM, name: "현장 모형 · 횡단보도", text: "사람이 다가오면(초음파) 보행자 신호가 초록으로 바뀌고 차단기가 올라가며 삐 소리가 나요.", view: () => <Crosswalk /> },
   "41": { room: CONSOLE_ROOM, name: "현장 모형 · 폭탄 피하기 게임기", text: "A · B 버튼으로 떨어지는 폭탄을 피하는 게임기예요.", view: () => <GameConsole pads="bomb" /> },
   "42": { room: CONSOLE_ROOM, name: "현장 모형 · 달리기 게임기", text: "버튼을 눌러 점프하며 벽돌을 넘고, 손잡이로 빠르기를 바꾸는 게임기예요.", view: () => <GameConsole pads="runner" /> },
+  "48": { room: RHYTHM_ROOM, name: "현장 모형 · 리듬 게임 오락기", text: "불빛 음표가 LED 길을 따라 떨어져요. OLED 에 뜬 번호의 버튼을, 음표가 맨 아래 칸에 닿는 순간 눌러 보세요. 맞히면 그 음이 울리고 콤보가 이어져요.", view: () => <RhythmArcade /> },
   "43": { room: CHICK_ROOM, name: "현장 모형 · 병아리 집", text: "병아리 집의 온습도가 알맞고 사람이 와서 놀아 주면 병아리가 웃으며 뛰어요.", view: () => <ChickPen /> },
   "51": { room: AI_DESK_ROOM, name: "현장 모형 · AI 눈 책상", text: "노트북 웹캠이 AI 의 눈이에요. 색깔 카드를 누르면 웹캠 앞으로 들어 올리고, AI 가 알아본 카드를 보드에 on_card 로 보내요. 실행 중이면 무드등이 그 색으로 켜져요.", view: () => <AiDesk /> },
   "52": { room: SIGNAL_ROOM, name: "현장 모형 · 팔 신호 건널목", text: "노트북 웹캠(AI 눈)이 사람의 머리와 두 손 높이를 재서 보드에 on_body 로 보내요. 실행을 누르고 사람의 팔을 눌러 들어 보세요. 오른손은 빨강, 왼손은 초록, 두 손은 노랑이에요.", view: () => <ArmSignal /> },
   "53": { room: STAGE_ROOM, name: "현장 모형 · 허공 악기 무대", text: "노트북 웹캠(AI 눈)이 손 높이를 재서 보드에 on_hand 로 보내요. 실행을 누르고 사람을 위아래로 끌어 보세요. 손이 높을수록 스피커에서 높은 음이 나요.", view: () => <AirStage /> },
+  "50": { room: KEEPER_ROOM, name: "현장 모형 · 교실 쾌적 지킴이", text: "교실 벽의 OLED 에 온도 기록이 그래프로 그려지고, 28도가 넘으면 벽걸이 선풍기가 돌아요. 책상 위 폰에는 기록 막대가 보여요. 창문을 누르면 햇빛이 들어 교실이 더워져요.", view: () => <ClimateKeeper /> },
+  "54": { room: VOTE_ROOM, name: "현장 모형 · 손 들기 투표 교실", text: "노트북 웹캠(AI 눈)이 머리와 두 손 높이를 재서 보드에 on_body 로 보내요. 실행을 누르고 사람의 팔을 눌러 들었다 내려 보세요. 오른손은 찬성, 왼손은 반대 — 든 채로는 한 표만 세요.", view: () => <VoteRoom /> },
+  "55": { room: MIRROR_ROOM, name: "현장 모형 · 따라 하는 로봇 팔", text: "노트북 웹캠(AI 눈)이 손 높이를 재서 보드에 on_hand 로 보내요. 실행을 누르고 사람을 위아래로 끌어 보세요. 서보가 돌리는 로봇 팔이 손 높이를 따라 움직여요.", view: () => <MirrorRoom /> },
+  "56": { room: SORTER_ROOM, name: "현장 모형 · 쓰레기 분류기", text: "노트북 웹캠(AI 눈)이 물건을 알아보고 보드에 on_card 로 보내요. 실행을 누르고 물건을 눌러 웹캠 아래에 놓아 보세요. 서보가 갈림길 판을 그 물건의 통 쪽으로 돌리고, 등이 그 색으로 빛나요.", view: () => <SorterRoom /> },
+  "57": { room: COMFORT_ROOM, name: "현장 모형 · 쾌적한 교실", text: "노트북이 보드에서 온도 · 습도 · 빛 숫자를 받아, 가르친 AI 가 「쾌적 · 덥다 · 어둡다」 를 정해 on_label 로 보내요. 실행을 누르고 조절판으로 온도를 올리거나 빛을 줄여 보세요. 더우면 선풍기가 돌고, 어두우면 하얀 조명이 켜져요.", view: () => <ComfortRoom /> },
+  "58": { room: CLAP_ROOM, name: "현장 모형 · 박수 점수판", text: "노트북 마이크(AI 의 귀)가 소리를 듣고 on_label 로 보내요. 실행을 누르고 손을 누르면 박수, 휘파람을 누르면 휘파람이에요. 박수마다 LED 막대가 한 칸씩 올라가요.", view: () => <ClapStage /> },
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
+  "45": { room: SAFE_ROOM, name: "현장 모형 · 비밀 금고", text: "책상 위 작은 금고예요. 파란 등록 카드를 리더기로 끌어다 댄 뒤 버튼 1 · 3 · 2 를 차례로 누르면 서보 모터가 노란 잠금쇠를 세워 문이 열려요. 세 번 틀리면 금고 위 부저가 깜빡이며 10초 동안 잠겨요.", view: () => <SecretSafe /> },
+  "47": { room: REACTION_ROOM, name: "현장 모형 · 반응속도 측정기", text: "상자에 담은 측정판이에요. 불이 켜지면 같은 번호 버튼을 눌러요. 먼저 누르면 반칙이고 부저가 울려요. 다섯 번 재면 평균과 가장 빠른 기록을 번갈아 보여 줘요. 실행을 누르고 불이 켜진 번호의 버튼을 눌러 보세요.", view: () => <ReactionBoard /> },
+  "49": { room: BLIND_ROOM, name: "현장 모형 · 자동 블라인드", text: "창가에 단 자동 블라인드예요. 창틀 바깥의 빛 센서가 밝기를 재면 블라인드 통 끝의 서보가 블라인드를 닫거나(밝음) 반만 열거나(중간) 활짝 열어요(어두움). 도구 줄의 빛 밀대를 내리면(어두워지면) 반 열림 → 열림이 되고, 빛 센서를 눌러 손으로 가려도 열려요. 버튼을 누르면 수동 모드가 되어 손잡이를 돌린 만큼 움직여요.", view: () => <AutoBlind /> },
+  "46": { room: PARKING_ROOM, name: "현장 모형 · 두 칸 주차장", text: "두 칸짜리 장난감 주차장이에요. 빨간 차를 1번 칸 벽(초음파 센서) 쪽으로 끌고, 파란 차를 눌러 2번 칸(장애물 감지 센서)에 넣어 보세요. 입구 안내판에 빈자리 수가 뜨고, 빈자리가 있으면 초록 · 꽉 차면 빨강이 켜져요.", view: () => <ParkingLot /> },
+  "61": { room: PARCEL_ROOM, name: "현장 모형 · 택배함 알리미", text: "현관 앞 택배함이에요. 택배 상자를 누르면 택배함에 들어가 안쪽 벽의 장애물 감지 센서가 알아채요. 실행하고 폰 화면을 보면 2초 안에 「택배 도착」으로 바뀌고 앞면 등이 파랑이 돼요. 폰의 open=yes 를 누르면 잠금쇠가 풀려 뚜껑이 들렸다가 3초 뒤 다시 잠겨요.", view: () => <ParcelBox /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);

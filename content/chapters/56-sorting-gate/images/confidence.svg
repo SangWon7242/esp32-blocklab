@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>AI 는 새 물건 사진을 내가 가르친 사진들과 견주어 가장 가까운 세 장의 투표로 답한다. 세 장이 모두 같고 가까우면 확신이 높고, 표가 갈리거나 모두 멀면 확신이 낮아 잘 모르겠어요라고 하고 보드에 보내지 않는다</title>
+  <text x="320" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">AI 는 가장 가까운 사진 세 장에게 물어봐요</text>
+  <rect x="24" y="52" width="288" height="250" rx="14" fill="var(--card)"/>
+  <rect x="328" y="52" width="288" height="250" rx="14" fill="var(--card)"/>
+  <text x="168" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#2f9e44" stroke="none">확신이 높아요</text>
+  <text x="472" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#e03131" stroke="none">확신이 낮아요</text>
+  <!-- 높은 확신 -->
+  <circle cx="168" cy="176" r="14" fill="var(--muted)"/><text x="168" y="181" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">새</text>
+  <g fill="#e03131" stroke="none"><circle cx="134" cy="150" r="9"/><circle cx="196" cy="152" r="9"/><circle cx="160" cy="214" r="9"/></g>
+  <path d="M168 176 L134 150 M168 176 L196 152 M168 176 L160 214" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <g fill="#1c7ed6" stroke="none"><circle cx="76" cy="250" r="9"/><circle cx="60" cy="226" r="9"/></g>
+  <g fill="#2f9e44" stroke="none"><circle cx="270" cy="110" r="9"/><circle cx="282" cy="136" r="9"/></g>
+  <text x="168" y="268" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">캔 3표 · 아주 가까워요</text>
+  <text x="168" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">→ "can" 을 보내요</text>
+  <!-- 낮은 확신 -->
+  <circle cx="472" cy="176" r="14" fill="var(--muted)"/><text x="472" y="181" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">새</text>
+  <g fill="#e03131" stroke="none"><circle cx="400" cy="120" r="9"/></g>
+  <g fill="#1c7ed6" stroke="none"><circle cx="552" cy="128" r="9"/><circle cx="540" cy="236" r="9"/></g>
+  <path d="M472 176 L400 120 M472 176 L552 128 M472 176 L540 236" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <text x="472" y="268" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">표가 갈리고 모두 멀어요</text>
+  <text x="472" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">→ 「잘 모르겠어요」, 안 보내요</text>
+  <text x="320" y="334" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">AI 는 사진의 색만 봐요. 색이 비슷한 다른 물건과 헷갈릴 수 있어요</text>
+</svg>

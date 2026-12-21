@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rt-three-title" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title id="rt-three-title">조건 분석 세 칸: 반응속도 측정기에서 알아야 할 값, 사람이 정할 규칙, 보드가 움직일 부품을 나눠 적기</title>
+  <text x="320" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">측정판을 세 칸으로 나누기</text>
+  <rect x="30" y="70" width="160" height="220" rx="14" fill="var(--card)"/>
+  <rect x="240" y="70" width="160" height="220" rx="14" fill="var(--card)"/>
+  <rect x="450" y="70" width="160" height="220" rx="14" fill="var(--card)"/>
+  <path d="M198 180 H230 M222 172 L230 180 L222 188" stroke-width="3"/>
+  <path d="M408 180 H440 M432 172 L440 180 L432 188" stroke-width="3"/>
+  <rect x="92" y="104" width="36" height="36" rx="5" fill="#343a40" stroke="#343a40"/><circle cx="110" cy="122" r="11" fill="#ced4da" stroke="#495057"/>
+  <circle cx="146" cy="104" r="14" fill="var(--card)" stroke="#19baea" stroke-width="2.5"/><path d="M146 96 V104 L152 108" stroke="#19baea" stroke-width="2.5"/>
+  <rect x="296" y="98" width="48" height="50" rx="6" fill="#4562f5" fill-opacity="0.15" stroke="#4562f5"/>
+  <path d="M306 112 H334 M306 123 H334 M306 134 H324" stroke="#4562f5" stroke-width="2.5"/>
+  <circle cx="510" cy="122" r="21" fill="#ff6b6b" fill-opacity="0.25" stroke="none"/><circle cx="510" cy="122" r="12" fill="#ff3b3b" stroke="#c92a2a"/><circle cx="506" cy="118" r="3.5" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+  <circle cx="552" cy="122" r="14" fill="#212529" stroke="#343a40"/><circle cx="552" cy="122" r="7" fill="none" stroke="#f8f9fa" stroke-width="1.5"/>
+  <g font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">
+    <text x="110" y="190">알아야 할 값</text>
+    <text x="320" y="190">정해야 할 규칙</text>
+    <text x="530" y="190">움직여야 할 부품</text>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75">
+    <text x="110" y="222">보드가 읽거나</text>
+    <text x="110" y="244">재야 하는 값</text>
+    <text x="320" y="222">공정하게 재려고</text>
+    <text x="320" y="244">사람이 정하는 약속</text>
+    <text x="530" y="222">보드가 켜거나</text>
+    <text x="530" y="244">보여 주는 것</text>
+  </g>
+  <text x="320" y="326" text-anchor="middle" font-size="14" fill="currentColor" stroke="none" opacity="0.75">체육 시간처럼 같은 자세 · 같은 손으로 재는 것도 약속이에요</text>
+</svg>

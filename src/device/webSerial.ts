@@ -1,6 +1,6 @@
 import { DeviceBase } from "./base";
 import { RawRepl, type RawReplOptions } from "./rawRepl";
-import { DEVICE_BUSY_MESSAGE, DeviceError, type Device, type RunResult, type Transport } from "./types";
+import { DEVICE_BUSY_MESSAGE, DeviceError, type Device, type RunOptions, type RunResult, type Transport } from "./types";
 
 /*
  * Web Serial (Chrome 전용). TypeScript DOM 라이브러리에 Web Serial 타입이 없어 쓰는 부분만 여기 적는다
@@ -229,7 +229,13 @@ export class WebSerialDevice extends DeviceBase implements Device {
     this.setStatus("disconnected");
   }
 
-  async run(code: string): Promise<RunResult> {
+  async run(code: string, options: RunOptions = {}): Promise<RunResult> {
+    if (options.quiet) {
+      const repl = this.requireIdle();
+      if (this.quietBusy) throw new Error(DEVICE_BUSY_MESSAGE);
+      return this.trackQuiet(this.execQuiet(repl, code));
+    }
+    if (this.quietBusy) await this.afterQuiet();
     const repl = this.requireIdle();
     this.setStatus("running");
     try {
@@ -244,7 +250,14 @@ export class WebSerialDevice extends DeviceBase implements Device {
     }
   }
 
+  /** 상태를 바꾸지 않는 짧은 실행 (raw REPL 은 자물쇠로 한 번에 하나씩) */
+  private async execQuiet(repl: RawRepl, code: string): Promise<RunResult> {
+    const { output: _output, ...result } = await repl.exec(code, (text) => this.emit({ kind: "stdout", text }));
+    return result;
+  }
+
   async saveFile(path: string, text: string): Promise<void> {
+    if (this.quietBusy) await this.afterQuiet();
     const repl = this.requireIdle();
     this.setStatus("saving");
     try {

@@ -8,6 +8,9 @@ type Gen = MicroPythonGenerator;
 const value = (block: Blockly.Block, gen: Gen, name: string, order = Order.NONE, fallback = "0") => gen.valueToCode(block, name, order) || fallback;
 const branch = (block: Blockly.Block, gen: Gen, name: string) => gen.statementToCode(block, name) || gen.PASS;
 
+/** 리스트 통계 블록(list_stat)의 OP → 파이썬 내장 함수 */
+const LIST_STAT: Record<string, string> = { MAX: "max", MIN: "min", SUM: "sum" };
+
 const ARITH: Record<string, [string, number]> = {
   ADD: ["+", Order.ADDITIVE], MINUS: ["-", Order.ADDITIVE],
   MULTIPLY: ["*", Order.MULTIPLICATIVE], DIVIDE: ["/", Order.MULTIPLICATIVE],
@@ -170,6 +173,8 @@ export function registerForBlocks(gen: Gen): void {
   f["list_clear"] = (block, g) => `${varName(block, g as Gen)}.clear()\n`;
   f["list_set"] = (block, g) => `${varName(block, g as Gen)}[${value(block, g as Gen, "I")}] = ${value(block, g as Gen, "V")}\n`;
   f["list_reversed"] = (block, g) => [`reversed(${value(block, g as Gen, "X", Order.NONE, "[]")})`, Order.FUNCTION_CALL];
+  // 리스트 전체의 가장 큰 값 · 가장 작은 값 · 합계 (센서 일기: 평균은 합계 ÷ 길이)
+  f["list_stat"] = (block, g) => [`${LIST_STAT[block.getFieldValue("OP")] ?? "max"}(${value(block, g as Gen, "X", Order.NONE, "[]")})`, Order.FUNCTION_CALL];
   f["list_index"] = (block, g) => [`${varName(block, g as Gen)}.index(${value(block, g as Gen, "V")})`, Order.FUNCTION_CALL];
 
   // 내장 text 는 작은따옴표를 쓰므로 큰따옴표로 바꾼다

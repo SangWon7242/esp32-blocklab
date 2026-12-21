@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sst-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="sst-title">두 번 확인 원리: 가진 것(등록 카드)과 아는 것(비밀번호)이 둘 다 맞아야 열린다. 버튼 3개로 세 자리를 누르면 3 × 3 × 3 = 27가지 경우가 있고, 세 번 틀릴 때마다 10초씩 잠기면 마구 눌러 맞히기가 훨씬 오래 걸린다</title>
+  <defs><marker id="sst-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <text x="32" y="34" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">두 가지가 다 맞아야 열려요</text>
+  <!-- 가진 것 -->
+  <rect x="32" y="52" width="176" height="112" rx="10" fill="var(--card)"/>
+  <text x="120" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">가진 것</text>
+  <path d="M86 94 h52 a10 10 0 0 1 10 10 v18 a10 10 0 0 1 -10 10 h-52 l-16 -19 z" fill="#1c7ed6"/>
+  <circle cx="80" cy="113" r="4" fill="var(--card)"/>
+  <text x="120" y="154" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">등록 카드 (RFID)</text>
+  <!-- 아는 것 -->
+  <rect x="232" y="52" width="176" height="112" rx="10" fill="var(--card)"/>
+  <text x="320" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">아는 것</text>
+  <g fill="#212529">
+    <circle cx="282" cy="112" r="14"/><circle cx="320" cy="112" r="14"/><circle cx="358" cy="112" r="14"/>
+  </g>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">
+    <text x="282" y="117">1</text><text x="320" y="117">2</text><text x="358" y="117">3</text>
+  </g>
+  <text x="320" y="154" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">비밀번호 세 자리</text>
+  <!-- 둘 다 → 열림 -->
+  <text x="220" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">+</text>
+  <path d="M414 108 H452" marker-end="url(#sst-arrow)"/>
+  <rect x="460" y="68" width="148" height="80" rx="10" fill="#2f9e44" fill-opacity="0.15" stroke="#2f9e44"/>
+  <text x="534" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">둘 다 맞으면</text>
+  <text x="534" y="126" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">잠금쇠 90도</text>
+  <!-- 경우의 수 -->
+  <text x="32" y="200" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">경우의 수: 세 자리는 몇 가지일까?</text>
+  <rect x="32" y="216" width="60" height="44" rx="8" fill="var(--card)"/>
+  <rect x="124" y="216" width="60" height="44" rx="8" fill="var(--card)"/>
+  <rect x="216" y="216" width="60" height="44" rx="8" fill="var(--card)"/>
+  <g font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">
+    <text x="62" y="243">3</text>
+    <text x="108" y="243">×</text>
+    <text x="154" y="243">3</text>
+    <text x="200" y="243">×</text>
+    <text x="246" y="243">3</text>
+    <text x="300" y="243">=</text>
+    <text x="340" y="243">27</text>
+  </g>
+  <g font-size="12" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.8">
+    <text x="62" y="278">첫째 자리</text><text x="154" y="278">둘째 자리</text><text x="246" y="278">셋째 자리</text><text x="340" y="278">가지</text>
+  </g>
+  <!-- 잠금 -->
+  <rect x="400" y="208" width="208" height="120" rx="10" fill="#e03131" fill-opacity="0.1" stroke="#e03131"/>
+  <text x="504" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">세 번 틀리면</text>
+  <text x="504" y="258" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">10초 잠금 + 경고음</text>
+  <text x="504" y="290" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">마구 누르기는</text>
+  <text x="504" y="310" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">점점 오래 걸려요</text>
+  <text x="32" y="316" text-anchor="start" font-size="13" fill="currentColor" stroke="none">화면에는 번호 대신 * 만 — 옆 사람이 봐도 몰라요</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="pks-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="pks-title">두 칸을 알아보는 두 방법과 빈자리 세기: 1번 칸은 초음파 센서가 거리를 재서 10cm 보다 가까우면 차가 있다. 2번 칸은 장애물 감지 센서가 돌아온 적외선을 보고 차가 있으면 0 을 준다. 빈자리는 2 에서 차가 있는 칸마다 1 을 뺀다. 빈자리 비율은 빈자리 나누기 전체 칸</title>
+  <defs><marker id="pks-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <!-- 1번 칸: 초음파 -->
+  <rect x="24" y="24" width="280" height="140" rx="10" fill="var(--card)"/>
+  <text x="40" y="50" font-size="16" font-weight="700" fill="currentColor" stroke="none">1번 칸 · 초음파 센서</text>
+  <rect x="40" y="70" width="52" height="24" rx="4" fill="#2f9e44"/>
+  <path d="M100 82 H196" stroke="#2f9e44" marker-end="url(#pks-arrow)"/>
+  <rect x="204" y="64" width="80" height="40" rx="10" fill="#e03131"/>
+  <text x="150" y="74" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">거리 d</text>
+  <text x="40" y="128" font-size="14" fill="currentColor" stroke="none">d &lt; 10 이면 → 차가 있어요</text>
+  <text x="40" y="150" font-size="13" fill="currentColor" stroke="none" opacity="0.8">소리가 갔다 오는 시간으로 재요</text>
+  <!-- 2번 칸: 장애물 감지 -->
+  <rect x="336" y="24" width="280" height="140" rx="10" fill="var(--card)"/>
+  <text x="352" y="50" font-size="16" font-weight="700" fill="currentColor" stroke="none">2번 칸 · 장애물 감지 센서</text>
+  <rect x="352" y="70" width="52" height="24" rx="4" fill="#1864ab"/>
+  <path d="M410 76 H500 M500 90 H414" stroke="#1864ab" stroke-dasharray="5 5"/>
+  <path d="M414 90 l8 -4 m-8 4 l8 4" stroke="#1864ab"/>
+  <rect x="508" y="64" width="80" height="40" rx="10" fill="#e03131"/>
+  <text x="352" y="128" font-size="14" fill="currentColor" stroke="none">value() == 0 이면 → 차가 있어요</text>
+  <text x="352" y="150" font-size="13" fill="currentColor" stroke="none" opacity="0.8">빛이 되돌아오면 0, 없으면 1</text>
+  <!-- 세기 -->
+  <text x="24" y="206" font-size="16" font-weight="700" fill="currentColor" stroke="none">빈자리 세기</text>
+  <g font-size="15" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">
+    <rect x="24" y="220" width="84" height="44" rx="8" fill="var(--card)" stroke="currentColor"/>
+    <text x="66" y="247">2칸</text>
+    <text x="128" y="247">−</text>
+    <rect x="148" y="220" width="100" height="44" rx="8" fill="var(--card)" stroke="currentColor"/>
+    <text x="198" y="247">차 있는 칸</text>
+    <text x="268" y="247">=</text>
+    <rect x="288" y="220" width="84" height="44" rx="8" fill="#2f9e44" fill-opacity="0.15" stroke="#2f9e44"/>
+    <text x="330" y="247">빈자리</text>
+  </g>
+  <!-- 비율 -->
+  <rect x="400" y="196" width="216" height="140" rx="10" fill="var(--card)"/>
+  <text x="508" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">빈자리 비율</text>
+  <text x="508" y="252" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">빈자리 ÷ 전체 칸 × 100</text>
+  <text x="508" y="284" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">1 ÷ 2 × 100 = 50%</text>
+  <text x="508" y="312" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">큰 주차장은 비율로 비교해요</text>
+  <g font-size="14" fill="currentColor" stroke="none">
+    <text x="24" y="300">숫자 화면에는 빈자리 수,</text>
+    <text x="24" y="322">RGB 등은 빈자리가 있으면 초록 · 없으면 빨강</text>
+  </g>
+</svg>

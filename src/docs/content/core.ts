@@ -391,6 +391,17 @@ export const coreContent: Record<string, BlockContent> = {
       "없는 번호에 값을 넣으면 IndexError 오류가 나요. 새 항목은 추가하기 블록으로 붙여요.",
     ],
   },
+  list_stat: {
+    concept: "리스트에 모은 값 가운데 가장 큰 값, 가장 작은 값, 또는 모두 더한 합계를 알려 줘요. 코드로는 max(values), min(values), sum(values) 예요. 평균은 합계를 길이로 나눠 sum(values) / len(values) 로 구해요.",
+    example: {
+      title: "센서 일기: 최고 · 최저 · 평균",
+      code: `${adcSetup("knob")}\nvalues = []\nfor i in range(10):\n    values.append(knob.read())\n    time.sleep(0.5)\nprint(max(values))\nprint(min(values))\nprint(sum(values) / len(values))`,
+    },
+    tips: [
+      "빈 리스트에서는 오류가 나요. 값을 먼저 하나 이상 추가해요.",
+      "두 수 가운데 큰 수 · 작은 수는 계산 카테고리의 '중 큰 수' 블록을 써요.",
+    ],
+  },
   list_reversed: {
     concept: "리스트의 항목을 뒤에서부터 차례로 꺼내요. 코드로는 reversed(pins) 이고, 각 항목 반복에 끼우면 맨 뒤 항목부터 거꾸로 돕니다. 원래 리스트의 순서는 바뀌지 않아요.",
     example: {

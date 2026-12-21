@@ -1,0 +1,737 @@
+# 교과 융합 트랙 F19 · 주차장 빈자리 안내 — 두 칸짜리 주차장. 1번 칸은 초음파(Trig 13 · Echo 12), 2번 칸은 적외선 장애물 감지 센서(DO 17, 차가 있으면 0).
+# 숫자 화면 TM1637(CLK 18 · DIO 19)에 빈자리 수, RGB LED 모듈(27 · 25 · 26, set_color)은 빈자리가 있으면 초록 · 꽉 차면 빨강.
+# 17-ultrasonic · 05-rgb-led · 06-seven-segment 의 코드 꼴을 묶었다. 핵심은 바퀴마다 free = 2 로 다시 세고, 두 칸을 다 센 다음 숫자 · 색을 바꾸는 것. 형식 설명은 src/track/README.md
+id: 46-parking-spots
+order: 46
+track: fusion
+label: F19
+prerequisites: [17-ultrasonic, 05-rgb-led, 06-seven-segment]
+subjects: [사회, 수학]
+sdg: [11]
+sessions: 2
+teacherNotes: |
+  **핀 번호** 1번 칸 초음파 Trig **13번** · Echo **12번**(17장과 같은 자리, Echo 는 10kΩ 셋 전압 나누기), 2번 칸 장애물 감지 센서 DO **17번**(`obstacle = Pin(17, Pin.IN)`, 차가 있으면 0), 숫자 화면 CLK **18번** · DIO **19번**(6장과 같은 자리), RGB LED 모듈 빨강 27 · 초록 25 · 파랑 26(5장과 같은 모듈). 세 보드(Plus · DevKit · 확장 보드) 모두 같은 번호예요. 기본 보드(DevKit)에서 17번은 **TX2** 라고 적힌 핀이에요.
+
+  **전원 · 안전** 초음파 VCC 는 꼭 **5V**(Plus 위 한 줄 5V, DevKit 은 VIN → 위 브레드보드 + 줄, 확장 보드는 위 줄 5V 칸 S — 점퍼와 상관없이 5V)예요. Echo 는 5V 신호라 10kΩ 저항 셋으로 낮춰서 12번 핀에 잇습니다(「왜 그럴까」 카드). 숫자 화면과 장애물 감지 센서는 **3.3V** 로 충분해요. DevKit 은 3V3 핀이 하나뿐이라 보드 아래 + − 줄 띠(3V3 · GND)에서 둘이 나눠 써요. 확장 보드는 JUMP 점퍼를 **평소 자리(3.3V)** 에 그대로 둡니다. Plus 의 io17 기둥 V 는 보드에 따라 5V 일 수 있어요 — 센서 DO 가 5V 쪽으로 올라가도 대부분 괜찮지만, 걱정되면 센서 VCC 를 아래 줄 3V3 으로 옮기고 숫자 화면과 브레드보드 + 줄로 나눠 써요. 배선은 USB 를 뺀 채, GND 선부터.
+
+  **값은 모두 예시예요** 1번 칸 기준 `10`cm 는 장난감 차 · 상자 모형에 맞춘 값이에요. 센서를 칸 끝 벽에 붙이면 빈 칸에서는 반대편 벽까지의 거리(예: 20cm 넘게)가 나와요. 실행 1 에서 빈 칸 · 차 있는 칸의 거리를 각각 재 보고 그 사이 값으로 바꿉니다. 장애물 감지 센서는 기판의 **파란 가변저항**으로 알아채는 거리를 맞춰요(드라이버로 돌리며 초록 불이 차가 있을 때만 켜지게). 미션 판정은 "10" 같은 숫자를 보지 않고 꼴만 봐요.
+
+  - **1부 핵심 개념** 두 센서는 생김새도 값도 달라요. 초음파는 **거리(cm)** 를 주고 우리가 기준과 비교해야 하고, 장애물 감지 센서는 처음부터 **0 · 1** 을 줘요(차가 있으면 0 — 거꾸로라 헷갈려요). 미션 1 은 이 둘을 "차가 있다/없다" 로 똑같이 바꿔 **빈자리 수**로 세는 것이에요. `free = 2` 를 **반복 안 맨 위**에 두어 바퀴마다 새로 세는 것이 열쇠(디버깅 1).
+  - **두 칸은 따로** `elif` 로 2번 칸을 보면 1번 칸에 차가 있을 때 2번 칸을 건너뛰어요(디버깅 2). 두 칸 모두 차 → 0 이 나오는지 꼭 시험하게 해요.
+  - **2부 핵심 개념** 숫자 화면과 색은 **두 칸을 다 센 다음**에 바꿔요. 세기 전에 `tm.number(free)` 를 부르면 늘 2 가 보여요(디버깅 3). 색은 숫자(`free`)를 보고 고릅니다 — "빈자리가 딱 1 일 때 무슨 색?" 을 물어 경계(`> 0`)를 짚어 주세요.
+  - **정답이 여럿** 미션 1 은 빈자리를 2 에서 빼도 되고(쉬운 버전), 차 수를 세어 `free = 2 - cars` 로 해도 돼요. 미션 2 는 함수를 아는 학생이 `count_free()` · `show_sign(free)` 로 묶어도 통과해요(교사 모드 정답 단추 둘).
+  - **메이킹(상자 주차장)** 키트 플라스틱 박스나 종이 상자를 반으로 나눠 두 칸을 만들어요. 1번 칸 끝 벽에 초음파 센서를 차 높이로 붙이고, 2번 칸 끝 벽(또는 바닥 가까이)에 장애물 감지 센서를 붙여요. 입구에 숫자 화면과 RGB LED 모듈을 세워 안내판을 만들면 끝. 장난감 차 · 지우개 상자 · 필통을 차로 써요.
+  - **흔한 막힘** 1번 칸이 늘 비었다고 나오면 Echo 선과 저항 셋, 출력 창의 거리 숫자(999 면 메아리를 못 들음)를 봐요. 2번 칸이 늘 차가 있다고 나오면 가변저항이 너무 멀리 맞춰졌거나 센서 앞이 상자 벽에 막혔어요. 숫자 화면이 꺼져 있으면 CLK · DIO 가 18 · 19 인지 봐요.
+
+  **교과 연결**
+  - 사회(도시 · 교통): 빈자리를 찾아 주차장을 빙빙 도는 차가 길을 막고 매연을 내요. 대형마트 · 공영 주차장의 "빈자리 N" 안내판과 칸마다 초록 · 빨강 등이 하는 일, 장애인 · 임산부 주차 구역, 우리 동네 주차 문제. SDG 11(지속 가능한 도시와 공동체).
+  - 수학(비율): 빈자리 비율 = 빈자리 ÷ 전체 칸 × 100(%). 두 칸 주차장의 0 · 50 · 100% 에서 시작해 40칸 · 200칸 주차장으로 넓혀 비교해요(성찰 코드). "빈자리 수" 와 "빈자리 비율" 중 무엇이 붐비는 정도를 더 잘 보여 주는지 토론해요.
+
+  **차시 나누기**
+  - 1차시: 문제 · 조건 분석 · 예측 · 실행 1(두 칸 살펴보기) · 읽기 체크 1 · 미션 1(빈자리 세기)
+  - 2차시: 실행 2(숫자 화면 · 색 연습) · 읽기 체크 2 · 미션 2(통합: 빈자리 수와 색) · 디버깅 · 설계 · 성찰
+title: 주차장 빈자리 안내
+subtitle: 두 칸을 살펴 빈자리 수와 색으로 알려 줘요 — 초음파 · 장애물 감지 센서 · 숫자 화면 · RGB LED
+summary: |
+  빈자리를 찾아 주차장을 빙빙 도는 차가 많으면 길이 막히고 공기가 나빠져요. 오늘은 **두 칸짜리 주차장**의 입구 **안내판**을 만들어요. 1번 칸은 **초음파 센서**로, 2번 칸은 **장애물 감지 센서**로 차가 있는지 살펴보고, **숫자 화면**에 빈자리 수를, **RGB LED** 에 초록(들어와요) · 빨강(꽉 찼어요)을 보여 줘요.
+  1부에서는 두 센서로 칸마다 차가 있는지 알아보고 빈자리를 세요. 2부에서는 숫자 화면과 색을 더해 안내판을 완성하고, 빈자리 **비율**로 큰 주차장을 따져 봐요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: HC-SR04 초음파 센서, note: "1번 칸. 핀 4개: VCC · Trig · Echo · GND. VCC 는 5V 에 (17장)" }
+  - { name: 10kΩ 저항 3개, note: "갈색-검정-주황 띠. Echo 신호를 3.3V 로 낮춰요: 둘은 Echo 줄과 가운데 줄 사이에 나란히, 하나는 가운데 줄과 GND 줄 사이" }
+  - { name: 적외선 장애물 감지 센서, note: "2번 칸. 핀 3개: VCC · GND · DO. 앞에 차가 있으면 DO 가 0 이 되고 기판의 초록 불이 켜져요. 파란 가변저항으로 거리를 맞춰요" }
+  - { name: "숫자 화면 (TM1637)", note: "빈자리 수를 보여 줘요. 핀 4개: CLK · DIO · VCC · GND (6장)" }
+  - { name: RGB LED 모듈, note: "핀 4개(R · G · B · −). 초록 = 빈자리 있음, 빨강 = 꽉 참 (5장과 같은 모듈)" }
+  - { name: 브레드보드, note: "보드 위에 두고 10kΩ 저항 셋을 꽂아요. 아래 − 줄은 GND" }
+  - { name: (선택) 상자 · 장난감 차, note: "상자를 두 칸으로 나눠 주차장을 만들고, 장난감 차나 필통을 차로 써요" }
+  - { name: F-F 듀폰선 12가닥, board: plus, note: "초음파 VCC · Trig → 위 한 줄 5V · io13, RGB 모듈 R · G · B → io27 · io25 · io26, 장애물 센서 → io17 기둥 S · V · G, 숫자 화면 CLK · DIO → io18 · io19, VCC · GND → 아래 줄 3V3 · GND" }
+  - { name: M-F 듀폰선 6가닥, board: plus, note: "초음파 Echo · GND → 브레드보드, io12 → 가운데 줄, io14 기둥 G 핀 → 아래 − 줄, RGB 모듈 − → 아래 − 줄, 10kΩ 하나의 끝 줄 → 아래 − 줄(점퍼선도 돼요)" }
+  - { name: 브레드보드 + − 줄 띠, board: devkit, note: "보드 아래. 3V3 · GND 를 장애물 센서와 숫자 화면이 나눠 써요" }
+  - { name: F-F 듀폰선 7가닥, board: devkit, note: "초음파 Trig → D13, RGB 모듈 R · G · B → D27 · D25 · D26, 장애물 센서 DO → TX2(17), 숫자 화면 CLK · DIO → D18 · D19" }
+  - { name: M-F 듀폰선 14가닥, board: devkit, note: "VIN · 아래 줄 가운데 GND · 초음파 VCC · GND · Echo · D12 · RGB 모듈 − → 위 브레드보드, 3V3 · 아래 줄 USB 반대쪽 끝 GND → 띠, 장애물 센서 VCC · GND · 숫자 화면 VCC · GND → 띠, 10kΩ 하나의 끝 줄 → 아래 − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소대로 3.3V 에 둬요 — 초음파는 늘 5V 인 위 줄 5V 칸 S 에 꽂아요" }
+  - { name: F-F 듀폰선 14가닥, board: expansion, note: "초음파 VCC · Trig → 위 줄 5V 칸 S · P13 칸 S, RGB 모듈 R · G · B → P27 · P25 · P26 칸 S, 장애물 센서 → 아래 줄 P17 칸 S · V · G, 숫자 화면 → P18 칸 S · P19 칸 S · P19 칸 V · P21 칸 G" }
+  - { name: M-F 듀폰선 6가닥, board: expansion, note: "초음파 Echo · GND → 브레드보드, P12 칸 S → 가운데 줄, 위 줄 G 핀 → 아래 − 줄, RGB 모듈 − → 아래 − 줄, 10kΩ 하나의 끝 줄 → 아래 − 줄 (검정 G 핀은 모두 GND)" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "브레드보드는 보드 위. 초음파 VCC · Trig → 위 한 줄 5V · io13 에 바로, Echo → 14번 줄 → 10kΩ 두 개(나란히) → 17번 줄 → io12, 17번 줄 → 10kΩ 하나 → 20번 줄 → 아래 − 줄. 초음파 GND · io14 기둥 G 핀 → 아래 − 줄. RGB 모듈 R · G · B → io27 · io25 · io26, − → 아래 − 줄. 장애물 감지 센서(보드 USB 반대쪽 옆) DO · VCC · GND → io17 기둥 S · V · G. 숫자 화면(보드 아래 USB 쪽) CLK · DIO → 보드 USB 쪽을 돌아 위 한 줄 io18 · io19, VCC · GND → 아래 줄 3V3 · GND"
+  captionDevkit: "위 브레드보드 아래 + 줄 ← VIN(5V), − 줄 ← 아래 줄 가운데 GND(보드 USB 쪽 바깥 길). 초음파 Trig → D13 에 바로, VCC · GND → + − 줄, Echo → 18번 줄 → 10kΩ 두 개(나란히) → 21번 줄 → D12, 21번 줄 → 10kΩ 하나 → 24번 줄 → 아래 − 줄. RGB 모듈 R · G · B → D27 · D25 · D26, − → 아래 − 줄. 보드 아래 + − 줄 띠: 3V3 → + 줄(보드 USB 반대쪽 바깥 길), 아래 줄 USB 반대쪽 끝 GND → − 줄. 장애물 감지 센서 DO → TX2(17), VCC · GND → 띠. 숫자 화면 CLK · DIO → D18 · D19, VCC · GND → 띠"
+  captionExpansion: "JUMP 점퍼는 평소대로 3.3V. 초음파 VCC → 위 줄 5V 칸 S(늘 5V) · Trig → P13 칸 S, Echo → 15번 줄 → 10kΩ 두 개(나란히) → 18번 줄 → P12 칸 S, 18번 줄 → 10kΩ 하나 → 21번 줄 → 아래 − 줄. 초음파 GND · 위 줄 G 핀 → 아래 − 줄(검정 G 핀은 모두 GND). RGB 모듈 R · G · B → P27 · P25 · P26 칸 S, − → 아래 − 줄. 보드 아래: 장애물 감지 센서 DO · VCC · GND → 아래 줄 P17 칸 S · V · G, 숫자 화면 CLK → P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V, GND → P21 칸 G"
+principle:
+  image: images/spot-sensors.svg
+  body: |
+    **두 가지 눈(과학 · 정보)** 1번 칸의 **초음파 센서**는 소리가 갔다 오는 시간으로 **거리(cm)** 를 재요. 차가 서 있으면 거리가 짧아지니까 "10cm 보다 가까우면 차가 있다" 처럼 기준을 정해요. 2번 칸의 **장애물 감지 센서**는 적외선 빛을 쏘고, 앞에 물건이 있어 빛이 되돌아오면 **0**, 없으면 **1** 을 줘요. 생김새는 달라도 둘 다 "차가 있다/없다" 로 바꿀 수 있어요.
+
+    **빈자리 세기(수학)** 처음엔 두 칸 모두 비었다고 놓고(2), 차가 있는 칸마다 1 씩 빼면 빈자리 수예요. 큰 주차장은 칸 수가 달라서 **빈자리 비율**(빈자리 ÷ 전체 칸 × 100)로 비교해요. 두 칸 중 한 칸이 비면 50% 예요.
+
+    **안내판(사회)** 빈자리를 찾아 빙빙 도는 차가 줄면 길이 덜 막히고 매연도 줄어요. 그래서 큰 주차장 입구에는 빈자리 수와 초록 · 빨강 등이 있어요.
+why: [echo-divider]
+goals:
+  content: 초음파 센서의 거리와 장애물 감지 센서의 0 · 1 을 "차가 있다/없다" 로 바꾸고, 바퀴마다 빈자리 수를 새로 세어 숫자 화면에 보이며, 빈자리 수에 따라 RGB LED 를 초록 · 빨강으로 바꾼다
+  thinking: 서로 다른 두 센서 값을 같은 뜻으로 바꿔 하나의 수(빈자리)로 모으고, 빈자리 수와 비율로 주차장이 얼마나 붐비는지 설명한다
+successCriteria:
+  - 초음파 거리를 기준과 비교하고, 장애물 감지 센서 값이 0 이면 차가 있다고 판단할 수 있다
+  - 반복 안에서 빈자리를 2 로 놓고 차가 있는 칸마다 1 씩 빼서 빈자리 수를 셀 수 있다
+  - 두 칸을 다 센 다음 숫자 화면에 빈자리 수를 보이고, 빈자리가 있으면 초록 · 없으면 빨강을 켤 수 있다
+  - 빈자리 비율(빈자리 ÷ 전체 칸 × 100)을 구하고, 큰 주차장을 비율로 비교하는 까닭을 말할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 두 칸 살펴보고 빈자리 세기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 빈자리는 어디에 있을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 입구 안내판이 빈자리 수와 색으로 알려 주면 들어갈지 바로 정할 수 있어요
+        body: |
+          마트나 놀이공원 주차장에서 빈자리를 찾아 한참 빙빙 돈 적이 있나요? 그동안 뒤차는 기다리고, 차는 기름을 쓰며 매연을 내요. 모두가 살기 좋은 도시, 유엔 지속가능발전목표 **SDG 11**(지속 가능한 도시와 공동체)과도 이어지는 문제예요.
+
+          오늘은 **두 칸짜리 주차장** 입구에 **안내판**을 만들어요. 칸마다 차가 있는지 센서가 살펴보고, 빈자리 수와 색으로 알려 줘요. 보드는 칸에 차가 있는지 어떻게 알 수 있을까요? 코드를 보기 전에 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(초음파 센서, 장애물 감지 센서, 숫자 화면, RGB LED 모듈, 10kΩ 저항 셋, 브레드보드, 듀폰선)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+          - 우리 동네에서 빈자리 안내판을 본 곳을 하나 떠올려 적기
+        questions:
+          - 주차장 입구에서 빈자리 수를 알려 주면 운전하는 사람과 동네 사람에게 무엇이 좋을까요?
+          - 칸에 차가 서 있는지 센서로 알아보려면 어떤 센서를 어디에 붙이면 좋을까요?
+          - 빈자리가 하나도 없을 때 안내판은 어떻게 알려 주면 좋을까요? 숫자 말고 또 무엇으로 알릴 수 있을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 세 칸 보드
+        minutes: 7
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 움직여야 할 것 순서로 나눠요
+        body: |
+          안내판을 부품마다 나눠 생각해 봐요. **초음파 센서**는 1번 칸의 거리를, **장애물 감지 센서**는 2번 칸에 물건이 있는지를 알려 줘요. **보드**는 두 칸을 보고 빈자리를 세고, **숫자 화면**과 **RGB LED** 가 그 결과를 보여 줘요.
+
+          두 센서가 주는 값은 모양이 달라요. 하나는 cm 숫자, 하나는 0 · 1 이에요. 어떻게 하면 둘 다 "차가 있다/없다" 로 바꿀 수 있을까요? 수학 시간에 배운 비율로, 두 칸 중 한 칸이 비었을 때 빈자리는 몇 %인지도 생각해 봐요. 세 칸을 다 쓰면 **예시 답 보기**가 열려요.
+        todo:
+          - "**알아야 할 것**: 두 센서가 주는 값과 그 뜻 적기"
+          - "**정해야 할 것**: 차가 있다고 볼 기준, 색의 뜻 적기"
+          - "**움직여야 할 것**: 세기 · 숫자 화면 · RGB 가 차례대로 하는 일 적기"
+        answer:
+          know: ["1번 칸: 초음파 센서가 잰 거리 d (cm)", "2번 칸: 장애물 감지 센서 값 — 차가 있으면 0, 없으면 1", "전체 칸 수는 2칸"]
+          decide: ["1번 칸은 d 가 10cm 보다 가까우면 차가 있다고 보기", "빈자리가 1 이상이면 초록, 0 이면 빨강", "0.5초마다 다시 살펴보기"]
+          act: ["바퀴마다 빈자리를 2 로 놓고 차가 있는 칸마다 1 빼기", "두 칸을 다 센 다음 숫자 화면에 빈자리 수 보이기", "빈자리 수에 따라 RGB LED 를 초록 또는 빨강으로"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 차를 넣으면 무엇이 찍힐까?
+        minutes: 5
+        scene:
+          image: images/spot-sensors.svg
+          caption: 1번 칸은 거리로, 2번 칸은 0 · 1 로 알려 줘요
+        body: |
+          아직 실행하지 않아요. 1부 코드는 두 센서만 써요. `get_distance()` 는 17장에서 본 거리 재기 함수이고, `obstacle.value()` 는 2번 칸 센서의 값이에요.
+
+          1번 칸에만 차를 넣으면 출력 창에 무엇이 찍힐까요? 코드를 따라가며 빈칸에 내 예측을 적어요.
+        todo:
+          - 1번 칸에 차가 있을 때 `d` 가 어떤 값일지 떠올리기
+          - 2번 칸 센서 앞에 차가 있을 때 `obstacle.value()` 가 몇인지 찾기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_two_spots.py
+        blanks:
+          - q: 1번 칸에만 차를 넣었어요. 출력 창의 두 줄에는 무엇이 찍힐까요?
+          - q: 2번 칸 센서 앞에 손을 대면 obstacle.value() 는 몇이 될까요? 그때 찍히는 글은?
+          - q: 1번 칸에 차가 12cm 떨어져 서 있으면 차가 있다고 볼까요, 없다고 볼까요? 왜 그럴까요?
+
+      - id: run
+        type: run
+        title: 복사 · 실행 — 두 칸 살펴보기
+        minutes: 10
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "초음파 VCC · Trig → 5V · io13, Echo 는 저항 셋을 거쳐 io12. 장애물 감지 센서 → io17 기둥. 숫자 화면 · RGB 모듈은 2부에서 써요 — 미리 꽂아 두어도 돼요"
+          captionDevkit: "초음파 Trig → D13, Echo 는 저항 셋을 거쳐 D12, VCC → VIN(+ 줄). 장애물 감지 센서 DO → TX2(17), VCC · GND → 보드 아래 띠. 숫자 화면 · RGB 모듈은 2부에서 써요 — 미리 꽂아 두어도 돼요"
+          captionExpansion: "JUMP 점퍼는 평소대로 3.3V. 초음파 VCC → 위 줄 5V 칸 S, Trig → P13 칸 S, Echo 는 저항 셋을 거쳐 P12. 장애물 감지 센서 → 아래 줄 P17 칸 S · V · G. 숫자 화면 · RGB 모듈은 2부에서 써요 — 미리 꽂아 두어도 돼요"
+        body: |
+          **USB 를 뺀 채로** 안내 칸의 **부품과 배선**을 보고 꽂아요. 숫자 화면과 RGB LED 모듈까지 한 번에 꽂아 두면 2부에서 바로 써요. 초음파 Echo 는 꼭 **저항 셋**을 거쳐요.
+
+          실행하고 1번 칸 초음파 센서 앞, 2번 칸 장애물 감지 센서 앞에 차(손 · 필통)를 대 보세요. 출력 창의 `CAR` · `EMPTY` 가 바뀌나요? 장애물 감지 센서의 초록 불도 함께 살펴봐요.
+        todo:
+          - "**부품과 배선**대로 두 센서 잇기 (숫자 화면 · RGB 모듈도 미리 꽂아도 돼요)"
+          - "**실행**하고 두 칸에 차를 넣었다 뺐다 하며 출력 창 보기"
+          - 빈 1번 칸에서 거리가 몇 cm 인지 재서 적기 (기준 10 을 바꿀 때 써요)
+        code: step1_two_spots.py
+        expected: "코드를 실행하고 2초 뒤부터 0.5초마다 두 줄이 찍혀요. 1번 칸 초음파 센서 앞 10cm 안에 차가 있으면 `1: CAR`, 없으면 `1: EMPTY`. 2번 칸 장애물 감지 센서 앞에 차가 있으면 센서의 초록 불이 켜지고 `2: CAR`, 없으면 `2: EMPTY` 가 찍혀요."
+        codeNotes:
+          - { line: 4, note: "1번 칸 초음파 센서: 13번은 소리를 쏘고, 12번은 메아리를 들어요 (4~5번 줄)" }
+          - { line: 6, note: "2번 칸 장애물 감지 센서를 17번 입력 핀으로 준비해요. 앞에 차가 있으면 0" }
+          - { line: 9, note: "`get_distance()` 함수: 소리가 갔다 오는 시간을 cm 로 바꿔 알려 줘요 (17장과 같아요)" }
+          - { line: 21, note: "센서가 깨어날 때까지 2초 기다려요" }
+          - { line: 23, note: "1번 칸까지 거리를 재서 `d` 에 담아요" }
+          - { line: 24, note: "10cm 보다 가까우면 차가 있다고 봐요 (24~27번 줄)" }
+          - { line: 28, note: "2번 칸 센서 값이 0 이면 차가 있다고 봐요 (28~31번 줄)" }
+          - { line: 32, note: "0.5초마다 다시 살펴봐요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크 — 두 센서, 두 가지 값
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          1번 칸을 살펴보는 줄과 2번 칸을 살펴보는 줄을 나눠 읽어요. 하나는 거리를 기준과 비교하고, 하나는 0 인지 물어요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요. 틀린 문항은 그 줄을 다시 읽으면 돼요.
+        todo:
+          - 1번 칸 줄 · 2번 칸 줄에 각각 표시하기
+          - 세 문제에 답하고 **확인** 누르기
+          - 틀린 문항은 그 줄을 다시 읽고 고치기
+        code: step1_two_spots.py
+        questions:
+          - { kind: number, q: "1번 칸은 몇 cm 보다 가까우면 차가 있다고 보나요?", answer: 10, hint: "d 와 비교하는 숫자를 보세요" }
+          - { kind: choice, q: "2번 칸 센서 앞에 차가 있으면 obstacle.value() 는 무엇인가요?", options: ["0", "1", "10"], answer: 0, hint: "2번 칸을 살펴보는 if 를 보세요" }
+          - { kind: line, q: "2번 칸에 차가 있는지 묻는 줄의 번호를 클릭하세요", answer: 28 }
+        codeNotes:
+          - { line: 6, note: "2번 칸 센서를 준비해요" }
+          - { line: 22, note: "`while True:` 다음에 들여 쓴 줄들이 한 바퀴예요" }
+          - { line: 23, note: "거리를 재서 `d` 에 담아요" }
+
+      - id: mission
+        type: mission
+        title: 미션 1 — 빈자리는 몇 칸?
+        minutes: 12
+        scene:
+          image: images/spot-sensors.svg
+          caption: 두 칸 모두 비었다고 놓고(2), 차가 있는 칸마다 1 씩 빼요
+        body: |
+          지금은 칸마다 CAR · EMPTY 만 찍혀서, 빈자리가 몇 칸인지는 사람이 세어야 해요. 보드가 **빈자리 수**를 세어 출력 창에 `FREE 1` 처럼 찍게 바꿔 봐요.
+
+          반복할 때마다 빈자리를 **2** 로 놓고 시작해요. 1번 칸에 차가 있으면 1 빼고, 2번 칸에 차가 있으면 또 1 빼요. 두 칸 모두 차가 있으면 0 이 나와야 해요. 판정 목록의 항목을 하나씩 채워 가요.
+        todo:
+          - "`d = get_distance()` 다음 줄에 `free = 2` 넣기"
+          - "두 `if` 안에서 `free = free - 1` 로 빼고, 끝에 `print(\"FREE\", free)` 넣기"
+          - 두 칸을 비우고 · 하나만 · 둘 다 채워 보고 **채점하기** 누르기
+        instructions: "(1) 반복할 때마다 빈자리를 2 로 놓고 새로 세기 (2) 1번 칸에 차가 있으면 빈자리 1 빼기 (3) 2번 칸에 차가 있으면 빈자리 1 빼기 (4) 2번 칸도 1번 칸과 따로 살펴보기 (5) 센 빈자리 수를 출력 창에 찍기"
+        hint: "while True: 안 → d = get_distance() → free = 2 → if d < 10: free = free - 1 → if obstacle.value() == 0: free = free - 1 → print(\"FREE\", free) → time.sleep_ms(500)"
+        code: step1_two_spots.py
+        rules:
+          - codeMatches: '^ +\w+ = 2(?: - \w+)?$'
+            fail: 빈자리 수를 반복할 때마다 처음부터 다시 세고 있나요? 반복 밖에서 한 번만 정하면 두 바퀴째에는 몇에서 시작할까요?
+          - codeMatches: 'if d < \d+:\n( +)(?! )(?:.*\n\1)*?\w+ (?:= \w+ [-+] 1|[-+]= 1)$'
+            fail: 1번 칸에 차가 있을 때 세는 숫자가 바뀌나요?
+          - codeMatches: 'if obstacle\w*\.value\(\) == 0:\n( +)(?! )(?:.*\n\1)*?\w+ (?:= \w+ [-+] 1|[-+]= 1)$'
+            fail: 2번 칸에 차가 있을 때도 세는 숫자가 바뀌나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*^ *elif obstacle)'
+            fail: 두 칸에 모두 차가 있으면 빈자리는 몇이 되어야 하나요? 2번 칸도 1번 칸과 따로 살펴보나요?
+          - codeMatches: '^ +(\w+) = 2(?: - \w+)?$[\s\S]*print\([^\n]*\b\1\b'
+            fail: 센 빈자리 수를 출력 창에 찍고 있나요?
+        answerCode: mission1_count.py
+        answerLabel: 쉬운 버전 (2 에서 빼기)
+        answerVariants:
+          - { file: mission1_count_cars.py, label: "차 수를 세는 버전 (free = 2 - cars)" }
+
+  - id: part2
+    title: 2부 · 숫자와 색으로 알려 주는 안내판
+    steps:
+      - id: run2
+        type: run
+        title: 실행 2 — 숫자 화면과 색 연습
+        minutes: 8
+        scene:
+          image: images/sign-flow.svg
+          caption: 숫자 화면에 빈자리 수, 빈자리가 있으면 초록 · 없으면 빨강
+        body: |
+          이번에는 센서 없이 **안내판**만 연습해요. `free` 를 2 → 1 → 0 으로 2초마다 바꾸며, 숫자 화면에 `tm.number(free)` 로 보이고, 빈자리가 있으면 초록 · 없으면 빨강을 켜요. `set_color(빨강, 초록, 파랑)` 은 5장에서 본 0~100 밝기예요.
+
+          실행하고 숫자가 바뀔 때 색이 어떻게 따라 바뀌는지 살펴요. 빈자리가 딱 1 일 때는 무슨 색인가요?
+        todo:
+          - "**실행**하고 숫자 화면과 RGB 색을 6초 동안 지켜보기"
+          - 숫자가 2 · 1 · 0 일 때 색을 각각 적기
+          - "`if free > 0:` 를 `if free > 1:` 로 바꾸면 어떻게 될지 예상해 보기"
+        code: step2_sign.py
+        expected: 코드를 실행하면 숫자 화면에 2 가 뜨고 RGB 가 초록이에요. 2초 뒤 1(초록), 다시 2초 뒤 0 과 함께 빨강으로 바뀌고, 그다음엔 다시 2 부터 되풀이해요.
+        codeNotes:
+          - { line: 5, note: "숫자 화면을 CLK 18번 · DIO 19번으로 준비해요" }
+          - { line: 6, note: "RGB LED 모듈 세 핀을 PWM 으로 준비해요 (6~11번 줄)" }
+          - { line: 14, note: "`set_color` 함수: 세 색 밝기(0~100)를 받아 켜요" }
+          - { line: 20, note: "연습용 빈자리 수. 2 에서 시작해요" }
+          - { line: 22, note: "빈자리 수를 숫자 화면에 보여요" }
+          - { line: 23, note: "빈자리가 0 보다 크면 초록, 아니면 빨강 (23~26번 줄)" }
+          - { line: 28, note: "연습이라 2초마다 하나씩 줄이고, 0 다음엔 다시 2 로 (28~30번 줄)" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 — 숫자와 색
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 숫자를 보이는 줄과, 숫자를 보고 색을 고르는 줄을 찾아요
+        body: |
+          `free` 가 2 · 1 · 0 으로 바뀔 때 어느 줄을 지나가는지 손가락으로 따라가 봐요. 색은 숫자를 보고 골라요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - "`free` 가 1 일 때 지나가는 줄에 표시하기"
+          - 숫자 화면에 보이는 줄 찾기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_sign.py
+        questions:
+          - { kind: number, q: "free 가 0 일 때 RGB 의 빨강 밝기는 몇인가요? (0~100)", answer: 100, hint: "else 아래의 set_color 를 보세요" }
+          - { kind: choice, q: "빈자리가 딱 1 이면 RGB 는 무슨 색인가요?", options: ["초록", "빨강", "꺼짐"], answer: 0, hint: "1 은 0 보다 큰가요?" }
+          - { kind: line, q: "숫자 화면에 빈자리 수를 보이는 줄의 번호를 클릭하세요", answer: 22 }
+        codeNotes:
+          - { line: 21, note: "`while True:` 다음에 들여 쓴 줄들이 한 바퀴예요" }
+          - { line: 27, note: "2초 동안 그대로 보여요" }
+
+      - id: mission2
+        type: mission
+        title: 미션 2 — 빈자리 수와 색을 안내판에
+        minutes: 15
+        scene:
+          image: images/sign-flow.svg
+          caption: "반복: 빈자리 2 → 1번 칸 → 2번 칸 → 숫자 화면 → 초록 또는 빨강"
+        body: |
+          시작 코드는 미션 1 코드에 숫자 화면과 RGB 준비만 더한 것이라, 빈자리를 세기만 하고 **안내판은 꺼져 있어요**. 실행 2 에서 연습한 것을 붙여 진짜 안내판을 완성해요.
+
+          두 칸을 **다 센 다음에** 숫자 화면에 빈자리 수를 보이고, 빈자리가 있으면 초록 · 없으면 빨강을 켜요. 두 칸 모두 비었을 때 · 하나만 찼을 때 · 둘 다 찼을 때를 모두 시험해요. 판정 목록의 항목을 하나씩 채워 가요.
+        todo:
+          - "`print(\"FREE\", free)` 다음에 `tm.number(free)` 넣기"
+          - "그 아래에 `if free > 0:` 초록 / `else:` 빨강 넣기"
+          - 세 경우를 모두 해 보고 **채점하기** 누르기
+        instructions: "(1) 숫자 화면에 지금 센 빈자리 수 보이기 (2) 숫자 화면은 두 칸을 다 센 다음에 바꾸기 (3) 빈자리가 있으면 초록 켜기 (4) 빈자리가 없으면 빨강 켜기 (5) 색은 빈자리 수를 보고 고르기 (6) 빈자리가 1 일 때도 맞는 색 (7) 두 칸은 따로 살펴보기"
+        hint: "print(\"FREE\", free) 다음: tm.number(free) → if free > 0: set_color(0, 100, 0) → else: set_color(100, 0, 0)"
+        code: mission2_start.py
+        rules:
+          - codeMatches: '^ +(\w+) = 2(?: - \w+)?$[\s\S]*^ +tm\.number\(\1\)$'
+            fail: 숫자 화면에 지금 센 빈자리 수가 보이나요?
+          - codeMatches: 'obstacle\w*\.value\(\) == 0:\n[\s\S]*^ +tm\.number\('
+            fail: 숫자 화면은 두 칸을 모두 살펴본 다음에 바뀌나요?
+          - codeMatches: 'set_color\(0, [1-9]\d*, 0\)'
+            fail: 빈자리가 있을 때 초록불이 켜지나요?
+          - codeMatches: 'set_color\([1-9]\d*, 0, 0\)'
+            fail: 빈자리가 하나도 없을 때 빨간불이 켜지나요?
+          - codeMatches: '^ +(\w+) = 2(?: - \w+)?$[\s\S]*^( *)(?:if|elif) \1 (?:==|!=|>=|<=|>|<) \d:\n\2 {4}set_color\('
+            fail: 색은 빈자리 수를 보고 고르나요? 한 칸만 보고 고르지 않나요?
+          - codeMatches: 'obstacle\w*\.value\(\) == 0:\n[\s\S]*^( *)(?:if|elif) \w+ (?:==|!=|>=|<=|>|<) \d:\n\1 {4}set_color\('
+            fail: 색은 두 칸을 다 센 다음에 고르나요? 세기 전에 고르면 빈자리 수가 몇일 때의 색일까요?
+          - codeMatches: '(?:if|elif) \w+ (?:> 0|>= 1|!= 0):\n +set_color\(0, [1-9]\d*, 0\)|(?:if|elif) \w+ (?:== 0|< 1|<= 0):\n +set_color\([1-9]\d*, 0, 0\)'
+            fail: 빈자리가 딱 한 칸일 때는 무슨 색이어야 할까요? 그때도 맞는 색이 켜지나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*^ *elif obstacle)'
+            fail: 두 칸에 모두 차가 있으면 빈자리는 몇이 되어야 하나요? 2번 칸도 따로 살펴보나요?
+        answerCode: mission2_sign.py
+        answerLabel: 쉬운 버전 (반복과 조건만)
+        answerVariants:
+          - { file: mission2_sign_func.py, label: "함수로 묶은 버전 (count_free · show_sign)" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 엥? 차를 뺐는데 빈자리가 -3?
+        minutes: 10
+        scene:
+          image: images/sign-flow.svg
+          caption: 빈자리는 언제 새로 세는지, 두 칸을 따로 보는지, 숫자는 언제 바꾸는지부터 봐요
+        body: |
+          고장 난 코드 세 개가 있어요. 셋 다 빨간 글씨(에러)는 뜨지 않고 **숫자와 색만 이상해요**. 바로 고치지 말고 증상을 보고 어디부터 볼지 먼저 정해요.
+
+          숫자가 자꾸 줄어들면 **빈자리를 2 로 놓는 자리**를, 두 칸 다 찼는데 1 이면 **2번 칸을 묻는 줄**을, 숫자가 꿈쩍 안 하면 **숫자 화면을 바꾸는 때**를 봐요. 최소 4분은 혼자 해 봐요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 칸에 차가 있는 동안 빈자리 숫자가 0.5초마다 1, 0, -1, -2 … 로 줄어들고, 차를 빼도 돌아오지 않아요. 곧 빨간불만 켜져요
+            code: |
+              from machine import Pin, PWM, time_pulse_us
+              import tm1637
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
+              obstacle = Pin(17, Pin.IN)
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+              red = PWM(Pin(27))
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              time.sleep(2)
+              free = 2
+              while True:
+                  d = get_distance()
+                  if d < 10:
+                      free = free - 1
+                  if obstacle.value() == 0:
+                      free = free - 1
+                  print("FREE", free)
+                  tm.number(free)
+                  if free > 0:
+                      set_color(0, 100, 0)
+                  else:
+                      set_color(100, 0, 0)
+                  time.sleep_ms(500)
+            question: free = 2 는 몇 번 실행되나요? 두 바퀴째에 free 는 몇에서 시작할까요?
+            rules:
+              - codeMatches: '^ +\w+ = 2$'
+                fail: 빈자리 수를 반복할 때마다 2 로 다시 놓고 세고 있나요?
+            answer:
+              fix: "반복 밖의 `free = 2` 를 `while True:` 안, `d = get_distance()` 다음 줄로 옮겨요. 그래야 바퀴마다 두 칸을 처음부터 다시 세요."
+              code: |
+                from machine import Pin, PWM, time_pulse_us
+                import tm1637
+                import time
+
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+                obstacle = Pin(17, Pin.IN)
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                time.sleep(2)
+                while True:
+                    d = get_distance()
+                    free = 2
+                    if d < 10:
+                        free = free - 1
+                    if obstacle.value() == 0:
+                        free = free - 1
+                    print("FREE", free)
+                    tm.number(free)
+                    if free > 0:
+                        set_color(0, 100, 0)
+                    else:
+                        set_color(100, 0, 0)
+                    time.sleep_ms(500)
+          - title: 두 칸에 모두 차를 넣었는데 숫자 화면에 1 이 보이고 초록불이 켜져요
+            code: |
+              from machine import Pin, PWM, time_pulse_us
+              import tm1637
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
+              obstacle = Pin(17, Pin.IN)
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+              red = PWM(Pin(27))
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              time.sleep(2)
+              while True:
+                  d = get_distance()
+                  free = 2
+                  if d < 10:
+                      free = free - 1
+                  elif obstacle.value() == 0:
+                      free = free - 1
+                  print("FREE", free)
+                  tm.number(free)
+                  if free > 0:
+                      set_color(0, 100, 0)
+                  else:
+                      set_color(100, 0, 0)
+                  time.sleep_ms(500)
+            question: 1번 칸에 차가 있으면 elif 아래 줄은 실행될까요? 2번 칸을 살펴볼 기회가 있나요?
+            rules:
+              - notHas: "elif obstacle.value() == 0:"
+                fail: 1번 칸에 차가 있을 때 2번 칸을 건너뛰지 않나요?
+              - codeMatches: '^ +if obstacle\.value\(\) == 0:$'
+                fail: 2번 칸도 1번 칸과 따로 묻고 있나요?
+            answer:
+              fix: "`elif obstacle.value() == 0:` 을 `if obstacle.value() == 0:` 으로 바꿔요. 두 칸은 서로 상관없이 따로 살펴봐야 해요."
+              code: |
+                from machine import Pin, PWM, time_pulse_us
+                import tm1637
+                import time
+
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+                obstacle = Pin(17, Pin.IN)
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                time.sleep(2)
+                while True:
+                    d = get_distance()
+                    free = 2
+                    if d < 10:
+                        free = free - 1
+                    if obstacle.value() == 0:
+                        free = free - 1
+                    print("FREE", free)
+                    tm.number(free)
+                    if free > 0:
+                        set_color(0, 100, 0)
+                    else:
+                        set_color(100, 0, 0)
+                    time.sleep_ms(500)
+          - title: 차를 넣으면 색은 바뀌는데, 숫자 화면은 늘 2 로 그대로예요
+            code: |
+              from machine import Pin, PWM, time_pulse_us
+              import tm1637
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
+              obstacle = Pin(17, Pin.IN)
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+              red = PWM(Pin(27))
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              time.sleep(2)
+              while True:
+                  d = get_distance()
+                  free = 2
+                  tm.number(free)
+                  if d < 10:
+                      free = free - 1
+                  if obstacle.value() == 0:
+                      free = free - 1
+                  print("FREE", free)
+                  if free > 0:
+                      set_color(0, 100, 0)
+                  else:
+                      set_color(100, 0, 0)
+                  time.sleep_ms(500)
+            question: tm.number(free) 를 부르는 순간 free 는 몇인가요? 두 칸을 세기 전인가요, 다 센 다음인가요?
+            rules:
+              - order: ["if obstacle.value() == 0:", "tm.number(free)"]
+                fail: 숫자 화면은 두 칸을 모두 센 다음에 바뀌나요?
+            answer:
+              fix: "`free = 2` 바로 다음의 `tm.number(free)` 를 두 칸을 다 센 뒤(`print(\"FREE\", free)` 다음)로 옮겨요."
+              code: |
+                from machine import Pin, PWM, time_pulse_us
+                import tm1637
+                import time
+
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+                obstacle = Pin(17, Pin.IN)
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+                red = PWM(Pin(27))
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                time.sleep(2)
+                while True:
+                    d = get_distance()
+                    free = 2
+                    if d < 10:
+                        free = free - 1
+                    if obstacle.value() == 0:
+                        free = free - 1
+                    print("FREE", free)
+                    tm.number(free)
+                    if free > 0:
+                        set_color(0, 100, 0)
+                    else:
+                        set_color(100, 0, 0)
+                    time.sleep_ms(500)
+        answerCode: mission2_sign.py
+
+      - id: design
+        type: design
+        title: 설계 — 꽉 차면 FULL 을 띄우는 안내판
+        minutes: 8
+        scene:
+          image: images/sign-flow.svg
+          caption: 준비 → 반복 [빈자리 2 → 두 칸 세기 → 0 이면 FULL · 빨강, 아니면 숫자 · 초록]
+        body: |
+          안내판 전체를 우리말 설계도로 써 봐요. 이번에는 빈자리가 0 일 때 숫자 0 대신 숫자 화면에 **FULL** 글자를 띄워요. `tm.show("FULL")` 은 6장에서 본 글자 보이기예요.
+
+          설계도의 빈칸을 채우고, 번역표를 본 뒤, 섞인 블록을 설계도 순서대로 이어 붙여요.
+        todo:
+          - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
+          - 번역표에서 "꽉 찼나" 가 어떤 코드인지 찾아보기
+          - 섞인 블록을 설계도 순서대로 이어 붙이고 **채점하기** 누르기
+        pseudocode:
+          - text: 초음파(13 · 12번) · 장애물 감지 센서 __번 · 숫자 화면(18 · 19번) · RGB(27 · 25 · 26번)를 준비한다
+            blank: { answer: 17 }
+          - text: "함수: 거리 재기 get_distance · 색 정하기 set_color 를 만들어 둔다"
+          - text: 센서가 깨어나게 __초 기다린다
+            blank: { answer: 2 }
+          - text: 계속 반복한다
+          - text: "  ↳ 1번 칸까지 거리를 재고, 빈자리를 __ 로 놓는다"
+            blank: { answer: 2 }
+          - text: "  ↳ 거리가 __cm 보다 가까우면 빈자리 1 빼기"
+            blank: { answer: 10 }
+          - text: "  ↳ 2번 칸 센서 값이 __ 이면 빈자리 1 빼기"
+            blank: { answer: 0 }
+          - text: "  ↳ 빈자리가 0 이면 FULL 과 빨강, 아니면 빈자리 수와 초록"
+          - text: "  ↳ 0.5초 쉰다"
+        translation:
+          - ["빈자리를 2 로 놓는다", "free = 2"]
+          - ["1번 칸에 차가 있나", "if d < 10:"]
+          - ["2번 칸에 차가 있나", "if obstacle.value() == 0:"]
+          - ["빈자리 1 빼기", "free = free - 1"]
+          - ["꽉 찼나", "if free == 0:"]
+          - ["FULL 글자 띄우기", "tm.show(\"FULL\")"]
+          - ["빈자리 수 띄우기", "tm.number(free)"]
+          - ["초록 켜기", "set_color(0, 100, 0)"]
+        targetCode: design_parking_sign.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 6
+        scene:
+          image: images/spot-sensors.svg
+          caption: 빈자리 수는 칸 수가 다르면 비교하기 어려워요. 비율로 바꾸면 보여요
+        body: |
+          오늘은 서로 다른 두 센서 값을 "차가 있다/없다" 로 바꾸고, 빈자리를 세어 숫자와 색으로 알려 주는 안내판을 만들었어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요.
+
+          먼저 활동 칸의 짧은 코드 빈칸에 보기를 보고 알맞은 코드를 직접 써요. 이 코드는 40칸 주차장에 차가 10대씩 들어올 때 빈자리 수와 빈자리 비율(%)을 계산해요. 그다음 네 칸에 오늘 있었던 일을 솔직하게 적어요. 수학 시간에는 2칸 · 40칸 · 200칸 주차장의 빈자리 비율을 표로 만들어 "빈자리 10칸" 이 어디에서 넉넉하고 어디에서 모자란지 비교해 보자. 사회 시간에는 우리 동네 주차 문제를 조사해 안내판이 어디에 있으면 좋을지 지도에 표시해 보자.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 칸을 모두 채우기
+          - 짝에게 1분 동안 "free = 2 를 반복 안에 두는 까닭"을 설명하기
+        lineExplain: reflect_ratio.py
+        lineCards:
+          - { from: 1, text: "주차장 전체 칸 수 40 을 total 에 적어요", given: true }
+          - { from: 2, text: "들어온 차 수 cars 를 0 부터 세요", given: true }
+          - { from: 3, text: "아래 줄들을 4번 되풀이해요" }
+          - { from: 4, text: "차가 10대 더 들어와요" }
+          - { from: 5, text: "빈자리 = 전체 칸 − 차 수" }
+          - { from: 6, text: "빈자리 비율(%) = 빈자리 × 100 ÷ 전체 칸" }
+          - { from: 7, text: "빈자리 수를 찍어요" }
+          - { from: 8, text: "빈자리 비율을 % 와 함께 찍어요" }
+          - { from: 9, to: 10, text: "비율이 30% 보다 작으면 거의 찼다고 알려요" }
+        prompts:
+          - "오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요? (예: Echo 저항을 다시 꽂았다, free = 2 를 반복 안으로 옮겼다)"
+          - 초음파 센서와 장애물 감지 센서는 주는 값이 달라요. 둘을 어떻게 같은 뜻으로 바꿨는지 내 말로 설명해 보세요.
+          - 2칸 주차장의 빈자리 1칸과 40칸 주차장의 빈자리 1칸은 같은 "1" 일까요? 비율로 따져 보고 어느 쪽이 더 붐비는지 말해 보세요.
+          - "이 안내판을 진짜 주차장에 단다면 무엇을 더하고 싶나요? (예: 칸마다 초록 · 빨강 등, 장애인 주차 칸 표시, 폰으로 빈자리 보기)"

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="pkf-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="pkf-title">안내판 흐름: 반복할 때마다 빈자리를 2 로 다시 놓고, 1번 칸에 차가 있으면 1 을 빼고, 2번 칸에 차가 있으면 또 1 을 뺀다. 두 칸을 다 센 다음 숫자 화면에 빈자리 수를 보이고, 빈자리가 0 보다 크면 초록, 0 이면 빨강을 켠 뒤 0.5초 쉰다</title>
+  <defs><marker id="pkf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <text x="24" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">계속 반복 (0.5초마다)</text>
+  <g font-size="14" fill="currentColor" stroke="none" text-anchor="middle">
+    <rect x="24" y="56" width="128" height="56" rx="10" fill="var(--card)" stroke="currentColor"/>
+    <text x="88" y="80" font-weight="700">빈자리 = 2</text>
+    <text x="88" y="100">새로 세기 시작</text>
+    <rect x="176" y="56" width="128" height="56" rx="10" fill="var(--card)" stroke="currentColor"/>
+    <text x="240" y="80" font-weight="700">1번 칸에 차?</text>
+    <text x="240" y="100">있으면 1 빼기</text>
+    <rect x="328" y="56" width="128" height="56" rx="10" fill="var(--card)" stroke="currentColor"/>
+    <text x="392" y="80" font-weight="700">2번 칸에 차?</text>
+    <text x="392" y="100">있으면 1 빼기</text>
+    <rect x="480" y="56" width="136" height="56" rx="10" fill="var(--card)" stroke="currentColor"/>
+    <text x="548" y="80" font-weight="700">숫자 화면</text>
+    <text x="548" y="100">빈자리 수 보이기</text>
+  </g>
+  <path d="M152 84 H170" marker-end="url(#pkf-arrow)"/><path d="M304 84 H322" marker-end="url(#pkf-arrow)"/><path d="M456 84 H474" marker-end="url(#pkf-arrow)"/>
+  <path d="M548 112 V150" marker-end="url(#pkf-arrow)"/>
+  <g font-size="14" fill="currentColor" stroke="none" text-anchor="middle">
+    <path d="M548 156 l60 28 l-60 28 l-60 -28 z" fill="var(--card)" stroke="currentColor"/>
+    <text x="548" y="189" font-weight="700">빈자리 &gt; 0 ?</text>
+    <rect x="300" y="236" width="150" height="52" rx="10" fill="#2f9e44" fill-opacity="0.15" stroke="#2f9e44"/>
+    <text x="375" y="259" font-weight="700">예 → 초록</text>
+    <text x="375" y="279">들어와도 돼요</text>
+    <rect x="466" y="236" width="150" height="52" rx="10" fill="#e03131" fill-opacity="0.12" stroke="#e03131"/>
+    <text x="541" y="259" font-weight="700">아니오 → 빨강</text>
+    <text x="541" y="279">꽉 찼어요</text>
+  </g>
+  <path d="M500 196 L410 232" marker-end="url(#pkf-arrow)"/>
+  <path d="M548 212 V230" marker-end="url(#pkf-arrow)"/>
+  <path d="M375 288 V320 H88 V118" marker-end="url(#pkf-arrow)"/>
+  <path d="M541 288 V320 H375"/>
+  <text x="200" y="312" font-size="13" fill="currentColor" stroke="none">0.5초 쉬고 처음부터</text>
+  <text x="108" y="160" font-size="14" fill="currentColor" stroke="none">두 칸을 다 센 다음에</text>
+  <text x="108" y="182" font-size="14" fill="currentColor" stroke="none">숫자와 색을 바꿔요</text>
+</svg>

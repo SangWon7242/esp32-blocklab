@@ -142,7 +142,7 @@ const OUTPUT_TYPES: Record<string, readonly string[]> = {
   judge_between: ["Boolean"], judge_contains: ["Boolean"],
   calc_random: ["Number"], calc_round: ["Number"], calc_minmax: ["Number"], calc_len: ["Number"], calc_ticks: ["Number"],
   calc_elapsed: ["Number"], calc_ticks_diff: ["Number"], calc_map: ["Number"],
-  list_index: ["Number"],
+  list_index: ["Number"], list_stat: ["Number"],
   aicard_card: ["String"], aicard_name: ["String"],
   // calc_item 은 output null (리스트·글자의 항목은 어떤 값이든) 이라 여기에 넣지 않는다
 };
@@ -266,6 +266,8 @@ function convertAny(node: SyntaxNode, ctx: ParseContext): BlockJson {
         if ((name === "max" || name === "min") && args.length === 2) {
           return block("calc_minmax", { OP: name.toUpperCase() }, { A: convertExpr(args[0], ctx, "Number"), B: convertExpr(args[1], ctx, "Number") });
         }
+        // max(values) · min(values) · sum(values) → 리스트의 가장 큰 값 · 가장 작은 값 · 합계 (인자 하나)
+        if ((name === "max" || name === "min" || name === "sum") && args.length === 1) return block("list_stat", { OP: name.toUpperCase() }, { X: convertExpr(args[0], ctx) });
         if (name === "len" && args.length === 1) return block("calc_len", undefined, { X: convertExpr(args[0], ctx) });
         if (name === "reversed" && args.length === 1) return block("list_reversed", undefined, { X: convertExpr(args[0], ctx) });
         const fn = ctx.functions.get(name);

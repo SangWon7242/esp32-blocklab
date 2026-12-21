@@ -187,3 +187,71 @@ export const flowLed: DeviceSpec = {
   ],
   values: [],
 };
+
+/**
+ * 74HC595 에 8칸(n 의 비트 0~7)을 밀어 넣고 한꺼번에 내보내는 show_bits(n) — 「LED 8개에 숫자 보이기」 블록의 도우미.
+ * 7번 칸부터 0번 칸까지 차례로: 칸 값(0 · 1)을 ds 에 두고 shcp 를 0 → 1 로 한 번 톡(한 칸 밀기). 다 밀면 stcp 를 0 → 1 로 톡(내보내기).
+ * 그래서 n 의 k 번째 비트가 1 이면 Qk 에 꽂은 LED 가 켜진다 (1 → Q0 만, 255 → 모두).
+ */
+export const SHOW_BITS: HelperSpec = {
+  name: "show_bits", params: "n",
+  body: [
+    "stcp.value(0)",
+    "for k in range(7, -1, -1):",
+    "  bit = (n >> k) & 1",
+    "  shcp.value(0)",
+    "  ds.value(bit)",
+    "  shcp.value(1)",
+    "stcp.value(1)",
+  ],
+};
+
+/** 앞에서부터 k 개(0~8)만 켜는 show_bar(k) — 2 ** k - 1 은 아래 k 칸이 모두 1 인 수 (3 → 0b111 = 7) */
+export const SHOW_BAR: HelperSpec = { name: "show_bar", params: "k", body: ["show_bits(2 ** k - 1)"] };
+
+/**
+ * 시프트 레지스터 74HC595 + LED 8개 (dev_sr_setup). 이름 ds(데이터) · shcp(밀기 시계) · stcp(내보내기) 고정 — 칩 다리 이름과 같다.
+ * 키트 배선: DS 23 · SHCP 5 · STCP 2, Q0~Q7 에 LED 와 220Ω. 세 줄은 출력 핀 1줄과 같은 꼴이라 레지스트리에서 pinOut 보다 앞에 둔다
+ * (이 세 이름이 연달아 있을 때만 접힌다). 숫자 블록이 show_bits(n), 막대 블록이 show_bar(k) · show_bits(n) 도우미를 부른다.
+ */
+export const shift595: DeviceSpec = {
+  id: "shift595", category: "led", label: "LED 8개 (74HC595)", toolboxOrder: 14, colour: "#c3bb38",
+  setup: {
+    blockType: "dev_sr_setup",
+    message: "74HC595 준비하기 (DS 핀 %1, SHCP 핀 %2, STCP 핀 %3)",
+    parts: [pinNo("DS", 23, "out"), pinNo("SHCP", 5, "out"), pinNo("STCP", 2, "out")],
+    tooltip: "칩의 세 다리 ds(데이터) · shcp(한 칸 밀기) · stcp(내보내기)를 출력 핀으로 준비합니다. 칩의 Q0~Q7 에 LED 8개를 꽂아요.",
+    lines: (v) => [`ds = Pin(${v.DS}, Pin.OUT)`, `shcp = Pin(${v.SHCP}, Pin.OUT)`, `stcp = Pin(${v.STCP}, Pin.OUT)`],
+    kind: "shift595",
+    provides: () => ["ds", "shcp", "stcp"],
+    pattern: {
+      lines: [
+        /^ds\s*=\s*Pin\(\s*(\d+)\s*,\s*Pin\.OUT\s*\)$/,
+        /^shcp\s*=\s*Pin\(\s*(\d+)\s*,\s*Pin\.OUT\s*\)$/,
+        /^stcp\s*=\s*Pin\(\s*(\d+)\s*,\s*Pin\.OUT\s*\)$/,
+      ],
+      fields: ([a, b, c]) => (validPins(a[1], b[1], c[1]) ? { DS: a[1], SHCP: b[1], STCP: c[1] } : null),
+    },
+  },
+  actions: [
+    {
+      blockType: "dev_sr_bits", message: "LED 8개에 숫자 %1 보이기 (0~255)",
+      parts: [{ kind: "value", name: "N", check: "Number", shadow: 5 }],
+      tooltip: "show_bits(n) — n 을 0 · 1 여덟 칸(2진수)으로 보고, 1 인 칸의 LED 를 켭니다 (5 = 0b101 → Q0 · Q2). 이 블록을 쓰면 show_bits 함수가 함께 만들어집니다 (같은 이름의 함수 블록이 있으면 그것을 써요).",
+      code: (v) => `show_bits(${v.N})`,
+      helpers: [SHOW_BITS],
+      pattern: { kind: "call", name: "show_bits", args: [null] },
+      range: { N: { min: 0, max: 255, label: { ko: "숫자", en: "number" } } },
+    },
+    {
+      blockType: "dev_sr_bar", message: "LED 막대 %1 칸 켜기 (0~8)",
+      parts: [{ kind: "value", name: "K", check: "Number", shadow: 3 }],
+      tooltip: "show_bar(k) — Q0 부터 k 개의 LED 를 켜고 나머지는 끕니다 (막대그래프). 이 블록을 쓰면 show_bits · show_bar 함수가 함께 만들어집니다.",
+      code: (v) => `show_bar(${v.K})`,
+      helpers: [SHOW_BITS, SHOW_BAR],
+      pattern: { kind: "call", name: "show_bar", args: [null] },
+      range: { K: { min: 0, max: 8, label: { ko: "칸 수", en: "count" } } },
+    },
+  ],
+  values: [],
+};

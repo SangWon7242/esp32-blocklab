@@ -10,6 +10,25 @@ const OLED_SHOW_SETUP = [
   "", "",
 ].join("\n");
 
+/** 그래프 블록을 쓰는 예시: 그 블록이 함께 만드는 plot(values, low, high) 함수까지 */
+const OLED_PLOT_SETUP = [
+  "i2c = SoftI2C(scl=Pin(22), sda=Pin(21))", "oled = ssd1306.SSD1306_I2C(128, 64, i2c)",
+  "", "",
+  "def plot(values, low, high):",
+  "    oled.fill(0)",
+  "    step = 128 // len(values)",
+  "    x = 0",
+  "    last = 0",
+  "    for value in values:",
+  "        y = 63 - int((value - low) * 63 / (high - low))",
+  "        if x > 0:",
+  "            oled.line(x - step, last, x, y, 1)",
+  "        last = y",
+  "        x = x + step",
+  "    oled.show()",
+  "", "",
+].join("\n");
+
 const LCD_SETUP = "lcd = lcd128_32(21, 22, 0, 0x3f)\nlcd.Init()\nlcd.Clear()";
 
 const TM_SETUP = "tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))\n";
@@ -69,6 +88,19 @@ export const displayContent: Record<string, BlockContent> = {
     concept: "OLED 에 속까지 하얗게 채운 사각형을 그려요. (x, y) 는 왼쪽 위 모서리이고, 너비와 높이는 점의 개수입니다. 코드로는 oled.fill_rect(70, 30, 20, 20, 1) 이에요.",
     example: { title: "빈 네모와 채운 네모 나란히 그리기", code: `${OLED_SETUP}oled.fill(0)\noled.rect(10, 30, 20, 20, 1)\noled.fill_rect(40, 30, 20, 20, 1)\noled.show()` },
     tips: [OLED_TIP, BUFFER_TIP],
+  },
+  dev_oled_plot: {
+    concept: "리스트에 모은 값을 OLED 에 꺾은선 그래프로 그려요. 아래 값은 화면 맨 아래, 위 값은 맨 위 자리이고, 값마다 점을 찍어 앞 점과 선으로 이어요. 그리고 화면에 바로 내보내요. 코드로는 plot(values, 0, 50) 이고, 이 블록을 쓰면 plot 함수가 함께 만들어져요.",
+    example: {
+      title: "가변저항 값 20개를 그래프로",
+      code: `knob = ADC(Pin(34))\nknob.atten(ADC.ATTN_11DB)\nknob.width(ADC.WIDTH_12BIT)\n${OLED_PLOT_SETUP}values = []\nwhile True:\n    values.append(knob.read())\n    if len(values) > 20:\n        values.pop(0)\n    plot(values, 0, 4095)\n    time.sleep(0.2)`,
+    },
+    tips: [
+      OLED_TIP,
+      "리스트가 비어 있으면 오류가 나요. 값을 먼저 하나 이상 추가한 뒤 그려요.",
+      "값이 2~64 개일 때 보기 좋아요. 오래된 값은 '0 번째 항목 지우기'로 빼서 개수를 지켜요.",
+      "아래 · 위 값 밖의 값은 화면 밖으로 나가 잘려요. 온도면 아래 0, 위 50 처럼 정해요.",
+    ],
   },
   dev_lcd_setup: {
     concept: "128×32 LCD 화면을 I2C(sda·scl 두 선)로 준비해요. 주소(0x3f)는 I2C 선에서 이 화면을 찾는 번호입니다. 준비하면서 화면을 켜고(Init) 지워요(Clear). 이름은 lcd 로 정해져 있어요.",

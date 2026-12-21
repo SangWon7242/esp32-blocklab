@@ -364,3 +364,27 @@ vision: { kind: hand, mode: buttons }                       # 몸 인식: 더 �
 - `cards`: `red` · `yellow` · `green` · `blue` · `purple` · `none`(카드 없음) 가운데 (`src/aicard/cards.ts`). 겹치면 검사에서 걸린다.
 - 가르친 예시는 챕터마다 이 기기 localStorage(`esp32-blocklab:vision:v1`)에 숫자로만 남는다 (사진은 두지 않는다). 분류기는 `src/vision/classifier.ts`.
 - 피지컬 AI 챕터의 편집기 툴박스에는 「AI 눈」 카테고리가 더해진다 (`toolboxForTrack`).
+
+## 피지컬 AI 「숫자로 가르치기」 (`teach`, 실행 · 미션 단계)
+
+카메라 대신 **숫자 몇 개**로 배우는 kNN 패널 (P7 · P8, `src/app/teach/TeachPanel.tsx`, 순수 로직 `src/teach/`). 흐름은 AI 눈과 같다: 모으기 → 이름 붙이기 → 가르치기 → 맞혀 보기 → 보드가 행동.
+AI 가 이름을 정하면(같은 답이 몇 번 이어지면) 보드에서 `on_label("<이름>")` 한 줄을 실행하므로, 단계 코드에는 `def on_label(label):` 이 있어야 한다 (on_card 와 같은 약속).
+
+```yaml
+teach: { input: sensor, mode: teach, labels: [쾌적, 덥다, 어둡다] }   # 보드 센서 숫자 → on_label("<이름>")
+teach: { input: sound, mode: teach, labels: [박수, 휘파람, 조용] }     # 노트북 마이크 소리 모양 → on_label("<이름>")
+teach: { input: sensor, mode: buttons, labels: [쾌적, 덥다] }          # AI 없이 이름 단추로 on_label 을 보낸다 (약속부터)
+```
+
+- `labels`: 2~5개, 겹치지 않게, 8자 이하(따옴표 · 역슬래시 · 줄바꿈 금지). 이름 칩 색은 차례대로 초록 · 빨강 · 보라 · 파랑 · 주황.
+- **sensor**: 숫자는 온도(0~40°C) · 습도(0~100%) · 빛 센서(0~4095, 어두울수록 큼) 셋. 「숫자 받기 시작」 을 누르면 1.5초마다 보드에서 `send_data()` 를 부른다.
+  보드 코드의 `send_data` 는 `numbers = [t, h, value]` · `print("data", numbers)` 로 「data [24, 45, 600]」 한 줄을 찍는다 (블록의 「출력하기」 는 값 둘까지라 리스트 하나에 담는다).
+  패널은 보드 출력에서 `data` 로 시작하는 줄을 누가 실행했든 읽는다 (`src/teach/numbers.ts` `parseDataLine`, 「data 24 45 600」 꼴도 읽음). 가짜 보드 · 보드 없이는 **밀대로 연습**(밀대 셋).
+- **sound**: 마이크를 25ms 마다 읽어(분석 창이 약 43ms 라 0.1초마다 읽으면 사이를 놓친다) 소리 크기 + 높낮이 네 칸(낮은 80~500 · 가운데 500~1200 · 높은 1200~3200 · 아주 높은 3200~8000Hz, 칸마다 가장 센 값)을 0~100점으로 (`src/teach/sound.ts`).
+  짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 「지금 소리」 로 본다. AI 는 화면 갱신이 아니라 시계에 맞춰 생각한다(소리 0.1초 · 센서 0.7초, `src/teach/listen.ts`) — 같은 이름이 소리 3번 · 센서 2번 이어지면 `on_label` 을 보낸다. 가르치기 단추는 1.5초 듣고 그 사이 가장 큰 소리를 예시로 삼는다. 마이크가 없으면 **견본 소리** 단추.
+  허브 수업 화면은 Permissions-Policy 에 `microphone=(self)` 가 있어야 마이크가 열린다.
+- **눈금 맞추기**: 거리는 숫자마다 범위를 0~100점으로 바꾼 뒤 잰다 (`scaleTo100`). 센서 패널에서 끌 수 있다(수업에서 「안 맞추면 빛만 본다」 를 보이려고). 확신은 늘 맞춘 거리로.
+- 분류: 가까운 예시 3개 투표, 확신 = 표 비율 × exp(−거리/25), 0.4 아래는 「잘 모르겠어요」. 점 그래프는 예시 = 이름 색 · 모양 점(동그라미 · 네모 · 세모 · 마름모 · 더하기 차례 — 색만으로 구별하지 않게), 지금 = 고리, 투표한 예시 = 굵은 테두리 + 점선.
+- 가르친 예시는 챕터마다 이 기기 localStorage(`esp32-blocklab:teach:v1`)에 이름 + 숫자로만 남는다 (이름마다 최근 15개). 「하나 지우기」 · 「처음부터」 는 이 단계의 이름만 지운다.
+- 보드 부르기(`on_label` · `send_data`)는 조용한 실행 `device.run(code, { quiet: true })` — 상태를 running 으로 바꾸지 않아 위쪽 단추 · 상태 글자가 깜빡이지 않는다 (AI 눈 패널도 같음). 오류 글은 그 함수가 없다는 NameError 일 때만 「실행」 을 하라고 하고, 다른 오류는 「보드 코드 오류: …」 (`src/vision/boardCall.ts`). `send_data` 가 함수 없음이 아닌 오류로 잇따라 3번 실패하면 숫자 받기를 멈춘다.
+- 3D 시뮬레이션: 57장은 동작(ch57.ts)이 미리 넣은 예시로 같은 kNN 을 돌린다. 58장은 입력 `inputs.aiLabel`(현장 모형의 손 · 휘파람을 누르면 잠깐 그 이름).

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="plb-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="plb-title">LED 에 다는 저항과 밝기 표. 저항 없음: 전기가 너무 많이 흘러 LED 와 핀이 상할 수 있어 절대 하지 않는다. 220Ω: 약 6mA 가 흘러 밝게 켜진다. 10kΩ: 약 0.13mA 만 흘러 아주 흐리다. 전기 흐름은 미는 힘(전압) 나누기 저항이라, 저항이 45배 크면 전기는 45분의 1</title>
+  <text x="20" y="34" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">저항이 클수록 전기가 덜 흘러요</text>
+  <rect x="20" y="50" width="600" height="236" rx="10" fill="var(--card)" stroke-width="1.5"/>
+  <path d="M20 92 H620 M20 156 H620 M20 220 H620" stroke-width="1.5" stroke-opacity="0.5"/>
+  <path d="M150 50 V286 M370 50 V286 M490 50 V286" stroke-width="1.5" stroke-opacity="0.5"/>
+  <text x="85" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">LED 의 저항</text>
+  <text x="260" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">흐르는 전기 (대략)</text>
+  <text x="430" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">LED</text>
+  <text x="555" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">어떻게?</text>
+  <text x="85" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#e03131" stroke="none">없음</text>
+  <text x="260" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#e03131" stroke="none">너무 많이</text>
+  <text x="260" y="142" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.75">LED · 보드 핀이 상해요</text>
+  <circle cx="430" cy="124" r="13" fill="#e03131" stroke="#343a40" stroke-width="2"/>
+  <path d="M414 108 L446 140 M446 108 L414 140" stroke="#e03131" stroke-width="3"/>
+  <text x="555" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#e03131" stroke="none">절대 안 해요</text>
+  <text x="85" y="194" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">220Ω</text>
+  <text x="260" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">조금 · 약 6mA</text>
+  <circle cx="430" cy="188" r="26" fill="#ffd43b" fill-opacity="0.45" stroke="none"/>
+  <circle cx="430" cy="188" r="13" fill="#e03131" stroke="#343a40" stroke-width="2"/>
+  <text x="555" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">밝게 켜져요</text>
+  <text x="85" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">10kΩ</text>
+  <text x="260" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">아주 조금 · 약 0.13mA</text>
+  <circle cx="430" cy="252" r="13" fill="#e03131" fill-opacity="0.35" stroke="#343a40" stroke-width="2"/>
+  <text x="555" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">아주 흐려요</text>
+  <rect x="20" y="300" width="600" height="48" rx="10" fill="var(--muted)" stroke="none"/>
+  <text x="320" y="320" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">전기 흐름 = 미는 힘(전압) ÷ 저항</text>
+  <text x="320" y="339" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">10kΩ 은 220Ω 보다 약 45배 커요 → 전기는 약 45분의 1 (mA: 전기 흐름의 단위)</text>
+</svg>

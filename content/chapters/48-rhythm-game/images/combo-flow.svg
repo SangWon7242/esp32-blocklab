@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rgb-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="rgb-title">점수와 콤보: 맞히면 점수 1 · 콤보 1 을 올리고, 놓치면 콤보만 0 으로 돌아간다. 음표 10개 맞음 맞음 놓침 맞음 맞음 맞음 맞음 놓침 맞음 맞음 이면 점수는 8, 가장 긴 콤보는 4</title>
+  <text x="32" y="38" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">점수는 쌓이고, 콤보는 놓치면 0 부터</text>
+  <rect x="56" y="62" width="250" height="100" rx="10" fill="#2f9e44" fill-opacity="0.15"/>
+  <rect x="334" y="62" width="250" height="100" rx="10" fill="#e03131" fill-opacity="0.12"/>
+  <g fill="currentColor" stroke="none">
+    <text x="72" y="90" font-size="15" font-weight="700">맞히면</text>
+    <text x="72" y="116" font-size="14">score = score + 1</text>
+    <text x="72" y="140" font-size="14">combo = combo + 1</text>
+    <text x="350" y="90" font-size="15" font-weight="700">놓치면</text>
+    <text x="350" y="116" font-size="14">combo = 0</text>
+    <text x="350" y="140" font-size="14" opacity="0.8">score 는 그대로</text>
+  </g>
+  <text x="32" y="190" text-anchor="start" font-size="13" fill="currentColor" stroke="none" opacity="0.8">음표 10개를 차례로 쳤을 때</text>
+  <g font-size="13" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">
+    <text x="50" y="266">점수</text>
+    <text x="50" y="292">콤보</text>
+  </g>
+  <rect x="56" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="79" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="79" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">1</text>
+  <text x="79" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">1</text>
+  <rect x="110" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="133" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="133" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">2</text>
+  <text x="133" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">2</text>
+  <rect x="164" y="200" width="46" height="40" rx="6" fill="#e03131" fill-opacity="0.2"/>
+  <text x="187" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">놓침</text>
+  <text x="187" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">2</text>
+  <text x="187" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">0</text>
+  <rect x="218" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="241" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="241" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">3</text>
+  <text x="241" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">1</text>
+  <rect x="272" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="295" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="295" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">4</text>
+  <text x="295" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">2</text>
+  <rect x="326" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="349" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="349" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">5</text>
+  <text x="349" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">3</text>
+  <rect x="380" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="403" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="403" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">6</text>
+  <text x="403" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">4</text>
+  <rect x="434" y="200" width="46" height="40" rx="6" fill="#e03131" fill-opacity="0.2"/>
+  <text x="457" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">놓침</text>
+  <text x="457" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">6</text>
+  <text x="457" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">0</text>
+  <rect x="488" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="511" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="511" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">7</text>
+  <text x="511" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">1</text>
+  <rect x="542" y="200" width="46" height="40" rx="6" fill="#2f9e44" fill-opacity="0.25"/>
+  <text x="565" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">맞음</text>
+  <text x="565" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">8</text>
+  <text x="565" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">2</text>
+  <text x="56" y="330" font-size="14" font-weight="700" fill="currentColor" stroke="none">점수 8 · 가장 긴 콤보 4 · 정확도 80%</text>
+</svg>

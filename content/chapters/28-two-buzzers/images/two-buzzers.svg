@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="tbp-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="tbp-title">두 부저 비교: 능동 부저는 안에 떨림 회로가 있어 핀에 1 만 보내면 늘 같은 높이로 울려요. 수동 부저는 떨림 회로가 없어 ESP32 가 freq 로 1초에 몇 번 떨지 정해 줘야 하고, 262번보다 1047번이 더 높은 소리예요</title>
+  <rect x="24" y="20" width="286" height="320" rx="14" fill="var(--card)" stroke-width="1.5"/>
+  <text x="167" y="50" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">능동 부저 — 켜기만</text>
+  <circle cx="80" cy="118" r="32" fill="#1e1e1e"/>
+  <circle cx="80" cy="118" r="19.8" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.5"/>
+  <circle cx="80" cy="118" r="5.1" fill="var(--card)" stroke="none"/>
+  <text x="62.4" y="110.0" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">+</text>
+  <rect x="128" y="94" width="160" height="48" rx="8" fill="var(--muted)" stroke-width="1.5"/>
+  <text x="208" y="114" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">안에 떨림 회로가</text>
+  <text x="208" y="132" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">들어 있어요</text>
+  <text x="44" y="186" font-size="13" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">핀에 보내는 것</text>
+  <path d="M44 222 V198 H104.0 V222 H164.0" stroke="currentColor" stroke-width="2.5"/>
+  <text x="178" y="214" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none">1 이면 켜짐</text>
+  <text x="44" y="262" font-size="13" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">나오는 소리</text>
+  <path d="M44.0 292.0 L45.1 289.4 L46.2 287.0 L47.3 284.9 L48.4 283.3 L49.6 282.3 L50.7 282.0 L51.8 282.3 L52.9 283.3 L54.0 284.9 L55.1 287.0 L56.2 289.4 L57.3 292.0 L58.4 294.6 L59.6 297.0 L60.7 299.1 L61.8 300.7 L62.9 301.7 L64.0 302.0 L65.1 301.7 L66.2 300.7 L67.3 299.1 L68.4 297.0 L69.6 294.6 L70.7 292.0 L71.8 289.4 L72.9 287.0 L74.0 284.9 L75.1 283.3 L76.2 282.3 L77.3 282.0 L78.4 282.3 L79.6 283.3 L80.7 284.9 L81.8 287.0 L82.9 289.4 L84.0 292.0 L85.1 294.6 L86.2 297.0 L87.3 299.1 L88.4 300.7 L89.6 301.7 L90.7 302.0 L91.8 301.7 L92.9 300.7 L94.0 299.1 L95.1 297.0 L96.2 294.6 L97.3 292.0 L98.4 289.4 L99.6 287.0 L100.7 284.9 L101.8 283.3 L102.9 282.3 L104.0 282.0 L105.1 282.3 L106.2 283.3 L107.3 284.9 L108.4 287.0 L109.6 289.4 L110.7 292.0 L111.8 294.6 L112.9 297.0 L114.0 299.1 L115.1 300.7 L116.2 301.7 L117.3 302.0 L118.4 301.7 L119.6 300.7 L120.7 299.1 L121.8 297.0 L122.9 294.6 L124.0 292.0 L125.1 289.4 L126.2 287.0 L127.3 284.9 L128.4 283.3 L129.6 282.3 L130.7 282.0 L131.8 282.3 L132.9 283.3 L134.0 284.9 L135.1 287.0 L136.2 289.4 L137.3 292.0 L138.4 294.6 L139.6 297.0 L140.7 299.1 L141.8 300.7 L142.9 301.7 L144.0 302.0 L145.1 301.7 L146.2 300.7 L147.3 299.1 L148.4 297.0 L149.6 294.6 L150.7 292.0 L151.8 289.4 L152.9 287.0 L154.0 284.9 L155.1 283.3 L156.2 282.3 L157.3 282.0 L158.4 282.3 L159.6 283.3 L160.7 284.9 L161.8 287.0 L162.9 289.4 L164.0 292.0 L165.1 294.6 L166.2 297.0 L167.3 299.1 L168.4 300.7 L169.6 301.7 L170.7 302.0 L171.8 301.7 L172.9 300.7 L174.0 299.1 L175.1 297.0 L176.2 294.6 L177.3 292.0 L178.4 289.4 L179.6 287.0 L180.7 284.9 L181.8 283.3 L182.9 282.3 L184.0 282.0 L185.1 282.3 L186.2 283.3 L187.3 284.9 L188.4 287.0 L189.6 289.4 L190.7 292.0 L191.8 294.6 L192.9 297.0 L194.0 299.1 L195.1 300.7 L196.2 301.7 L197.3 302.0 L198.4 301.7 L199.6 300.7 L200.7 299.1 L201.8 297.0 L202.9 294.6 L204.0 292.0 L205.1 289.4 L206.2 287.0 L207.3 284.9 L208.4 283.3 L209.6 282.3 L210.7 282.0 L211.8 282.3 L212.9 283.3 L214.0 284.9 L215.1 287.0 L216.2 289.4 L217.3 292.0 L218.4 294.6 L219.6 297.0 L220.7 299.1 L221.8 300.7 L222.9 301.7 L224.0 302.0 L225.1 301.7 L226.2 300.7 L227.3 299.1 L228.4 297.0 L229.6 294.6 L230.7 292.0 L231.8 289.4 L232.9 287.0 L234.0 284.9 L235.1 283.3 L236.2 282.3 L237.3 282.0 L238.4 282.3 L239.6 283.3 L240.7 284.9 L241.8 287.0 L242.9 289.4 L244.0 292.0 L245.1 294.6 L246.2 297.0 L247.3 299.1 L248.4 300.7 L249.6 301.7 L250.7 302.0 L251.8 301.7 L252.9 300.7 L254.0 299.1 L255.1 297.0 L256.2 294.6 L257.3 292.0 L258.4 289.4 L259.6 287.0 L260.7 284.9 L261.8 283.3 L262.9 282.3 L264.0 282.0 L265.1 282.3 L266.2 283.3 L267.3 284.9 L268.4 287.0 L269.6 289.4 L270.7 292.0 L271.8 294.6 L272.9 297.0 L274.0 299.1 L275.1 300.7 L276.2 301.7 L277.3 302.0 L278.4 301.7 L279.6 300.7 L280.7 299.1 L281.8 297.0 L282.9 294.6 L284.0 292.0" stroke="#f76707" stroke-width="3"/>
+  <text x="167" y="326" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">높이는 늘 같아요 · value(1) / value(0)</text>
+  <rect x="330" y="20" width="286" height="320" rx="14" fill="var(--card)" stroke-width="1.5"/>
+  <text x="473" y="50" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">수동 부저 — 진동수 정하기</text>
+  <rect x="358" y="140" width="56" height="10" rx="3" fill="#2f9e44" stroke="none"/>
+  <circle cx="386" cy="118" r="32" fill="#1e1e1e"/>
+  <circle cx="386" cy="118" r="19.8" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5"/>
+  <circle cx="386" cy="118" r="5.1" fill="var(--card)" stroke="none"/>
+  <text x="368.4" y="110.0" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">+</text>
+  <rect x="434" y="94" width="160" height="48" rx="8" fill="var(--muted)" stroke-width="1.5"/>
+  <text x="514" y="114" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">떨림 회로가 없어요</text>
+  <text x="514" y="132" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">ESP32 가 떨게 해요</text>
+  <text x="350" y="186" font-size="13" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">freq(262) — 1초에 262번</text>
+  <path d="M350 222 V198 H390.0 V222 H430.0 V198 H470.0 V222 H510.0 V198 H550.0 V222 H590.0" stroke="#4562f5" stroke-width="2.5"/>
+  <text x="350" y="262" font-size="13" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">freq(1047) — 1초에 1047번</text>
+  <path d="M350 298 V274 H360.0 V298 H370.0 V274 H380.0 V298 H390.0 V274 H400.0 V298 H410.0 V274 H420.0 V298 H430.0 V274 H440.0 V298 H450.0 V274 H460.0 V298 H470.0 V274 H480.0 V298 H490.0 V274 H500.0 V298 H510.0 V274 H520.0 V298 H530.0 V274 H540.0 V298 H550.0 V274 H560.0 V298 H570.0 V274 H580.0 V298 H590.0" stroke="#f76707" stroke-width="2"/>
+  <text x="473" y="326" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">빠르게 떨수록 높은 소리 · duty(512) 로 켜요</text>
+</svg>

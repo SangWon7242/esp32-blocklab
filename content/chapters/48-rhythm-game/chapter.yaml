@@ -1,0 +1,729 @@
+# 교과 융합 트랙 F21 · 리듬 게임 — 떨어지는 불빛 음표를 바닥에서 맞히기. 74HC595 LED 8개(DS 23 · SHCP 5 · STCP 2) · 버튼 1 · 2 · 3 · 4(13 · 14 · 27 · 26) · 수동 부저(25) · OLED(SCL 22 · SDA 21).
+# 27-led-bar(show_bits) · 12-melody-buzzer · 21-oled · 23-button-king 의 코드 꼴을 묶었다. 핵심은 "처음 누른 순간의 칸(pressed_at)" 과 점수 score · 콤보 combo. 형식 설명은 src/track/README.md
+id: 48-rhythm-game
+order: 48
+track: fusion
+label: F21
+prerequisites: [27-led-bar, 12-melody-buzzer, 21-oled, 23-button-king]
+subjects: [음악, 수학]
+sdg: [3]
+sessions: 2
+teacherNotes: |
+  **핀 번호** 74HC595 DS **23번** · SHCP **5번** · STCP **2번**(칩 전원 3.3V), 버튼 1 · 2 · 3 · 4 는 **13 · 14 · 27 · 26번**(풀업, 누르면 0), 수동 부저 + 다리 **25번**, OLED SCL 22 · SDA 21. 세 보드(Plus · DevKit · 확장 보드) 모두 같은 번호예요. 키트의 400칸 브레드보드 **한 장**에 모두 꽂아요: 74HC595 · 저항 8 · LED 8 은 27장과 같은 자리(칩 2~9번 줄, LED 11~27번 줄), 버튼 넷과 부저는 아래 칸(f~j)의 남은 줄에 꽂아요.
+
+  **버튼을 아래 칸에만 꽂는 법** 보통은 버튼이 가운데 홈을 건너지만, 이 수업은 위 칸이 LED 로 차 있어서 버튼을 아래 칸 f 줄과 i 줄에 걸쳐 꽂아요(다리 넷: 한 줄의 f · i, 두 줄 옆의 f · i). 같은 세로줄에 꽂히는 두 다리는 버튼 안에서 원래 이어진 짝이라 괜찮아요. 누르면 두 세로줄이 이어져요. 단추 방향이 90도 돌아가면 늘 눌린 것처럼 되니, 다리가 벌어진 방향(넓은 쪽)이 세로(f → i)가 되게 꽂아요. 풀업이라 버튼에는 저항이 필요 없어요.
+
+  **한 줄(레인 하나)로 만든 까닭** LED 8개가 한 줄이라 길도 하나예요. 네 줄짜리 리듬 게임처럼 버튼마다 길을 따로 두려면 LED 가 32개 필요해요. 그래서 음표는 한 길로 떨어지고, OLED 가 "이번에 누를 버튼(PRESS 3)"을 알려 줘요. 버튼 넷은 도 · 레 · 미 · 솔 건반이라 맞히면 노래(떴다 떴다 비행기)가 한 음씩 이어져요.
+
+  **값은 모두 예시예요** 한 칸 0.2초(0.02초 × 10번), 음 높이 262 · 294 · 330 · 392Hz, 소리 길이 0.15초, 노래 차례 `song` 은 반에 맞게 바꿔도 됩니다. 칸을 빠르게 하려면 `range(10)` 을 `range(6)` 으로 줄여요. 미션 판정은 "맞힌 쪽에서 점수 · 콤보를 올리는지", "놓친 쪽에서 콤보를 0 으로 돌리는지" 같은 꼴만 보고 숫자와 핀 번호는 보지 않아요.
+
+  - **1부 끝 미션 1** 시작 코드(실행 1)는 HIT · MISS 만 찍어요. `score` 와 `combo` 를 반복 밖에서 0 으로 두고, 맞힌 쪽 · 놓친 쪽 블록 안에 바꾸는 줄을 넣는 것이 핵심이에요. 콤보만큼 점수를 더 주는(`score = score + combo`) 학생도 통과해요(교사 모드 정답 단추 둘).
+  - **pressed_at 의 뜻** 한 칸에서 10번 살피는 동안 **처음 누른 순간**의 칸 번호만 적어 둬요(`pressed_at == -1` 일 때만). 이 조건이 없으면 일찍 눌러 꾹 누르고 있어도 마지막 칸(0)이 적혀 HIT 가 돼요(디버깅 1).
+  - **2부 핵심 개념** 점수는 계속 쌓이는 수, 콤보는 "지금까지 쉬지 않고 이어 맞힌 수"라 놓치면 0 으로 돌아가요. 콤보를 0 으로 만드는 줄을 음표마다 실행하면 콤보가 1 을 넘지 못해요(디버깅 2). `pitch[note - 1]` 은 목록이 0번부터 세기 때문에 1을 빼요.
+  - **불 켜기 순서** 칸에 불을 켠 **다음** 버튼을 살펴야 눈에 보이는 칸과 판정하는 칸이 같아요(디버깅 3). 박자 맞추기에서 "보이는 것과 듣는 것이 어긋나면" 연주가 틀리는 것과 같아요.
+  - **메이킹(작은 오락기 상자)** 키트의 플라스틱 박스 뚜껑을 오락기 앞판으로 써요. LED 8개가 보이도록 세로로 긴 창을 내고(교사가 미리 송곳 · 줄로 넓혀 두기를 권함), 버튼 위에 도 · 레 · 미 · 솔 스티커를 붙여요. 브레드보드는 1번 줄이 아래로 가게 세워 **뚜껑 바로 뒤**에 붙여요. 그러면 LED 줄(위 칸, 14~27번 줄)과 버튼 줄(아래 칸, 13~24번 줄)이 나란히 서니까, LED 창 바로 **옆**에 버튼 네 구멍(13~15 · 16~18 · 19~21 · 22~24번 줄 자리, 단추 지름보다 조금 크게)을 내요. 바닥 0번 LED 는 칩 바로 옆 아래 칸(11 · 12번 줄)에 있으니 창 아래 끝을 그쪽으로 조금 넓혀요. OLED 는 선이 닿는 자리에 창을 따로 내고, ESP32 보드만 상자 밖에 두면 USB 를 꽂고 빼기 쉬워요. 뚜껑을 대 보고 구멍 자리를 연필로 표시한 다음 뚫어요. 배선을 바꿀 때는 USB 를 빼 둬요.
+  - **부품 간격 확인** 그림은 칸 간격만 맞춘 것이라 실물은 조금 다를 수 있어요. 부저(지름 약 12mm)가 4번 버튼에, 1번 버튼이 바닥 0번 LED 에 닿지 않는지 꽂기 전에 대 보고, 닿으면 부품을 살짝 기울여 꽂아 틈을 만들어요.
+  - **흔한 막힘** LED 가 하나도 안 켜지면 칩 방향(홈 쪽)과 칩 GND · VCC 점퍼, 아래 + 줄에 3.3V 선이 들어왔는지를 봅니다. 버튼 하나가 늘 눌린 것처럼 HIT · MISS 가 이상하면 그 버튼이 90도 돌아 꽂히지 않았는지 봐요. 불은 켜지는데 엉뚱한 칸이 켜지면 DS · SHCP · STCP 세 선이 바뀌지 않았는지 봐요. 버튼을 눌러도 MISS 만 나오면 출력 창의 `pressed_at` 을 `print` 로 찍어 보게 해요.
+
+  **교과 연결**
+  - 음악(박자 · 가락): 한 칸 0.2초가 모여 음표 하나가 1.6초 — 일정한 박(拍)에 맞춰 누르는 연습. 도 · 레 · 미 · 솔 네 음으로 "떴다 떴다 비행기" 가락 만들기, `song` 을 바꿔 우리 반 노래 만들기.
+  - 수학: 시간의 곱셈(0.02 × 10 = 0.2초, 0.2 × 8 = 1.6초), 비율과 백분율(정확도 = 맞힌 수 ÷ 전체 × 100), 가장 긴 연속(최대 콤보) 찾기.
+  - SDG 3(건강과 웰빙): 손과 눈을 함께 쓰는 놀이, 친구와 기록을 나누며 즐겁게 겨루기.
+
+  **차시 나누기**
+  - 1차시: 문제 · 조건 분석 · 예측 · 실행 1(불빛 음표 하나 · 버튼 하나) · 읽기 체크 1 · 미션 1(점수와 콤보)
+  - 2차시: 실행 2(버튼 넷 · 도레미솔) · 읽기 체크 2 · 미션 2(OLED 점수 · 콤보 · 맞힐 때 소리) · 디버깅 · 설계 · 성찰
+  - 시간이 모자라면 디버깅 증상 3 과 설계를 다음 시간 메이킹(오락기 상자 꾸미기) 앞에 둡니다
+title: 리듬 게임
+subtitle: 떨어지는 불빛 음표를 바닥에서 맞혀요 — LED 8개 · 버튼 넷 · 부저 · OLED
+summary: |
+  LED 8개 위에서 **불빛 음표**가 한 칸씩 떨어져요. 음표가 **바닥 칸**에 닿는 순간 버튼을 누르면 맞힘, 너무 일찍 누르거나 안 누르면 놓침이에요. 이어 맞히면 **콤보**가 올라가고, 놓치면 콤보는 0 부터 다시예요.
+  1부에서는 버튼 하나로 박자 맞추기와 점수 · 콤보 세기를 해요. 2부에서는 버튼 넷을 **도 · 레 · 미 · 솔** 건반으로 바꾸고, OLED 에 점수와 콤보를 띄우고, 맞힐 때마다 그 음이 울리는 리듬 게임을 완성해요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 74HC595 칩, note: "LED 8개를 핀 세 개(DS 23 · SHCP 5 · STCP 2)로 켜요. 반달 홈이 LED 쪽(9번 줄 쪽)으로, 가운데 홈을 건너 꽂아요. 거꾸로 꽂으면 칩이 뜨거워져요" }
+  - { name: LED 8개 · 220Ω 저항 8개, note: "음표가 떨어지는 길. 27장과 같은 자리에 꽂아요" }
+  - { name: 버튼(푸시 버튼) 4개, note: "1번(13번) · 2번(14번) · 3번(27번) · 4번(26번) = 도 · 레 · 미 · 솔. 가운데 홈을 건너지 않고 아래 칸 f · i 줄에 걸쳐 꽂아요. 신호 줄과 두 줄 옆 줄을 써요" }
+  - { name: 수동 부저, note: "초록 판이 보이는 쪽. + 다리 → 25번, − 다리 → GND" }
+  - { name: "OLED(SSD1306 · I2C)", note: "핀 4개: GND · VCC · SCL · SDA. SCL 은 22번, SDA 는 21번" }
+  - { name: 400칸 브레드보드 1장, note: "74HC595 · 저항 · LED 는 27장과 같은 자리, 버튼 넷 · 부저는 아래 칸 남은 줄에" }
+  - { name: 플라스틱 박스, note: "작은 오락기 상자. 앞판에 LED 창 · OLED 창 · 버튼 네 구멍" }
+  - { name: F-F 듀폰선 4가닥, board: plus, note: "OLED → I2C 묶음 GND · 5V · SDA · SCL" }
+  - { name: M-F 듀폰선 10가닥, board: plus, note: "io13 · io14 · io27 · io26 → 버튼 신호 줄, io25 → 부저 + 다리 줄, io23 · io5 · io2 → 칩 DS · SHCP · STCP 줄, 아래 줄 3V3 → 아래 + 줄, 위 한 줄 GND → 아래 − 줄" }
+  - { name: 점퍼선(M-M) 18가닥, board: plus, note: "Q 선 7 · 칩 전원 4 · LED0 − · 위 − 줄 ↔ 아래 − 줄, 버튼 반대쪽 다리 4 · 부저 − 다리 → − 줄" }
+  - { name: M-F 듀폰선 12가닥, board: devkit, note: "D13 · D14 · D27 · D26 · D25 → 버튼 · 부저 줄, D2 · D5 · D23 → 칩 STCP · SHCP · DS 줄, 3V3 → 아래 + 줄, 위 줄 GND → 아래 − 줄, OLED VCC · GND → 위 + · − 줄" }
+  - { name: F-F 듀폰선 2가닥, board: devkit, note: "OLED SDA · SCL → D21 · D22" }
+  - { name: 점퍼선(M-M) 19가닥, board: devkit, note: "Q 선 7 · 칩 전원 4 · LED0 − · 위 − 줄 ↔ 아래 − 줄 · 위 + 줄 ↔ 아래 + 줄, 버튼 반대쪽 다리 4 · 부저 − 다리 → − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소대로 3.3V 쪽" }
+  - { name: M-F 듀폰선 10가닥, board: expansion, note: "P13 · P14 · P27 · P26 · P25 칸 S → 버튼 · 부저 줄, P2 · P5 · P23 칸 S → 칩 STCP · SHCP · DS 줄, P33 칸 V → 아래 + 줄, P12 칸 G → 아래 − 줄" }
+  - { name: F-F 듀폰선 4가닥, board: expansion, note: "OLED SDA · SCL → P21 칸 S · P22 칸 S, VCC · GND → P19 칸 V · G" }
+  - { name: 점퍼선(M-M) 18가닥, board: expansion, note: "Q 선 7 · 칩 전원 4 · LED0 − · 위 − 줄 ↔ 아래 − 줄, 버튼 반대쪽 다리 4 · 부저 − 다리 → − 줄" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "브레드보드 한 장(보드 위). 74HC595 2~9번 줄 · LED 8개는 27장과 같아요. 버튼은 아래 칸 f · i 줄에 걸쳐 꽂고(신호 줄 j 칸 ← 보드, 두 줄 옆 j 칸 → 아래 − 줄), 부저 + 다리 줄 j 칸 ← 25번 핀 · − 다리 줄 → 아래 − 줄. 버튼 1 · 2 · 3 · 4 = 13 · 16 · 19 · 22번 줄 ← io13 · io14 · io27 · io26, 부저 + 다리 26번 줄 ← io25 (− 다리 29번 줄). io23 → 7번 줄(DS) · io5 → 4번 줄(SHCP), 위 한 줄 GND → 아래 − 줄. io2(ANALOG S) → 5번 줄(STCP) · 아래 줄 3V3 → 아래 + 줄은 보드 바깥을 돌아서. OLED → I2C 묶음"
+  captionDevkit: "브레드보드 한 장(보드 아래). 74HC595 2~9번 줄 · LED 8개는 27장과 같아요. 버튼은 아래 칸 f · i 줄에 걸쳐 꽂고(신호 줄 j 칸 ← 보드, 두 줄 옆 j 칸 → 아래 − 줄), 부저 + 다리 줄 j 칸 ← 25번 핀 · − 다리 줄 → 아래 − 줄. 버튼 1 · 2 · 3 · 4 = 13 · 16 · 19 · 22번 줄 ← D13 · D14 · D27 · D26, 부저 + 다리 26번 줄 ← D25 (− 다리 29번 줄). D2 → 5번 줄(STCP) · D5 → 4번 줄(SHCP) · D23 → 7번 줄(DS), 위 줄 GND → 아래 − 줄, 3V3 → 아래 + 줄 — 모두 보드 바깥을 돌아 판 밑에서. OLED 는 판 위 끝: VCC · GND → 위 + · − 줄(위 + 줄 ↔ 아래 + 줄은 판 끝 점퍼), SDA · SCL → D21 · D22"
+  captionExpansion: "JUMP 점퍼는 3.3V 쪽 그대로. 브레드보드 한 장(보드 위). 74HC595 2~9번 줄 · LED 8개는 27장과 같아요. 버튼은 아래 칸 f · i 줄에 걸쳐 꽂고(신호 줄 j 칸 ← 보드, 두 줄 옆 j 칸 → 아래 − 줄), 부저 + 다리 줄 j 칸 ← 25번 핀 · − 다리 줄 → 아래 − 줄. 버튼 1 · 2 · 3 · 4 = 13 · 16 · 19 · 22번 줄 ← P13 · P14 · P27 · P26 칸 S, 부저 + 다리 26번 줄 ← P25 칸 S (− 다리 29번 줄). P12 칸 G → 아래 − 줄, P33 칸 V → 아래 + 줄. P2 · P5 · P23 칸 S → 5 · 4 · 7번 줄(STCP · SHCP · DS)은 보드 아래로 나와 칸 사이 틈으로 올라와요. OLED 는 보드 아래: SDA · SCL → P21 · P22 칸 S, VCC · GND → P19 칸 V · G"
+principle:
+  image: images/falling-note.svg
+  body: |
+    **박자(음악 · 수학)** 음표 불빛은 한 칸에 0.2초씩 머물러요. 그 0.2초 동안 보드는 0.02초마다 버튼을 10번 살펴요(0.02 × 10 = 0.2). 칸이 8개니까 음표 하나가 맨 위에서 바닥까지 오는 데 0.2 × 8 = **1.6초**. 박이 일정하게 흐르니까 사람은 "하나, 둘, 셋 …" 세며 바닥에 닿는 순간을 미리 알 수 있어요.
+
+    **처음 누른 순간(정보)** 버튼을 꾹 누르고 있으면 10번 살필 때마다 0 이 읽혀요. 그래서 `pressed_at` 이 -1(아직 안 누름)일 때만 지금 칸 번호를 적어요. 이렇게 하면 **처음** 누른 순간의 칸만 남아서, 일찍 눌러 버티는 것은 맞힘이 되지 않아요.
+
+    **점수와 콤보(수학)** 점수는 맞힐 때마다 1씩 쌓이고, 콤보는 쉬지 않고 이어 맞힌 수라 놓치면 0 으로 돌아가요. 맞힌 수를 전체 음표 수로 나누고 100 을 곱하면 **정확도(%)**예요.
+why: [pull-up, led-resistor]
+goals:
+  content: 74HC595 LED 8개에 불빛 음표를 한 칸씩 떨어뜨리고, 처음 누른 순간의 칸으로 맞힘 · 놓침을 가르며, 점수 · 콤보를 세어 OLED 에 띄우고 맞힐 때 버튼의 음을 낸다
+  thinking: 박자를 "한 칸 0.2초 × 8칸" 처럼 시간의 곱으로 나누어 생각하고, 점수(쌓이는 수)와 콤보(이어지는 수)가 언제 바뀌어야 하는지 정해 정확도로 내 연주를 돌아본다
+successCriteria:
+  - LED 8개에 불빛 하나를 7번 칸부터 0번 칸까지 0.2초씩 떨어뜨릴 수 있다
+  - 처음 누른 순간의 칸을 적어 두고, 그 칸이 바닥(0번)일 때만 맞힘으로 셀 수 있다
+  - 맞히면 점수와 콤보를 1 올리고, 놓치면 콤보만 0 으로 돌리며, 둘을 OLED 에 띄울 수 있다
+  - 음표 하나가 떨어지는 시간(1.6초)과 정확도(맞힌 수 ÷ 전체 × 100)를 계산할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 떨어지는 불빛 음표
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 박자를 맞히는 게임은 어떻게 만들까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 불빛 음표가 바닥 칸에 닿는 순간 맞는 버튼을 누르면 소리가 나고 콤보가 이어져요
+        body: |
+          오락실이나 휴대폰의 **리듬 게임**을 해 본 적 있나요? 음표가 떨어지다가 선에 닿는 순간 버튼을 누르면 점수가 올라가요. 너무 빨라도, 너무 늦어도 안 돼요. 음악 시간에 박자에 맞춰 손뼉을 치는 것과 같아요.
+
+          오늘은 LED 8개를 음표가 떨어지는 길로 써서 리듬 게임을 만들어요. 보드는 "언제 눌렀는지"를 어떻게 알까요? 꾹 누르고 버티는 친구는 어떻게 막을까요? 코드를 보기 전에 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(74HC595 · LED 8 · 저항 8, 버튼 4개, 부저, OLED, 브레드보드 1장, 듀폰선, 박스)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+          - 내가 아는 리듬 게임이나 박자 놀이를 하나 떠올려 적기
+        questions:
+          - 음표 불빛이 한 칸에 0.2초씩 머물고 칸이 8개라면, 맨 위에서 바닥까지 몇 초가 걸릴까요?
+          - 버튼을 미리 꾹 누르고 기다리는 친구도 맞힌 걸로 쳐 줘야 할까요? 어떻게 하면 구별할 수 있을까요?
+          - 점수와 콤보는 무엇이 다를까요? 한 번 놓치면 각각 어떻게 되어야 할까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 세 칸 보드
+        minutes: 7
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 움직여야 할 것 순서로 나눠요
+        body: |
+          리듬 게임을 부품마다 나눠 생각해 봐요. **LED 8개**는 음표가 떨어지는 길, **버튼**은 박자를 받는 손, **부저**는 맞혔을 때의 소리, **OLED** 는 점수판이에요. **보드**는 음표가 어느 칸에 있는지와 버튼을 언제 눌렀는지를 비교해요.
+
+          음악 시간의 박자처럼, 한 칸에 머무는 시간을 정해야 해요. 그리고 보드가 기억해야 할 수가 무엇인지도 생각해 봐요. 세 칸을 다 쓰면 **예시 답 보기**가 열려요.
+        todo:
+          - "**알아야 할 것**: 음표의 칸, 누른 버튼, 처음 누른 순간처럼 보드가 읽거나 기억할 것 적기"
+          - "**정해야 할 것**: 한 칸 시간, 맞힘의 기준, 점수 · 콤보 규칙 적기"
+          - "**움직여야 할 것**: LED · 부저 · OLED 가 차례대로 하는 일 적기"
+        answer:
+          know: ["음표가 지금 몇 번 칸에 있는지 (7 맨 위 ~ 0 바닥)", "버튼이 눌렸는지 — 누르면 0", "처음 누른 순간 음표가 있던 칸", "지금까지의 점수와 콤보"]
+          decide: ["한 칸에 머무는 시간 0.2초 (0.02초씩 10번 살피기)", "처음 누른 칸이 0번이면 맞힘, 아니면 놓침", "맞히면 점수 · 콤보 1 올리기, 놓치면 콤보 0", "버튼마다 음: 도 · 레 · 미 · 솔"]
+          act: ["LED 에 음표 칸 하나만 켜기", "칸마다 버튼을 살펴 처음 누른 칸을 적기", "맞히면 그 버튼의 음을 짧게 내기", "OLED 에 누를 버튼 · 점수 · 콤보 띄우기"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 불빛은 얼마나 빨리 떨어질까?
+        minutes: 5
+        scene:
+          image: images/falling-note.svg
+          caption: 한 칸 0.2초 × 8칸 = 음표 하나 1.6초
+        body: |
+          아직 실행하지 않아요. `show_bits(2 ** pos)` 는 `pos` 번 칸 LED 하나만 켜요(2 를 pos 번 곱한 수는 그 칸 하나만 1 인 수예요). `for pos in range(7, -1, -1):` 은 pos 를 7, 6, 5 … 0 으로 바꿔 가며 되풀이해요.
+
+          한 칸에서는 `time.sleep(0.02)` 를 10번 해요. 음표는 얼마나 빨리 떨어지고, 언제 눌러야 HIT 가 찍힐까요? 빈칸에 내 예측을 적어요.
+        todo:
+          - pos 가 7 → 0 으로 바뀔 때 어느 LED 가 켜지는지 따라가기
+          - 한 칸에 머무는 시간과 전체 시간을 계산하기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_falling_note.py
+        blanks:
+          - q: 음표 불빛은 한 칸에 몇 초 머물까요? 맨 위에서 바닥까지는 몇 초일까요?
+          - q: 불빛이 3번 칸에 있을 때 버튼을 처음 누르면 출력 창에 무엇이 찍힐까요?
+          - q: 불빛이 오기 전에 미리 꾹 누르고 바닥까지 기다리면 어떻게 될까요?
+
+      - id: run
+        type: run
+        title: 복사 · 실행 — 불빛 음표 하나, 버튼 하나
+        minutes: 10
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "io23 → 7번 줄(DS) · io5 → 4번 줄(SHCP) · io2 → 5번 줄(STCP), 3V3 → 아래 + 줄 · GND → 아래 − 줄, io13 → 1번 버튼(13번 줄). 버튼 2~4 · 부저 · OLED 는 2부에서 써요 — 미리 꽂아 두어도 돼요"
+          captionDevkit: "D23 → 7번 줄(DS) · D5 → 4번 줄(SHCP) · D2 → 5번 줄(STCP), 3V3 → 아래 + 줄 · GND → 아래 − 줄, D13 → 1번 버튼(13번 줄). 버튼 2~4 · 부저 · OLED 는 2부에서 써요 — 미리 꽂아 두어도 돼요"
+          captionExpansion: "JUMP 점퍼는 3.3V 쪽. P23 칸 S → 7번 줄(DS) · P5 칸 S → 4번 줄(SHCP) · P2 칸 S → 5번 줄(STCP), P33 칸 V · P12 칸 G → 아래 + · − 줄, P13 칸 S → 1번 버튼(13번 줄). 버튼 2~4 · 부저 · OLED 는 2부에서 써요 — 미리 꽂아 두어도 돼요"
+        body: |
+          **USB 를 뺀 채로** 안내 칸의 **부품과 배선**을 보고 꽂아요. 브레드보드 한 장에 다 꽂아요. 74HC595 와 LED 8개는 27장과 같은 자리이고, 버튼은 가운데 홈을 건너지 않고 **아래 칸에만** 꽂아요(f 줄과 i 줄). 버튼 넷 · 부저 · OLED 까지 한 번에 꽂아 두면 2부에서 바로 써요.
+
+          **칸 번호** 칩 바로 옆 LED(아래 칸에 있는 하나)가 **바닥 0번 칸**, 칩에서 가장 먼 LED 가 **맨 위 7번 칸**이에요. 불빛은 가장 먼 LED 에서 칩 쪽으로 떨어져요.
+
+          실행하고 불빛이 바닥 칸에 닿는 순간 1번 버튼을 눌러 보세요. 출력 창에 HIT 가 찍히나요? 일부러 일찍 누르거나, 꾹 누르고 기다려 보기도 해요.
+        todo:
+          - "**부품과 배선**대로 74HC595 · LED 8개와 1번 버튼 잇기 (버튼은 아래 칸에만, 나머지도 미리 꽂아도 돼요)"
+          - "**실행**하고 바닥 칸에서 눌러 HIT 가 찍히는지 보기"
+          - 일찍 눌렀을 때와 꾹 누르고 기다렸을 때 무엇이 찍히는지 적기
+        code: step1_falling_note.py
+        expected: 코드를 실행하면 LED 불빛 하나가 맨 위 칸(7번)부터 바닥 칸(0번)까지 0.2초마다 한 칸씩 내려와요(모두 1.6초). 불빛이 바닥 칸에 있을 때 버튼을 처음 누르면 출력 창에 HIT, 그보다 먼저 누르거나 안 누르면 MISS 가 찍혀요. 일찍 눌러 꾹 누르고 있어도 MISS 예요. 손을 떼면 0.4초 쉬고 다음 음표가 떨어져요.
+        codeNotes:
+          - { line: 4, note: "74HC595 세 다리(DS 23 · SHCP 5 · STCP 2)를 출력으로 준비해요 (4~6번 줄)" }
+          - { line: 7, note: "1번 버튼을 풀업 입력으로 준비해요. 누르면 0" }
+          - { line: 10, note: "`show_bits` 함수: 숫자 n 의 8칸을 74HC595 로 보내 LED 8개를 켜고 꺼요 (27장과 같아요)" }
+          - { line: 21, note: "아직 안 눌렀다는 뜻으로 -1 을 적어 둬요" }
+          - { line: 22, note: "pos 를 7, 6, … 0 으로 바꿔 가며 음표를 한 칸씩 내려요" }
+          - { line: 23, note: "pos 번 칸 LED 하나만 켜요" }
+          - { line: 24, note: "한 칸에서 0.02초씩 10번 버튼을 살펴요 (24~27번 줄)" }
+          - { line: 25, note: "눌렸고 아직 안 적었을 때만 지금 칸을 적어요. 처음 누른 순간만 남아요" }
+          - { line: 28, note: "음표가 다 떨어지면 LED 를 모두 꺼요" }
+          - { line: 29, note: "처음 누른 칸이 0번(바닥)이면 HIT, 아니면 MISS (29~32번 줄)" }
+          - { line: 33, note: "손을 뗄 때까지 기다려요 (33~34번 줄)" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크 — 박자와 판정
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          불을 **켜는** 줄, 버튼을 **살피는** 줄, 맞힘과 놓침을 **가르는** 줄로 나눠 읽어요. `pressed_at` 에 언제 무엇이 들어가는지가 핵심이에요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요. 틀린 문항은 그 줄을 다시 읽으면 돼요.
+        todo:
+          - 켜는 줄 · 살피는 줄 · 가르는 줄에 각각 표시하기
+          - 세 문제에 답하고 **확인** 누르기
+          - 틀린 문항은 그 줄을 다시 읽고 고치기
+        code: step1_falling_note.py
+        questions:
+          - { kind: number, q: "음표가 한 칸에 있는 동안 버튼을 몇 번 살피나요?", answer: 10, hint: "show_bits 다음 줄의 range 를 보세요" }
+          - { kind: choice, q: "불빛이 4번 칸에 있을 때 처음 눌렀고, 바닥까지 계속 누르고 있었어요. 무엇이 찍히나요?", options: ["MISS", "HIT", "아무것도 안 찍힌다"], answer: 0, hint: "pressed_at 은 처음 누른 순간에만 적혀요" }
+          - { kind: line, q: "처음 누른 순간의 칸 번호를 적어 두는 줄의 번호를 클릭하세요", answer: 26 }
+        codeNotes:
+          - { line: 20, note: "`while True:` 다음에 들여 쓴 줄들이 음표 하나예요" }
+          - { line: 27, note: "0.02초 기다려요" }
+          - { line: 35, note: "다음 음표 전에 0.4초 쉬어요" }
+
+      - id: mission
+        type: mission
+        title: 미션 1 — 점수와 콤보 세기
+        minutes: 12
+        scene:
+          image: images/combo-flow.svg
+          caption: 맞히면 점수 · 콤보 1 올리기, 놓치면 콤보만 0
+        body: |
+          지금은 HIT · MISS 만 찍혀서 몇 개 맞혔는지 알 수 없어요. **점수**(`score`, 맞힌 수)와 **콤보**(`combo`, 쉬지 않고 이어 맞힌 수)를 세어 봐요. 맞히면 둘 다 1 올리고, 놓치면 콤보만 0 으로 돌려요.
+
+          두 이름은 게임을 시작할 때 한 번만 0 으로 정해야 해요. 음표마다 출력 창에 `SCORE 3 COMBO 2` 처럼 찍어요. 판정 목록의 항목을 하나씩 채워 가요.
+        todo:
+          - "`while True:` 앞에 `score = 0` · `combo = 0` 넣기"
+          - "`if pressed_at == 0:` 안에 점수 · 콤보 올리기, `else:` 안에 `combo = 0` 넣기"
+          - 맞히기 · 놓치기를 섞어 해 보고 **채점하기** 누르기
+        instructions: "(1) 점수 score 와 콤보 combo 를 반복 밖에서 0 으로 정하기 (2) 맞히면 점수를 올리기 (3) 맞히면 콤보를 1 올리기 (4) 놓치면 콤보를 0 으로 돌리기 (5) 음표마다 점수와 콤보를 출력하기 (6) 음표마다 콤보를 0 으로 만들지 않기"
+        hint: "반복 밖: score = 0 · combo = 0. if pressed_at == 0: 안에 score = score + 1 · combo = combo + 1. else: 안에 combo = 0. if/else 다음 줄에 print(\"SCORE \" + str(score) + \" COMBO \" + str(combo))"
+        code: step1_falling_note.py
+        rules:
+          - codeMatches: '^score = 0$'
+            fail: 맞힌 음표 수를 세는 이름이 있나요? 게임을 시작할 때 몇에서 시작해야 할까요?
+          - count: { text: "score = 0", max: 1 }
+            fail: 점수를 0 으로 만드는 줄이 반복 안에도 있나요? 그러면 점수가 쌓일 수 있을까요?
+          - codeMatches: '^combo = 0$'
+            fail: 쉬지 않고 이어 맞힌 수(콤보)를 세는 이름이 있나요? 반복 밖에서 0 으로 시작하나요?
+          - codeMatches: 'if pressed_at == 0[^\n]*:\n( +)(?! )(?:.*\n\1)*?score (?:\+= \w+|= score \+ \w+)$'
+            fail: 바닥에서 맞혔을 때 점수가 올라가나요? 점수를 올리는 줄이 맞힌 쪽에 들어 있나요?
+          - codeMatches: 'if pressed_at == 0[^\n]*:\n( +)(?! )(?:.*\n\1)*?combo (?:\+= 1|= combo \+ 1)$'
+            fail: 이어 맞힐 때마다 콤보가 하나씩 늘어나나요?
+          - codeMatches: '^( *)else:\n(?:\1 {4}.*\n)*?\1 {4}combo = 0$'
+            fail: 음표를 놓쳤을 때 콤보는 어떻게 되어야 하나요? 놓친 쪽에서 콤보를 0 으로 돌리고 있나요?
+          - codeMatches: 'print\([^\n]*score'
+            fail: 지금 점수가 몇인지 출력 창에서 볼 수 있나요?
+          - codeMatches: 'print\([^\n]*combo'
+            fail: 지금 콤보가 몇인지 출력 창에서 볼 수 있나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*^ {4}combo = 0$)'
+            fail: 콤보를 0 으로 만드는 줄이 음표마다 실행되지 않나요? 그러면 콤보는 몇까지 올라갈 수 있을까요?
+          - count: { text: "combo = 0", max: 2 }
+            fail: 콤보를 0 으로 만드는 줄이 몇 군데 있나요? 게임을 시작할 때와 놓쳤을 때 말고도 콤보를 0 으로 만들고 있지 않나요?
+        answerCode: mission_score_combo.py
+        answerLabel: 쉬운 버전 (1점씩)
+        answerVariants:
+          - { file: mission_score_bonus.py, label: "콤보만큼 점수를 더 주는 버전" }
+
+  - id: part2
+    title: 2부 · 도레미솔 리듬 게임
+    steps:
+      - id: run2
+        type: run
+        title: 실행 2 — 버튼 넷은 도 · 레 · 미 · 솔
+        minutes: 9
+        scene:
+          image: images/cover.svg
+          caption: OLED 가 누를 버튼을 알려 주고, 바닥에서 맞는 버튼을 누르면 그 음이 울려요
+        body: |
+          이번에는 버튼 넷을 **도 · 레 · 미 · 솔** 건반으로 써요. `song` 목록에 누를 버튼 번호가 차례대로 들어 있고, OLED 에 `PRESS 3` 처럼 이번에 누를 버튼을 띄워요. `read_key()` 는 눌린 버튼 번호(1~4, 안 눌리면 0)를 알려 주는 함수예요.
+
+          음표가 바닥에 왔을 때 **맞는 버튼**을 누르면 `pitch` 목록에서 그 음 높이를 꺼내 소리를 내요. 차례대로 다 맞히면 어떤 노래가 들릴까요?
+        todo:
+          - "**실행**하고 OLED 의 번호를 보며 바닥에서 버튼 누르기"
+          - 다른 버튼을 누르면 어떻게 되는지 보기
+          - 노래 차례를 다 맞혀 어떤 가락인지 맞혀 보기
+        code: step2_four_pads.py
+        expected: 코드를 실행하면 OLED 에 PRESS 3 이 뜨고 불빛 음표가 위에서 바닥으로 떨어져요. 바닥 칸에서 3번 버튼을 누르면 미(330Hz) 소리가 0.15초 울려요. 다른 버튼을 누르거나 일찍 · 늦게 누르면 출력 창에 MISS 가 찍히고 소리가 나지 않아요. 음표마다 PRESS 숫자가 바뀌고, 모두 맞히면 "미 레 도 레 미 미 미, 레 레 레, 미 솔 솔"(떴다 떴다 비행기) 가락이 들려요.
+        codeNotes:
+          - { line: 5, note: "OLED 두 선(SCL 22번 · SDA 21번)을 준비해요 (5~6번 줄)" }
+          - { line: 10, note: "25번 수동 부저를 소리 내는 핀(PWM)으로 준비하고 처음엔 조용히 (10~12번 줄)" }
+          - { line: 13, note: "버튼 넷을 풀업 입력으로 준비해요. 누르면 0 (13~16번 줄)" }
+          - { line: 29, note: "`read_key` 함수: 눌린 버튼 번호(1~4)를, 안 눌렸으면 0 을 돌려줘요" }
+          - { line: 42, note: "버튼 1 · 2 · 3 · 4 의 음 높이(Hz) 목록이에요" }
+          - { line: 43, note: "누를 버튼의 차례예요. 숫자를 바꾸면 다른 노래가 돼요" }
+          - { line: 45, note: "노래의 음표를 하나씩 꺼내 note 에 담아요" }
+          - { line: 47, note: "이번에 누를 버튼 번호를 OLED 에 띄워요" }
+          - { line: 55, note: "처음 누른 순간의 칸과 버튼 번호를 함께 적어요 (55~57번 줄)" }
+          - { line: 60, note: "바닥에서, 맞는 버튼을 눌렀을 때만 맞힘이에요" }
+          - { line: 61, note: "목록은 0번부터 세서 note - 1 번째가 그 버튼의 음이에요" }
+          - { line: 67, note: "손을 뗄 때까지 기다려요 (67~68번 줄)" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 — 노래 차례와 음 높이
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 누를 버튼, 그 버튼의 음, 맞힘을 가르는 줄을 찾아요
+        body: |
+          `song` 은 누를 버튼의 차례, `pitch` 는 버튼마다의 음 높이예요. 음표 하나가 OLED 에 뜨고, 떨어지고, 판정되고, 소리 나는 길을 손가락으로 따라가 봐요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - "`song` 의 첫 세 음표가 무슨 음인지 `pitch` 로 찾아 적기"
+          - 맞힘을 가르는 조건 두 가지 찾기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_four_pads.py
+        questions:
+          - { kind: number, q: "게임을 시작하면 OLED 에 처음 뜨는 버튼 번호는 몇인가요?", answer: 3, hint: "song 목록의 맨 앞 숫자를 보세요" }
+          - { kind: choice, q: "beeper.freq(pitch[note - 1]) 줄은 무엇을 정하나요?", options: ["소리의 높이", "소리의 길이", "불빛이 떨어지는 빠르기"], answer: 0, hint: "freq 는 1초에 몇 번 떨리는지예요" }
+          - { kind: line, q: "바닥에서 맞는 버튼을 눌렀는지 묻는 줄의 번호를 클릭하세요", answer: 60 }
+        codeNotes:
+          - { line: 44, note: "`while True:` 안에서 노래를 처음부터 끝까지 되풀이해요" }
+          - { line: 54, note: "눌린 버튼 번호를 k 에 받아요" }
+          - { line: 59, note: "음표가 다 떨어지면 LED 를 모두 꺼요" }
+
+      - id: mission2
+        type: mission
+        title: 미션 2 — OLED 점수판과 콤보, 맞히면 소리
+        minutes: 15
+        scene:
+          image: images/combo-flow.svg
+          caption: "맞힘: 점수 +1 · 콤보 +1 · 그 음 소리 / 놓침: 콤보 0. OLED 에 PRESS · SCORE · COMBO"
+        body: |
+          실행 2 코드에 1부에서 만든 **점수와 콤보**를 더해 리듬 게임을 완성해요. 이번에는 출력 창이 아니라 **OLED** 에 `SCORE` 와 `COMBO` 를 띄워 게임하는 사람이 바로 볼 수 있게 해요.
+
+          맞힌 쪽에서는 점수 · 콤보를 올리고 그 버튼의 음을 내요. 놓친 쪽에서는 콤보만 0 으로 돌려요. 화면 줄은 `oled.text(글, 0, 24)` 처럼 세로 자리만 다르게 해요. 판정 목록의 항목을 하나씩 채워 가요.
+        todo:
+          - "`while True:` 앞에 `score = 0` · `combo = 0` 넣기"
+          - "OLED 에 `\"SCORE \" + str(score)` · `\"COMBO \" + str(combo)` 두 줄 더하기"
+          - 맞힌 쪽 · 놓친 쪽에 점수 · 콤보 줄을 넣고 **채점하기** 누르기
+        instructions: "(1) 점수 score 와 콤보 combo 를 반복 밖에서 0 으로 정하기 (2) 바닥에서 맞는 버튼이면 점수를 올리기 (3) 맞히면 콤보를 1 올리기 (4) 놓치면 콤보를 0 으로 돌리기 (5) OLED 에 점수 띄우기 (6) OLED 에 콤보 띄우기 (7) 맞히면 그 버튼의 음을 내기 (8) 음표마다 콤보를 0 으로 만들지 않기"
+        hint: "반복 밖: score = 0 · combo = 0. 음표마다 oled.text(\"SCORE \" + str(score), 0, 24) · oled.text(\"COMBO \" + str(combo), 0, 40). if pressed_at == 0 and key == note: 안에 score = score + 1 · combo = combo + 1 (소리 줄은 그대로). else: 안에 combo = 0"
+        code: step2_four_pads.py
+        rules:
+          - codeMatches: '^score = 0$'
+            fail: 맞힌 음표 수를 세는 이름이 있나요? 게임을 시작할 때 몇에서 시작해야 할까요?
+          - count: { text: "score = 0", max: 1 }
+            fail: 점수를 0 으로 만드는 줄이 반복 안에도 있나요? 그러면 점수가 쌓일 수 있을까요?
+          - codeMatches: '^combo = 0$'
+            fail: 쉬지 않고 이어 맞힌 수(콤보)를 세는 이름이 있나요? 반복 밖에서 0 으로 시작하나요?
+          - codeMatches: 'if (?=[^\n]*pressed_at == 0)(?=[^\n]*(?:key == note|note == key))(?![^\n]* or )[^\n]*:\n( +)(?! )(?:.*\n\1)*?score (?:\+= \w+|= score \+ \w+)$'
+            fail: 바닥에서 맞는 버튼을 눌렀을 때 점수가 올라가나요? 점수를 올리는 줄이 맞힌 쪽에 들어 있나요?
+          - codeMatches: 'if (?=[^\n]*pressed_at == 0)(?=[^\n]*(?:key == note|note == key))(?![^\n]* or )[^\n]*:\n( +)(?! )(?:.*\n\1)*?combo (?:\+= 1|= combo \+ 1)$'
+            fail: 이어 맞힐 때마다 콤보가 하나씩 늘어나나요?
+          - codeMatches: '^( *)else:\n(?:\1 {4}.*\n)*?\1 {4}combo = 0$'
+            fail: 음표를 놓쳤을 때 콤보는 어떻게 되어야 하나요? 놓친 쪽에서 콤보를 0 으로 돌리고 있나요?
+          - codeMatches: 'oled\.text\([^\n]*str\(score\)[^\n]*\n(?:(?![^\n]*oled\.(?:show|fill)\()[^\n]*\n)*?[ \t]*oled\.show\(\)'
+            fail: 게임하는 사람이 OLED 에서 지금 점수를 볼 수 있나요? 점수 줄이 oled.show() 보다 먼저 있나요?
+          - codeMatches: 'oled\.text\([^\n]*str\(combo\)[^\n]*\n(?:(?![^\n]*oled\.(?:show|fill)\()[^\n]*\n)*?[ \t]*oled\.show\(\)'
+            fail: 게임하는 사람이 OLED 에서 지금 콤보를 볼 수 있나요? 콤보 줄이 oled.show() 보다 먼저 있나요?
+          - codeMatches: 'if (?=[^\n]*pressed_at == 0)(?=[^\n]*(?:key == note|note == key))(?![^\n]* or )[^\n]*:\n( +)(?! )(?:.*\n\1)*?.*(?:\.duty\(\d{2,}\)|beep\()'
+            fail: 맞혔을 때 그 버튼의 음이 울리나요? 소리 줄이 맞힌 쪽에 남아 있나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*^ {4}(?: {4})?combo = 0$)'
+            fail: 콤보를 0 으로 만드는 줄이 음표마다 실행되지 않나요? 그러면 콤보는 몇까지 올라갈 수 있을까요?
+          - count: { text: "combo = 0", max: 2 }
+            fail: 콤보를 0 으로 만드는 줄이 몇 군데 있나요? 게임을 시작할 때와 놓쳤을 때 말고도 콤보를 0 으로 만들고 있지 않나요?
+        answerCode: mission_rhythm.py
+        answerLabel: 쉬운 버전 (반복과 조건만)
+        answerVariants:
+          - { file: mission_rhythm_func.py, label: "함수로 묶은 버전 (show_screen · beep)" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 엥? 일찍 눌렀는데 HIT?
+        minutes: 10
+        scene:
+          image: images/falling-note.svg
+          caption: 처음 누른 순간, 콤보를 0 으로 만드는 자리, 불을 켜는 순서부터 봐요
+        body: |
+          고장 난 코드 세 개가 있어요. 셋 다 미션 1 의 점수 · 콤보 코드에서 한 곳씩 바뀌었어요. 빨간 글씨(에러)는 뜨지 않고 **게임 판정만 이상해요**. 바로 고치지 말고 증상을 보고 어디부터 볼지 먼저 정해요.
+
+          일찍 눌렀는데 맞힘이면 **처음 누른 순간만 적는지**를, 콤보가 늘지 않으면 **콤보를 0 으로 만드는 자리**를, 바닥 칸이 켜지지 않고 한 칸 위에서 눌러야 맞힘이면 **불을 켜는 줄과 살피는 줄의 순서**를 봐요. 최소 4분은 혼자 해 봐요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 불빛이 오기 전에 버튼을 꾹 누르고 기다리면, 바닥 칸까지 버티기만 해도 HIT 가 찍혀요
+            code: |
+              from machine import Pin
+              import time
+
+              ds = Pin(23, Pin.OUT)  # 74HC595 세 다리 (DS 23 · SHCP 5 · STCP 2)
+              shcp = Pin(5, Pin.OUT)
+              stcp = Pin(2, Pin.OUT)
+              button1 = Pin(13, Pin.IN, Pin.PULL_UP)  # 1번 버튼: 누르면 0
+
+
+              def show_bits(n):
+                  stcp.value(0)
+                  for k in range(7, -1, -1):
+                      bit = (n >> k) & 1
+                      shcp.value(0)
+                      ds.value(bit)
+                      shcp.value(1)
+                  stcp.value(1)
+
+
+              score = 0  # 맞힌 음표 수
+              combo = 0  # 쉬지 않고 이어 맞힌 수
+              while True:
+                  pressed_at = -1  # 누른 순간 음표가 있던 칸 (-1 은 아직 안 누름)
+                  for pos in range(7, -1, -1):  # 음표가 7번 칸(맨 위)에서 0번 칸(바닥)까지
+                      show_bits(2 ** pos)
+                      for i in range(10):  # 한 칸에서 0.02초씩 10번 버튼 살피기
+                          if button1.value() == 0:
+                              pressed_at = pos
+                          time.sleep(0.02)
+                  show_bits(0)
+                  if pressed_at == 0:  # 바닥에 왔을 때 눌렀으면
+                      score = score + 1
+                      combo = combo + 1
+                      print("HIT")
+                  else:
+                      combo = 0  # 놓치면 콤보는 처음부터
+                      print("MISS")
+                  print("SCORE " + str(score) + " COMBO " + str(combo))
+                  while button1.value() == 0:  # 손을 뗄 때까지 기다리기
+                      time.sleep(0.01)
+                  time.sleep(0.4)
+            question: 한 칸에서 버튼을 10번 살펴요. 버튼을 계속 누르고 있으면 pressed_at 에는 칸 번호가 몇 번 다시 적힐까요? 마지막에 남는 칸은 몇 번일까요?
+            rules:
+              - codeMatches: 'if [^\n]*(?:pressed_at == -1|pressed_at < 0)[^\n]*:\n\s+pressed_at = pos'
+                fail: 음표가 어느 칸에 있을 때 처음 눌렀는지, 그 첫 순간만 적어 두고 있나요?
+            answer:
+              fix: "`if button1.value() == 0:` 을 `if button1.value() == 0 and pressed_at == -1:` 로 바꿔, 아직 안 적었을 때(처음 누른 순간)만 칸 번호를 적게 해요."
+              code: |
+                from machine import Pin
+                import time
+
+                ds = Pin(23, Pin.OUT)  # 74HC595 세 다리 (DS 23 · SHCP 5 · STCP 2)
+                shcp = Pin(5, Pin.OUT)
+                stcp = Pin(2, Pin.OUT)
+                button1 = Pin(13, Pin.IN, Pin.PULL_UP)  # 1번 버튼: 누르면 0
+
+
+                def show_bits(n):
+                    stcp.value(0)
+                    for k in range(7, -1, -1):
+                        bit = (n >> k) & 1
+                        shcp.value(0)
+                        ds.value(bit)
+                        shcp.value(1)
+                    stcp.value(1)
+
+
+                score = 0  # 맞힌 음표 수
+                combo = 0  # 쉬지 않고 이어 맞힌 수
+                while True:
+                    pressed_at = -1  # 누른 순간 음표가 있던 칸 (-1 은 아직 안 누름)
+                    for pos in range(7, -1, -1):  # 음표가 7번 칸(맨 위)에서 0번 칸(바닥)까지
+                        show_bits(2 ** pos)
+                        for i in range(10):  # 한 칸에서 0.02초씩 10번 버튼 살피기
+                            if button1.value() == 0 and pressed_at == -1:
+                                pressed_at = pos
+                            time.sleep(0.02)
+                    show_bits(0)
+                    if pressed_at == 0:  # 바닥에 왔을 때 눌렀으면
+                        score = score + 1
+                        combo = combo + 1
+                        print("HIT")
+                    else:
+                        combo = 0  # 놓치면 콤보는 처음부터
+                        print("MISS")
+                    print("SCORE " + str(score) + " COMBO " + str(combo))
+                    while button1.value() == 0:  # 손을 뗄 때까지 기다리기
+                        time.sleep(0.01)
+                    time.sleep(0.4)
+          - title: 계속 맞히는데 출력 창의 COMBO 가 늘 1 이에요
+            code: |
+              from machine import Pin
+              import time
+
+              ds = Pin(23, Pin.OUT)  # 74HC595 세 다리 (DS 23 · SHCP 5 · STCP 2)
+              shcp = Pin(5, Pin.OUT)
+              stcp = Pin(2, Pin.OUT)
+              button1 = Pin(13, Pin.IN, Pin.PULL_UP)  # 1번 버튼: 누르면 0
+
+
+              def show_bits(n):
+                  stcp.value(0)
+                  for k in range(7, -1, -1):
+                      bit = (n >> k) & 1
+                      shcp.value(0)
+                      ds.value(bit)
+                      shcp.value(1)
+                  stcp.value(1)
+
+
+              score = 0  # 맞힌 음표 수
+              combo = 0  # 쉬지 않고 이어 맞힌 수
+              while True:
+                  pressed_at = -1  # 누른 순간 음표가 있던 칸 (-1 은 아직 안 누름)
+                  combo = 0
+                  for pos in range(7, -1, -1):  # 음표가 7번 칸(맨 위)에서 0번 칸(바닥)까지
+                      show_bits(2 ** pos)
+                      for i in range(10):  # 한 칸에서 0.02초씩 10번 버튼 살피기
+                          if button1.value() == 0 and pressed_at == -1:
+                              pressed_at = pos
+                          time.sleep(0.02)
+                  show_bits(0)
+                  if pressed_at == 0:  # 바닥에 왔을 때 눌렀으면
+                      score = score + 1
+                      combo = combo + 1
+                      print("HIT")
+                  else:
+                      combo = 0  # 놓치면 콤보는 처음부터
+                      print("MISS")
+                  print("SCORE " + str(score) + " COMBO " + str(combo))
+                  while button1.value() == 0:  # 손을 뗄 때까지 기다리기
+                      time.sleep(0.01)
+                  time.sleep(0.4)
+            question: 콤보는 맞힐 때마다 1 올라가요. 그런데 음표가 새로 떨어질 때마다 어디서 다시 0 이 되고 있나요? 콤보를 0 으로 만들어야 하는 때는 언제일까요?
+            rules:
+              - codeMatches: '(?<![\s\S])(?![\s\S]*^ {4}combo = 0$)'
+                fail: 콤보를 0 으로 만드는 줄이 음표마다 실행되지 않나요? 그러면 콤보는 몇까지 올라갈 수 있을까요?
+              - codeMatches: '^( *)else:\n(?:\1 {4}.*\n)*?\1 {4}combo = 0$'
+                fail: 음표를 놓쳤을 때는 콤보를 0 으로 돌리고 있나요?
+              - count: { text: "combo = 0", max: 2 }
+                fail: 콤보를 0 으로 만드는 줄이 몇 군데 있나요? 게임을 시작할 때와 놓쳤을 때 말고도 콤보를 0 으로 만들고 있지 않나요?
+            answer:
+              fix: "`pressed_at = -1` 다음의 `combo = 0` 을 지워요. 콤보는 게임을 시작할 때(반복 밖)와 놓쳤을 때(else 안)만 0 으로 돌려요."
+              code: |
+                from machine import Pin
+                import time
+
+                ds = Pin(23, Pin.OUT)  # 74HC595 세 다리 (DS 23 · SHCP 5 · STCP 2)
+                shcp = Pin(5, Pin.OUT)
+                stcp = Pin(2, Pin.OUT)
+                button1 = Pin(13, Pin.IN, Pin.PULL_UP)  # 1번 버튼: 누르면 0
+
+
+                def show_bits(n):
+                    stcp.value(0)
+                    for k in range(7, -1, -1):
+                        bit = (n >> k) & 1
+                        shcp.value(0)
+                        ds.value(bit)
+                        shcp.value(1)
+                    stcp.value(1)
+
+
+                score = 0  # 맞힌 음표 수
+                combo = 0  # 쉬지 않고 이어 맞힌 수
+                while True:
+                    pressed_at = -1  # 누른 순간 음표가 있던 칸 (-1 은 아직 안 누름)
+                    for pos in range(7, -1, -1):  # 음표가 7번 칸(맨 위)에서 0번 칸(바닥)까지
+                        show_bits(2 ** pos)
+                        for i in range(10):  # 한 칸에서 0.02초씩 10번 버튼 살피기
+                            if button1.value() == 0 and pressed_at == -1:
+                                pressed_at = pos
+                            time.sleep(0.02)
+                    show_bits(0)
+                    if pressed_at == 0:  # 바닥에 왔을 때 눌렀으면
+                        score = score + 1
+                        combo = combo + 1
+                        print("HIT")
+                    else:
+                        combo = 0  # 놓치면 콤보는 처음부터
+                        print("MISS")
+                    print("SCORE " + str(score) + " COMBO " + str(combo))
+                    while button1.value() == 0:  # 손을 뗄 때까지 기다리기
+                        time.sleep(0.01)
+                    time.sleep(0.4)
+          - title: 불빛이 1번 칸까지만 내려오고 바닥 칸은 켜지지 않아요. 1번 칸에 불이 있을 때 눌러야 HIT 가 나와요
+            code: |
+              from machine import Pin
+              import time
+
+              ds = Pin(23, Pin.OUT)  # 74HC595 세 다리 (DS 23 · SHCP 5 · STCP 2)
+              shcp = Pin(5, Pin.OUT)
+              stcp = Pin(2, Pin.OUT)
+              button1 = Pin(13, Pin.IN, Pin.PULL_UP)  # 1번 버튼: 누르면 0
+
+
+              def show_bits(n):
+                  stcp.value(0)
+                  for k in range(7, -1, -1):
+                      bit = (n >> k) & 1
+                      shcp.value(0)
+                      ds.value(bit)
+                      shcp.value(1)
+                  stcp.value(1)
+
+
+              score = 0  # 맞힌 음표 수
+              combo = 0  # 쉬지 않고 이어 맞힌 수
+              while True:
+                  pressed_at = -1  # 누른 순간 음표가 있던 칸 (-1 은 아직 안 누름)
+                  for pos in range(7, -1, -1):  # 음표가 7번 칸(맨 위)에서 0번 칸(바닥)까지
+                      for i in range(10):  # 한 칸에서 0.02초씩 10번 버튼 살피기
+                          if button1.value() == 0 and pressed_at == -1:
+                              pressed_at = pos
+                          time.sleep(0.02)
+                      show_bits(2 ** pos)
+                  show_bits(0)
+                  if pressed_at == 0:  # 바닥에 왔을 때 눌렀으면
+                      score = score + 1
+                      combo = combo + 1
+                      print("HIT")
+                  else:
+                      combo = 0  # 놓치면 콤보는 처음부터
+                      print("MISS")
+                  print("SCORE " + str(score) + " COMBO " + str(combo))
+                  while button1.value() == 0:  # 손을 뗄 때까지 기다리기
+                      time.sleep(0.01)
+                  time.sleep(0.4)
+            question: 버튼을 살피는 10번 동안 LED 에 켜져 있는 칸은 몇 번 칸인가요? 판정에 적히는 pos 와 눈에 보이는 칸이 같은가요?
+            rules:
+              - codeMatches: 'for pos in range\(7, -1, -1\):\n\s+show_bits\(2 \*\* pos\)'
+                fail: 버튼을 살피는 동안, LED 에는 음표가 지금 있는 칸이 켜져 있나요? 불을 켜는 줄이 살피는 줄보다 먼저 오나요?
+            answer:
+              fix: "`show_bits(2 ** pos)` 를 `for i in range(10):` 위(반복 `for pos` 바로 안 첫 줄)로 옮겨, 칸에 불을 먼저 켠 다음 버튼을 살피게 해요."
+              code: |
+                from machine import Pin
+                import time
+
+                ds = Pin(23, Pin.OUT)  # 74HC595 세 다리 (DS 23 · SHCP 5 · STCP 2)
+                shcp = Pin(5, Pin.OUT)
+                stcp = Pin(2, Pin.OUT)
+                button1 = Pin(13, Pin.IN, Pin.PULL_UP)  # 1번 버튼: 누르면 0
+
+
+                def show_bits(n):
+                    stcp.value(0)
+                    for k in range(7, -1, -1):
+                        bit = (n >> k) & 1
+                        shcp.value(0)
+                        ds.value(bit)
+                        shcp.value(1)
+                    stcp.value(1)
+
+
+                score = 0  # 맞힌 음표 수
+                combo = 0  # 쉬지 않고 이어 맞힌 수
+                while True:
+                    pressed_at = -1  # 누른 순간 음표가 있던 칸 (-1 은 아직 안 누름)
+                    for pos in range(7, -1, -1):  # 음표가 7번 칸(맨 위)에서 0번 칸(바닥)까지
+                        show_bits(2 ** pos)
+                        for i in range(10):  # 한 칸에서 0.02초씩 10번 버튼 살피기
+                            if button1.value() == 0 and pressed_at == -1:
+                                pressed_at = pos
+                            time.sleep(0.02)
+                    show_bits(0)
+                    if pressed_at == 0:  # 바닥에 왔을 때 눌렀으면
+                        score = score + 1
+                        combo = combo + 1
+                        print("HIT")
+                    else:
+                        combo = 0  # 놓치면 콤보는 처음부터
+                        print("MISS")
+                    print("SCORE " + str(score) + " COMBO " + str(combo))
+                    while button1.value() == 0:  # 손을 뗄 때까지 기다리기
+                        time.sleep(0.01)
+                    time.sleep(0.4)
+
+      - id: design
+        type: design
+        title: 설계 — 최고 콤보까지 기록하는 리듬 게임
+        minutes: 8
+        scene:
+          image: images/combo-flow.svg
+          caption: "준비 → 반복 [노래의 음표마다: 화면 → 떨어뜨리며 살피기 → 맞힘이면 점수 · 콤보 · 기록 · 소리, 놓침이면 콤보 0]"
+        body: |
+          리듬 게임 전체를 우리말 설계도로 써 봐요. 이번 설계에는 **최고 콤보** `best` 를 더해, 지금 콤보가 기록보다 길어지면 기록을 바꾸고 OLED 맨 아랫줄에 `BEST` 를 띄워요. 화면 `show_screen(note)` 과 소리 `beep(hz)` 는 함수로 묶어 두었어요.
+
+          설계도의 빈칸을 채우고, 번역표를 본 뒤, 섞인 블록을 설계도 순서대로 이어 붙여요.
+        todo:
+          - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
+          - 번역표에서 "기록보다 길면 기록을 바꾼다"가 어떤 코드인지 찾아보기
+          - 섞인 블록을 설계도 순서대로 이어 붙이고 **채점하기** 누르기
+        pseudocode:
+          - text: OLED · 74HC595 · 부저 __번 · 버튼 넷을 준비한다
+            blank: { answer: 25 }
+          - text: "함수: 불빛 칸 show_bits · 화면 show_screen · 소리 beep · 눌린 버튼 read_key 를 만들어 둔다"
+          - text: 버튼마다의 음 높이(도 레 미 솔)와 누를 버튼 차례(노래)를 정한다
+          - text: 점수 · 콤보 · 최고 콤보를 __ 으로 시작한다
+            blank: { answer: 0 }
+          - text: 계속 반복한다
+          - text: "  ↳ 노래의 음표마다 화면에 누를 버튼 · 점수 · 콤보 · 최고 콤보를 띄운다"
+          - text: "  ↳ 음표를 7번 칸부터 __번 칸까지 내리며, 칸마다 버튼을 10번 살펴 처음 누른 칸과 버튼을 적는다"
+            blank: { answer: 0 }
+          - text: "  ↳ 바닥에서 맞는 버튼이면 점수 · 콤보를 __씩 올리고, 콤보가 기록보다 길면 기록을 바꾸고, 그 음을 낸다"
+            blank: { answer: 1 }
+          - text: "  ↳ 아니면 콤보를 0 으로 돌린다"
+          - text: "  ↳ 손을 뗄 때까지 기다리고 잠깐 쉰다"
+        translation:
+          - ["음표를 한 칸씩 내린다", "for pos in range(7, -1, -1): → show_bits(2 ** pos)"]
+          - ["처음 누른 순간만 적는다", "if k > 0 and pressed_at == -1:"]
+          - ["바닥에서 맞는 버튼인가", "if pressed_at == 0 and key == note:"]
+          - ["콤보를 1 올린다", "combo = combo + 1"]
+          - ["기록보다 길면 기록을 바꾼다", "if combo > best: → best = combo"]
+          - ["그 버튼의 음을 낸다", "beep(pitch[note - 1])"]
+          - ["놓치면 콤보는 처음부터", "else: → combo = 0"]
+        targetCode: design_rhythm.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 6
+        scene:
+          image: images/combo-flow.svg
+          caption: 점수는 쌓이고 콤보는 이어져요. 정확도는 맞힌 수 ÷ 전체 × 100
+        body: |
+          오늘은 불빛 음표의 칸, 처음 누른 순간 `pressed_at`, 점수 `score` 와 콤보 `combo` 로 리듬 게임을 만들었어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요.
+
+          먼저 활동 칸의 짧은 코드 빈칸에 보기를 보고 알맞은 코드를 직접 써요. 이 코드는 음표 10개의 결과(맞힘 1, 놓침 0)로 점수, 가장 긴 콤보, 정확도(%)를 계산해요. 그다음 네 칸에 오늘 있었던 일을 솔직하게 적어요. 수학 시간에는 내 게임 기록 다섯 판의 정확도를 구해 평균을 내 봐요. 음악 시간에는 `song` 과 `pitch` 를 바꿔 우리 반 노래로 리듬 게임 악보를 만들어 봐요.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 칸을 모두 채우기
+          - 짝에게 1분 동안 "점수와 콤보가 다른 점"을 설명하기
+        lineExplain: reflect_accuracy.py
+        lineCards:
+          - { from: 1, text: "음표 10개의 결과를 목록에 적어요 (맞힘 1, 놓침 0)", given: true }
+          - { from: 2, text: "점수 score 를 0 으로 시작해요", given: true }
+          - { from: 3, text: "콤보 combo 를 0 으로 시작해요" }
+          - { from: 4, text: "가장 긴 콤보 best 를 0 으로 시작해요" }
+          - { from: 5, text: "결과를 하나씩 r 에 꺼내며 되풀이해요" }
+          - { from: 6, text: "맞힌 음표(1)인지 물어요" }
+          - { from: 7, text: "맞혔으니 점수를 1 올려요" }
+          - { from: 8, text: "이어 맞혔으니 콤보도 1 올려요" }
+          - { from: 9, text: "지금 콤보가 기록보다 긴지 물어요" }
+          - { from: 10, text: "더 길면 기록을 지금 콤보로 바꿔요" }
+          - { from: 11, text: "놓친 음표라면" }
+          - { from: 12, text: "콤보를 0 으로 돌려요" }
+          - { from: 13, text: "점수를 찍어요" }
+          - { from: 14, text: "가장 긴 콤보를 찍어요" }
+          - { from: 15, text: "맞힌 수 × 100 ÷ 전체 수로 정확도(%)를 찍어요" }
+        prompts:
+          - "오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요? (예: LED 가 안 켜져 칩 방향을 바꿨다, 처음 누른 순간 조건을 넣었다)"
+          - pressed_at 을 -1 로 시작하고 처음 누른 순간에만 적는 까닭을 내 말로 설명해 보세요.
+          - "한 칸 0.2초 × 8칸이면 음표 하나가 1.6초예요. 한 칸을 0.1초로 줄이면 게임은 어떻게 달라질까요? 정확도는 어떻게 될 것 같나요?"
+          - 친구와 정확도를 겨룰 때, 점수와 콤보 중 무엇으로 이긴 사람을 정하는 게 공정할까요? 까닭도 적어 보세요.

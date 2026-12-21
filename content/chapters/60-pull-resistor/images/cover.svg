@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="prc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="prc-title">저항은 왜 필요할까 표지: 저항이 없으면 버튼 핀 값이 0 과 1 로 제멋대로 흔들리고, 10kΩ 저항을 달면 값이 한쪽으로 붙잡혀 또렷해진다. LED 는 220Ω 저항과 함께 써야 알맞게 빛난다</title>
+  <defs><marker id="prc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <rect x="24" y="48" width="262" height="168" rx="12" fill="var(--card)" stroke-width="1.5"/>
+  <text x="155" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">저항이 없으면</text>
+  <rect x="48" y="96" width="64" height="34" rx="6" fill="var(--muted)" stroke-width="2"/>
+  <text x="80" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">14번</text>
+  <path d="M112 113 H128 L136 98 L146 128 L156 98 L166 128 L176 98 L186 128 L196 98 L206 128 L214 113 H262" stroke="#f76707" stroke-width="3"/>
+  <text x="155" y="164" text-anchor="middle" font-size="22" font-weight="700" fill="#f76707" stroke="none">0 1 1 0 1 0 0 1</text>
+  <text x="155" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none" fill-opacity="0.75">안 눌렀는데 값이 제멋대로</text>
+  <path d="M294 128 L346 128" stroke-width="2.5" marker-end="url(#prc-arrow)"/>
+  <rect x="354" y="48" width="262" height="168" rx="12" fill="var(--card)" stroke-width="1.5"/>
+  <text x="485" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">10kΩ 하나 달면</text>
+  <rect x="378" y="96" width="64" height="34" rx="6" fill="var(--muted)" stroke-width="2"/>
+  <text x="410" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">14번</text>
+  <path d="M442 113 H470" stroke-width="2.5"/>
+  <rect x="470" y="104" width="44" height="18" rx="6" fill="#e9c891" stroke="#a07d4a"/>
+  <rect x="478" y="104" width="4" height="18" fill="#8b5a2b" stroke="none"/>
+  <rect x="486" y="104" width="4" height="18" fill="#212529" stroke="none"/>
+  <rect x="494" y="104" width="4" height="18" fill="#f76707" stroke="none"/>
+  <path d="M514 113 H548 M548 103 V123 M556 107 V119 M564 111 V115" stroke-width="2.5"/>
+  <text x="492" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">10kΩ</text>
+  <text x="572" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" fill-opacity="0.7">GND</text>
+  <text x="485" y="164" text-anchor="middle" font-size="22" font-weight="700" fill="#2f9e44" stroke="none">0 0 0 0 0 0 0 0</text>
+  <text x="485" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none" fill-opacity="0.75">값이 한쪽에 붙잡혀 또렷</text>
+  <rect x="120" y="244" width="400" height="92" rx="12" fill="var(--card)" stroke-width="1.5"/>
+  <text x="150" y="294" text-anchor="start" font-size="15" font-weight="700" fill="currentColor" stroke="none">LED 도 저항과 함께</text>
+  <path d="M316 290 H344" stroke-width="2.5"/>
+  <rect x="344" y="281" width="44" height="18" rx="6" fill="#e9c891" stroke="#a07d4a"/>
+  <rect x="352" y="281" width="4" height="18" fill="#e03131" stroke="none"/>
+  <rect x="360" y="281" width="4" height="18" fill="#e03131" stroke="none"/>
+  <rect x="368" y="281" width="4" height="18" fill="#8b5a2b" stroke="none"/>
+  <text x="366" y="273" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">220Ω</text>
+  <path d="M388 290 H424" stroke-width="2.5"/>
+  <circle cx="450" cy="290" r="30" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
+  <circle cx="450" cy="290" r="15" fill="#e03131" stroke="#343a40" stroke-width="2"/>
+  <circle cx="445" cy="285" r="4" fill="#ffffff" fill-opacity="0.7" stroke="none"/>
+</svg>

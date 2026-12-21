@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>노트북 웹캠 아래에 빨간 캔을 놓자 AI 가 캔이라고 알아보고, 서보 갈림길 판이 캔 통 쪽으로 돌고 분류 등이 빨갛게 켜지는 장면</title>
+  <path d="M24 300 H616" stroke-width="3"/>
+  <!-- 노트북 -->
+  <rect x="30" y="112" width="200" height="132" rx="10" fill="var(--card)"/>
+  <circle cx="130" cy="123" r="4" fill="currentColor" stroke="none"/>
+  <path d="M10 298 L28 244 H232 L250 298 Z" fill="var(--muted)"/>
+  <rect x="46" y="134" width="168" height="98" rx="6" fill="var(--muted)" stroke-width="1.5"/>
+  <rect x="70" y="150" width="56" height="66" rx="4" stroke="currentColor" stroke-dasharray="5 4" stroke-width="1.5"/>
+  <rect x="86" y="160" width="24" height="46" rx="4" fill="#e03131" stroke="none"/>
+  <text x="140" y="172" font-size="14" fill="currentColor" stroke="none">AI 의 생각</text>
+  <text x="140" y="196" font-size="18" font-weight="700" fill="currentColor" stroke="none">캔!</text>
+  <rect x="140" y="206" width="64" height="8" rx="4" fill="var(--card)" stroke-width="1"/>
+  <rect x="140" y="206" width="52" height="8" rx="4" fill="#2f9e44" stroke="none"/>
+  <!-- 캔 (웹캠 아래) -->
+  <rect x="110" y="256" width="26" height="40" rx="4" fill="#e03131" stroke="none"/>
+  <!-- 갈림길 -->
+  <path d="M380 80 L460 80 L440 120 L400 120 Z" fill="var(--muted)"/>
+  <rect x="408" y="120" width="24" height="22" rx="3" fill="#1c7ed6" stroke="none"/>
+  <path d="M420 146 L360 196" stroke="#f08c00" stroke-width="9"/>
+  <circle cx="420" cy="146" r="6" fill="#f8f9fa"/>
+  <!-- 통 셋 -->
+  <path d="M320 220 h70 l-8 78 h-54 z" fill="#e03131" fill-opacity="0.85" stroke="none"/>
+  <path d="M400 220 h70 l-8 78 h-54 z" fill="#1c7ed6" fill-opacity="0.35" stroke="none"/>
+  <path d="M480 220 h70 l-8 78 h-54 z" fill="#2f9e44" fill-opacity="0.35" stroke="none"/>
+  <g font-size="14" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="355" y="254">캔</text><text x="435" y="254">종이</text><text x="515" y="254">플라스틱</text>
+    <text x="355" y="276">0도</text><text x="435" y="276">90도</text><text x="515" y="276">180도</text>
+  </g>
+  <!-- 분류 등 -->
+  <circle cx="580" cy="110" r="28" fill="#ff2d2d" fill-opacity="0.25" stroke="none"/>
+  <circle cx="580" cy="110" r="16" fill="#e03131" stroke="none"/>
+  <path d="M580 126 V188" stroke-width="3"/>
+  <path d="M236 250 C 290 250, 320 110, 376 100" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="2"/>
+  <text x="300" y="150" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">on_card("can")</text>
+</svg>

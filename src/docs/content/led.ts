@@ -15,6 +15,23 @@ const FLOW_SETUP = [
   "", "",
 ].join("\n");
 
+/** 74HC595 + LED 8개: 준비 세 줄과 show_bits 도우미 (키트 배선 DS 23 · SHCP 5 · STCP 2) */
+const SR_SETUP = [
+  "ds = Pin(23, Pin.OUT)", "shcp = Pin(5, Pin.OUT)", "stcp = Pin(2, Pin.OUT)",
+  "", "",
+  "def show_bits(n):",
+  "    stcp.value(0)",
+  "    for k in range(7, -1, -1):",
+  "        bit = (n >> k) & 1",
+  "        shcp.value(0)",
+  "        ds.value(bit)",
+  "        shcp.value(1)",
+  "    stcp.value(1)",
+  "", "",
+].join("\n");
+const SR_BAR = "def show_bar(k):\n    show_bits(2 ** k - 1)\n\n\n";
+const SR_TIP = "먼저 74HC595 준비 블록이 있어야 해요.";
+
 const LED_PWM_SETUP = "led = PWM(Pin(26))\nled.freq(1000)";
 
 /** LED 카테고리 블록 설명 (src/devices/specs/led.ts) */
@@ -76,5 +93,26 @@ export const ledContent: Record<string, BlockContent> = {
   dev_flow_run: {
     concept: "목록의 LED 를 하나씩 차례로 켰다 꺼요. 간격(ms)은 LED 하나가 켜져 있는 시간이라서 작을수록 빨리 흘러갑니다. 코드로는 flow_leds(100) 이에요.",
     example: { title: "느리게, 빠르게 흐르기", code: `${FLOW_SETUP}flow_leds(300)\nflow_leds(50)` },
+  },
+  dev_sr_setup: {
+    concept: "74HC595 칩으로 LED 8개를 다룰 준비를 해요. 보드 핀은 셋(ds · shcp · stcp)만 쓰고, 칩이 Q0~Q7 여덟 다리로 LED 를 켜 줍니다. ds 에 0 이나 1 을 두고 shcp 를 톡 치면 한 칸씩 밀려 들어가고, 여덟 칸을 다 밀면 stcp 를 톡 쳐서 한꺼번에 내보내요.",
+    example: { title: "LED 8개 모두 켜기", code: `${SR_SETUP}show_bits(255)` },
+    tips: ["이름(ds, shcp, stcp)은 칩 다리 이름과 같게 정해져 있어요. 바꾸면 코드를 블록으로 바꿀 때 이 블록으로 돌아오지 않아요.", "칩의 VCC 와 MR 은 3.3V, GND 와 OE 는 GND 에 이어요."],
+  },
+  dev_sr_bits: {
+    concept: "0~255 숫자 하나로 LED 8개를 한꺼번에 정해요. 숫자를 0 과 1 여덟 칸(2진수)으로 보고, 1 인 칸의 LED 가 켜집니다. 1 은 Q0 만, 5(0b101)는 Q0 · Q2, 255 는 모두 켜져요. 코드로는 show_bits(5) 예요.",
+    example: {
+      title: "0부터 255까지 2진수로 세기",
+      code: `${SR_SETUP}n = 0\nwhile n <= 255:\n    show_bits(n)\n    time.sleep(0.2)\n    n = n + 1`,
+    },
+    tips: [SR_TIP, "show_bits(0) 은 모두 꺼요.", "n 의 k 번째 칸은 (n >> k) & 1 로 꺼내요. >> 는 칸을 오른쪽으로 밀고, & 1 은 맨 끝 칸만 남겨요."],
+  },
+  dev_sr_bar: {
+    concept: "Q0 부터 정한 개수만큼 LED 를 켜서 막대그래프를 만들어요. 3 이면 앞의 세 개가 켜지고 나머지는 꺼집니다. 센서 값을 0~8 로 바꿔 넣으면 값이 클수록 막대가 길어져요. 코드로는 show_bar(3) 이에요.",
+    example: {
+      title: "가변저항을 돌리면 막대가 길어지기",
+      code: `knob = ADC(Pin(34))\nknob.atten(ADC.ATTN_11DB)\nknob.width(ADC.WIDTH_12BIT)\n${SR_SETUP}${SR_BAR}while True:\n    show_bar(knob.read() * 8 // 4095)\n    time.sleep(0.1)`,
+    },
+    tips: [SR_TIP, "2 ** k - 1 은 아래 k 칸이 모두 1 인 수예요 (3 → 7 = 0b111).", "0~8 밖의 수를 넣으면 이상하게 켜져요."],
   },
 };

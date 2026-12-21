@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="ssf-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="ssf-title">비밀 금고 흐름: 1단계에서 카드를 기다리다 등록 카드면 2단계로(열지 않음), 아니면 WHO. 2단계에서 버튼 번호 세 자리를 모아 비밀번호와 같으면 잠금쇠를 90도로 열고 3초 뒤 0도로 닫은 뒤 1단계로. 다르면 틀린 횟수를 1 올리고, 3이 되면 10초 잠금과 경고음 뒤 틀린 횟수 0, 1단계로</title>
+  <defs><marker id="ssf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <text x="32" y="34" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">step 1 → step 2 → 열기 또는 잠그기</text>
+  <!-- step 1 -->
+  <rect x="32" y="56" width="176" height="96" rx="10" fill="var(--card)"/>
+  <text x="120" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">step 1 · 카드</text>
+  <text x="120" y="104" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">등록 카드면 step 2</text>
+  <text x="120" y="124" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">(아직 열지 않아요)</text>
+  <text x="120" y="142" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">모르는 카드면 WHO?</text>
+  <path d="M214 104 H252" marker-end="url(#ssf-arrow)"/>
+  <!-- step 2 -->
+  <rect x="258" y="56" width="176" height="96" rx="10" fill="var(--card)"/>
+  <text x="346" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">step 2 · 비밀번호</text>
+  <text x="346" y="104" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">버튼 번호를 모아</text>
+  <text x="346" y="124" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">세 자리면 비교</text>
+  <path d="M440 104 H478" marker-end="url(#ssf-arrow)"/>
+  <!-- 같은가 -->
+  <path d="M544 64 L600 104 L544 144 L488 104 Z" fill="var(--card)"/>
+  <text x="544" y="109" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">같은가?</text>
+  <!-- 같다 -->
+  <path d="M544 150 V190" marker-end="url(#ssf-arrow)"/>
+  <text x="556" y="176" text-anchor="start" font-size="13" font-weight="700" fill="#2f9e44" stroke="none">같다</text>
+  <rect x="432" y="196" width="176" height="70" rx="10" fill="#2f9e44" fill-opacity="0.15" stroke="#2f9e44"/>
+  <text x="520" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">OPEN · 90도</text>
+  <text x="520" y="246" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">3초 뒤 0도 · step 1</text>
+  <!-- 다르다 -->
+  <path d="M488 104 C470 170 380 180 346 196" marker-end="url(#ssf-arrow)"/>
+  <text x="404" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#e03131" stroke="none">다르다</text>
+  <rect x="258" y="200" width="160" height="60" rx="10" fill="var(--card)"/>
+  <text x="338" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">wrong + 1</text>
+  <text x="338" y="246" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">3 이 되었나?</text>
+  <path d="M252 230 H214" marker-end="url(#ssf-arrow)"/>
+  <rect x="32" y="196" width="176" height="96" rx="10" fill="#e03131" fill-opacity="0.1" stroke="#e03131"/>
+  <text x="120" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">LOCKED 10초</text>
+  <text x="120" y="244" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">경고음 · 남은 초</text>
+  <text x="120" y="266" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">wrong 0 · step 1</text>
+  <text x="338" y="284" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">아니면 step 2 에서 다시</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="pct-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="pct-title">세 가지 방법 비교표(빈칸): 저항 없이, 10kΩ 풀다운, 안쪽 풀업 세 줄마다 손을 뗐을 때 값과 눌렀을 때 값을 공책에 적어 채운다. 마지막 칸은 그 방법의 코드 준비 줄</title>
+  <text x="20" y="34" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">비교표 — 공책에 그려서 채워요</text>
+  <rect x="20" y="52" width="600" height="272" rx="10" fill="var(--card)" stroke-width="1.5"/>
+  <path d="M20 100 H620 M20 174 H620 M20 248 H620" stroke-width="1.5" stroke-opacity="0.5"/>
+  <path d="M180 52 V324 M300 52 V324 M420 52 V324" stroke-width="1.5" stroke-opacity="0.5"/>
+  <text x="100" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">방법</text>
+  <text x="240" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">손을 뗐을 때</text>
+  <text x="360" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">눌렀을 때</text>
+  <text x="520" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">코드 준비 줄</text>
+  <text x="100" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">① 저항 없이</text>
+  <text x="100" y="152" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.7">10kΩ 를 빼 둠</text>
+  <text x="100" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">② 10kΩ 풀다운</text>
+  <text x="100" y="226" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.7">아래(GND)로</text>
+  <text x="100" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">③ 안쪽 풀업</text>
+  <text x="100" y="300" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.7">위(3.3V)로</text>
+  <path d="M206 150 H274 M326 150 H394 M206 224 H274 M326 224 H394 M206 298 H274 M326 298 H394" stroke-width="2" stroke-dasharray="4 5" stroke-opacity="0.7"/>
+  <text x="520" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin(14, Pin.IN)</text>
+  <text x="520" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin(14, Pin.IN)</text>
+  <text x="520" y="284" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin(14, Pin.IN,</text>
+  <text x="520" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin.PULL_UP)</text>
+  <text x="20" y="346" text-anchor="start" font-size="13" fill="currentColor" stroke="none" fill-opacity="0.75">빈칸에는 출력 창에서 본 값(0 · 1 · 제멋대로)을 적어요</text>
+</svg>

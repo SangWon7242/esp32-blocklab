@@ -78,6 +78,23 @@ export const switchContent: Record<string, BlockContent> = {
     },
     tips: ["코드를 블록으로 바꾸면 '기울었는가' 블록으로 돌아올 수 있어요. 코드가 같아서 뜻도 같아요."],
   },
+  dev_obstacle_setup: {
+    concept: "적외선 장애물 감지 센서를 준비해요. 투명한 LED 가 적외선을 쏘고, 검은 LED 가 물건에 부딪혀 돌아온 빛을 받아요. 물건이 가까이 오면 DO 핀이 0 이 되고 기판의 불이 켜집니다. 코드로는 obstacle = Pin(17, Pin.IN) 이에요.",
+    example: { title: "감지 값 출력하기", code: "obstacle = Pin(17, Pin.IN)\nwhile True:\n    print(obstacle.value())\n    time.sleep(0.2)" },
+    tips: [
+      "감지 거리는 기판의 파란 가변저항을 드라이버로 돌려 맞춰요 (약 2~30cm).",
+      "검은 물건이나 햇빛이 강한 곳에서는 잘 못 느껴요.",
+      "이름이 obstacle 로 시작해야 코드를 블록으로 바꿀 때 이 블록으로 돌아와요.",
+    ],
+  },
+  dev_obstacle_near: {
+    concept: "센서 앞에 물건이 있는지 참·거짓으로 알려 줘요. 물건이 가까우면 센서가 0 을 보내므로 코드로는 obstacle.value() == 0 입니다. 손을 대면 열리는 문, 지나간 물건 세기에 써요.",
+    example: {
+      title: "물건이 오면 LED 켜기",
+      code: "obstacle = Pin(17, Pin.IN)\nled = Pin(26, Pin.OUT)\nwhile True:\n    if obstacle.value() == 0:\n        led.value(1)\n    else:\n        led.value(0)\n    time.sleep(0.05)",
+    },
+    tips: ["0 이 '있다' 예요. 버튼처럼 거꾸로라서 헷갈리면 이 블록을 쓰세요."],
+  },
   dev_joystick_setup: {
     concept: "조이스틱을 준비해요. 손잡이의 가로(X)·세로(Y) 위치는 아날로그 핀으로, 손잡이를 누르는 버튼은 풀업 입력 핀으로 읽습니다. 이름은 rocker_x, rocker_y, button_z 로 정해져 있어요.",
     example: { title: "X·Y 값 출력하기", code: `${JOYSTICK_SETUP}\nwhile True:\n    print(rocker_x.read(), rocker_y.read())\n    time.sleep(0.2)` },

@@ -18,7 +18,11 @@ export type Part =
   /** field_input. validate 가 있으면 블록 칸이 맞지 않는 글을 받지 않는다 (src/blocks/index.ts 가 검사를 단다) */
   | { kind: "text"; name: string; default: string; validate?: RegExp }
   | { kind: "colour"; name: string; default: string }                   // field_colour "#rrggbb"
-  | { kind: "value"; name: string; check?: "Number" | "String" | "Boolean"; shadow?: number | string }; // input_value
+  /**
+   * input_value. shadow: 툴박스에서 끼워 둘 숫자 · 글 그림자. listVar: 그림자 대신 이 이름의 변수 읽기 블록(진짜 블록)을 끼운다
+   * (리스트를 받는 칸 — 「OLED 에 그래프 그리기」 의 values). 기본값 코드도 그 이름이다
+   */
+  | { kind: "value"; name: string; check?: "Number" | "String" | "Boolean"; shadow?: number | string; listVar?: string };
 
 /** 코드 템플릿이 받는 값: 필드는 문자열(변수 필드는 생성기가 이름으로 바꿔 준다), 값 입력은 생성된 코드 조각 */
 export type Values = Record<string, string>;

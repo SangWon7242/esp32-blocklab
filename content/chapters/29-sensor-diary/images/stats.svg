@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sds-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="sds-title">리스트로 최고와 평균 구하기: temps 가 24, 26, 25, 27, 23 이면 max 는 가장 큰 값 27, sum 은 모두 더한 125, len 은 개수 5, 평균은 125 나누기 5 로 25</title>
+
+<text x="320" y="40" font-size="17" text-anchor="middle" font-weight="700" fill="currentColor" stroke="none">max · sum · len 으로 최고와 평균</text>
+<rect x="150" y="72" width="56" height="44" rx="8" fill="var(--card)"/>
+<text x="178" y="101" font-size="17" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">24</text>
+<rect x="220" y="72" width="56" height="44" rx="8" fill="var(--card)"/>
+<text x="248" y="101" font-size="17" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">26</text>
+<rect x="290" y="72" width="56" height="44" rx="8" fill="var(--card)"/>
+<text x="318" y="101" font-size="17" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">25</text>
+<rect x="360" y="72" width="56" height="44" rx="8" fill="#f08c00" fill-opacity="0.25" stroke="#f08c00"/>
+<text x="388" y="101" font-size="17" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">27</text>
+<rect x="430" y="72" width="56" height="44" rx="8" fill="var(--card)"/>
+<text x="458" y="101" font-size="17" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">23</text>
+<text x="130" y="101" font-size="15" text-anchor="end" font-weight="700" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">temps</text>
+<path d="M388 124 V142" stroke="#f08c00"/>
+<text x="150" y="170" font-size="15" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">max(temps)</text>
+<text x="330" y="170" font-size="15" text-anchor="start" font-weight="700" fill="#f08c00" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">→ 27</text>
+<text x="400" y="170" font-size="14" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">가장 큰 값 (가장 더웠던 때)</text>
+<text x="150" y="206" font-size="15" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">sum(temps)</text>
+<text x="330" y="206" font-size="15" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">→ 125</text>
+<text x="400" y="206" font-size="14" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">모두 더하기</text>
+<text x="150" y="242" font-size="15" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">len(temps)</text>
+<text x="330" y="242" font-size="15" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">→ 5</text>
+<text x="400" y="242" font-size="14" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">몇 개 적었나</text>
+<path d="M140 262 H600" stroke-opacity="0.4"/>
+<text x="150" y="294" font-size="15" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">sum(temps) / len(temps)</text>
+<text x="400" y="294" font-size="15" text-anchor="start" font-weight="700" fill="#1971c2" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">→ 125 / 5 = 25.0  평균</text>
+<text x="320" y="334" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">min(temps) 는 가장 작은 값 (여기서는 23)</text>
+</svg>

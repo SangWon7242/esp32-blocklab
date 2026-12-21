@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>AI 가 보낸 물건 이름마다 보드가 할 일 표: can 이면 서보 0도와 빨강, paper 면 90도와 파랑, plastic 이면 180도와 초록, none 이면 90도와 끄기</title>
+  <text x="320" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">이름 하나 → 갈림길 각도 + 등 색</text>
+  <rect x="40" y="56" width="560" height="44" rx="10" fill="var(--muted)"/>
+  <g font-size="15" font-weight="700" fill="currentColor" stroke="none">
+    <text x="64" y="84">AI 가 보낸 이름</text><text x="300" y="84">set_angle</text><text x="460" y="84">set_color</text>
+  </g>
+  <g font-size="16" fill="currentColor" stroke="none" font-family="monospace">
+    <text x="64" y="138">"can"</text><text x="64" y="188">"paper"</text><text x="64" y="238">"plastic"</text><text x="64" y="288">"none"</text>
+  </g>
+  <g font-size="15" fill="currentColor" stroke="none">
+    <text x="190" y="138">캔</text><text x="190" y="188">종이</text><text x="190" y="238">플라스틱</text><text x="190" y="288">물건 없음</text>
+  </g>
+  <g font-size="16" font-weight="700" fill="currentColor" stroke="none">
+    <text x="300" y="138">0도</text><text x="300" y="188">90도</text><text x="300" y="238">180도</text><text x="300" y="288">90도</text>
+  </g>
+  <circle cx="470" cy="133" r="10" fill="#e03131" stroke="none"/><text x="490" y="138" font-size="15" fill="currentColor" stroke="none">100, 0, 0</text>
+  <circle cx="470" cy="183" r="10" fill="#1c7ed6" stroke="none"/><text x="490" y="188" font-size="15" fill="currentColor" stroke="none">0, 0, 100</text>
+  <circle cx="470" cy="233" r="10" fill="#2f9e44" stroke="none"/><text x="490" y="238" font-size="15" fill="currentColor" stroke="none">0, 100, 0</text>
+  <circle cx="470" cy="283" r="10" fill="var(--card)"/><text x="490" y="288" font-size="15" fill="currentColor" stroke="none">0, 0, 0 (끄기)</text>
+  <path d="M40 160 H600 M40 210 H600 M40 260 H600" stroke-width="1" stroke-opacity="0.3"/>
+  <text x="320" y="334" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">이름 글자가 한 글자라도 다르면 보드는 그 물건을 몰라요</text>
+</svg>

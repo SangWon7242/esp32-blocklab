@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="lbt-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="lbt-title">막대 모래시계: 0초에 8칸, 1초에 7칸, 2초에 6칸 … 7초에 1칸, 8초에 0칸으로 1초마다 한 칸씩 줄고, 끝나면 LED 8개가 모두 켜졌다 꺼지기를 세 번 해요</title>
+  <text x="32" y="36" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">막대 모래시계 — 1초마다 한 칸씩 줄어요</text>
+  <text x="32" y="58" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">8칸 → 7칸 → … → 0칸, 끝나면 8개가 모두 세 번 깜빡</text>
+  <text x="32" y="105" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">0초</text>
+  <circle cx="140" cy="100" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="140" cy="100" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="180" cy="100" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="100" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="220" cy="100" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="220" cy="100" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="260" cy="100" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="260" cy="100" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="300" cy="100" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="300" cy="100" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="340" cy="100" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="340" cy="100" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="380" cy="100" r="17" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="380" cy="100" r="10" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <circle cx="420" cy="100" r="17" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="420" cy="100" r="10" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <text x="608" y="105" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">show_bar(8)</text>
+  <text x="32" y="149" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">1초</text>
+  <circle cx="140" cy="144" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="140" cy="144" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="180" cy="144" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="144" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="220" cy="144" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="220" cy="144" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="260" cy="144" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="260" cy="144" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="300" cy="144" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="300" cy="144" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="340" cy="144" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="340" cy="144" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="380" cy="144" r="17" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="380" cy="144" r="10" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <circle cx="420" cy="144" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="149" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">show_bar(7)</text>
+  <text x="32" y="193" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">2초</text>
+  <circle cx="140" cy="188" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="140" cy="188" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="180" cy="188" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="188" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="220" cy="188" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="220" cy="188" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="260" cy="188" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="260" cy="188" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="300" cy="188" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="300" cy="188" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="340" cy="188" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="340" cy="188" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="380" cy="188" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="420" cy="188" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="193" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">show_bar(6)</text>
+  <text x="46" y="214" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.6">⋮</text>
+  <text x="32" y="237" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">7초</text>
+  <circle cx="140" cy="232" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="140" cy="232" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="180" cy="232" r="10" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="220" cy="232" r="10" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="260" cy="232" r="10" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="300" cy="232" r="10" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="340" cy="232" r="10" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="380" cy="232" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="420" cy="232" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="237" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">show_bar(1)</text>
+  <text x="32" y="281" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">8초</text>
+  <circle cx="140" cy="276" r="10" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="180" cy="276" r="10" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="220" cy="276" r="10" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="260" cy="276" r="10" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="300" cy="276" r="10" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="340" cy="276" r="10" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="380" cy="276" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="420" cy="276" r="10" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="281" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">show_bar(0)</text>
+  <text x="32" y="335" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">끝</text>
+  <circle cx="140" cy="330" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="140" cy="330" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="180" cy="330" r="17" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="330" r="10" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="220" cy="330" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="220" cy="330" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="260" cy="330" r="17" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="260" cy="330" r="10" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="300" cy="330" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="300" cy="330" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="340" cy="330" r="17" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="340" cy="330" r="10" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="380" cy="330" r="17" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="380" cy="330" r="10" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <circle cx="420" cy="330" r="17" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="420" cy="330" r="10" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <text x="608" y="335" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">255 ↔ 0 세 번</text>
+</svg>

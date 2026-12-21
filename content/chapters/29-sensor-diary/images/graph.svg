@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sdg-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="sdg-title">OLED 에 그래프 그리기: 화면은 가로 128칸 세로 64칸. plot(temps, 0, 40) 은 0도를 맨 아래(y 63), 40도를 맨 위(y 0)에 두고, 값마다 점 사이 간격 128 나누기 개수 만큼 옆으로 가며 앞 점과 선으로 잇는다</title>
+
+<text x="320" y="36" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor" stroke="none">plot(temps, 0, 40) — 값을 높이로 바꿔 선으로 잇기</text>
+<rect x="120" y="64" width="384" height="192" rx="6" fill="#0b1726" stroke="currentColor"/>
+<text x="110" y="70" font-size="13" text-anchor="end" fill="currentColor" stroke="none">40도 (위)</text>
+<text x="110" y="84" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.6" font-family="ui-monospace, monospace" xml:space="preserve">y = 0</text>
+<text x="110" y="256" font-size="13" text-anchor="end" fill="currentColor" stroke="none">0도 (아래)</text>
+<text x="110" y="270" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.6" font-family="ui-monospace, monospace" xml:space="preserve">y = 63</text>
+<path d="M120.0 140.8 L184.0 136.0 L248.0 126.4 L312.0 131.2 L376.0 140.8 L440.0 150.4" stroke="#7df9ff" stroke-width="3"/>
+<circle cx="120.0" cy="140.8" r="4" fill="#7df9ff" stroke="none"/>
+<text x="122.0" y="130.8" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">24</text>
+<circle cx="184.0" cy="136.0" r="4" fill="#7df9ff" stroke="none"/>
+<text x="186.0" y="126.0" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">25</text>
+<circle cx="248.0" cy="126.4" r="4" fill="#7df9ff" stroke="none"/>
+<text x="250.0" y="116.4" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">27</text>
+<circle cx="312.0" cy="131.2" r="4" fill="#7df9ff" stroke="none"/>
+<text x="314.0" y="121.19999999999999" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">26</text>
+<circle cx="376.0" cy="140.8" r="4" fill="#7df9ff" stroke="none"/>
+<text x="378.0" y="130.8" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">24</text>
+<circle cx="440.0" cy="150.4" r="4" fill="#7df9ff" stroke="none"/>
+<text x="442.0" y="140.4" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">22</text>
+<path d="M120.0 280 H184.0" stroke="#f08c00"/><path d="M120.0 274 V286 M184.0 274 V286" stroke="#f08c00"/>
+<text x="152.0" y="300" font-size="13" text-anchor="middle" fill="#f08c00" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">step = 128 // 개수</text>
+<text x="504" y="280" font-size="13" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.7">가로 128칸 →</text>
+<text x="320" y="344" font-size="13" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.85">값이 하나도 없으면 개수가 0 → 0 으로 나눌 수 없어 멈춰요. 그래서 점이 둘 생길 때까지 기다려요</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>노트북 마이크 앞에서 아이가 손뼉을 치자, 화면에 소리 모양 막대 다섯 개가 그려지고 AI 가 박수라고 알아본다. 노트북이 on_label("박수") 를 보내면 브레드보드의 LED 막대 여덟 칸 가운데 다섯 칸이 켜지고 작은 부저가 울리는 장면</title>
+  <!-- 책상 -->
+  <path d="M24 296 H616" stroke-width="3"/>
+  <path d="M56 296 V346 M584 296 V346"/>
+  <!-- 노트북 -->
+  <rect x="36" y="128" width="190" height="124" rx="10" fill="var(--card)"/>
+  <circle cx="131" cy="139" r="4" fill="currentColor" stroke="none"/>
+  <path d="M16 294 L34 252 H228 L246 294 Z" fill="var(--muted)"/>
+  <rect x="52" y="150" width="158" height="90" rx="6" fill="var(--muted)" stroke-width="1.5"/>
+  <!-- 화면: 소리 모양 막대 -->
+  <path d="M60 228 H154" stroke-width="1.5"/>
+  <g stroke="none">
+    <rect x="64" y="170" width="12" height="58" rx="2" fill="currentColor" fill-opacity="0.55"/>
+    <rect x="82" y="192" width="12" height="36" rx="2" fill="#1c7ed6"/>
+    <rect x="100" y="186" width="12" height="42" rx="2" fill="#2f9e44"/>
+    <rect x="118" y="182" width="12" height="46" rx="2" fill="#f08c00"/>
+    <rect x="136" y="190" width="12" height="38" rx="2" fill="#e03131"/>
+  </g>
+  <text x="182" y="202" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">박수</text>
+  <!-- 소리 물결 -->
+  <path d="M266 176 q-10 14 0 28 M254 168 q-16 22 0 44" stroke="#7048e8" stroke-width="2.5"/>
+  <!-- 아이 -->
+  <circle cx="300" cy="138" r="22" fill="#f2c9a0"/>
+  <path d="M278 130 q22 -28 44 0" fill="#3b2a20" stroke="none"/>
+  <path d="M278 166 h44 v68 h-44 z" fill="#f08c00"/>
+  <path d="M281 172 L268 194 L292 202 M319 172 L332 194 L308 202" stroke="#d9480f" stroke-width="9"/>
+  <circle cx="296" cy="202" r="7" fill="#f2c9a0"/>
+  <circle cx="304" cy="200" r="7" fill="#f2c9a0"/>
+  <path d="M290 186 l-4 -7 M300 184 v-8 M310 186 l4 -7" stroke-width="2"/>
+  <text x="344" y="184" font-size="16" font-weight="700" fill="#7048e8" stroke="none">짝!</text>
+  <path d="M290 234 v52 M310 234 v52" stroke="#2b3a55" stroke-width="10"/>
+  <!-- USB 선 -->
+  <path d="M246 290 C 290 292, 340 292, 376 284" stroke-width="3"/>
+  <text x="378" y="246" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor" stroke="none">on_label("박수")</text>
+  <!-- ESP32 보드 -->
+  <rect x="376" y="258" width="58" height="34" rx="5" fill="#00b6b1" fill-opacity="0.25"/>
+  <rect x="392" y="264" width="26" height="20" rx="3" fill="var(--card)"/>
+  <!-- 브레드보드 + LED 막대 -->
+  <rect x="440" y="230" width="176" height="62" rx="5" fill="var(--muted)"/>
+  <path d="M434 276 C 440 276, 444 278, 452 278" stroke="#4562f5" stroke-width="2"/>
+  <rect x="460" y="270" width="64" height="14" rx="2" fill="#343a40" stroke="none"/>
+  <g stroke="none" fill="#ff2d2d" fill-opacity="0.22">
+    <circle cx="456" cy="246" r="10"/><circle cx="472" cy="246" r="10"/><circle cx="488" cy="246" r="10"/><circle cx="504" cy="246" r="10"/><circle cx="520" cy="246" r="10"/>
+  </g>
+  <g stroke-width="1.5">
+    <circle cx="456" cy="246" r="5.5" fill="#e03131"/><circle cx="472" cy="246" r="5.5" fill="#e03131"/><circle cx="488" cy="246" r="5.5" fill="#e03131"/><circle cx="504" cy="246" r="5.5" fill="#e03131"/><circle cx="520" cy="246" r="5.5" fill="#e03131"/>
+    <circle cx="536" cy="246" r="5.5" fill="var(--card)"/><circle cx="552" cy="246" r="5.5" fill="var(--card)"/><circle cx="568" cy="246" r="5.5" fill="var(--card)"/>
+  </g>
+  <!-- 부저 -->
+  <circle cx="596" cy="268" r="14" fill="#212529"/>
+  <circle cx="596" cy="268" r="3" fill="#868e96" stroke="none"/>
+  <path d="M614 262 q6 -6 0 -14 M620 266 q12 -12 0 -26" stroke="#7048e8" stroke-width="2" opacity="0.8"/>
+  <text x="512" y="222" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">LED 막대</text>
+  <text x="596" y="222" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">부저</text>
+</svg>

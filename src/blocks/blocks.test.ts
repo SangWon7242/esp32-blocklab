@@ -223,7 +223,7 @@ describe("계획 6 변수·리스트·흐름 블록", () => {
     expect(cats[at].icon).toBe("list");
     expect(cats[at].contents!.map((b) => b.type)).toEqual([
       "list_create", "list_create_from", "list_append", "list_insert", "list_remove_at", "list_remove_value", "list_clear", "list_set",
-      "calc_item", "calc_len", "list_index", "list_reversed", "judge_contains", "flow_for_each",
+      "calc_item", "calc_len", "list_stat", "list_index", "list_reversed", "judge_contains", "flow_for_each",
     ]);
     const flow = cats.find((c) => c.name === "흐름")!.contents!.map((b) => b.type);
     expect(flow).toEqual(expect.arrayContaining(["flow_for_range", "flow_for_each", "flow_break", "flow_continue", "flow_repeat_n"]));

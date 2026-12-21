@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="lbp-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="lbp-title">0과 1의 자리: LED Q0 부터 Q7 까지 자리 값은 1, 2, 4, 8, 16, 32, 64, 128 이에요. show_bits(5) 는 Q0 과 Q2 (4 + 1), show_bits(8) 은 Q3 하나, show_bits(7) 은 Q0 · Q1 · Q2 (4 + 2 + 1), show_bits(255) 는 8개 모두 켜져요</title>
+  <text x="32" y="36" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">0과 1의 자리: LED 하나가 자리 하나</text>
+  <text x="32" y="58" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">켜진 LED 의 자리 값을 모두 더하면 show_bits 에 넣은 숫자</text>
+  <text x="180" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q0</text>
+  <rect x="160" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="180" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">1</text>
+  <text x="226" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q1</text>
+  <rect x="206" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="226" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">2</text>
+  <text x="272" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q2</text>
+  <rect x="252" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="272" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">4</text>
+  <text x="318" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q3</text>
+  <rect x="298" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="318" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">8</text>
+  <text x="364" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q4</text>
+  <rect x="344" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="364" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">16</text>
+  <text x="410" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q5</text>
+  <rect x="390" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="410" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">32</text>
+  <text x="456" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q6</text>
+  <rect x="436" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="456" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">64</text>
+  <text x="502" y="96" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q7</text>
+  <rect x="482" y="104" width="40" height="24" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="502" y="121" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">128</text>
+  <text x="32" y="121" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">자리 값</text>
+  <text x="32" y="173" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">show_bits(5)</text>
+  <circle cx="180" cy="168" r="19" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="168" r="12" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="226" cy="168" r="12" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="272" cy="168" r="19" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="272" cy="168" r="12" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="318" cy="168" r="12" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="364" cy="168" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="410" cy="168" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="456" cy="168" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="502" cy="168" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="173" font-size="14" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">4 + 1 = 5</text>
+  <text x="32" y="223" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">show_bits(8)</text>
+  <circle cx="180" cy="218" r="12" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="226" cy="218" r="12" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="272" cy="218" r="12" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="318" cy="218" r="19" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="318" cy="218" r="12" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="364" cy="218" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="410" cy="218" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="456" cy="218" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="502" cy="218" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="223" font-size="14" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">8</text>
+  <text x="32" y="273" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">show_bits(7)</text>
+  <circle cx="180" cy="268" r="19" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="268" r="12" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="226" cy="268" r="19" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="226" cy="268" r="12" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="272" cy="268" r="19" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="272" cy="268" r="12" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="318" cy="268" r="12" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="364" cy="268" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="410" cy="268" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="456" cy="268" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="502" cy="268" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="273" font-size="14" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">4 + 2 + 1 = 7</text>
+  <text x="32" y="323" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">show_bits(255)</text>
+  <circle cx="180" cy="318" r="19" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="180" cy="318" r="12" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="226" cy="318" r="19" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="226" cy="318" r="12" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="272" cy="318" r="19" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="272" cy="318" r="12" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="318" cy="318" r="19" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="318" cy="318" r="12" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="364" cy="318" r="19" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="364" cy="318" r="12" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="410" cy="318" r="19" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="410" cy="318" r="12" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="456" cy="318" r="19" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="456" cy="318" r="12" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <circle cx="502" cy="318" r="19" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="502" cy="318" r="12" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <text x="608" y="323" font-size="14" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">모두 = 255</text>
+</svg>

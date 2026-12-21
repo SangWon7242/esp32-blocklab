@@ -93,6 +93,7 @@ export const toolbox = {
         block("list_set", { inputs: { I: num(0), V: num(10) } }),
         block("calc_item", { inputs: { X: items(), INDEX: num(0) } }),
         block("calc_len", { inputs: { X: items() } }),
+        block("list_stat", { inputs: { X: items() } }),
         block("list_index", { inputs: { V: num(3) } }),
         block("list_reversed", { inputs: { X: items() } }),
         block("judge_contains", { inputs: { CONTAINER: items(), ITEM: num(3) } }),

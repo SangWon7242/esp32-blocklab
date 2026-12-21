@@ -97,4 +97,18 @@ describe("FakeDevice", () => {
     expect(w.stdout()).toBe("1\r\n");
     expect(d.status).toBe("connected");
   });
+
+  it("조용한 실행(quiet)은 상태를 running 으로 바꾸지 않고, 그동안 온 보통 실행은 끝나기를 기다린다", async () => {
+    const d = new FakeDevice({ lineDelayMs: 5 });
+    await d.connect();
+    const w = watch(d);
+    const quiet = d.run("print(1)", { quiet: true });
+    expect(d.status).toBe("connected");
+    await expect(d.run("print(9)", { quiet: true })).rejects.toThrow();
+    const normal = d.run("print(2)");
+    expect(await quiet).toEqual({ ok: true });
+    expect(await normal).toEqual({ ok: true });
+    expect(w.stdout()).toBe("1\r\n2\r\n");
+    expect(w.statuses).toEqual(["running", "connected"]);
+  });
 });

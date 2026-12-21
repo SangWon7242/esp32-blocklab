@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="lbm-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="lbm-title">다이얼 값을 막대 칸 수로: value * 9 // 4096. 0칸부터 8칸까지 9가지라 다이얼 값 0~4095 를 9 묶음으로 나눠요. 값 0 이면 0칸, 2048 이면 4칸, 4095 면 8칸이 켜져요. show_bar(bar) 는 Q0 부터 bar 칸을 켜요</title>
+  <text x="32" y="36" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">다이얼 값 0 ~ 4095 → 막대 0 ~ 8칸</text>
+  <text x="32" y="58" font-size="14" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">bar = value * 9 // 4096   (0칸~8칸은 9가지 — 4096 을 9 묶음으로)</text>
+  <path d="M60 110 H580" stroke-width="3"/>
+  <path d="M60.0 102 V118" stroke-opacity="0.7"/>
+  <path d="M117.8 102 V118" stroke-opacity="0.7"/>
+  <path d="M175.6 102 V118" stroke-opacity="0.7"/>
+  <path d="M233.3 102 V118" stroke-opacity="0.7"/>
+  <path d="M291.1 102 V118" stroke-opacity="0.7"/>
+  <path d="M348.9 102 V118" stroke-opacity="0.7"/>
+  <path d="M406.7 102 V118" stroke-opacity="0.7"/>
+  <path d="M464.4 102 V118" stroke-opacity="0.7"/>
+  <path d="M522.2 102 V118" stroke-opacity="0.7"/>
+  <path d="M580.0 102 V118" stroke-opacity="0.7"/>
+  <text x="88.9" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">0</text>
+  <text x="146.7" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">1</text>
+  <text x="204.4" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">2</text>
+  <text x="262.2" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">3</text>
+  <text x="320.0" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">4</text>
+  <text x="377.8" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">5</text>
+  <text x="435.6" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">6</text>
+  <text x="493.3" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">7</text>
+  <text x="551.1" y="136" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">8</text>
+  <text x="60" y="92" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <text x="580" y="92" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">4095</text>
+  <text x="320" y="92" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">한 묶음 = 약 455</text>
+  <text x="32" y="195" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">value 0</text>
+  <circle cx="200" cy="190" r="11" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="244" cy="190" r="11" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="288" cy="190" r="11" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="332" cy="190" r="11" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="376" cy="190" r="11" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="420" cy="190" r="11" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="464" cy="190" r="11" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="508" cy="190" r="11" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="195" font-size="15" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">→ 0칸</text>
+  <text x="32" y="245" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">value 2048</text>
+  <circle cx="200" cy="240" r="18" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="200" cy="240" r="11" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="244" cy="240" r="18" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="244" cy="240" r="11" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="288" cy="240" r="18" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="288" cy="240" r="11" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="332" cy="240" r="18" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="332" cy="240" r="11" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="376" cy="240" r="11" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="420" cy="240" r="11" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="464" cy="240" r="11" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="508" cy="240" r="11" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="608" y="245" font-size="15" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">→ 4칸</text>
+  <text x="32" y="295" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">value 4095</text>
+  <circle cx="200" cy="290" r="18" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="200" cy="290" r="11" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="244" cy="290" r="18" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="244" cy="290" r="11" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <circle cx="288" cy="290" r="18" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="288" cy="290" r="11" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="332" cy="290" r="18" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="332" cy="290" r="11" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <circle cx="376" cy="290" r="18" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="376" cy="290" r="11" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="420" cy="290" r="18" fill="#2f9e44" fill-opacity="0.22" stroke="none"/>
+  <circle cx="420" cy="290" r="11" fill="#2f9e44" stroke="#2f9e44" stroke-width="2"/>
+  <circle cx="464" cy="290" r="18" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="464" cy="290" r="11" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <circle cx="508" cy="290" r="18" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
+  <circle cx="508" cy="290" r="11" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
+  <text x="608" y="295" font-size="15" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">→ 8칸</text>
+  <text x="32" y="340" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">show_bar(bar) 는 Q0 부터 bar 칸을 켜요</text>
+</svg>

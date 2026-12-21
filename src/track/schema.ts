@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_CARD_IDS } from "../aicard/cards";
+import { VISION_LABEL_IDS } from "../aicard/cards";
 import { BOARD_IDS } from "./board";
 
 /*
@@ -144,7 +144,7 @@ const codeNotes = z.array(CodeNoteSchema).min(1).optional();
 
 /**
  * 피지컬 AI 「AI 눈」 패널 (실행 · 미션 단계, lib-v1.14.0~): 노트북 카메라 속 AI 가 본 것을 보드의 함수로 알린다.
- * kind: card(기본) = 가르친 색깔 카드 → `on_card("<카드>")` (cards 필요)
+ * kind: card(기본) = 가르친 색깔 카드 → `on_card("<카드>")` (cards 필요). cards 에는 물건(can · paper · plastic, 56장)도 쓸 수 있다
  *       body = 몸 인식, 머리 · 왼손 · 오른손 높이(0~100) → `on_body(head, left, right)` (lib-v1.15.0)
  *       hand = 몸 인식, 더 높이 든 손의 높이(0~100) → `on_hand(height)` (lib-v1.15.0)
  * mode: camera = 카메라로 · buttons = 카메라 없이 단추(카드) · 밀대(높이)로 보내기 (AI 대신 내 손으로)
@@ -152,7 +152,7 @@ const codeNotes = z.array(CodeNoteSchema).min(1).optional();
 export const VISION_KINDS = ["card", "body", "hand"] as const;
 export const VisionSchema = z.object({
   kind: z.enum(VISION_KINDS).optional(),
-  cards: z.array(z.enum(AI_CARD_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다").optional(),
+  cards: z.array(z.enum(VISION_LABEL_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다").optional(),
   mode: z.enum(["camera", "buttons"]),
 }).strict().superRefine((v, ctx) => {
   const kind = v.kind ?? "card";
@@ -160,6 +160,22 @@ export const VisionSchema = z.object({
   if (kind !== "card" && v.cards) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cards"], message: "몸 인식(kind: body · hand)에는 cards 를 쓰지 않습니다" });
 });
 export type Vision = z.infer<typeof VisionSchema>;
+
+/**
+ * 피지컬 AI 「숫자로 가르치기」 (실행 · 미션 단계의 teach, P7 · P8): 카메라 대신 숫자 몇 개로 배우는 kNN 패널 (src/app/teach/TeachPanel.tsx).
+ * input: sensor = 보드 센서 숫자 — 패널이 보드에서 `send_data()` 를 불러 `print("data", numbers)` 한 줄(「data [24, 45, 1800]」)을 받는다
+ *        sound  = 노트북 마이크 — 소리 크기 + 높낮이 네 칸 (src/teach/sound.ts)
+ * labels: 아이가 붙이는 이름 2~5개 (보드에는 `on_label("<이름>")` 으로 간다)
+ * mode: teach = 모으기 → 이름 붙이기 → 가르치기 → 맞혀 보기 → 보드로 / buttons = AI 없이 이름 단추로 on_label 을 보낸다 (약속부터 익힌다)
+ */
+export const TEACH_INPUTS = ["sensor", "sound"] as const;
+export const TeachSchema = z.object({
+  input: z.enum(TEACH_INPUTS),
+  labels: z.array(z.string().min(1).max(8).refine((l) => !/["\\\n]/.test(l), "이름에 따옴표 · 역슬래시 · 줄바꿈은 쓰지 않습니다"))
+    .min(2).max(5).refine((l) => new Set(l).size === l.length, "이름이 겹칩니다"),
+  mode: z.enum(["teach", "buttons"]),
+}).strict();
+export type Teach = z.infer<typeof TeachSchema>;
 
 export const RunStep = z.object({
   ...base,
@@ -169,6 +185,7 @@ export const RunStep = z.object({
   expected: z.string().min(1).optional(),
   codeNotes,
   vision: VisionSchema.optional(),
+  teach: TeachSchema.optional(),
 }).strict();
 
 const hint = z.string().optional();
@@ -206,6 +223,7 @@ export const MissionStep = z.object({
   /** 시작 코드(code)가 이미 규칙을 모두 통과하는 미션임을 밝힌다 (content 테스트의 "시작 코드는 한 규칙은 실패" 보호에서 예외) */
   startPasses: z.boolean().optional(),
   vision: VisionSchema.optional(),
+  teach: TeachSchema.optional(),
   /** 화면 · 서버가 붙이는 「코드로 다시 쓰기」 단계(rewrite.ts withRewrite)의 단계. 있으면 편집기는 코드만 (YAML 에는 적지 않는다) */
   rewrite: z.enum(["blank", "direct"]).optional(),
 }).strict();

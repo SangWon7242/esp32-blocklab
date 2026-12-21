@@ -1,0 +1,674 @@
+# 교과 융합 트랙 F24 · 택배함 알리미 — 적외선 장애물 감지 센서 DO 17 · SG90 서보 4(뚜껑 잠금쇠) · RGB LED 모듈 27 · 25 · 26 · WiFi 웹 페이지.
+# 센서 트랙 S5(05-rgb-led, set_color) · S15(18-servo, set_angle) · S22(25-web-led, web_page 버튼 · 질의) 의 코드 꼴을 묶었다. 형식 설명은 src/track/README.md
+# 1부: 택배를 알아채고 색으로 알리기. 2부: 폰 페이지로 알리고, 폰 버튼으로 잠금을 풀었다가 3초 뒤 다시 잠그기(통합 미션).
+id: 61-parcel-box
+order: 61
+track: fusion
+label: F24
+prerequisites: [18-servo, 25-web-led, 05-rgb-led]
+subjects: [사회(배송)]
+sdg: [11]
+sessions: 2
+teacherNotes: |
+  **핀 번호** 장애물 감지 센서 DO **17번**(Plus io17 · DevKit TX2(17) · 확장 보드 P17), SG90 서보 신호 **4번**, RGB LED 모듈 빨강 **27** · 초록 **25** · 파랑 **26**(− 는 GND, 저항은 모듈 기판에). 세 보드 모두 같은 번호다. 브레드보드는 쓰지 않는다.
+
+  **센서 맞추기** 장애물 감지 센서는 앞에 물건이 가까이 오면 DO 가 **0**(기판의 초록 불이 켜짐), 없으면 1 이다. 감지 거리는 파란 가변저항 나사로 맞춘다. 택배함 안쪽 벽에 붙여 반대쪽 벽은 못 보고, 바닥 가운데 놓인 상자만 보도록 5~10cm 쯤으로 맞춘다. 검은 상자 · 반짝이는 비닐은 적외선이 잘 안 튕겨 와 못 알아챌 수 있다 — 이것도 토의 거리다.
+
+  **임계값 · 시간은 예시** 잠금을 푸는 각도 90도, 열어 두는 3초, 페이지 새로고침 2초는 예시다. 상자 크기 · 잠금쇠 모양에 맞게 바꿔도 된다. 미션 판정은 "여는 각도(30도 이상) → 1초 이상 기다리기 → 0도" 차례와 새로고침 0 · 2 의 꼴만 보고 정확한 숫자는 보지 않는다.
+
+  **웹서버의 성질 (꼭 짚기)**
+  - `web_accept(server)` 는 폰이 물어볼 때까지 **기다리는 줄**이다. 그래서 보드는 폰이 페이지를 열 때마다 한 번씩 센서를 확인한다. 페이지 새로고침 2초가 "2초마다 확인"을 만든다. 폰 화면을 끄면 택배함 색도 바뀌지 않는다 — 실제 제품이라면 어떻게 할지(늘 확인하는 보드 + 알림 서버) 성찰에서 이야기한다.
+  - `open=yes` 버튼을 누르면 폰 주소가 `/cmd?open=yes` 가 된다. 그 답 페이지가 새로고침되면 같은 주소를 또 보내 **계속 열렸다 잠겼다** 한다(디버깅 1). 그래서 열기 답 페이지만 새로고침 **0** 으로, `home=1` 버튼으로 보통 페이지에 돌아온다.
+  - 열기 요청에는 **먼저 답하고**(`web_send`) 그다음 3초 동안 연다. 반대로 하면 폰이 3초 동안 빈 화면으로 기다린다. 응답은 한 요청에 한 번만(25장과 같은 약속).
+  - **WiFi 이름 · 비밀번호는 예시**(`"MyWiFi"` · `"12345678"`). 교실 공유기로 바꾸고, 안 되면 공유기 모드 블록(`wifi_ap`)으로 바꾼다(25장 교사 메모). WiFi 를 쓰는 동안 25 · 26 · 27 · 4 번은 아날로그 읽기만 안 될 뿐 PWM(서보 · RGB)은 그대로 쓸 수 있다.
+
+  **안전 (서보 · 5V)**
+  - 배선은 USB 를 뺀 채로 한다. SG90 빨강 = 5V, 갈색 = GND, 주황 = 신호(4번). 기본 보드는 빨강을 VIN(5V)에 꽂는다.
+  - 확장 보드는 서보 때문에 **JUMP 점퍼를 5V** 로 옮긴다. 이때 V 줄이 5V 가 되므로 **장애물 감지 센서 VCC 는 V 줄 대신 전원 헤더 3V** 에 꽂는다(17번 핀에 5V 가 들어가지 않게). 끝나면 점퍼를 3.3V 로 되돌린다.
+  - 잠금쇠(서보 혼)가 도는 길에 손가락을 넣지 않는다. 잠금쇠가 뚜껑에 걸려 서보가 윙 소리를 내며 떨면 USB 를 빼고 각도나 잠금쇠 길이를 고친다.
+
+  **교과 연결** 사회(우리 지역의 생활 · 배송): 택배가 문 앞에 놓인 채 오래 있으면 분실 · 도난 · 비 맞음이 생긴다. 무인 택배함 · 공동 현관 보관함처럼 **도시의 공동 시설**이 이런 문제를 줄이는 것이 SDG 11(지속 가능한 도시와 공동체)과 이어진다. 누구나 같은 WiFi 에서 주소만 알면 열 수 있다는 점은 45장(비밀 금고)과 이어 **보안 · 개인정보** 토의로 쓴다.
+
+  **메이킹 (키트 플라스틱 상자)** 키트 상자를 택배함으로 쓴다. 장애물 감지 센서는 상자 안쪽 벽에 눈이 바닥 가운데를 보게 테이프로 붙이고, 서보는 뚜껑 가장자리 바깥에 붙여 혼(잠금쇠)이 0도일 때 뚜껑 위를 누르고 90도일 때 비켜서게 단다. 혼을 달기 전에 코드로 0도를 맞추고 USB 를 뺀 뒤 단다. RGB 모듈은 상자 앞면에 밖에서 보이게 붙인다.
+
+  **3D 시뮬레이션** 현장 모형은 통합 미션 정답(mission_parcel.py)처럼 움직인다. 현관 앞 택배 상자를 누르면 택배함에 넣고 빼며, 폰 화면의 open=yes 를 누르면 잠금쇠가 풀렸다가 3초 뒤 다시 잠긴다.
+title: 택배함 알리미
+subtitle: 택배가 오면 색과 폰으로 알리고, 폰으로 여는 상자
+summary: |
+  현관 앞 택배함 안에 **장애물 감지 센서**를 달아 택배가 들어온 것을 알아채고, **RGB LED** 색과 **폰 웹 페이지**로 「택배 도착」을 알려요.
+  폰의 버튼을 누르면 **서보 모터** 잠금쇠가 풀렸다가 3초 뒤 다시 잠겨요. 아무나 꺼내 가지 못하는 우리 집 택배함이에요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 마이크로 USB 선으로 노트북과 연결. 배선할 때는 USB 를 빼 두기 }
+  - { name: 적외선 장애물 감지 센서, note: "DO → 17번, VCC → 3.3V, GND → GND. 앞에 물건이 있으면 0, 파란 나사로 감지 거리를 맞춰요" }
+  - { name: SG90 서보 모터, note: "뚜껑 잠금쇠. 주황(신호) → 4번, 빨강 → 5V, 갈색 → GND" }
+  - { name: RGB LED 모듈, note: "R → 27번, G → 25번, B → 26번, − → GND. 저항은 모듈에 들어 있어요" }
+  - { name: F-F 듀폰선 7가닥, note: "센서 3가닥 · RGB 모듈 4가닥을 보드 핀에 바로" }
+  - { name: M-F 듀폰선 3가닥, board: devkit, note: "서보 플러그 → D4 · VIN(5V) · 아래 줄 GND" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "JUMP 점퍼를 5V 로 옮겨요(서보). 센서 VCC 는 V 줄 대신 전원 헤더 3V 에 꽂고, 끝나면 점퍼를 3.3V 로 되돌려요" }
+  - { name: 스마트폰, note: 보드와 같은 WiFi 에 붙여요. 브라우저만 있으면 돼요 }
+  - { name: WiFi 공유기, note: 이름과 비밀번호를 알아야 해요. 안 되면 보드가 공유기가 되는 공유기 모드로 }
+  - { name: 키트 플라스틱 상자 · 테이프, note: "택배함 모형. 센서는 안쪽 벽, 서보는 뚜껑 가장자리, RGB 는 앞면에 (2차시)" }
+wiring:
+  image: images/wiring-parcel.svg
+  caption: "브레드보드 없이 모두 보드에 바로 꽂아요. 장애물 감지 센서 DO · VCC · GND → io17 기둥 S · V · G (기둥 아래 빈 띠를 지나요). 서보 플러그는 ANALOG io4 줄 G · V · S 에 색을 맞춰(갈색 G · 빨강 V · 주황 S). RGB LED 모듈 R → io27, G → io25, B → io26 기둥 S 핀, − → 위 줄 GND"
+  captionDevkit: "브레드보드 없이 모두 보드에 바로 꽂아요. 장애물 감지 센서 VCC → 3V3(위 줄, USB 반대쪽 끝), GND · DO 는 보드 바깥으로 돌아 아래 줄 GND(USB 반대쪽 끝) · TX2(17). 서보는 M-F 듀폰선으로 주황 → D4, 빨강 → VIN(5V), 갈색 → 아래 줄 가운데 GND. RGB LED 모듈 R → D27, G → D25, B → D26, − → 위 줄 GND"
+  captionExpansion: "JUMP 점퍼는 5V 예요(서보). 서보 플러그는 아래 줄 P4 칸 G · V · S 에 그대로. 장애물 감지 센서 DO → P17 칸 S, GND → P17 칸 G, VCC → 전원 헤더 3V(V 줄은 5V 라 쓰지 않아요). RGB LED 모듈 R → 위 줄 P27 칸 S, G → P25 칸 S, B → P26 칸 S, − → 가까운 G 핀"
+principle:
+  image: images/web-flow.svg
+  body: |
+    **장애물 감지 센서**는 투명한 LED 로 눈에 보이지 않는 적외선을 쏘고, 앞에 물건이 있으면 튕겨 온 빛을 검은 수신부가 받아요. 빛이 돌아오면 **0**, 안 돌아오면 **1** 이에요. 그래서 `obstacle.value() == 0` 이면 "택배가 들어 있다" 예요.
+
+    - 보드가 **웹서버**가 되면 폰이 주소를 열 때마다 `web_accept` 가 그 요청을 받아요. 보드는 그때 센서를 확인하고 **페이지로 답해요**
+    - 페이지 마지막 숫자(**새로고침**)를 2 로 하면 폰이 2초마다 다시 물어봐요. 그래서 폰 화면이 저절로 「택배 도착」으로 바뀌어요
+    - 버튼 `open=yes` 를 누르면 폰이 `/cmd?open=yes` 를 보내요. 보드는 `query.get("open", "")` 으로 그 값을 읽고, 서보 잠금쇠를 **90도로 풀었다가 3초 뒤 0도로** 다시 잠가요
+why: [wifi-capacitor, motor-capacitor]
+goals:
+  content: 장애물 감지 센서 · RGB LED · 서보를 웹 페이지와 이어, 택배가 오면 알리고 폰으로 잠금을 여는 택배함을 만든다
+  thinking: 폰이 물어볼 때마다 확인하는 요청 · 응답의 흐름과, 열기 요청만 다르게 답하는 갈래를 나눠서 코드로 옮긴다
+successCriteria:
+  - 택배가 들어오면 센서 값이 0 이 되어 색과 폰 화면이 바뀌는 까닭을 설명할 수 있다
+  - 폰 화면이 2초마다 바뀌는 까닭을 새로고침과 요청으로 설명할 수 있다
+  - 폰 버튼으로 잠금을 풀었다가 몇 초 뒤 다시 잠그는 코드를 넣고, 답 페이지 새로고침을 0 으로 두는 까닭을 말할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 택배를 알아채는 상자
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 문 앞에 놓인 택배
+        minutes: 4
+        scene:
+          image: images/cover.svg
+          caption: 오늘의 목표 — 택배가 오면 색과 폰으로 알리고, 폰으로 잠금을 여는 택배함
+        body: |
+          택배 기사님이 아무도 없는 집 문 앞에 상자를 두고 가요. 집에 늦게 오면 상자가 비를 맞거나, 누가 들고 가 버릴 수도 있어요. 택배가 왔는지 밖에서도 알고, **우리 집 사람만 열 수 있는 상자**가 있으면 어떨까요?
+
+          아파트의 무인 택배함처럼 여럿이 함께 쓰는 시설은 도시를 더 안전하게 만들어요. 이것은 살기 좋은 도시와 마을을 만들자는 **SDG 11** 과 이어져요. 코드를 보기 전에 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(장애물 감지 센서, 서보, RGB LED 모듈, 듀폰선)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 택배함은 택배가 왔는지 어떻게 알 수 있을까요? 사람 대신 무엇이 지켜보면 좋을까요?
+          - 택배가 왔다는 것을 집 밖에 있는 나에게 어떻게 알려 줄 수 있을까요?
+          - 아무나 열지 못하게 하려면 뚜껑을 언제 열고, 언제 다시 잠가야 할까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 부품마다 세 칸
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 해야 할 것 순서로 나눠요
+        body: |
+          이 택배함은 부품이 셋이고, 폰도 한몫해요. **장애물 감지 센서**와 **폰 버튼**은 알려 주는 쪽, **RGB LED** · **서보** · **폰 화면**은 보여 주거나 움직이는 쪽이에요. 무엇을 알고, 무엇을 정하고, 무엇을 해야 하는지 나눠 적어 봐요.
+
+          세 칸을 다 쓰면 **예시 답 보기**가 열려요.
+        todo:
+          - "**알아야 할 것**: 보드가 읽어야 하는 값 적기 (센서 · 폰)"
+          - "**정해야 할 것**: 사람이 정해 줘야 하는 색 · 각도 · 시간 적기"
+          - "**해야 할 것**: 부품과 폰 화면이 실제로 하는 일 적기"
+        answer:
+          know: ["장애물 감지 센서 값 (17번, 택배가 있으면 0 · 없으면 1)", "폰이 보낸 요청 (버튼을 누르면 open=yes)"]
+          decide: ["택배 있음 · 비어 있음 색 (예 파랑 · 초록)", "잠금 각도 0도 · 푸는 각도 90도", "열어 두는 시간 (예 3초)", "폰이 다시 물어보는 간격 (예 2초)"]
+          act: ["상태에 맞게 RGB 색 바꾸기", "폰 페이지에 「택배 도착」 또는 「비어 있음」 보이기", "열기 버튼을 누르면 잠금을 풀었다가 다시 잠그기"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 택배를 넣으면 무슨 색?
+        minutes: 5
+        scene:
+          image: images/sensor-eye.svg
+          caption: 적외선이 물건에 튕겨 돌아오면 0, 안 돌아오면 1
+        body: |
+          아직 실행하지 않아요. 1부 코드는 폰 없이 택배함 혼자 색으로 알려요. `obstacle.value()` 는 센서 값이에요.
+
+          `set_color(빨강, 초록, 파랑)` 은 세 색의 밝기를 0~100 으로 정해요. 숫자 셋 가운데 어느 자리가 100 인지 보면 무슨 색인지 알 수 있어요.
+        todo:
+          - "`if` · `else` 두 갈래에서 `set_color` 숫자 찾기"
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_detect.py
+        blanks:
+          - q: 택배함이 비어 있으면 센서 값은 0 일까요, 1 일까요?
+            hint: 원리 카드에서 빛이 돌아오지 않을 때를 다시 보세요
+          - q: 택배 상자를 넣으면 RGB LED 는 무슨 색이 될까요?
+          - q: 실행하자마자 서보는 몇 도로 갈까요? 그때 뚜껑은 잠길까요, 풀릴까요?
+            unit: 도
+
+      - id: run1
+        type: run
+        title: 복사 · 실행 1 — 택배가 오면 색이 바뀌어요
+        minutes: 10
+        scene:
+          image: images/wiring-parcel.svg
+          caption: "센서 → io17 기둥, 서보 → ANALOG io4 줄, RGB 모듈 → io27 · io25 · io26 기둥 S 와 위 줄 GND"
+          captionDevkit: "센서 DO → TX2(17) · VCC → 3V3, 서보 주황 → D4 · 빨강 → VIN(5V), RGB 모듈 → D27 · D25 · D26 · 위 줄 GND"
+          captionExpansion: "점퍼 5V. 센서 DO · GND → P17 칸 S · G, VCC → 전원 헤더 3V. 서보 → P4 칸, RGB 모듈 → P27 · P25 · P26 칸 S"
+        body: |
+          **USB 를 뺀 채로** 배선도와 연결표를 한 줄씩 짚으며 꽂아요. 브레드보드는 쓰지 않아요. 서보는 **5V**, 장애물 감지 센서는 **3.3V** 예요.
+
+          코드는 복사하고, 생각은 직접 해요. 실행한 뒤 센서 앞에 상자(또는 손)를 가까이 댔다 뗐다 하며 RGB 색과 센서 기판의 초록 불을 지켜봐요. 잘 안 바뀌면 센서의 파란 나사를 조금씩 돌려 감지 거리를 맞춰요.
+        todo:
+          - 연결표를 짚으며 꽂고, 서보 빨강선이 5V 인지 확인하기
+          - "**보드 연결** → **실행** 누르기"
+          - 상자를 넣었다 빼며 색이 바뀌는지 보기
+        code: step1_detect.py
+        expected: 실행하면 서보가 0도(잠금)로 가요. 센서 앞이 비어 있으면 RGB LED 가 초록, 상자를 가까이 대면 센서의 초록 불이 켜지면서 RGB LED 가 파랑으로 바뀌어요. 상자를 치우면 다시 초록이에요.
+        codeNotes:
+          - { line: 4, note: "17번 핀을 입력으로 준비하고 이름을 `obstacle` 로 붙여요. 물건이 있으면 0 이에요" }
+          - { line: 5, note: "4번 핀을 서보 신호(PWM)로 준비해요. 서보는 뚜껑 잠금쇠예요" }
+          - { line: 8, note: "RGB LED 모듈의 세 색 핀을 밝기를 바꿀 수 있는 PWM 으로 준비해요 (5장과 같아요)" }
+          - { line: 16, note: "`set_angle(servo, 각도)`: 0~180 도를 서보 신호로 바꾸는 도우미예요 (18장과 같아요)" }
+          - { line: 26, note: "처음에 0도로 돌려 뚜껑을 잠가 둬요" }
+          - { line: 28, note: "센서 값이 0 = 앞에 택배가 있어요" }
+          - { line: 29, note: "택배가 있으면 **파랑** (빨강 0, 초록 0, 파랑 100)" }
+          - { line: 31, note: "비어 있으면 **초록**" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크 — 어느 갈래일까요?
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          센서 값은 0 아니면 1, 두 가지뿐이에요. 값 하나를 골라 `if` 부터 손가락으로 따라가 봐요. 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - "`if obstacle.value() == 0:` 줄의 뜻 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_detect.py
+        codeNotes:
+          - { line: 27, note: "`while True:` 아래 들여 쓴 줄들을 끝없이 되풀이해요" }
+          - { line: 32, note: "0.2초마다 다시 확인해요" }
+        questions:
+          - { kind: number, q: "택배가 들어 있을 때 obstacle.value() 는 몇일까요?", answer: 0, hint: "적외선이 상자에 튕겨 돌아오면 0 이에요" }
+          - { kind: choice, q: "set_color(0, 0, 100) 은 무슨 색일까요?", options: ["빨강", "초록", "파랑"], answer: 2, hint: "빨강 · 초록 · 파랑 차례로 셋째 자리가 100 이에요" }
+          - { kind: line, q: "택배함이 비어 있을 때 색을 정하는 줄을 클릭하세요", answer: 31 }
+
+  - id: part2
+    title: 2부 · 폰으로 알리고 폰으로 열기
+    steps:
+      - id: run2
+        type: run
+        title: 복사 · 실행 2 — 폰에 「택배 도착」
+        minutes: 10
+        scene:
+          image: images/web-flow.svg
+          caption: 폰이 2초마다 물어보면 보드가 센서를 확인하고 페이지로 답해요
+        body: |
+          이번에는 보드를 **웹서버**로 만들어요(25장과 같아요). 코드의 `"MyWiFi"` · `"12345678"` 을 교실 WiFi 이름과 비밀번호로 바꾼 뒤 실행해요. 출력 칸에 찍힌 IP 주소를 폰 브라우저 주소 칸에 `http://` 와 함께 넣어요.
+
+          `web_accept` 는 폰이 물어볼 때까지 **기다려요**. 그래서 보드는 폰이 페이지를 열 때마다 센서를 확인해요. 페이지 마지막 숫자 **2** 가 "2초마다 다시 물어봐" 라는 뜻이에요. 페이지의 `open=yes` 버튼은 아직 아무 일도 하지 않아요 — 미션에서 만들어요.
+        todo:
+          - WiFi 이름 · 비밀번호를 바꾸고 실행해 출력 칸의 IP 주소 찾기
+          - 폰 브라우저로 그 주소를 열기
+          - 상자를 넣었다 빼며 2초 안에 폰 화면과 색이 바뀌는지 보기
+        code: step2_web.py
+        expected: 출력 칸에 IP 주소가 찍혀요. 폰으로 그 주소를 열면 「Parcel Box」 페이지에 「비어 있음」과 open=yes 버튼이 보여요. 상자를 넣으면 2초 안에 「택배 도착」으로 바뀌고 RGB LED 도 파랑이 돼요.
+        codeNotes:
+          - { line: 2, note: "WiFi · 웹서버 함수를 담은 `blocklab_net` 을 가져와요" }
+          - { line: 26, note: "교실 WiFi 에 붙고, 받은 IP 주소를 `ip` 에 담아요" }
+          - { line: 27, note: "80번 문(포트)에서 폰의 요청을 기다리는 웹서버를 열어요" }
+          - { line: 32, note: "폰이 물어볼 때까지 기다렸다가, 온 요청의 경로와 질의를 받아요" }
+          - { line: 34, note: "폰 화면에 보일 글을 `state` 에 담아 둬요" }
+          - { line: 39, note: "제목 · 버튼 `open=yes` · 글 `state` 가 든 페이지로 답해요. 마지막 2 = 2초마다 새로고침" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 2 — 폰과 보드의 약속
+        minutes: 5
+        scene:
+          image: images/web-flow.svg
+          caption: 요청이 와야 보드가 한 바퀴 돌아요
+        body: |
+          폰과 보드가 주고받는 차례를 공책에 그려 봐요. 폰이 요청 → 보드가 센서 확인 → 보드가 페이지로 응답 → 2초 뒤 폰이 다시 요청. 그리고 답해요.
+        todo:
+          - 요청과 응답의 차례를 그림으로 그리기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_web.py
+        codeNotes:
+          - { line: 31, note: "한 바퀴 = 요청 하나를 받고 답 하나를 보내기" }
+          - { line: 39, note: "버튼 글 `open=yes` 를 누르면 폰이 `/cmd?open=yes` 를 요청해요" }
+        questions:
+          - { kind: choice, q: "폰 화면이 2초마다 저절로 바뀌는 까닭은?", options: ["페이지의 새로고침이 2 라서 폰이 다시 물어봐요", "보드가 2초마다 폰에 글을 보내요", "센서가 2초마다 켜져요"], answer: 0, hint: "web_page 의 마지막 숫자를 보세요" }
+          - { kind: choice, q: "폰으로 페이지를 아무도 열지 않으면 보드는 어떻게 할까요?", options: ["요청이 올 때까지 web_accept 줄에서 기다려요", "혼자서 계속 센서를 확인해요", "프로그램이 끝나요"], answer: 0, hint: "web_accept 는 손님이 올 때까지 기다리는 줄이에요" }
+          - { kind: line, q: "폰이 물어볼 때까지 기다리는 줄을 클릭하세요", answer: 32 }
+
+      - id: mission
+        type: mission
+        title: 통합 미션 — 폰으로 여는 택배함
+        minutes: 14
+        scene:
+          image: images/web-flow.svg
+          caption: open 요청이면 OPEN 페이지(새로고침 0)로 답하고 잠금을 풀었다가 다시 잠가요. 아니면 보통 페이지(새로고침 2)
+        body: |
+          실행 2 의 `open=yes` 버튼은 아직 아무 일도 안 해요. 버튼을 누르면 **잠금쇠를 풀었다가 3초 뒤 다시 잠그는** 택배함을 완성해요.
+
+          조심할 것이 하나 있어요. 열기 요청에 답하는 페이지도 2초마다 새로고침되면, 폰은 `/cmd?open=yes` 를 또 보내요. 그래서 열기 요청에는 새로고침 **0** 인 다른 페이지(`OPEN`, 버튼 `home=1`)로 답하고, 그 밖의 요청에는 지금처럼 2초 페이지로 답해요. 응답은 한 요청에 **한 번**만이에요.
+
+          미션은 기능 체크리스트로 판정해요. 걸린 항목은 되묻는 질문을 읽고 그 부분만 고쳐요. 다 되면 **상자 넣기 · 빼기 · 열기 두 번**을 직접 시험해 봐요.
+        todo:
+          - "`query.get(\"open\", \"\") == \"yes\"` 로 열기 요청인지 묻는 if 넣기"
+          - 열기 갈래 · 보통 갈래에 페이지 응답을 하나씩 두기
+          - 상자 · 열기 버튼을 시험하고 **채점하기** 누르기
+        instructions: "실행 2 코드에 폰으로 여는 기능을 넣으세요. 체크리스트: (1) 질의 open 이 yes 인지 묻기 (2) 열기 요청에는 새로고침 0 페이지로 답하기 (3) 열기 요청이면 잠금쇠를 여는 각도로 돌리기 (4) 몇 초 기다린 뒤 0도로 다시 잠그기 (5) 그 밖의 요청에는 2초 새로고침 페이지로 답하기 (6) 한 요청에 한 번만 답하기 (7) 택배가 있으면(센서 0) 「택배 도착」 그대로 (8) 두 상태의 색 그대로 (9) 처음에 0도로 잠가 두기 그대로"
+        hint: "if query.get(\"open\", \"\") == \"yes\": 아래에 web_send(conn, web_page(\"Parcel Box\", \"home=1\", \"OPEN\", 0)) → set_angle(servo, 90) → time.sleep(3) → set_angle(servo, 0) 을 두고, else: 아래로 원래의 web_send 줄을 옮겨요. time.sleep 을 쓰려면 맨 위에 import time 도 있어야 해요"
+        code: step2_web.py
+        rules:
+          - codeMatches: 'if query\.get\(["'']open["''](?:, ["'']["''])?\) == ["'']yes["'']:'
+            fail: (1) 폰에서 open=yes 버튼을 눌렀는지 묻는 if 가 있나요? 버튼을 누르면 주소 뒤 질의에 무엇이 붙을까요?
+          - codeMatches: '^( +)if query\.get\(["'']open["''](?:, ["'']["''])?\) == ["'']yes["'']:\n(?:\1 {4}.*\n)*?\1 {4}web_send\(conn, web_page\([^\n]*, 0\)\)'
+            fail: (2) 열기 요청에 답하는 페이지는 새로고침을 0 으로 했나요? 그 페이지가 2초마다 다시 열리면 /cmd?open=yes 가 또 가지 않을까요?
+          - codeMatches: '^( +)if query\.get\(["'']open["''](?:, ["'']["''])?\) == ["'']yes["'']:\n(?:\1 {4}.*\n)*?\1 {4}(?:set_angle\(servo, (?:[3-9]\d|1[0-7]\d|180)\)|\w+\(\))'
+            fail: (3) 열기 요청을 받으면 잠금쇠를 여는 각도로 돌리나요? 잠글 때의 0도와 다른 각도는 몇 도일까요?
+          - codeMatches: 'set_angle\(servo, (?:[3-9]\d|1[0-7]\d|180)\)\n +time\.sleep\([1-9]\d*(?:\.\d+)?\)\n +set_angle\(servo, 0\)'
+            fail: (4) 잠금을 푼 뒤 몇 초 기다렸다가 다시 0도로 잠그나요? 기다리지 않거나 다시 잠그지 않으면 택배함은 어떻게 될까요?
+          - codeMatches: '^( +)else:\n(?:\1 {4}.*\n)*?\1 {4}web_send\(conn, web_page\([^\n]*, [1-9]\d*\)\)'
+            fail: (5) 열기 요청이 아닐 때는 몇 초마다 다시 물어보는 페이지로 답하나요? 새로고침이 없으면 택배가 온 것을 폰이 어떻게 알까요?
+          - count: { text: 'web_send(conn, web_page("Parcel Box", "open=yes", state, 2))', max: 1 }
+            fail: (6) 한 요청에 페이지로 두 번 답하고 있지 않나요? 원래의 응답 줄은 어느 갈래로 옮겨야 할까요?
+          - codeMatches: '^( +)if obstacle\.value\(\) == 0:\n(?:\1 {4}.*\n)*?\1 {4}\w+ = ["'']택배 도착["'']'
+            fail: (7) 택배가 있을 때(센서 값 0) 폰에 「택배 도착」이 보이게 그대로 두었나요?
+          - codeMatches: '^ +set_color\([^\n]*\)\n(?:.*\n)*?^ +set_color\('
+            fail: (8) 택배 있음과 비어 있음을 서로 다른 색으로 알리나요?
+          - hasLine: { text: "set_angle(servo, 0)", inside: top }
+            fail: (9) 처음 켤 때 뚜껑을 잠가 두나요? 켜자마자 잠금이 풀려 있으면 어떻게 될까요?
+        answerCode: mission_parcel.py
+        answerLabel: 함수 open_box 로 묶기
+        answerVariants:
+          - { file: mission_easy.py, label: "함수 없이 차례대로 쓰기" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 이상한 택배함 세 개
+        minutes: 9
+        scene:
+          image: images/read-code.svg
+          caption: 빨간 글씨(에러)는 없지만 움직임이 이상해요. 요청 하나를 골라 코드를 따라가 봐요
+        body: |
+          고장 난 택배함 코드 세 개가 있어요. 셋 다 에러 없이 실행되지만 움직임이 이상해요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요.
+
+          폰 화면이나 색이 이상하면 센서 비교부터, 잠금쇠가 이상하면 열기 갈래부터 봐요. "폰이 무슨 주소를 보냈을까?" 하나를 정하고 위에서부터 손으로 따라가면 찾을 수 있어요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: open=yes 를 한 번 눌렀는데 다시 잠기지 않고 계속 풀려 있어요
+            focus: { where: code, label: 새로고침, text: 열기 갈래의 페이지 응답 줄 마지막 숫자를 살펴봐요 }
+            code: |
+              from machine import Pin, PWM
+              import time
+              from blocklab_net import *
+
+              obstacle = Pin(17, Pin.IN)  # 장애물 감지 센서 DO → 17번 (택배가 있으면 0)
+              servo = PWM(Pin(4))  # 서보 주황 신호선 → 4번 (뚜껑 잠금쇠)
+              servo.freq(50)
+              servo.duty_u16(1638)
+              red = PWM(Pin(27))  # RGB LED 모듈 (빨강 27, 초록 25, 파랑 26)
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              ip = wifi_connect("MyWiFi", "12345678")  # 교실 WiFi 이름과 비밀번호로 바꿔요
+              server = web_start(80)
+
+              set_angle(servo, 0)  # 0도 = 뚜껑을 잠가 둬요
+              print(ip)  # 폰 브라우저에 넣을 주소
+              while True:
+                  conn, path, query = web_accept(server)  # 폰이 물어볼 때까지 기다려요
+                  if obstacle.value() == 0:
+                      state = "택배 도착"
+                      set_color(0, 0, 100)  # 파랑: 택배가 들어 있어요
+                  else:
+                      state = "비어 있음"
+                      set_color(0, 100, 0)  # 초록: 비어 있어요
+                  if query.get("open", "") == "yes":  # 폰에서 open=yes 버튼을 눌렀으면
+                      web_send(conn, web_page("Parcel Box", "home=1", "OPEN", 2))
+                      set_angle(servo, 90)  # 잠금을 풀어요
+                      time.sleep(3)  # 3초 동안 택배를 꺼내요
+                      set_angle(servo, 0)  # 다시 잠가요
+                  else:
+                      web_send(conn, web_page("Parcel Box", "open=yes", state, 2))  # 2초마다 다시 물어보는 페이지
+            question: 열기 요청에 답한 페이지가 2초 뒤 새로고침되면 폰은 어느 주소를 다시 보낼까요?
+            rules:
+              - codeMatches: '^( +)if query\.get\(["'']open["''](?:, ["'']["''])?\) == ["'']yes["'']:\n(?:\1 {4}.*\n)*?\1 {4}web_send\(conn, web_page\([^\n]*, 0\)\)'
+                fail: 열기 요청에 답하는 페이지도 몇 초마다 다시 물어보게 되어 있지 않나요?
+            answer:
+              fix: "열기 갈래의 `web_page(\"Parcel Box\", \"home=1\", \"OPEN\", 2)` 마지막 숫자를 0 으로 고쳐요. 새로고침되면 폰이 `/cmd?open=yes` 를 또 보내서, 0도로 잠그자마자 곧바로 다시 풀기 때문이에요(3초 기다리는 동안 다음 요청이 이미 와 있어요)."
+              code: |
+                from machine import Pin, PWM
+                import time
+                from blocklab_net import *
+
+                obstacle = Pin(17, Pin.IN)  # 장애물 감지 센서 DO → 17번 (택배가 있으면 0)
+                servo = PWM(Pin(4))  # 서보 주황 신호선 → 4번 (뚜껑 잠금쇠)
+                servo.freq(50)
+                servo.duty_u16(1638)
+                red = PWM(Pin(27))  # RGB LED 모듈 (빨강 27, 초록 25, 파랑 26)
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                ip = wifi_connect("MyWiFi", "12345678")  # 교실 WiFi 이름과 비밀번호로 바꿔요
+                server = web_start(80)
+
+                set_angle(servo, 0)  # 0도 = 뚜껑을 잠가 둬요
+                print(ip)  # 폰 브라우저에 넣을 주소
+                while True:
+                    conn, path, query = web_accept(server)  # 폰이 물어볼 때까지 기다려요
+                    if obstacle.value() == 0:
+                        state = "택배 도착"
+                        set_color(0, 0, 100)  # 파랑: 택배가 들어 있어요
+                    else:
+                        state = "비어 있음"
+                        set_color(0, 100, 0)  # 초록: 비어 있어요
+                    if query.get("open", "") == "yes":  # 폰에서 open=yes 버튼을 눌렀으면
+                        web_send(conn, web_page("Parcel Box", "home=1", "OPEN", 0))  # 새로고침 0: 이 페이지는 다시 물어보지 않아요
+                        set_angle(servo, 90)  # 잠금을 풀어요
+                        time.sleep(3)  # 3초 동안 택배를 꺼내요
+                        set_angle(servo, 0)  # 다시 잠가요
+                    else:
+                        web_send(conn, web_page("Parcel Box", "open=yes", state, 2))  # 2초마다 다시 물어보는 페이지
+          - title: 택배를 넣으면 폰에 「비어 있음」, 꺼내면 「택배 도착」이 떠요
+            focus: { where: code, label: 센서 비교, text: 센서 값을 비교하는 if 조건을 살펴봐요 }
+            code: |
+              from machine import Pin, PWM
+              import time
+              from blocklab_net import *
+
+              obstacle = Pin(17, Pin.IN)  # 장애물 감지 센서 DO → 17번 (택배가 있으면 0)
+              servo = PWM(Pin(4))  # 서보 주황 신호선 → 4번 (뚜껑 잠금쇠)
+              servo.freq(50)
+              servo.duty_u16(1638)
+              red = PWM(Pin(27))  # RGB LED 모듈 (빨강 27, 초록 25, 파랑 26)
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              ip = wifi_connect("MyWiFi", "12345678")  # 교실 WiFi 이름과 비밀번호로 바꿔요
+              server = web_start(80)
+
+              set_angle(servo, 0)  # 0도 = 뚜껑을 잠가 둬요
+              print(ip)  # 폰 브라우저에 넣을 주소
+              while True:
+                  conn, path, query = web_accept(server)  # 폰이 물어볼 때까지 기다려요
+                  if obstacle.value() == 1:
+                      state = "택배 도착"
+                      set_color(0, 0, 100)  # 파랑: 택배가 들어 있어요
+                  else:
+                      state = "비어 있음"
+                      set_color(0, 100, 0)  # 초록: 비어 있어요
+                  if query.get("open", "") == "yes":  # 폰에서 open=yes 버튼을 눌렀으면
+                      web_send(conn, web_page("Parcel Box", "home=1", "OPEN", 0))  # 새로고침 0: 이 페이지는 다시 물어보지 않아요
+                      set_angle(servo, 90)  # 잠금을 풀어요
+                      time.sleep(3)  # 3초 동안 택배를 꺼내요
+                      set_angle(servo, 0)  # 다시 잠가요
+                  else:
+                      web_send(conn, web_page("Parcel Box", "open=yes", state, 2))  # 2초마다 다시 물어보는 페이지
+            question: 택배가 들어 있으면 obstacle.value() 는 0 일까요, 1 일까요? 그 값이면 어느 갈래로 갈까요?
+            rules:
+              - codeMatches: 'if obstacle\.value\(\) == 0:\n +\w+ = ["'']택배 도착["'']|if obstacle\.value\(\) == 1:\n +\w+ = ["'']비어 있음["'']'
+                fail: 택배가 있을 때(센서 값 0) 「택배 도착」 갈래로 들어가나요?
+            answer:
+              fix: "`if obstacle.value() == 1:` 을 `if obstacle.value() == 0:` 으로 고쳐요. 이 센서는 앞에 물건이 있으면 0 이에요."
+              code: |
+                from machine import Pin, PWM
+                import time
+                from blocklab_net import *
+
+                obstacle = Pin(17, Pin.IN)  # 장애물 감지 센서 DO → 17번 (택배가 있으면 0)
+                servo = PWM(Pin(4))  # 서보 주황 신호선 → 4번 (뚜껑 잠금쇠)
+                servo.freq(50)
+                servo.duty_u16(1638)
+                red = PWM(Pin(27))  # RGB LED 모듈 (빨강 27, 초록 25, 파랑 26)
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                ip = wifi_connect("MyWiFi", "12345678")  # 교실 WiFi 이름과 비밀번호로 바꿔요
+                server = web_start(80)
+
+                set_angle(servo, 0)  # 0도 = 뚜껑을 잠가 둬요
+                print(ip)  # 폰 브라우저에 넣을 주소
+                while True:
+                    conn, path, query = web_accept(server)  # 폰이 물어볼 때까지 기다려요
+                    if obstacle.value() == 0:
+                        state = "택배 도착"
+                        set_color(0, 0, 100)  # 파랑: 택배가 들어 있어요
+                    else:
+                        state = "비어 있음"
+                        set_color(0, 100, 0)  # 초록: 비어 있어요
+                    if query.get("open", "") == "yes":  # 폰에서 open=yes 버튼을 눌렀으면
+                        web_send(conn, web_page("Parcel Box", "home=1", "OPEN", 0))  # 새로고침 0: 이 페이지는 다시 물어보지 않아요
+                        set_angle(servo, 90)  # 잠금을 풀어요
+                        time.sleep(3)  # 3초 동안 택배를 꺼내요
+                        set_angle(servo, 0)  # 다시 잠가요
+                    else:
+                        web_send(conn, web_page("Parcel Box", "open=yes", state, 2))  # 2초마다 다시 물어보는 페이지
+          - title: open=yes 를 누르면 OPEN 은 뜨는데 잠금쇠가 움찔만 하고 안 열려요
+            focus: { where: code, label: 열어 두는 시간, text: 잠금을 푸는 줄과 다시 잠그는 줄 사이를 살펴봐요 }
+            code: |
+              from machine import Pin, PWM
+              import time
+              from blocklab_net import *
+
+              obstacle = Pin(17, Pin.IN)  # 장애물 감지 센서 DO → 17번 (택배가 있으면 0)
+              servo = PWM(Pin(4))  # 서보 주황 신호선 → 4번 (뚜껑 잠금쇠)
+              servo.freq(50)
+              servo.duty_u16(1638)
+              red = PWM(Pin(27))  # RGB LED 모듈 (빨강 27, 초록 25, 파랑 26)
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              ip = wifi_connect("MyWiFi", "12345678")  # 교실 WiFi 이름과 비밀번호로 바꿔요
+              server = web_start(80)
+
+              set_angle(servo, 0)  # 0도 = 뚜껑을 잠가 둬요
+              print(ip)  # 폰 브라우저에 넣을 주소
+              while True:
+                  conn, path, query = web_accept(server)  # 폰이 물어볼 때까지 기다려요
+                  if obstacle.value() == 0:
+                      state = "택배 도착"
+                      set_color(0, 0, 100)  # 파랑: 택배가 들어 있어요
+                  else:
+                      state = "비어 있음"
+                      set_color(0, 100, 0)  # 초록: 비어 있어요
+                  if query.get("open", "") == "yes":  # 폰에서 open=yes 버튼을 눌렀으면
+                      web_send(conn, web_page("Parcel Box", "home=1", "OPEN", 0))  # 새로고침 0: 이 페이지는 다시 물어보지 않아요
+                      set_angle(servo, 90)  # 잠금을 풀어요
+                      set_angle(servo, 0)  # 다시 잠가요
+                  else:
+                      web_send(conn, web_page("Parcel Box", "open=yes", state, 2))  # 2초마다 다시 물어보는 페이지
+            question: set_angle(servo, 90) 바로 다음 줄이 set_angle(servo, 0) 이면 잠금쇠는 90도에 얼마 동안 머물까요?
+            rules:
+              - codeMatches: 'set_angle\(servo, (?:[3-9]\d|1[0-7]\d|180)\)\n +time\.sleep\([1-9]\d*(?:\.\d+)?\)\n +set_angle\(servo, 0\)'
+                fail: 잠금을 푼 뒤 다시 잠그기 전에 몇 초 기다리나요?
+            answer:
+              fix: "`set_angle(servo, 90)` 과 `set_angle(servo, 0)` 사이에 `time.sleep(3)` 을 넣어요. 기다리지 않으면 서보가 90도까지 가기도 전에 0도로 돌아와요."
+              code: |
+                from machine import Pin, PWM
+                import time
+                from blocklab_net import *
+
+                obstacle = Pin(17, Pin.IN)  # 장애물 감지 센서 DO → 17번 (택배가 있으면 0)
+                servo = PWM(Pin(4))  # 서보 주황 신호선 → 4번 (뚜껑 잠금쇠)
+                servo.freq(50)
+                servo.duty_u16(1638)
+                red = PWM(Pin(27))  # RGB LED 모듈 (빨강 27, 초록 25, 파랑 26)
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                ip = wifi_connect("MyWiFi", "12345678")  # 교실 WiFi 이름과 비밀번호로 바꿔요
+                server = web_start(80)
+
+                set_angle(servo, 0)  # 0도 = 뚜껑을 잠가 둬요
+                print(ip)  # 폰 브라우저에 넣을 주소
+                while True:
+                    conn, path, query = web_accept(server)  # 폰이 물어볼 때까지 기다려요
+                    if obstacle.value() == 0:
+                        state = "택배 도착"
+                        set_color(0, 0, 100)  # 파랑: 택배가 들어 있어요
+                    else:
+                        state = "비어 있음"
+                        set_color(0, 100, 0)  # 초록: 비어 있어요
+                    if query.get("open", "") == "yes":  # 폰에서 open=yes 버튼을 눌렀으면
+                        web_send(conn, web_page("Parcel Box", "home=1", "OPEN", 0))  # 새로고침 0: 이 페이지는 다시 물어보지 않아요
+                        set_angle(servo, 90)  # 잠금을 풀어요
+                        time.sleep(3)  # 3초 동안 택배를 꺼내요
+                        set_angle(servo, 0)  # 다시 잠가요
+                    else:
+                        web_send(conn, web_page("Parcel Box", "open=yes", state, 2))  # 2초마다 다시 물어보는 페이지
+
+      - id: design
+        type: design
+        title: 설계 — 택배함 한 바퀴
+        minutes: 7
+        scene:
+          image: images/web-flow.svg
+          caption: 요청 받기 → 센서 확인 · 색 → 열기 요청인지 묻기 → 답하기
+        body: |
+          완성한 택배함이 요청 하나를 받을 때 하는 일을 **우리말 설계도**로 정리해요. 빈칸을 채운 뒤, 번역표를 보고 흩어진 블록을 차례대로 조립해요.
+
+          센서 확인은 열기 요청이든 아니든 **늘** 해요. 그래서 열기를 묻는 if 보다 먼저, 두 갈래 밖에 있어요.
+        todo:
+          - 설계도 빈칸 채우기
+          - 번역표를 보며 블록을 차례대로 조립하기
+        pseudocode:
+          - text: 센서 · 서보 · RGB LED 를 준비하고, 잠금을 풀었다 다시 잠그는 open_box 를 만든다
+          - text: WiFi 에 붙고 웹서버를 연 뒤, 서보를 __ 도로 돌려 잠가 둔다
+            blank: { answer: 0 }
+          - text: 계속 되풀이한다
+          - text: "  폰이 물어볼 때까지 기다렸다가 요청을 받는다"
+          - text: "  센서 값이 __ 이면 「택배 도착」 · 파랑, 아니면 「비어 있음」 · 초록"
+            blank: { answer: 0 }
+          - text: "  열기 요청이면 새로고침 __ 인 OPEN 페이지로 답하고 open_box 를 한다"
+            blank: { answer: 0 }
+          - text: "  아니면 2초마다 다시 물어보는 페이지로 답한다"
+        translation:
+          - [요청을 받는다, "conn, path, query = web_accept(server)"]
+          - [택배가 있는지 묻는다, "if obstacle.value() == 0:"]
+          - [열기 요청인지 묻는다, "if query.get(\"open\", \"\") == \"yes\":"]
+          - [잠금을 풀었다 다시 잠근다, "open_box()"]
+          - [보통 페이지로 답한다, "web_send(conn, web_page(\"Parcel Box\", \"open=yes\", state, 2))"]
+        targetCode: mission_parcel.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 모두가 안심하는 택배함
+        minutes: 6
+        scene:
+          image: images/cover.svg
+          caption: 우리 집 택배함, 우리 아파트 택배함은 누가 열 수 있어야 할까요?
+        body: |
+          완성한 코드의 줄마다 알맞은 설명 조각을 끼워 맞춰요. 그리고 키트 상자로 만든 택배함에 여러 물건(종이 상자 · 검은 필통 · 비닐봉지)을 넣어 보며 센서가 잘 알아채는지 표로 적어 봐요.
+
+          지금 택배함은 같은 WiFi 에서 주소만 알면 누구나 열 수 있어요. 아파트처럼 여러 집이 함께 쓰는 택배함이라면 무엇이 더 필요할지 짝과 이야기해 봐요.
+        todo:
+          - 설명 조각을 알맞은 줄에 끼워 맞추기
+          - 네 질문에 답하기
+        lineExplain: mission_parcel.py
+        lineCards:
+          - { from: 1, to: 3, text: "핀 · PWM 기능, 시간 기능, WiFi · 웹서버 함수를 가져와요", given: true }
+          - { from: 5, text: "17번 핀을 장애물 감지 센서(obstacle)로 준비해요 (물건이 있으면 0)", given: true }
+          - { from: 6, to: 8, text: "4번 핀을 서보로 준비해요", given: true }
+          - { from: 9, to: 14, text: "RGB LED 모듈의 세 색 핀을 PWM 으로 준비해요", given: true }
+          - { from: 17, to: 18, text: "각도(0~180)를 서보 신호로 바꾸는 도우미 set_angle 을 만들어요", given: true }
+          - { from: 21, to: 24, text: "세 색 밝기(0~100)로 색을 정하는 도우미 set_color 를 만들어요", given: true }
+          - { from: 27, to: 30, text: "잠금을 90도로 풀고, 3초 기다렸다가 0도로 다시 잠그는 open_box 를 만들어요" }
+          - { from: 33, to: 34, text: "WiFi 에 붙고 80번 문에서 요청을 기다리는 웹서버를 열어요", given: true }
+          - { from: 36, text: "처음에 뚜껑을 잠가 둬요" }
+          - { from: 37, text: "폰 브라우저에 넣을 IP 주소를 출력 칸에 찍어요", given: true }
+          - { from: 38, text: "아래 일을 끝없이 되풀이해요", given: true }
+          - { from: 39, text: "폰이 물어볼 때까지 기다렸다가 요청을 받아요" }
+          - { from: 40, to: 42, text: "센서 값이 0 이면 「택배 도착」을 담고 파랑으로 켜요" }
+          - { from: 43, to: 45, text: "아니면 「비어 있음」을 담고 초록으로 켜요" }
+          - { from: 46, text: "폰에서 open=yes 버튼을 눌렀는지 물어요" }
+          - { from: 47, text: "새로고침 0 인 OPEN 페이지로 먼저 답해요 (다시 열리지 않게)" }
+          - { from: 48, text: "잠금을 풀었다가 3초 뒤 다시 잠가요" }
+          - { from: 49, to: 50, text: "아니면 2초마다 다시 물어보는 페이지로 지금 상태를 보여 줘요" }
+        prompts:
+          - 택배를 넣었는데 색이나 폰 화면이 늦게 바뀐 적이 있나요? 왜 그랬을까요?
+          - 열기 요청에 답하는 페이지의 새로고침을 0 으로 둔 까닭을 내 말로 설명해 보세요.
+          - 센서가 잘 알아채지 못한 물건은 무엇이었나요? 실제 택배함이라면 어떻게 바꾸면 좋을까요?
+          - 여러 집이 함께 쓰는 아파트 택배함이라면, 아무나 열지 못하게 무엇을 더 만들어야 할까요?

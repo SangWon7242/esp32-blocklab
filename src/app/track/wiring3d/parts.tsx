@@ -371,7 +371,10 @@ export function Dip({ p, i, L }: P<"dip">) {
       <Decal w={w - 6} d={d - 4} at={[cx, BB_H + 11.2, cz]} paint={(g, cw, ch) => {
         g.fillStyle = "#f1f3f5"; g.font = `700 ${Math.round(ch * 0.5)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(p.label, cw / 2, ch / 2);
-        g.strokeStyle = "#868e96"; g.lineWidth = 6; g.beginPath(); g.arc(0, ch / 2, ch * 0.2, -Math.PI / 2, Math.PI / 2); g.stroke();
+        // 반달 홈: 1번 다리 쪽 끝 (flip 이면 오른쪽)
+        g.strokeStyle = "#868e96"; g.lineWidth = 6; g.beginPath();
+        if (p.flip) g.arc(cw, ch / 2, ch * 0.2, Math.PI / 2, (Math.PI * 3) / 2); else g.arc(0, ch / 2, ch * 0.2, -Math.PI / 2, Math.PI / 2);
+        g.stroke();
       }} />
     </Part>
   );
@@ -475,7 +478,7 @@ export function Module({ p, i, L }: P<"module">) {
   const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
   return (
     <>
-      <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr"].includes(p.kind)}
+      <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr", "irobstacle"].includes(p.kind)}
         onPick={p.kind === "oled" ? () => { const s = api.getState(); s.set({ oledZoom: i, selected: null, hover: null }); s.invalidate(); } : undefined}>
         {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} /> : p.kind === "rgbmod" ? <RgbModule p={p} i={i} L={L} zz={zz} /> : (
           <>
@@ -514,6 +517,7 @@ function ModuleTop({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: numb
     case "pir": return <Ball r={23} at={[L.X(x + 38), 4, zz(y + 32)]} mat={toonOwn({ color: "#f8f9fa", transparent: true, opacity: 0.95 })} half />;
     case "sound": return <SoundMic p={p} i={i} L={L} zz={zz} />;
     case "flame": return <FlameEye p={p} L={L} zz={zz} />;
+    case "irobstacle": return <ObstacleEye p={p} i={i} L={L} zz={zz} />;
     case "ir": case "lm35": return (
       <>
         <Box size={[22, 16, 12]} at={[L.X(x + 38), 12, zz(y + 28)]} mat={toon(COLOR.plastic)} />
@@ -996,6 +1000,55 @@ function FlameEye({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }
           <mesh ref={flame} position={[0, 56, 0]} material={toon("#ffa94d", { outline: false, emissive: "#ff922b", emissiveIntensity: 1.2 })}>
             <coneGeometry args={[5, 18, 14]} />
           </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
+/* ── 장애물 감지 센서: 투명 · 검은 적외선 LED 둘, 파란 가변저항, 불 둘(전원 빨강 · 감지 초록). 누르면 앞에 손을 댄다 ── */
+
+function ObstacleEye({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+  const api = useViewerApi();
+  const [near, setNear] = useState(false);
+  const toggle = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 4) return;
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.obstacle[i] = !near;
+    setNear(!near);
+    s.invalidate();
+  };
+  // 핀 쪽에서 k(0~1) 만큼 들어간 자리 (배선 키트 irObstacle 과 같다)
+  const at = (k: number) => zz(p.side === "top" ? p.y + p.h * k : p.y + p.h * (1 - k));
+  const dir = Math.sign(at(1) - at(0)) || 1; // 핀 반대쪽(LED 가 보는 쪽)으로 z 가 커지면 1
+  const cx = L.X(p.x + p.w / 2);
+  const lamp = useMemo(() => toonOwn({ color: "#d3f9d8", emissive: "#2fdd5a", emissiveIntensity: 0 }), []);
+  const clear = useMemo(() => toonOwn({ color: "#e7f5ff", transparent: true, opacity: 0.85 }), []);
+  useEffect(() => () => { lamp.dispose(); clear.dispose(); }, [lamp, clear]);
+  useFrame(() => { lamp.emissiveIntensity = near ? 2.6 : 0; });
+  const skin = toon("#f1c27d");
+  const ledZ = at(0.9);
+  return (
+    <group onClick={toggle}>
+      {/* 적외선 LED 둘: 다리를 꺾어 앞으로 눕혔다 (왼쪽 투명 = 쏘는 쪽, 오른쪽 검정 = 받는 쪽) */}
+      {[{ dx: -p.w * 0.22, mat: clear }, { dx: p.w * 0.22, mat: toon("#212529") }].map(({ dx, mat }, k) => (
+        <group key={k}>
+          <Cyl r={5} h={12} at={[cx + dx, 10, ledZ]} rot={[Math.PI / 2, 0, 0]} mat={mat} seg={20} />
+          <Ball r={5} at={[cx + dx, 10, ledZ + dir * 6]} mat={mat} />
+        </group>
+      ))}
+      {/* 파란 가변저항 (알아채는 거리) */}
+      <Box size={[16, 9, 16]} at={[cx, 8.5, at(0.55)]} mat={toon("#4dabf7")} />
+      <Cyl r={5} h={2} at={[cx, 14, at(0.55)]} mat={toon(COLOR.white)} seg={16} />
+      {/* 비교 칩 · 불 둘 */}
+      <Box size={[12, 3, 14]} at={[cx, 5.5, at(0.33)]} mat={toon("#212529")} />
+      <Ball r={2.4} at={[L.X(p.x + p.w * 0.2), 5, at(0.72)]} mat={toon("#ff8787", { emissive: "#ff2d2d", emissiveIntensity: 1.6 })} />
+      <Ball r={2.4} at={[L.X(p.x + p.w * 0.8), 5, at(0.72)]} mat={lamp} />
+      {near && (
+        <group position={[cx, 22, ledZ + dir * 40]}>
+          <Box size={[44, 40, 9]} at={[0, 0, 0]} mat={skin} />
+          {[-15, -5, 5, 15].map((dx) => <mesh key={dx} position={[dx, 26, 0]} material={skin} castShadow><capsuleGeometry args={[3.8, 14, 4, 10]} /></mesh>)}
         </group>
       )}
     </group>

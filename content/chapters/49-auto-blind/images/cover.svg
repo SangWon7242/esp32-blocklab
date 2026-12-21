@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="ab-cover-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="ab-cover-title">자동 블라인드: 창가의 조도 센서가 햇빛의 밝기를 재면 ESP32 가 서보 모터를 돌려 블라인드를 닫거나 연다. 버튼을 누르면 수동 모드가 되어 손잡이(가변저항)로 각도를 정한다</title>
+  <text x="24" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">자동 블라인드 — 빛을 보고 열고 닫기</text>
+
+  <!-- 해와 햇빛 -->
+  <circle cx="70" cy="96" r="26" fill="#ffd43b" stroke="#f59f00"/>
+  <g stroke="#f59f00" stroke-width="3">
+    <path d="M70 56 V46 M70 146 V136 M30 96 H20 M120 96 H110 M42 68 L35 61 M98 124 L105 131 M98 68 L105 61 M42 124 L35 131"/>
+  </g>
+  <g stroke="#fab005" stroke-width="3" stroke-dasharray="8 7">
+    <path d="M100 116 L176 160"/>
+    <path d="M92 132 L176 216"/>
+    <path d="M84 146 L176 272"/>
+  </g>
+
+  <!-- 창틀과 유리 -->
+  <rect x="176" y="64" width="208" height="236" rx="6" fill="#e7f5ff" stroke="#8a5a2b" stroke-width="3"/>
+  <path d="M280 64 V300 M176 182 H384" stroke="#8a5a2b" stroke-width="3"/>
+  <!-- 블라인드 통 + 반쯤 내려온 날개 -->
+  <rect x="168" y="50" width="224" height="20" rx="4" fill="#495057" stroke="none"/>
+  <g fill="#ffffff" stroke="#adb5bd" stroke-width="1.5">
+    <rect x="182" y="74" width="196" height="14" rx="2"/>
+    <rect x="182" y="92" width="196" height="14" rx="2"/>
+    <rect x="182" y="110" width="196" height="14" rx="2"/>
+    <rect x="182" y="128" width="196" height="14" rx="2"/>
+    <rect x="182" y="146" width="196" height="14" rx="2"/>
+    <rect x="182" y="164" width="196" height="14" rx="2"/>
+  </g>
+  <path d="M220 70 V178 M340 70 V178" stroke="#868e96" stroke-width="1.5"/>
+  <!-- 서보 (블라인드 통 끝) -->
+  <rect x="392" y="44" width="34" height="30" rx="4" fill="#1c7ed6" stroke="none"/>
+  <circle cx="409" cy="59" r="6" fill="#f8f9fa" stroke="none"/>
+  <path d="M409 59 L424 50" stroke="#f8f9fa" stroke-width="4"/>
+  <text x="409" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">서보 4번</text>
+  <!-- 조도 센서 (창틀 바깥) -->
+  <rect x="140" y="196" width="30" height="40" rx="3" fill="#1971c2" stroke="none"/>
+  <circle cx="155" cy="210" r="7" fill="#e8590c" stroke="none"/>
+  <text x="146" y="262" text-anchor="end" font-size="12" font-weight="700" fill="currentColor" stroke="none">빛 센서 34번</text>
+  <text x="280" y="324" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">창문 · 블라인드</text>
+
+  <!-- ESP32 -->
+  <rect x="444" y="132" width="110" height="70" rx="8" fill="#141619" stroke="currentColor"/>
+  <rect x="490" y="144" width="52" height="38" rx="3" fill="#dee2e6" stroke="none"/>
+  <text x="470" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#facc15" stroke="none">ESP32</text>
+  <path d="M444 150 H430 V74" stroke="#f08c00" stroke-width="3"/>
+  <path d="M155 236 V340 H424 V185 H444" stroke="#1c7ed6" stroke-width="3"/>
+
+  <!-- 버튼 · 손잡이 -->
+  <rect x="440" y="236" width="170" height="80" rx="10" fill="var(--card)"/>
+  <circle cx="486" cy="272" r="16" fill="#e03131" stroke="none"/>
+  <text x="486" y="306" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">버튼 14번</text>
+  <circle cx="566" cy="272" r="18" fill="#adb5bd" stroke="#495057"/>
+  <path d="M566 272 L576 258" stroke="#212529" stroke-width="4"/>
+  <text x="566" y="306" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">손잡이 35번</text>
+  <path d="M500 236 V202" stroke="#2f9e44" stroke-width="3"/>
+
+  <!-- 모드 표시 -->
+  <rect x="470" y="60" width="140" height="52" rx="10" fill="var(--card)"/>
+  <text x="540" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">자동 ↔ 수동</text>
+  <text x="540" y="102" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">버튼을 누를 때마다</text>
+</svg>

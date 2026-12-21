@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="pkc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="pkc-title">주차장 빈자리 안내: 두 칸짜리 주차장. 1번 칸 벽에는 초음파 센서, 2번 칸 바닥에는 장애물 감지 센서가 있고, 1번 칸에만 차가 서 있다. 입구 안내판의 숫자 화면에는 빈자리 1, RGB 등은 초록이다</title>
+  <rect x="24" y="300" width="592" height="40" rx="6" fill="var(--muted)"/>
+  <text x="320" y="326" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">들어오는 길</text>
+  <!-- 주차장 바닥 -->
+  <rect x="40" y="64" width="380" height="224" rx="8" fill="var(--card)"/>
+  <path d="M230 64 V288" stroke-dasharray="10 8" stroke-width="3"/>
+  <text x="135" y="276" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">1번 칸</text>
+  <text x="325" y="276" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">2번 칸</text>
+  <!-- 1번 칸 벽의 초음파 센서 -->
+  <rect x="100" y="70" width="70" height="26" rx="4" fill="#2f9e44"/>
+  <circle cx="120" cy="83" r="9" fill="var(--card)"/><circle cx="150" cy="83" r="9" fill="var(--card)"/>
+  <path d="M112 104 q23 14 46 0 M104 116 q31 20 62 0" stroke="#2f9e44"/>
+  <!-- 1번 칸의 차 -->
+  <rect x="88" y="136" width="94" height="120" rx="18" fill="#e03131"/>
+  <rect x="100" y="152" width="70" height="26" rx="6" fill="var(--card)"/>
+  <rect x="100" y="214" width="70" height="22" rx="6" fill="var(--card)"/>
+  <!-- 2번 칸 바닥의 장애물 감지 센서 -->
+  <rect x="300" y="72" width="50" height="22" rx="4" fill="#1864ab"/>
+  <circle cx="314" cy="104" r="6" fill="var(--card)"/><circle cx="336" cy="104" r="6" fill="#212529"/>
+  <path d="M325 116 v40" stroke="#1864ab" stroke-dasharray="4 6"/>
+  <text x="325" y="200" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">비어 있어요</text>
+  <!-- 입구 안내판 -->
+  <path d="M520 290 V196" stroke-width="5"/>
+  <rect x="452" y="80" width="140" height="120" rx="10" fill="var(--card)"/>
+  <text x="522" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">빈자리</text>
+  <rect x="470" y="114" width="70" height="44" rx="4" fill="#15181c"/>
+  <text x="505" y="146" text-anchor="middle" font-size="28" font-weight="700" fill="#ff6b6b" stroke="none">1</text>
+  <circle cx="566" cy="136" r="15" fill="#2f9e44" stroke="none"/>
+  <text x="522" y="186" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">초록 = 들어와요</text>
+  <text x="40" y="44" font-size="18" font-weight="700" fill="currentColor" stroke="none">빈자리가 몇 칸인지 입구에서 알려 줘요</text>
+</svg>

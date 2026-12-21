@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rgc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="rgc-title">리듬 게임 표지: 작은 오락기 상자 앞면에 LED 8개가 세로로 한 줄 있고, 불빛 음표가 위에서 아래로 떨어진다. 옆 OLED 화면에는 SCORE 와 COMBO 가 보이고, 아래에 버튼 1 · 2 · 3 · 4(도 레 미 솔)와 부저가 있다. 음표가 맨 아래 칸에 왔을 때 맞는 버튼을 누르면 소리가 나고 콤보가 이어진다</title>
+  <text x="32" y="38" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">불빛이 바닥에 닿는 순간, 맞는 버튼을 눌러요</text>
+  <!-- 오락기 상자 -->
+  <rect x="70" y="60" width="300" height="276" rx="14" fill="#495057"/>
+  <rect x="86" y="74" width="268" height="250" rx="8" fill="#adb5bd"/>
+  <!-- LED 길 -->
+  <rect x="100" y="78" width="36" height="210" rx="8" fill="#343a40" stroke="none"/>
+  <circle cx="118" cy="92" r="9" fill="#1c7ed6" fill-opacity="0.25" stroke="#212529"/>
+  <circle cx="118" cy="118" r="9" fill="#1c7ed6" fill-opacity="0.25" stroke="#212529"/>
+  <circle cx="118" cy="144" r="9" fill="#2f9e44" fill-opacity="0.25" stroke="#212529"/>
+  <circle cx="118" cy="170" r="9" fill="#2f9e44" fill-opacity="0.25" stroke="#212529"/>
+  <circle cx="118" cy="196" r="9" fill="#fab005" fill-opacity="0.25" stroke="#212529"/>
+  <circle cx="118" cy="222" r="9" fill="#fab005" fill-opacity="1" stroke="#212529"/>
+  <circle cx="118" cy="222" r="15" stroke="#fab005" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="118" cy="248" r="9" fill="#e03131" fill-opacity="0.25" stroke="#212529"/>
+  <circle cx="118" cy="274" r="9" fill="#e03131" fill-opacity="0.25" stroke="#212529"/>
+  <path d="M146 92 V250" stroke="#f8f9fa" stroke-width="2" stroke-dasharray="4 6"/>
+  <path d="M140 244 L146 254 L152 244" stroke="#f8f9fa" stroke-width="2"/>
+  <rect x="98" y="266" width="40" height="22" rx="4" stroke="#fab005" stroke-width="3"/>
+  <text x="146" y="281" font-size="12" font-weight="700" fill="#212529" stroke="none">바닥 칸</text>
+  <!-- OLED -->
+  <rect x="176" y="84" width="164" height="94" rx="6" fill="#1d4ed8"/>
+  <rect x="186" y="92" width="144" height="78" rx="3" fill="#0b1b4d" stroke="none"/>
+  <g font-size="13" font-weight="700" fill="#7dd3fc" stroke="none">
+    <text x="196" y="112">PRESS 3</text>
+    <text x="196" y="136">SCORE 7</text>
+    <text x="196" y="158">COMBO 4</text>
+  </g>
+  <!-- 부저 -->
+  <circle cx="320" cy="210" r="14" fill="#212529"/>
+  <path d="M340 198 a16 16 0 0 1 0 24 M346 192 a24 24 0 0 1 0 36" stroke="#212529"/>
+  <text x="258" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="#212529" stroke="none">부저</text>
+  <!-- 버튼 넷 -->
+  <g stroke="#212529" stroke-width="2">
+    <circle cx="214" cy="282" r="15" fill="#2f9e44"/>
+    <circle cx="252" cy="282" r="15" fill="#fab005"/>
+    <circle cx="290" cy="282" r="15" fill="#0c8599"/>
+    <circle cx="328" cy="282" r="15" fill="#7048e8"/>
+  </g>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">
+    <text x="214" y="287">1</text><text x="252" y="287">2</text><text x="290" y="287">3</text><text x="328" y="287">4</text>
+  </g>
+  <g font-size="12" font-weight="700" text-anchor="middle" fill="#212529" stroke="none">
+    <text x="214" y="314">도</text><text x="252" y="314">레</text><text x="290" y="314">미</text><text x="328" y="314">솔</text>
+  </g>
+  <!-- 할 일 세 줄 -->
+  <g stroke="none">
+    <circle cx="414" cy="150" r="13" fill="#4562f5"/>
+    <circle cx="414" cy="204" r="13" fill="#4562f5"/>
+    <circle cx="414" cy="258" r="13" fill="#4562f5"/>
+  </g>
+  <g font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">
+    <text x="414" y="155">1</text><text x="414" y="209">2</text><text x="414" y="263">3</text>
+  </g>
+  <g fill="currentColor" stroke="none">
+    <text x="436" y="155" font-size="15" font-weight="700">음표가 떨어져요</text>
+    <text x="436" y="175" font-size="13" opacity="0.75">한 칸에 0.2초씩</text>
+    <text x="436" y="209" font-size="15" font-weight="700">바닥에서 누르면 맞힘</text>
+    <text x="436" y="229" font-size="13" opacity="0.75">맞는 버튼 · 맞는 음</text>
+    <text x="436" y="263" font-size="15" font-weight="700">이어 맞히면 콤보</text>
+    <text x="436" y="283" font-size="13" opacity="0.75">놓치면 0 부터 다시</text>
+  </g>
+</svg>

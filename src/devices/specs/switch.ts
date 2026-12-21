@@ -155,6 +155,41 @@ export const pir: DeviceSpec = {
   ],
 };
 
+/**
+ * 적외선 장애물 감지 센서 (dev_obstacle_setup). 3핀 VCC GND DO. 앞에 물건이 가까이 오면 DO 가 0(LOW, 기판의 초록 불이 켜진다) —
+ * 거리는 파란 가변저항으로 맞춘다. 이름이 obstacle… 이면 자기 준비 블록으로 접힌다(kind obstacle, 틸트 · PIR 과 같은 방식).
+ * 기본 핀 17: ESP32 Plus · 기본 보드 · 확장 보드에 모두 있다 (Plus 에는 io15 가 없다).
+ */
+export const obstacle: DeviceSpec = {
+  id: "obstacle", category: "switch", label: "장애물 감지 센서", toolboxOrder: 35, colour: "#2b2bc6",
+  setup: {
+    blockType: "dev_obstacle_setup",
+    message: "장애물 감지 센서를 핀 %1 에 준비하고 %2 이름 붙이기",
+    parts: [pinNo("PIN", 17, "in"), { kind: "var", name: "VAR", default: "obstacle" }],
+    tooltip: "obstacle = Pin(17, Pin.IN) — 앞에 물건이 가까이 오면 0, 없으면 1",
+    lines: (v) => [`${v.VAR} = Pin(${v.PIN}, Pin.IN)`],
+    kind: "obstacle",
+    provides: (v) => [v.VAR],
+    // 이름이 obstacle 으로 시작하는 `x = Pin(n, Pin.IN)` 만 이 장치로 접는다 (아니면 입력 핀 선언이 잡는다)
+    pattern: {
+      lines: [new RegExp(String.raw`^${RE_NAME}\s*=\s*Pin\(\s*${RE_PIN}\s*,\s*Pin\.IN\s*\)$`)],
+      fields: ([m]) => (/^obstacle/.test(m[1]) && validPins(m[2]) ? { PIN: m[2], VAR: m[1] } : null),
+    },
+  },
+  actions: [],
+  values: [
+    {
+      blockType: "dev_obstacle_near", message: "%1 앞에 물건이 있는가",
+      parts: [{ kind: "var", name: "VAR", default: "obstacle" }],
+      tooltip: "obstacle.value() == 0 — 물건이 가까이 오면 0 이 돼요 (기판의 초록 불이 켜져요).",
+      code: (v) => `${v.VAR}.value() == 0`,
+      output: "Boolean",
+      order: ORDER.RELATIONAL,
+      pattern: { kind: "expr", regex: /^(\w+)\.value\(\) == 0$/, objPart: "VAR" },
+    },
+  ],
+};
+
 /** 조이스틱 (dev_joystick_setup). 이름 rocker_x/rocker_y/button_z 고정. adc·버튼 선언보다 앞에 둔다 */
 export const joystick: DeviceSpec = {
   id: "joystick", category: "switch", label: "조이스틱", toolboxOrder: 34, colour: "#8864ff",

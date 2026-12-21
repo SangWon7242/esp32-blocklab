@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="ab-mode-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="ab-mode-title">두 모드: mode 0 은 자동(빛 센서 값으로 0 · 90 · 180도), mode 1 은 수동(손잡이 값 0~4095 를 0~180도로). 버튼을 누른 순간(전에는 1, 지금은 0)마다 mode = 1 - mode 로 두 모드가 바뀐다</title>
+  <defs>
+    <marker id="ab-mode-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+  <text x="320" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">버튼으로 바뀌는 두 모드</text>
+
+  <!-- 자동 -->
+  <rect x="40" y="84" width="220" height="150" rx="16" fill="#f59f00" fill-opacity="0.12" stroke="#f59f00" stroke-width="2.5"/>
+  <text x="150" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">mode = 0 · 자동</text>
+  <circle cx="86" cy="160" r="16" fill="#ffd43b" stroke="#f59f00"/>
+  <g font-size="13" fill="currentColor" stroke="none">
+    <text x="112" y="152">빛 센서 값을 보고</text>
+    <text x="112" y="172">0 · 90 · 180도</text>
+  </g>
+  <text x="150" y="214" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">value = light.read()</text>
+
+  <!-- 수동 -->
+  <rect x="380" y="84" width="220" height="150" rx="16" fill="#1c7ed6" fill-opacity="0.12" stroke="#1c7ed6" stroke-width="2.5"/>
+  <text x="490" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">mode = 1 · 수동</text>
+  <circle cx="426" cy="160" r="16" fill="#adb5bd" stroke="#495057"/>
+  <path d="M426 160 L434 148" stroke="#212529" stroke-width="3"/>
+  <g font-size="13" fill="currentColor" stroke="none">
+    <text x="452" y="152">손잡이를 돌린 만큼</text>
+    <text x="452" y="172">0~180도</text>
+  </g>
+  <text x="490" y="214" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">knob.read() → 각도</text>
+
+  <!-- 버튼 화살표 -->
+  <path d="M264 128 C300 104 340 104 376 128" stroke-width="2.5" marker-end="url(#ab-mode-arrow)"/>
+  <path d="M376 190 C340 214 300 214 264 190" stroke-width="2.5" marker-end="url(#ab-mode-arrow)"/>
+  <circle cx="320" cy="160" r="18" fill="#e03131" stroke="none"/>
+  <text x="320" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">누른 순간</text>
+  <text x="320" y="238" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">누른 순간</text>
+
+  <!-- 누른 순간 표 -->
+  <rect x="120" y="262" width="400" height="80" rx="10" fill="var(--card)"/>
+  <g font-size="13" fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="200" y="288" font-weight="700">previous (전)</text>
+    <text x="320" y="288" font-weight="700">pressed (지금)</text>
+    <text x="440" y="288" font-weight="700">모드</text>
+    <text x="200" y="310">1</text><text x="320" y="310">0</text><text x="440" y="310">바꿔요</text>
+    <text x="200" y="330">0</text><text x="320" y="330">0</text><text x="440" y="330" opacity="0.75">그대로 (누르고 있는 중)</text>
+  </g>
+</svg>

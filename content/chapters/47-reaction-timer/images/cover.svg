@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rt-cover-title" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title id="rt-cover-title">체육 반응속도 측정기: 종이 상자 측정판에 LED 다섯 개와 짝 버튼 다섯 개가 번호대로 있어요. 3번 불이 켜지자 손가락이 3번 버튼을 누르고, 숫자 화면에 걸린 시간 287 ms 가 나와요. 옆의 능동 부저는 반칙일 때 울려요</title>
+  <text x="24" y="36" font-size="16" font-weight="700" fill="currentColor" stroke="none">불이 켜지면 같은 번호 버튼을 눌러요</text>
+  <path d="M70 150 L110 96 H570 L610 150" fill="#d9b382" stroke="#a07d4a"/>
+  <rect x="70" y="150" width="540" height="170" rx="10" fill="#e9c891" stroke="#a07d4a"/>
+  <rect x="250" y="104" width="180" height="40" rx="6" fill="#1c5fc9" stroke="#1c5fc9"/><rect x="260" y="113" width="160" height="22" rx="3" fill="#15181c" stroke="none"/><text x="340.0" y="133.36" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="26" font-weight="700" letter-spacing="4" fill="#ff5c5c" stroke="none">0287</text>
+  <text x="440" y="130" font-size="14" font-weight="700" fill="#5c3d1a" stroke="none">ms</text>
+  <circle cx="150" cy="185" r="13" fill="#ffc9c9" fill-opacity="0.55" stroke="#c92a2a" stroke-opacity="0.6"/><circle cx="146" cy="181" r="3.5" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+  <rect x="132" y="232" width="36" height="36" rx="5" fill="#343a40" stroke="#343a40"/><circle cx="150" cy="250" r="11" fill="#ced4da" stroke="#495057"/>
+  <text x="150" y="301" text-anchor="middle" font-size="16" font-weight="700" fill="#5c3d1a" stroke="none">1</text>
+  <circle cx="245" cy="185" r="13" fill="#ffc9c9" fill-opacity="0.55" stroke="#c92a2a" stroke-opacity="0.6"/><circle cx="241" cy="181" r="3.5" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+  <rect x="227" y="232" width="36" height="36" rx="5" fill="#343a40" stroke="#343a40"/><circle cx="245" cy="250" r="11" fill="#ced4da" stroke="#495057"/>
+  <text x="245" y="301" text-anchor="middle" font-size="16" font-weight="700" fill="#5c3d1a" stroke="none">2</text>
+  <circle cx="340" cy="185" r="22" fill="#ff6b6b" fill-opacity="0.25" stroke="none"/><circle cx="340" cy="185" r="13" fill="#ff3b3b" stroke="#c92a2a"/><circle cx="336" cy="181" r="3.5" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+  <rect x="322" y="232" width="36" height="36" rx="5" fill="#343a40" stroke="#343a40"/><circle cx="340" cy="250" r="10" fill="#868e96" stroke="#495057"/>
+  <text x="340" y="301" text-anchor="middle" font-size="16" font-weight="700" fill="#5c3d1a" stroke="none">3</text>
+  <circle cx="435" cy="185" r="13" fill="#ffc9c9" fill-opacity="0.55" stroke="#c92a2a" stroke-opacity="0.6"/><circle cx="431" cy="181" r="3.5" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+  <rect x="417" y="232" width="36" height="36" rx="5" fill="#343a40" stroke="#343a40"/><circle cx="435" cy="250" r="11" fill="#ced4da" stroke="#495057"/>
+  <text x="435" y="301" text-anchor="middle" font-size="16" font-weight="700" fill="#5c3d1a" stroke="none">4</text>
+  <circle cx="530" cy="185" r="13" fill="#ffc9c9" fill-opacity="0.55" stroke="#c92a2a" stroke-opacity="0.6"/><circle cx="526" cy="181" r="3.5" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+  <rect x="512" y="232" width="36" height="36" rx="5" fill="#343a40" stroke="#343a40"/><circle cx="530" cy="250" r="11" fill="#ced4da" stroke="#495057"/>
+  <text x="530" y="301" text-anchor="middle" font-size="16" font-weight="700" fill="#5c3d1a" stroke="none">5</text>
+  <circle cx="575" cy="128" r="14" fill="#212529" stroke="#343a40"/><circle cx="575" cy="128" r="8" fill="none" stroke="#f8f9fa" stroke-width="1.5"/>
+  <text x="575" y="70" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">반칙이면 삐</text>
+  <g transform="rotate(-24 352 262)">
+    <rect x="339" y="256" width="26" height="110" rx="13" fill="#ffd8a8" stroke="#d9480f"/>
+    <rect x="344" y="261" width="16" height="16" rx="6" fill="#fff4e6" stroke="#d9480f" stroke-width="1.5"/>
+  </g>
+  <path d="M318 262 l-10 -6 M318 248 l-12 0 M322 236 l-9 -8" stroke="#d9480f" stroke-width="2.5"/>
+  <text x="440" y="70" text-anchor="end" font-size="13" fill="currentColor" stroke="none" opacity="0.8">걸린 시간 · 다섯 번 뒤 평균</text>
+</svg>
