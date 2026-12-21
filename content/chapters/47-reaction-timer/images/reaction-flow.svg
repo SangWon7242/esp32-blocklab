@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rt-flow-title" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title id="rt-flow-title">한 번 재는 차례: 손을 모두 떼면 1~3초 무작위로 기다려요. 기다리는 동안 누르면 반칙이라 부저가 울리고 다시 해요. 기다림이 끝나면 짝 불을 켜고 시작 시각을 기억해요. 같은 번호 버튼을 누르면 걸린 ms = 지금 시각 − 시작 시각</title>
+  <text x="24" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">한 번 재는 차례</text>
+  <rect x="24" y="62" width="128" height="84" rx="12" fill="var(--card)"/>
+  <text x="88" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">① 손 떼기</text>
+  <text x="88" y="122" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">모든 버튼에서</text>
+  <rect x="174" y="62" width="128" height="84" rx="12" fill="var(--card)"/>
+  <text x="238" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">② 무작위 기다림</text>
+  <text x="238" y="122" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">1000~3000 ms</text>
+  <rect x="324" y="62" width="128" height="84" rx="12" fill="var(--card)"/>
+  <text x="388" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">③ 짝 불 켜기</text>
+  <text x="388" y="122" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">시작 시각 기억</text>
+  <rect x="474" y="62" width="128" height="84" rx="12" fill="var(--card)"/>
+  <text x="538" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">④ 짝 버튼 누르기</text>
+  <text x="538" y="122" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">걸린 ms 기록</text>
+  <path d="M155 104 H169 M163 98 L169 104 L163 110" stroke-width="2.5"/>
+  <path d="M305 104 H319 M313 98 L319 104 L313 110" stroke-width="2.5"/>
+  <path d="M455 104 H469 M463 98 L469 104 L463 110" stroke-width="2.5"/>
+  <path d="M40 220 H600" stroke-width="2.5"/>
+  <path d="M592 213 L600 220 L592 227" stroke-width="2.5"/>
+  <rect x="90" y="206" width="250" height="28" rx="6" fill="#ffe3e3" stroke="#e03131" stroke-dasharray="4 4"/>
+  <text x="215" y="225" text-anchor="middle" font-size="13" font-weight="700" fill="#c92a2a" stroke="none">여기서 누르면 반칙</text>
+  <circle cx="340" cy="220" r="7" fill="#ff3b3b" stroke="#c92a2a"/>
+  <circle cx="452" cy="220" r="7" fill="#495057" stroke="#343a40"/>
+  <path d="M340 252 H452" stroke="#4562f5" stroke-width="2.5"/><path d="M340 244 V260 M452 244 V260" stroke="#4562f5" stroke-width="2.5"/>
+  <text x="396" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#4562f5" stroke="none">걸린 ms</text>
+  <text x="340" y="198" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">불 켜짐 · start</text>
+  <text x="456" y="198" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">누름</text>
+  <text x="24" y="318" font-size="14" fill="currentColor" stroke="none">반칙: 숫자 화면 ---- · 부저 삐 · 횟수는 그대로 → 다시 ①</text>
+  <text x="24" y="342" font-size="14" fill="currentColor" stroke="none">정상: 횟수 + 1, 합계 + 걸린 ms → 다섯 번 모이면 합계 ÷ 5 = 평균</text>
+</svg>

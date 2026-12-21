@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rt-avg-title" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title id="rt-avg-title">반응 시간과 평균: 눈이 불빛을 보고, 뇌가 판단하고, 손가락이 버튼을 누르기까지 시간이 걸려요. 다섯 기록 240 · 300 · 270 · 330 · 260 ms 의 합계 1400 을 5로 나누면 평균 280 ms. 불보다 먼저 누른 반칙 기록은 빼요</title>
+  <text x="24" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">보고 → 생각하고 → 누르기까지 걸리는 시간</text>
+  <circle cx="70" cy="92" r="30" fill="var(--card)"/>
+  <text x="70" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">눈</text>
+  <text x="70" y="142" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">불빛을 봐요</text>
+  <circle cx="175" cy="92" r="30" fill="var(--card)"/>
+  <text x="175" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">뇌</text>
+  <text x="175" y="142" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">어느 번호?</text>
+  <circle cx="280" cy="92" r="30" fill="var(--card)"/>
+  <text x="280" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">손</text>
+  <text x="280" y="142" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.8">버튼을 눌러요</text>
+  <path d="M104 92 H139 M131 85 L139 92 L131 99" stroke-width="2.5"/>
+  <path d="M209 92 H244 M236 85 L244 92 L236 99" stroke-width="2.5"/>
+  <path d="M44 166 H306" stroke="#4562f5" stroke-dasharray="5 5"/><path d="M44 160 V172 M306 160 V172" stroke="#4562f5"/>
+  <text x="175" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#4562f5" stroke="none">반응 시간 (ms, 1000 ms = 1초)</text>
+  <rect x="396" y="223" width="34" height="77" rx="4" fill="#74c0fc" stroke="#1971c2"/>
+  <text x="413" y="318" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">240</text>
+  <rect x="442" y="204" width="34" height="96" rx="4" fill="#74c0fc" stroke="#1971c2"/>
+  <text x="459" y="318" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">300</text>
+  <rect x="488" y="214" width="34" height="86" rx="4" fill="#74c0fc" stroke="#1971c2"/>
+  <text x="505" y="318" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">270</text>
+  <rect x="534" y="194" width="34" height="106" rx="4" fill="#74c0fc" stroke="#1971c2"/>
+  <text x="551" y="318" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">330</text>
+  <rect x="580" y="217" width="34" height="83" rx="4" fill="#74c0fc" stroke="#1971c2"/>
+  <text x="597" y="318" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">260</text>
+  <path d="M388 210 H624" stroke="#e03131" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <text x="624" y="176" text-anchor="end" font-size="14" font-weight="700" fill="#e03131" stroke="none">평균 280 ms</text>
+  <rect x="350" y="268" width="34" height="32" rx="4" fill="none" stroke="#e03131" stroke-dasharray="4 3"/>
+  <path d="M346 262 L388 306 M388 262 L346 306" stroke="#e03131" stroke-width="2.5"/>
+  <text x="367" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#e03131" stroke="none">반칙</text>
+  <text x="367" y="250" text-anchor="middle" font-size="13" fill="#e03131" stroke="none">빼요</text>
+  <text x="400" y="80" font-size="14" font-weight="700" fill="currentColor" stroke="none">다섯 기록과 평균</text>
+  <text x="400" y="102" font-size="13" fill="currentColor" stroke="none" opacity="0.8">먼저 누른 반칙은 합계에도</text>
+  <text x="400" y="122" font-size="13" fill="currentColor" stroke="none" opacity="0.8">횟수에도 넣지 않아요</text>
+  <text x="24" y="340" font-size="15" font-weight="700" fill="currentColor" stroke="none">(240 + 300 + 270 + 330 + 260) ÷ 5 = 1400 ÷ 5 = 280 ms</text>
+</svg>

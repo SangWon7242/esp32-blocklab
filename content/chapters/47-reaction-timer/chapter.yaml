@@ -1,0 +1,1017 @@
+id: 47-reaction-timer
+order: 47
+track: fusion
+label: F20
+prerequisites:
+  - 06-seven-segment
+  - 11-button-touch
+  - 23-button-king
+subjects:
+  - 체육
+  - 수학
+sdg:
+  - 3
+sessions: 2
+teacherNotes: |-
+  1차시: 문제 만나기부터 읽기 체크 1까지(한 짝으로 한 번 재기). 2차시: 실행 2부터 통합 미션 · 디버깅 · 설계 · 성찰까지. 코드는 복사하고, 예측 · 기록 · 설명은 학생이 직접 합니다.
+
+  교과 연결: 체육(순발력 · 출발 반응, 공정한 경기 규칙), 수학(5~6학년 평균, 자료 정리). SDG 3(건강과 웰빙)은 꾸준히 몸을 움직이는 활동과 연결하세요. 기록으로 친구의 운동 능력이나 건강을 판단하거나 순위를 매기지 않도록 안내하고, 연습 뒤 같은 자세 · 같은 손으로 다섯 번 재게 합니다. 손으로 구한 평균과 보드의 평균을 비교하세요.
+
+  핀: 버튼 1~5 는 14 · 27 · 26 · 25 · 33(풀업), 짝 LED 1~5 는 13 · 16 · 17 · 23 · 32, 능동 부저 4, TM1637 CLK 18 · DIO 19 · VCC 3.3V. DevKit 에서 16 · 17 은 RX2 · TX2 로 적혀 있고, Plus 보드는 io33 · io32 가 아래 줄(ANALOG IN), io4 가 ANALOG 묶음 S 에 있습니다. 키트의 400칸 브레드보드 하나에 모두 꽂습니다: 220Ω 은 LED 짧은 다리 쪽에서 − 줄로 잇는데(긴 다리 쪽에 넣어도 하는 일은 같아요), 학생이 헷갈리면 「LED 마다 저항 하나」만 확인하세요. 확장 보드는 JUMP 점퍼를 평소 자리(3.3V)에 둡니다. 배선은 USB 를 뺀 채로 하고, 부저는 귀에 가까이 대지 않습니다(모터 · 5V 부품이 없어 따로 위험한 부품은 없어요).
+
+  기준값 1000~3000ms 무작위 기다림, 1ms 확인 간격, 9999ms 시간 제한, 결과 1초 표시는 모두 예시입니다. 반복 확인 · 화면 처리 때문에 정밀 측정 장비만큼 정확하지 않고, // 는 소수 부분을 버려 평균이 1ms 안쪽으로 작게 나올 수 있습니다.
+
+  실행 2 코드는 기다리는 동안 time.sleep_ms(wait) 로 쉬기만 해서, 불이 켜지기 전부터 짝 버튼을 누르고 있으면 거의 0ms 인 가짜 기록이 나옵니다. 이 허점을 학생이 직접 찾게 한 뒤 미션에서 반칙 규칙으로 막습니다. 반칙(불보다 먼저 누름 · 다른 번호 누름 · 9999ms 넘김)은 횟수와 합계에 넣지 않습니다. 다음 차례는 버튼을 모두 뗄 때까지 기다려 길게 누름이 다음 기록이 되지 않게 합니다. 동시에 여러 버튼을 누르면 앞 번호를 먼저 읽으므로 「한 번에 하나만」 약속을 정하세요.
+
+  미션 시작 코드는 실행 2 코드이고, 규칙 8개는 핀 번호를 보지 않고 기능(기다리며 살피기 · foul 기억 · 부저 · 정상일 때만 count · total · 다섯 번 반복 · 평균 · 평균 표시)을 봅니다. 함수를 쓰는 정답과 함수 없이 조건을 펼친 정답을 함께 제공합니다. 디버깅 강사 답: (1) 불을 켠 바로 다음 줄에 start = time.ticks_ms() 다시 넣기, (2) count = count + 1 을 else 갈래 안으로 옮기기, (3) average = total // 5. 설계 단계는 가장 빠른 기록(best)을 더해 평균과 번갈아 보여 줍니다. 3D 시뮬레이션은 설계 코드의 동작입니다.
+
+  메이킹: 키트 플라스틱 박스나 종이 상자 뚜껑에 구멍을 내 LED 와 버튼을 같은 번호끼리 위아래로 맞춰 꽂고, 번호 스티커를 붙입니다. 누를 때 상자가 밀리지 않게 테이프로 책상에 붙이고, 선과 보드는 상자 안에서 눌리지 않게 둡니다. 3D 프린터가 있으면 버튼 덮개 · 번호판을 뽑아 붙여도 좋아요.
+title: 체육 반응속도 측정기
+subtitle: 불을 보고 누르기까지 · 반칙을 빼고 다섯 번의 평균
+summary: 무작위로 켜진 불과 같은 번호 버튼을 눌러 걸린 시간을 ms 로 재요. 먼저 누르면 반칙으로 다시 하고, 정상 기록 다섯 개의 평균을 숫자 화면에 보여 줘요.
+cover: images/cover.svg
+materials:
+  - name: ESP32 보드와 USB 선
+    note: 배선할 때는 USB 를 빼요
+  - name: 누름 버튼 5개
+    note: 1~5번 짝. 가운데 홈을 건너 꽂아요
+  - name: LED 5개와 220Ω 저항 5개
+    note: LED 마다 저항 하나
+  - name: TM1637 숫자 화면 (LED 디스플레이 모듈)
+    note: CLK 18 · DIO 19 · VCC 3.3V · GND
+  - name: 능동 부저
+    note: 긴 다리(+)가 신호, 짧은 다리(−)는 − 줄
+  - name: 브레드보드 (400칸) 1개
+    note: 부저와 짝 다섯을 모두 꽂아요
+  - name: M-F 듀폰선 12가닥
+    note: 버튼 · LED · 부저 신호 11가닥과 GND 1가닥
+  - name: F-F 듀폰선 4가닥
+    note: 숫자 화면 네 핀을 보드에 바로
+  - name: 점퍼선(M-M) 7개
+    note: 버튼 대각선 다리 · 부저 − 다리를 − 줄에, 위아래 − 줄 잇기
+  - name: 확장 보드 (38핀)
+    board: expansion
+    note: 점퍼는 평소 자리(3.3V). 검정 G 핀은 모두 GND 예요
+  - name: 키트 플라스틱 박스 또는 종이 상자
+    note: 짝 번호를 붙여 측정판을 만들어요
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "브레드보드 하나에 꽂아요. 부저 + 1번 줄 · − 4번 줄. 짝 1~5 는 6 · 11 · 16 · 21 · 26번 줄부터 다섯 줄씩: LED 긴 다리는 첫 줄 위 칸, 짧은 다리 줄 → 220Ω → 위 − 줄, 버튼 신호는 셋째 줄 아래 칸, 대각선 다리 줄 → 위 − 줄. 버튼 ← io14 · io27 · io26 · io25 · io33, LED ← io13 · io16 · io17 · io23 · io32, 부저 ← io4. 숫자 화면 CLK io18 · DIO io19 · VCC 3V3 · GND"
+  captionDevkit: 브레드보드 열은 Plus 와 같아요. 버튼 ← D14 · D27 · D26 · D25 · D33(위 줄, 곧게 위로), LED ← D13 · RX2(16) · TX2(17) · D23 · D32, 부저 ← D4 (보드 옆을 돌아 위 칸에). 위 줄 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼로. 숫자 화면 CLK D18 · DIO D19 · VCC 3V3 · GND
+  captionExpansion: 점퍼는 3.3V. 브레드보드 열은 Plus 와 같아요. 버튼 ← P14 · P27 · P26 · P25 · P33 칸 S, LED ← P13 · P16 · P17 · P23 · P32 칸 S, 부저 ← P4 칸 S (아래 줄 선은 칸 사이 틈으로 보드를 건너요). P12 칸 G → 아래 − 줄. 숫자 화면 CLK P18 S · DIO P19 S · VCC P19 V · GND P21 G
+principle:
+  image: images/average.svg
+  body: 눈이 불빛을 보면 신호가 신경을 따라 뇌로 가고, 뇌가 어느 버튼인지 정해 손가락 근육으로 다시 신호를 보내요. 이 일에 걸리는 시간이 반응 시간이에요. 보드는 불을 켠 시각과 버튼이 눌린 시각의 차이를 ms(1000분의 1초)로 재요. 한 번의 기록은 들쭉날쭉하니 정상 기록 다섯 개의 합계를 5로 나눈 평균으로 비교하고, 불보다 먼저 누른 반칙은 빼요.
+goals:
+  content: 무작위 불 · 짝 버튼 · 반칙 · 숫자 화면을 묶어 정상 기록 다섯 개의 평균을 구해요
+  thinking: 시각과 걸린 시간을 구별하고, 반칙을 빼야 공정한 까닭을 설명해요
+successCriteria:
+  - 불 번호와 누른 버튼 번호를 비교해 맞을 때만 기록해요
+  - 불보다 먼저 누르면 부저를 울리고 횟수를 늘리지 않아요
+  - 정상 기록 다섯 개의 평균을 손과 코드로 구해 비교해요
+parts:
+  - id: part1
+    title: 1부 · 불을 보고 시간 재기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 · 얼마나 빨리 누를까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 불과 같은 번호 버튼이 한 짝이에요
+        body: 달리기 출발 신호를 보고 뛰어나가는 데에도 시간이 걸려요. 꾸준히 몸을 움직이면 반응도 건강도 좋아져요(지속가능발전목표 3 · 건강과 웰빙). 친구와 겨루기 전에 공정하게 재는 규칙부터 정해요.
+        todo:
+          - 부품 꺼내기
+          - 질문에 내 생각 쓰기
+        questions:
+          - 불이 켜지기 전에 누른 기록도 써도 될까요?
+          - 한 번보다 다섯 번 재면 무엇을 더 알 수 있을까요?
+      - id: analysis
+        type: analysis
+        title: 조건 분석 · 세 칸으로 나눠요
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 값 · 정해야 할 규칙 · 움직여야 할 부품
+        body: 보드가 알아야 할 값, 사람이 정할 규칙, 보드가 움직일 부품을 나눠 적어요. 체육 시간처럼 자세와 손의 출발 자리를 같게 하는 것도 규칙이에요. 수학 시간에 배운 평균을 어디에 쓸지도 생각해요.
+        todo:
+          - 알아야 할 값 적기
+          - 정해야 할 규칙 적기
+          - 움직여야 할 부품 적기
+        answer:
+          know:
+            - 눌린 버튼 번호
+            - 불 켠 시각과 누른 시각
+          decide:
+            - 불과 버튼의 짝
+            - 무작위 기다림
+            - 반칙은 빼고 정상 다섯 번
+          act:
+            - LED 하나 켜기
+            - 반칙이면 부저
+            - 기록과 평균을 숫자 화면에
+      - id: predict
+        type: predict
+        title: 예측하기 · 언제부터 잴까?
+        minutes: 5
+        scene:
+          image: images/reaction-flow.svg
+          caption: 불이 켜진 순간부터 누를 때까지가 걸린 시간
+        body: 처음에는 1번 짝으로 한 번만 재요. 코드를 읽고 불이 켜지기 전 2초도 기록에 들어갈지 생각해요. 아직 실행하지 않아요.
+        todo:
+          - 불 켜는 줄 찾기
+          - 예측 먼저 쓰기
+        code: step1_measure.py
+        blanks:
+          - q: 기다리는 2초도 기록에 들어갈까요? 왜 그렇게 생각하나요?
+          - q: 불이 켜지고 300ms 뒤에 누르면 숫자 화면에는 무엇이 나올까요?
+      - id: run1
+        type: run
+        title: 복사 · 실행 1 — 한 번 재요
+        minutes: 5
+        scene:
+          image: images/reaction-flow.svg
+          caption: 불이 켜진 순간부터 누를 때까지가 걸린 시간
+        body: 배선 그림대로 꽂고 실행해요. 버튼에서 손을 떼고 기다리다 불이 켜지면 1번 버튼을 눌러요. 내 기록을 공책에 적어요.
+        todo:
+          - 배선하고 실행하기
+          - 불이 켜진 뒤 누르기
+          - 기록을 공책에 적기
+        code: step1_measure.py
+        expected: 2초 뒤 1번 불이 켜져요. 버튼을 누르면 불이 꺼지고 걸린 ms 가 숫자 화면에 나와요.
+        codeNotes:
+          - line: 14
+            note: 불을 켠 바로 다음 시각을 기억해요
+          - line: 17
+            note: 지금 시각에서 시작 시각을 빼 걸린 시간을 구해요
+      - id: readcheck1
+        type: readcheck
+        title: 읽기 체크 · 시각과 걸린 시간
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 시작 시각 · 걸린 시간 · 두 갈래를 찾아요
+        body: 복사한 코드에서 시간을 재는 차례를 찾아요. 1초와 ms 의 관계도 생각해요.
+        todo:
+          - 코드에서 줄 찾기
+          - 문항에 답하기
+        code: step1_measure.py
+        codeNotes:
+          - line: 13
+            note: 이 줄 다음에 무엇을 기억하는지 살펴요
+        questions:
+          - kind: number
+            q: 1초는 몇 ms 인가요?
+            answer: 1000
+          - kind: line
+            q: 불 켠 시각을 기억하는 줄을 골라요
+            answer: 14
+  - id: part2
+    title: 2부 · 반칙을 빼고 평균 구하기
+    steps:
+      - id: run2
+        type: run
+        title: 복사 · 실행 2 — 다섯 짝에서 하나 뽑기
+        minutes: 8
+        scene:
+          image: images/reaction-flow.svg
+          caption: 기다리는 동안 누르면 어떻게 될까요?
+        body: 이번에는 다섯 짝 가운데 하나가 1~3초 뒤에 켜져요. 같은 번호를 누르면 걸린 ms 가, 다른 번호를 누르면 ---- 가 나와요. 불이 켜지기 전부터 버튼을 꾹 누르고 있으면 어떻게 되는지도 해 봐요.
+        todo:
+          - 실행해서 짝 버튼 누르기
+          - 다른 번호 누르기 · 미리 누르고 있기도 해 보기
+          - 함수 두 개가 하는 일 말하기
+        code: step2_random.py
+        expected: 1~3초 뒤 불 하나가 켜져요. 같은 번호면 걸린 ms, 다른 번호면 ---- 가 1초 동안 나오고 다음 차례가 시작돼요. 미리 누르고 있으면 아주 작은 ms 가 나와요.
+        codeNotes:
+          - line: 20
+            note: 눌린 버튼을 1~5 번호로 바꿔요. 아무것도 안 눌리면 0 이에요
+          - line: 35
+            note: target 번호의 불만 켜고 나머지는 꺼요. 0 이면 모두 꺼요
+          - line: 66
+            note: 이 동안에는 버튼을 살피지 않아요
+          - line: 76
+            note: 불 번호와 누른 번호가 같을 때만 기록해요
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 · 허점을 찾아요
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 시작 시각 · 걸린 시간 · 두 갈래를 찾아요
+        body: 실행 2 코드에는 공정하지 않은 허점이 있어요. 기다리는 줄과 기록하는 갈래를 읽고 짝에게 설명해요.
+        todo:
+          - 기다리는 줄 찾기
+          - 문항에 답하기
+        code: step2_random.py
+        questions:
+          - kind: number
+            q: random.randint(1, 5) 가 고를 수 있는 번호는 몇 가지인가요?
+            answer: 5
+          - kind: line
+            q: 기다리는 동안 버튼을 살피지 않는 줄을 골라요
+            answer: 66
+          - kind: choice
+            q: 불이 켜지기 전부터 짝 버튼을 누르고 있으면 숫자 화면에 무엇이 나올까요?
+            options:
+              - 거의 0 인 아주 작은 ms
+              - ----
+              - 아무것도 안 나와요
+            answer: 0
+            hint: 불이 켜지자마자 read_button() 은 무엇을 돌려줄까요?
+      - id: mission
+        type: mission
+        title: 통합 미션 · 반칙을 빼고 다섯 번의 평균
+        minutes: 15
+        scene:
+          image: images/average.svg
+          caption: 반칙은 빼고, 정상 기록 다섯 개의 합계 ÷ 5
+        body: |-
+          실행 2 코드는 기다리는 동안 버튼을 살피지 않아서, 미리 누르고 있으면 가짜로 빠른 기록이 나와요. 이 코드를 고쳐 공정한 측정판을 완성해요.
+
+          미션은 기능 체크리스트로 판정해요. 걸린 항목은 되묻는 질문을 읽고 그 부분만 고쳐요. 미리 누르기 · 다른 번호 누르기도 꼭 시험해 봐요. 함수가 어렵다면 함수 없이 펼친 정답을 살펴봐도 돼요.
+        todo:
+          - 기다리는 동안 버튼 살피기 (누르면 반칙)
+          - 반칙이면 ---- · 부저 · 다시 하기
+          - 정상 기록 다섯 개의 평균을 숫자 화면에
+          - 실행해서 확인하고 채점하기 누르기
+        code: step2_random.py
+        instructions: "실행 2 코드를 고쳐 반응속도 측정기를 완성하세요. 체크리스트: (1) time.sleep_ms(wait) 대신 기다리는 동안 반복하며 버튼 살피기 (2) 그때 버튼이 눌리면 foul = True 로 반칙 기억하기 (3) 반칙이면 ---- 를 보이고 부저를 잠깐 울렸다 끄기 (4) 정상 기록일 때(else 갈래)만 count 를 1 늘리기 (5) 정상 기록의 ms 를 total 에 더하기 (6) count 가 5 가 될 때까지 되풀이하기 (7) 반복이 끝나면 total 을 5 로 나눠 average 구하기 (8) average 를 숫자 화면에 보이기"
+        hint: "기다리는 반복은 start 를 기억한 뒤 while time.ticks_diff(time.ticks_ms(), start) < wait and not foul: 로 만들고, 안에서 read_button() 이 0 이 아니면 foul = True 로 해요. 반칙이 아니면(if not foul) 불을 켜고 start 를 다시 기억해요. 다른 번호를 누른 것도 foul = True 로 묶으면 if foul: / else: 두 갈래로 끝나요. 평균은 반복 밖에서 average = total // 5."
+        rules:
+          - codeMatches: while\s+time\.ticks_diff\(\s*time\.ticks_ms\(\)\s*,\s*\w+\s*\)\s*<\s*wait\b
+            fail: (1) 불을 켜기 전 기다리는 동안에도 버튼을 살피나요? time.sleep_ms(wait) 로 그냥 쉬는 동안 누른 것을 보드가 알 수 있을까요?
+          - codeMatches: ^( +)while\s+time\.ticks_diff\(.*\)\s*<\s*wait\b.*:\n(?:\1 {4}.*\n)*?\1 {8}foul\s*=\s*True\b
+            fail: (2) 기다리는 동안 버튼이 눌리면 반칙(foul = True)이라고 기억하나요? 그 기억이 없으면 불을 켤지 말지 어떻게 정할까요?
+          - codeMatches: buzzer\.value\(1\)\n(?:.*\n)*?\s*buzzer\.value\(0\)
+            fail: (3) 반칙이면 부저를 울렸다가 끄나요? 끄는 줄이 없으면 소리는 언제 멈출까요?
+          - codeMatches: ^( +)else\s*:\n(?:\1 {4}.*\n)*?\1 {4}count\s*(?:=\s*count\s*\+|\+=)\s*1\b
+            fail: (4) 반칙이 아닐 때(else 갈래)만 횟수 count 를 하나 늘리나요? 반칙도 세면 다섯 번이 공정할까요?
+          - codeMatches: total\s*(?:=\s*total\s*\+|\+=)\s*elapsed\b
+            fail: (5) 정상 기록의 ms 를 합계 total 에 더하나요? 평균을 내려면 무엇을 먼저 알아야 할까요?
+          - codeMatches: "^while\\s+count\\s*(?:<\\s*5|<=\\s*4)\\s*:"
+            fail: (6) 정상 기록이 다섯 개 모일 때까지 되풀이하나요? while True 는 언제 끝날까요?
+          - codeMatches: ^average\s*=\s*(?:total\s*//\s*(?:5|count)|int\(\s*total\s*/\s*(?:5|count)\s*\))\s*$
+            fail: (7) 반복이 끝난 뒤 합계를 기록 수로 나눠 average 를 구하나요? 숫자 화면은 소수점 아래를 보일 수 있을까요?
+          - codeMatches: ^tm\.number\(\s*average\s*\)
+            fail: (8) 구한 평균을 숫자 화면에 보여 주나요? 반복 안에 두면 언제 보일까요?
+        answerCode: mission_reaction.py
+        answerVariants:
+          - file: mission_simple.py
+            label: 함수 없이 조건을 펼친 정답
+      - id: debug
+        type: debug
+        title: 디버깅 · 기록이 이상해요
+        minutes: 8
+        scene:
+          image: images/read-code.svg
+          caption: 시작 시각 · 걸린 시간 · 두 갈래를 찾아요
+        body: 부품은 잘 움직이는데 숫자가 이상해요. 증상마다 코드를 실행해 보고, 틀린 줄과 고친 까닭을 적어요.
+        todo:
+          - 증상 하나씩 실행하기
+          - 틀린 줄 찾아 고치기
+          - 고친 까닭 적기
+        symptoms:
+          - title: 기록이 늘 1초보다 커요
+            focus:
+              where: code
+              label: 시작 시각
+              text: 불을 켠 뒤에 시각을 다시 기억했나요?
+            code: |
+              from machine import Pin
+              import tm1637
+              import time
+              import random
+
+              button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+              button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+              button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+              button4 = Pin(25, Pin.IN, Pin.PULL_UP)
+              button5 = Pin(33, Pin.IN, Pin.PULL_UP)
+              led1 = Pin(13, Pin.OUT)
+              led2 = Pin(16, Pin.OUT)
+              led3 = Pin(17, Pin.OUT)
+              led4 = Pin(23, Pin.OUT)
+              led5 = Pin(32, Pin.OUT)
+              buzzer = Pin(4, Pin.OUT)
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+
+              def read_button():
+                  pressed = 0
+                  if button1.value() == 0:
+                      pressed = 1
+                  elif button2.value() == 0:
+                      pressed = 2
+                  elif button3.value() == 0:
+                      pressed = 3
+                  elif button4.value() == 0:
+                      pressed = 4
+                  elif button5.value() == 0:
+                      pressed = 5
+                  return pressed
+
+
+              def show_target(target):
+                  if target == 1:
+                      led1.value(1)
+                  else:
+                      led1.value(0)
+                  if target == 2:
+                      led2.value(1)
+                  else:
+                      led2.value(0)
+                  if target == 3:
+                      led3.value(1)
+                  else:
+                      led3.value(0)
+                  if target == 4:
+                      led4.value(1)
+                  else:
+                      led4.value(0)
+                  if target == 5:
+                      led5.value(1)
+                  else:
+                      led5.value(0)
+
+
+              buzzer.value(0)
+              show_target(0)
+              count = 0
+              total = 0
+              while count < 5:
+                  while read_button() != 0:
+                      time.sleep(0.01)
+                  target = random.randint(1, 5)
+                  wait = random.randint(1000, 3000)
+                  tm.write([0, 0, 0, 0])
+                  start = time.ticks_ms()
+                  foul = False
+                  while time.ticks_diff(time.ticks_ms(), start) < wait and not foul:
+                      if read_button() != 0:
+                          foul = True
+                      time.sleep_ms(1)
+                  elapsed = 0
+                  if not foul:
+                      show_target(target)
+                      hit = 0
+                      while hit == 0 and elapsed < 9999:
+                          hit = read_button()
+                          elapsed = time.ticks_diff(time.ticks_ms(), start)
+                          time.sleep_ms(1)
+                      show_target(0)
+                      if hit != target or elapsed >= 9999:
+                          foul = True
+                  if foul:
+                      tm.show("----")
+                      print("반칙이에요, 다시 해요")
+                      buzzer.value(1)
+                      time.sleep(0.3)
+                      buzzer.value(0)
+                      time.sleep(0.7)
+                  else:
+                      count = count + 1
+                      total = total + elapsed
+                      tm.number(elapsed)
+                      print("기록 ms", elapsed)
+                      time.sleep(1)
+              average = total // 5
+              tm.number(average)
+              print("평균 ms", average)
+            question: 기다린 1~3초까지 기록에 들어가요. 시작 시각은 언제 기억해야 할까요?
+            rules:
+              - codeMatches: show_target\(target\)\n\s+start\s*=\s*time\.ticks_ms\(\)
+                fail: 불을 켠 바로 다음에 시작 시각을 새로 기억하나요?
+            answer:
+              fix: 불을 켠 바로 다음 줄(show_target(target) 아래)에 start = time.ticks_ms() 를 다시 넣어요. 그래야 기다린 시간이 빠져요.
+              code: |
+                from machine import Pin
+                import tm1637
+                import time
+                import random
+
+                button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+                button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+                button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+                button4 = Pin(25, Pin.IN, Pin.PULL_UP)
+                button5 = Pin(33, Pin.IN, Pin.PULL_UP)
+                led1 = Pin(13, Pin.OUT)
+                led2 = Pin(16, Pin.OUT)
+                led3 = Pin(17, Pin.OUT)
+                led4 = Pin(23, Pin.OUT)
+                led5 = Pin(32, Pin.OUT)
+                buzzer = Pin(4, Pin.OUT)
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+
+                def read_button():
+                    pressed = 0
+                    if button1.value() == 0:
+                        pressed = 1
+                    elif button2.value() == 0:
+                        pressed = 2
+                    elif button3.value() == 0:
+                        pressed = 3
+                    elif button4.value() == 0:
+                        pressed = 4
+                    elif button5.value() == 0:
+                        pressed = 5
+                    return pressed
+
+
+                def show_target(target):
+                    if target == 1:
+                        led1.value(1)
+                    else:
+                        led1.value(0)
+                    if target == 2:
+                        led2.value(1)
+                    else:
+                        led2.value(0)
+                    if target == 3:
+                        led3.value(1)
+                    else:
+                        led3.value(0)
+                    if target == 4:
+                        led4.value(1)
+                    else:
+                        led4.value(0)
+                    if target == 5:
+                        led5.value(1)
+                    else:
+                        led5.value(0)
+
+
+                buzzer.value(0)
+                show_target(0)
+                count = 0
+                total = 0
+                while count < 5:
+                    while read_button() != 0:
+                        time.sleep(0.01)
+                    target = random.randint(1, 5)
+                    wait = random.randint(1000, 3000)
+                    tm.write([0, 0, 0, 0])
+                    start = time.ticks_ms()
+                    foul = False
+                    while time.ticks_diff(time.ticks_ms(), start) < wait and not foul:
+                        if read_button() != 0:
+                            foul = True
+                        time.sleep_ms(1)
+                    elapsed = 0
+                    if not foul:
+                        show_target(target)
+                        start = time.ticks_ms()
+                        hit = 0
+                        while hit == 0 and elapsed < 9999:
+                            hit = read_button()
+                            elapsed = time.ticks_diff(time.ticks_ms(), start)
+                            time.sleep_ms(1)
+                        show_target(0)
+                        if hit != target or elapsed >= 9999:
+                            foul = True
+                    if foul:
+                        tm.show("----")
+                        print("반칙이에요, 다시 해요")
+                        buzzer.value(1)
+                        time.sleep(0.3)
+                        buzzer.value(0)
+                        time.sleep(0.7)
+                    else:
+                        count = count + 1
+                        total = total + elapsed
+                        tm.number(elapsed)
+                        print("기록 ms", elapsed)
+                        time.sleep(1)
+                average = total // 5
+                tm.number(average)
+                print("평균 ms", average)
+          - title: 반칙을 해도 다섯 번이 금방 끝나요
+            focus:
+              where: code
+              label: 횟수 세기
+              text: count 를 늘리는 줄은 어느 갈래에 있나요?
+            code: |
+              from machine import Pin
+              import tm1637
+              import time
+              import random
+
+              button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+              button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+              button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+              button4 = Pin(25, Pin.IN, Pin.PULL_UP)
+              button5 = Pin(33, Pin.IN, Pin.PULL_UP)
+              led1 = Pin(13, Pin.OUT)
+              led2 = Pin(16, Pin.OUT)
+              led3 = Pin(17, Pin.OUT)
+              led4 = Pin(23, Pin.OUT)
+              led5 = Pin(32, Pin.OUT)
+              buzzer = Pin(4, Pin.OUT)
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+
+              def read_button():
+                  pressed = 0
+                  if button1.value() == 0:
+                      pressed = 1
+                  elif button2.value() == 0:
+                      pressed = 2
+                  elif button3.value() == 0:
+                      pressed = 3
+                  elif button4.value() == 0:
+                      pressed = 4
+                  elif button5.value() == 0:
+                      pressed = 5
+                  return pressed
+
+
+              def show_target(target):
+                  if target == 1:
+                      led1.value(1)
+                  else:
+                      led1.value(0)
+                  if target == 2:
+                      led2.value(1)
+                  else:
+                      led2.value(0)
+                  if target == 3:
+                      led3.value(1)
+                  else:
+                      led3.value(0)
+                  if target == 4:
+                      led4.value(1)
+                  else:
+                      led4.value(0)
+                  if target == 5:
+                      led5.value(1)
+                  else:
+                      led5.value(0)
+
+
+              buzzer.value(0)
+              show_target(0)
+              count = 0
+              total = 0
+              while count < 5:
+                  while read_button() != 0:
+                      time.sleep(0.01)
+                  target = random.randint(1, 5)
+                  wait = random.randint(1000, 3000)
+                  tm.write([0, 0, 0, 0])
+                  start = time.ticks_ms()
+                  foul = False
+                  while time.ticks_diff(time.ticks_ms(), start) < wait and not foul:
+                      if read_button() != 0:
+                          foul = True
+                      time.sleep_ms(1)
+                  elapsed = 0
+                  if not foul:
+                      show_target(target)
+                      start = time.ticks_ms()
+                      hit = 0
+                      while hit == 0 and elapsed < 9999:
+                          hit = read_button()
+                          elapsed = time.ticks_diff(time.ticks_ms(), start)
+                          time.sleep_ms(1)
+                      show_target(0)
+                      if hit != target or elapsed >= 9999:
+                          foul = True
+                  count = count + 1
+                  if foul:
+                      tm.show("----")
+                      print("반칙이에요, 다시 해요")
+                      buzzer.value(1)
+                      time.sleep(0.3)
+                      buzzer.value(0)
+                      time.sleep(0.7)
+                  else:
+                      total = total + elapsed
+                      tm.number(elapsed)
+                      print("기록 ms", elapsed)
+                      time.sleep(1)
+              average = total // 5
+              tm.number(average)
+              print("평균 ms", average)
+            question: 미리 눌러 반칙을 해도 횟수가 늘어요. count 를 늘리는 줄은 어디에 있어야 할까요?
+            rules:
+              - codeMatches: ^( +)else\s*:\n(?:\1 {4}.*\n)*?\1 {4}count\s*(?:=\s*count\s*\+|\+=)\s*1\b
+                fail: 횟수를 늘리는 줄이 정상(else) 갈래 안에만 있나요?
+            answer:
+              fix: "if foul: 앞에 있던 count = count + 1 을 else: 갈래 안(total 더하는 줄 위)으로 옮겨요. 반칙은 세지 않아요."
+              code: |
+                from machine import Pin
+                import tm1637
+                import time
+                import random
+
+                button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+                button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+                button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+                button4 = Pin(25, Pin.IN, Pin.PULL_UP)
+                button5 = Pin(33, Pin.IN, Pin.PULL_UP)
+                led1 = Pin(13, Pin.OUT)
+                led2 = Pin(16, Pin.OUT)
+                led3 = Pin(17, Pin.OUT)
+                led4 = Pin(23, Pin.OUT)
+                led5 = Pin(32, Pin.OUT)
+                buzzer = Pin(4, Pin.OUT)
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+
+                def read_button():
+                    pressed = 0
+                    if button1.value() == 0:
+                        pressed = 1
+                    elif button2.value() == 0:
+                        pressed = 2
+                    elif button3.value() == 0:
+                        pressed = 3
+                    elif button4.value() == 0:
+                        pressed = 4
+                    elif button5.value() == 0:
+                        pressed = 5
+                    return pressed
+
+
+                def show_target(target):
+                    if target == 1:
+                        led1.value(1)
+                    else:
+                        led1.value(0)
+                    if target == 2:
+                        led2.value(1)
+                    else:
+                        led2.value(0)
+                    if target == 3:
+                        led3.value(1)
+                    else:
+                        led3.value(0)
+                    if target == 4:
+                        led4.value(1)
+                    else:
+                        led4.value(0)
+                    if target == 5:
+                        led5.value(1)
+                    else:
+                        led5.value(0)
+
+
+                buzzer.value(0)
+                show_target(0)
+                count = 0
+                total = 0
+                while count < 5:
+                    while read_button() != 0:
+                        time.sleep(0.01)
+                    target = random.randint(1, 5)
+                    wait = random.randint(1000, 3000)
+                    tm.write([0, 0, 0, 0])
+                    start = time.ticks_ms()
+                    foul = False
+                    while time.ticks_diff(time.ticks_ms(), start) < wait and not foul:
+                        if read_button() != 0:
+                            foul = True
+                        time.sleep_ms(1)
+                    elapsed = 0
+                    if not foul:
+                        show_target(target)
+                        start = time.ticks_ms()
+                        hit = 0
+                        while hit == 0 and elapsed < 9999:
+                            hit = read_button()
+                            elapsed = time.ticks_diff(time.ticks_ms(), start)
+                            time.sleep_ms(1)
+                        show_target(0)
+                        if hit != target or elapsed >= 9999:
+                            foul = True
+                    if foul:
+                        tm.show("----")
+                        print("반칙이에요, 다시 해요")
+                        buzzer.value(1)
+                        time.sleep(0.3)
+                        buzzer.value(0)
+                        time.sleep(0.7)
+                    else:
+                        count = count + 1
+                        total = total + elapsed
+                        tm.number(elapsed)
+                        print("기록 ms", elapsed)
+                        time.sleep(1)
+                average = total // 5
+                tm.number(average)
+                print("평균 ms", average)
+          - title: 다섯 번 뒤 평균이 합계처럼 커요
+            focus:
+              where: code
+              label: 평균 계산
+              text: 모은 기록 수로 나누었나요?
+            code: |
+              from machine import Pin
+              import tm1637
+              import time
+              import random
+
+              button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+              button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+              button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+              button4 = Pin(25, Pin.IN, Pin.PULL_UP)
+              button5 = Pin(33, Pin.IN, Pin.PULL_UP)
+              led1 = Pin(13, Pin.OUT)
+              led2 = Pin(16, Pin.OUT)
+              led3 = Pin(17, Pin.OUT)
+              led4 = Pin(23, Pin.OUT)
+              led5 = Pin(32, Pin.OUT)
+              buzzer = Pin(4, Pin.OUT)
+              tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+
+              def read_button():
+                  pressed = 0
+                  if button1.value() == 0:
+                      pressed = 1
+                  elif button2.value() == 0:
+                      pressed = 2
+                  elif button3.value() == 0:
+                      pressed = 3
+                  elif button4.value() == 0:
+                      pressed = 4
+                  elif button5.value() == 0:
+                      pressed = 5
+                  return pressed
+
+
+              def show_target(target):
+                  if target == 1:
+                      led1.value(1)
+                  else:
+                      led1.value(0)
+                  if target == 2:
+                      led2.value(1)
+                  else:
+                      led2.value(0)
+                  if target == 3:
+                      led3.value(1)
+                  else:
+                      led3.value(0)
+                  if target == 4:
+                      led4.value(1)
+                  else:
+                      led4.value(0)
+                  if target == 5:
+                      led5.value(1)
+                  else:
+                      led5.value(0)
+
+
+              buzzer.value(0)
+              show_target(0)
+              count = 0
+              total = 0
+              while count < 5:
+                  while read_button() != 0:
+                      time.sleep(0.01)
+                  target = random.randint(1, 5)
+                  wait = random.randint(1000, 3000)
+                  tm.write([0, 0, 0, 0])
+                  start = time.ticks_ms()
+                  foul = False
+                  while time.ticks_diff(time.ticks_ms(), start) < wait and not foul:
+                      if read_button() != 0:
+                          foul = True
+                      time.sleep_ms(1)
+                  elapsed = 0
+                  if not foul:
+                      show_target(target)
+                      start = time.ticks_ms()
+                      hit = 0
+                      while hit == 0 and elapsed < 9999:
+                          hit = read_button()
+                          elapsed = time.ticks_diff(time.ticks_ms(), start)
+                          time.sleep_ms(1)
+                      show_target(0)
+                      if hit != target or elapsed >= 9999:
+                          foul = True
+                  if foul:
+                      tm.show("----")
+                      print("반칙이에요, 다시 해요")
+                      buzzer.value(1)
+                      time.sleep(0.3)
+                      buzzer.value(0)
+                      time.sleep(0.7)
+                  else:
+                      count = count + 1
+                      total = total + elapsed
+                      tm.number(elapsed)
+                      print("기록 ms", elapsed)
+                      time.sleep(1)
+              average = total
+              tm.number(average)
+              print("평균 ms", average)
+            question: 다섯 기록이 300 쯤인데 끝에 1500 쯤이 나와요. 평균은 어떻게 구할까요?
+            rules:
+              - codeMatches: ^average\s*=\s*total\s*//\s*5\s*$
+                fail: 합계를 기록 다섯 개로 나누었나요?
+            answer:
+              fix: average = total // 5 로 합계를 5 로 나눠요. // 는 소수 부분을 버려 숫자 화면에 보일 수 있게 해요.
+              code: |
+                from machine import Pin
+                import tm1637
+                import time
+                import random
+
+                button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+                button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+                button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+                button4 = Pin(25, Pin.IN, Pin.PULL_UP)
+                button5 = Pin(33, Pin.IN, Pin.PULL_UP)
+                led1 = Pin(13, Pin.OUT)
+                led2 = Pin(16, Pin.OUT)
+                led3 = Pin(17, Pin.OUT)
+                led4 = Pin(23, Pin.OUT)
+                led5 = Pin(32, Pin.OUT)
+                buzzer = Pin(4, Pin.OUT)
+                tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
+
+
+                def read_button():
+                    pressed = 0
+                    if button1.value() == 0:
+                        pressed = 1
+                    elif button2.value() == 0:
+                        pressed = 2
+                    elif button3.value() == 0:
+                        pressed = 3
+                    elif button4.value() == 0:
+                        pressed = 4
+                    elif button5.value() == 0:
+                        pressed = 5
+                    return pressed
+
+
+                def show_target(target):
+                    if target == 1:
+                        led1.value(1)
+                    else:
+                        led1.value(0)
+                    if target == 2:
+                        led2.value(1)
+                    else:
+                        led2.value(0)
+                    if target == 3:
+                        led3.value(1)
+                    else:
+                        led3.value(0)
+                    if target == 4:
+                        led4.value(1)
+                    else:
+                        led4.value(0)
+                    if target == 5:
+                        led5.value(1)
+                    else:
+                        led5.value(0)
+
+
+                buzzer.value(0)
+                show_target(0)
+                count = 0
+                total = 0
+                while count < 5:
+                    while read_button() != 0:
+                        time.sleep(0.01)
+                    target = random.randint(1, 5)
+                    wait = random.randint(1000, 3000)
+                    tm.write([0, 0, 0, 0])
+                    start = time.ticks_ms()
+                    foul = False
+                    while time.ticks_diff(time.ticks_ms(), start) < wait and not foul:
+                        if read_button() != 0:
+                            foul = True
+                        time.sleep_ms(1)
+                    elapsed = 0
+                    if not foul:
+                        show_target(target)
+                        start = time.ticks_ms()
+                        hit = 0
+                        while hit == 0 and elapsed < 9999:
+                            hit = read_button()
+                            elapsed = time.ticks_diff(time.ticks_ms(), start)
+                            time.sleep_ms(1)
+                        show_target(0)
+                        if hit != target or elapsed >= 9999:
+                            foul = True
+                    if foul:
+                        tm.show("----")
+                        print("반칙이에요, 다시 해요")
+                        buzzer.value(1)
+                        time.sleep(0.3)
+                        buzzer.value(0)
+                        time.sleep(0.7)
+                    else:
+                        count = count + 1
+                        total = total + elapsed
+                        tm.number(elapsed)
+                        print("기록 ms", elapsed)
+                        time.sleep(1)
+                average = total // 5
+                tm.number(average)
+                print("평균 ms", average)
+      - id: design
+        type: design
+        title: 설계 · 평균과 가장 빠른 기록
+        minutes: 10
+        scene:
+          image: images/reaction-flow.svg
+          caption: 기다림 → 짝 불 → 짝 버튼 → 기록
+        body: 측정판 전체 흐름을 차례대로 적고 블록으로 조립해요. 이번에는 평균과 함께 가장 빠른 기록(best)도 번갈아 보여 줘요. 상자에 짝 번호를 붙여 측정판을 꾸며요.
+        todo:
+          - 흐름 빈칸 채우기
+          - 블록으로 조립하기
+          - 상자 측정판 꾸미기
+        pseudocode:
+          - text: 버튼에서 손을 모두 떼면 불 번호와 기다림을 무작위로 정해요
+          - text: 기다리는 동안 누르면 __ 으로 정하고 부저를 울려요
+            blank:
+              answer: 반칙
+          - text: 반칙이 아니면 짝 불을 켜고 시작 시각을 기억해요
+          - text: 짝 버튼을 누르면 걸린 ms 를 합계에 더하고, best 보다 작으면 best 를 바꿔요
+          - text: 정상 기록 __ 개가 모이면 평균과 best 를 번갈아 보여 줘요
+            blank:
+              answer: 5
+        translation:
+          - - 무작위 짝
+            - target = random.randint(1, 5)
+          - - 걸린 ms
+            - elapsed = time.ticks_diff(time.ticks_ms(), start)
+          - - 가장 빠른 기록
+            - "if elapsed < best:"
+          - - 평균
+            - average = total // 5
+        targetCode: design_reaction.py
+      - id: reflect
+        type: reflect
+        title: 성찰 · 숫자로 돌아봐요
+        minutes: 5
+        scene:
+          image: images/average.svg
+          caption: 반칙은 빼고, 정상 기록 다섯 개의 합계 ÷ 5
+        body: 다섯 기록과 평균을 공책 표에 적고, 가장 빠른 기록과 평균의 차이를 빼기로 구해 봐요. 쓰지 않는 손으로 재거나 불 대신 소리 신호로 바꾸면 평균이 어떻게 달라질지도 짝과 이야기해요.
+        todo:
+          - 코드를 내 말로 설명하기
+          - 네 질문에 답하기
+        lineExplain: mission_reaction.py
+        lineCards:
+          - from: 1
+            to: 4
+            text: 핀 · 숫자 화면 · 시간 · 무작위 기능을 가져와요
+            given: true
+          - from: 6
+            to: 17
+            text: 버튼 다섯 · LED 다섯 · 부저 · 숫자 화면을 핀에 준비해요
+            given: true
+          - from: 20
+            to: 32
+            text: 눌린 버튼을 1~5 번호로 알려 주는 함수예요. 안 눌리면 0
+            given: true
+          - from: 35
+            to: 55
+            text: target 번호의 불만 켜고 나머지는 끄는 함수예요
+            given: true
+          - from: 58
+            to: 61
+            text: 부저와 불을 끄고 횟수와 합계를 0 으로 시작해요
+          - from: 62
+            text: 정상 기록이 다섯 개 모일 때까지 되풀이해요
+          - from: 63
+            to: 64
+            text: 버튼에서 손을 모두 뗄 때까지 기다려요
+          - from: 65
+            to: 67
+            text: 불 번호와 기다릴 시간을 무작위로 정하고 숫자 화면을 0 으로 해요
+          - from: 68
+            to: 73
+            text: 기다리는 동안 버튼이 눌리면 반칙으로 기억해요
+          - from: 74
+            to: 77
+            text: 반칙이 아니면 짝 불을 켜고 시작 시각을 다시 기억해요
+          - from: 78
+            to: 83
+            text: 버튼이 눌릴 때까지 걸린 시간을 재고 불을 꺼요
+          - from: 84
+            to: 85
+            text: 다른 번호를 눌렀거나 너무 늦으면 반칙이에요
+          - from: 86
+            to: 92
+            text: 반칙이면 ---- 를 보이고 부저를 잠깐 울려요
+          - from: 93
+            to: 98
+            text: 정상이면 횟수를 늘리고 합계에 더한 뒤 기록을 보여 줘요
+          - from: 99
+            to: 101
+            text: 합계를 5 로 나눠 평균을 구하고 숫자 화면에 보여 줘요
+        prompts:
+          - 어디에서 막혔나요? 막힌 곳이 없다면 가장 헷갈린 줄을 적어요.
+          - 막혔을 때 무엇을 해 봤나요?
+          - 어떤 줄을 고쳤고 왜 고쳤나요? 반칙을 빼는 까닭도 적어요.
+          - 다음에는 무엇을 똑같이 하고 재 볼까요? 다섯 기록과 평균이 알려 준 것을 적어요.
