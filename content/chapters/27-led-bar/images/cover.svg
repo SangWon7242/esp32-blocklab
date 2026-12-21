@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="lbc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="lbc-title">LED 막대 그래프: ESP32 의 핀 세 개(23 · 5 · 2)가 74HC595 칩으로 가고, 칩이 LED 8개를 켜요. 다이얼을 돌리면 왼쪽부터 켜지는 막대가 0칸에서 8칸까지 자라요. 지금은 5칸이 켜져 있어요</title>
+  <title id="lbc-title">LED 막대 그래프: ESP32 의 핀 세 개(23 · 5 · 2)가 74HC595 칩으로 가고, 칩이 LED 8개를 켜요. 다이얼을 돌리면 Q0 부터 켜지는 막대가 0칸에서 8칸까지 자라요. 지금은 5칸이 켜져 있어요</title>
   <text x="40" y="52" font-size="26" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">LED 막대 그래프</text>
   <text x="40" y="78" font-size="15" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">핀 3개로 LED 8개, 다이얼로 막대를 자라게</text>
   <rect x="40" y="130" width="110" height="150" rx="10" fill="var(--muted)"/>
@@ -42,5 +42,5 @@
   <text x="560" y="152" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">다이얼(35번)</text>
   <path d="M528 110 C470 110 470 170 470 180" stroke-dasharray="4 5" stroke-opacity="0.6"/>
   <text x="320" y="318" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">다이얼을 돌리면 막대가 0칸 ~ 8칸</text>
-  <text x="320" y="342" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">show_bar(5) → 왼쪽부터 5칸 켜기</text>
+  <text x="320" y="342" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.75">show_bar(5) → Q0 부터 5칸 켜기</text>
 </svg>

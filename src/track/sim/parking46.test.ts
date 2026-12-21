@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Simulator } from "./engine";
+import { fileOf, gradeMission, missionAnswers } from "./kitMission.testutil";
 import { device, run, simFor } from "./testing";
 
 /** 46장 주차장 빈자리 안내 동작 (behaviors/ch46.ts) — behaviors 폴더 안에는 ch*.test.ts 를 두지 않는다 */
@@ -34,4 +35,27 @@ describe("46장 주차장 빈자리 안내", () => {
       expect(sim.outputs.serial.at(-1)).toContain("FREE 0");
     });
   }
+});
+
+describe("46장 미션 채점 (교차 검토 1)", () => {
+  const ch = "46-parking-spots";
+  it("미션 1: 정답 둘은 통과, 시작 코드의 print 를 남기고 그 아래에 빼기를 넣어도 통과", () => {
+    for (const code of missionAnswers(ch, "mission")) expect(gradeMission(ch, "mission", code)).toEqual({ pass: true, failures: [] });
+    const start = fileOf(ch, "step1_two_spots.py");
+    const kept = start
+      .replace("    d = get_distance()  # 1번 칸 벽에서 차까지 거리\n", "    d = get_distance()  # 1번 칸 벽에서 차까지 거리\n    free = 2\n")
+      .replace('        print("1: CAR")\n', '        print("1: CAR")\n        free = free - 1\n')
+      .replace('        print("2: CAR")\n', '        print("2: CAR")\n        free = free - 1\n')
+      .replace("    time.sleep_ms(500)", '    print("FREE", free)\n    time.sleep_ms(500)');
+    expect(kept).not.toBe(start);
+    expect(gradeMission(ch, "mission", kept)).toEqual({ pass: true, failures: [] });
+  });
+  it("미션 2: 정답 둘은 통과, 색을 두 칸 세기 전에 고르면 떨어진다", () => {
+    for (const code of missionAnswers(ch, "mission2")) expect(gradeMission(ch, "mission2", code)).toEqual({ pass: true, failures: [] });
+    const answer = fileOf(ch, "mission2_sign.py").replace(/ {2}#.*$/gm, "");
+    const color = "    if free > 0:\n        set_color(0, 100, 0)\n    else:\n        set_color(100, 0, 0)\n";
+    expect(answer).toContain(color);
+    const early = answer.replace(color, "").replace("    free = 2", "    free = 2\n" + color.trimEnd());
+    expect(gradeMission(ch, "mission2", early).pass).toBe(false);
+  });
 });

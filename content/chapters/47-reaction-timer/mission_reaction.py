@@ -62,6 +62,7 @@ total = 0
 while count < 5:
     while read_button() != 0:
         time.sleep(0.01)
+    time.sleep(0.05)  # 손을 뗀 순간의 버튼 떨림이 가라앉게
     target = random.randint(1, 5)
     wait = random.randint(1000, 3000)
     tm.write([0, 0, 0, 0])

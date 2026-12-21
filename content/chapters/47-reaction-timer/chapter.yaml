@@ -56,7 +56,7 @@ materials:
     note: 짝 번호를 붙여 측정판을 만들어요
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "브레드보드 하나에 꽂아요. 부저 + 1번 줄 · − 4번 줄. 짝 1~5 는 6 · 11 · 16 · 21 · 26번 줄부터 다섯 줄씩: LED 긴 다리는 첫 줄 위 칸, 짧은 다리 줄 → 220Ω → 위 − 줄, 버튼 신호는 셋째 줄 아래 칸, 대각선 다리 줄 → 위 − 줄. 버튼 ← io14 · io27 · io26 · io25 · io33, LED ← io13 · io16 · io17 · io23 · io32, 부저 ← io4. 숫자 화면 CLK io18 · DIO io19 · VCC 3V3 · GND"
+  caption: "브레드보드 하나에 꽂아요. 부저 + 1번 줄 · − 4번 줄. 짝 1~5 는 6 · 11 · 16 · 21 · 26번 줄부터 다섯 줄씩: LED 긴 다리는 첫 줄 위 칸, 짧은 다리 줄 → 220Ω → 위 − 줄, 버튼 신호는 셋째 줄 아래 칸, 대각선 다리 줄 → 위 − 줄. 버튼 ← io14 · io27 · io26 · io25 · io33, LED ← io13 · io16 · io17 · io23 · io32, 부저 ← io4. 위 한 줄 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼로 이어요. 숫자 화면 CLK io18 · DIO io19 · VCC 3V3 · GND"
   captionDevkit: 브레드보드 열은 Plus 와 같아요. 버튼 ← D14 · D27 · D26 · D25 · D33(위 줄, 곧게 위로), LED ← D13 · RX2(16) · TX2(17) · D23 · D32, 부저 ← D4 (보드 옆을 돌아 위 칸에). 위 줄 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼로. 숫자 화면 CLK D18 · DIO D19 · VCC 3V3 · GND
   captionExpansion: 점퍼는 3.3V. 브레드보드 열은 Plus 와 같아요. 버튼 ← P14 · P27 · P26 · P25 · P33 칸 S, LED ← P13 · P16 · P17 · P23 · P32 칸 S, 부저 ← P4 칸 S (아래 줄 선은 칸 사이 틈으로 보드를 건너요). P12 칸 G → 아래 − 줄. 숫자 화면 CLK P18 S · DIO P19 S · VCC P19 V · GND P21 G
 principle:
@@ -240,16 +240,18 @@ parts:
         instructions: "실행 2 코드를 고쳐 반응속도 측정기를 완성하세요. 체크리스트: (1) time.sleep_ms(wait) 대신 기다리는 동안 반복하며 버튼 살피기 (2) 그때 버튼이 눌리면 foul = True 로 반칙 기억하기 (3) 반칙이면 ---- 를 보이고 부저를 잠깐 울렸다 끄기 (4) 정상 기록일 때(else 갈래)만 count 를 1 늘리기 (5) 정상 기록의 ms 를 total 에 더하기 (6) count 가 5 가 될 때까지 되풀이하기 (7) 반복이 끝나면 total 을 5 로 나눠 average 구하기 (8) average 를 숫자 화면에 보이기"
         hint: "기다리는 반복은 start 를 기억한 뒤 while time.ticks_diff(time.ticks_ms(), start) < wait and not foul: 로 만들고, 안에서 read_button() 이 0 이 아니면 foul = True 로 해요. 반칙이 아니면(if not foul) 불을 켜고 start 를 다시 기억해요. 다른 번호를 누른 것도 foul = True 로 묶으면 if foul: / else: 두 갈래로 끝나요. 평균은 반복 밖에서 average = total // 5."
         rules:
-          - codeMatches: while\s+time\.ticks_diff\(\s*time\.ticks_ms\(\)\s*,\s*\w+\s*\)\s*<\s*wait\b
+          - codeMatches: while\s+time\.ticks_diff\(\s*time\.ticks_ms\(\)\s*,\s*\w+\s*\)\s*<\s*wait\b|for\s+\w+\s+in\s+range\(\s*wait\b
             fail: (1) 불을 켜기 전 기다리는 동안에도 버튼을 살피나요? time.sleep_ms(wait) 로 그냥 쉬는 동안 누른 것을 보드가 알 수 있을까요?
-          - codeMatches: ^( +)while\s+time\.ticks_diff\(.*\)\s*<\s*wait\b.*:\n(?:\1 {4}.*\n)*?\1 {8}foul\s*=\s*True\b
+          - codeMatches: ^( +)(?:while\s+time\.ticks_diff\(.*\)\s*<\s*wait\b|for\s+\w+\s+in\s+range\(\s*wait\b).*:\n(?:\1 {4}.*\n)*?\1 {8}foul\s*=\s*True\b
             fail: (2) 기다리는 동안 버튼이 눌리면 반칙(foul = True)이라고 기억하나요? 그 기억이 없으면 불을 켤지 말지 어떻게 정할까요?
           - codeMatches: buzzer\.value\(1\)\n(?:.*\n)*?\s*buzzer\.value\(0\)
             fail: (3) 반칙이면 부저를 울렸다가 끄나요? 끄는 줄이 없으면 소리는 언제 멈출까요?
-          - codeMatches: ^( +)else\s*:\n(?:\1 {4}.*\n)*?\1 {4}count\s*(?:=\s*count\s*\+|\+=)\s*1\b
+          - codeMatches: ^( +)(?:else|if\s+not\s+foul|if\s+foul\s*==\s*False)\s*:\n(?:\1 {4}.*\n)*?\1 {4}count\s*(?:=\s*count\s*\+|\+=)\s*1\b
             fail: (4) 반칙이 아닐 때(else 갈래)만 횟수 count 를 하나 늘리나요? 반칙도 세면 다섯 번이 공정할까요?
-          - codeMatches: total\s*(?:=\s*total\s*\+|\+=)\s*elapsed\b
-            fail: (5) 정상 기록의 ms 를 합계 total 에 더하나요? 평균을 내려면 무엇을 먼저 알아야 할까요?
+          - codeMatches: (?<![\s\S])(?![\s\S]*count\s*(?:=\s*count\s*\+|\+=)\s*1\b[\s\S]*count\s*(?:=\s*count\s*\+|\+=)\s*1\b)
+            fail: (4) 한 번 잴 때 count 가 몇 번 늘어나나요? count 를 늘리는 줄이 두 군데 있지 않나요?
+          - codeMatches: ^( +)(?:else|if\s+not\s+foul|if\s+foul\s*==\s*False)\s*:\n(?:\1 {4}.*\n)*?\1 {4}total\s*(?:=\s*total\s*\+|\+=)\s*elapsed\b
+            fail: (5) 정상 기록일 때(else 갈래)만 ms 를 합계 total 에 더하나요? 반칙 기록도 더하면 평균이 어떻게 될까요?
           - codeMatches: "^while\\s+count\\s*(?:<\\s*5|<=\\s*4)\\s*:"
             fail: (6) 정상 기록이 다섯 개 모일 때까지 되풀이하나요? while True 는 언제 끝날까요?
           - codeMatches: ^average\s*=\s*(?:total\s*//\s*(?:5|count)|int\(\s*total\s*/\s*(?:5|count)\s*\))\s*$
@@ -598,6 +600,8 @@ parts:
             rules:
               - codeMatches: ^( +)else\s*:\n(?:\1 {4}.*\n)*?\1 {4}count\s*(?:=\s*count\s*\+|\+=)\s*1\b
                 fail: 횟수를 늘리는 줄이 정상(else) 갈래 안에만 있나요?
+              - codeMatches: (?<![\s\S])(?![\s\S]*count\s*(?:=\s*count\s*\+|\+=)\s*1\b[\s\S]*count\s*(?:=\s*count\s*\+|\+=)\s*1\b)
+                fail: 횟수를 늘리는 줄이 아직 두 군데 있지 않나요? if foul 앞에 있던 줄은 어떻게 했나요?
             answer:
               fix: "if foul: 앞에 있던 count = count + 1 을 else: 갈래 안(total 더하는 줄 위)으로 옮겨요. 반칙은 세지 않아요."
               code: |
@@ -811,7 +815,7 @@ parts:
               print("평균 ms", average)
             question: 다섯 기록이 300 쯤인데 끝에 1500 쯤이 나와요. 평균은 어떻게 구할까요?
             rules:
-              - codeMatches: ^average\s*=\s*total\s*//\s*5\s*$
+              - codeMatches: ^average\s*=\s*(?:total\s*//\s*(?:5|count)|int\(\s*total\s*/\s*(?:5|count)\s*\))\s*$
                 fail: 합계를 기록 다섯 개로 나누었나요?
             answer:
               fix: average = total // 5 로 합계를 5 로 나눠요. // 는 소수 부분을 버려 숫자 화면에 보일 수 있게 해요.
@@ -984,31 +988,31 @@ parts:
           - from: 62
             text: 정상 기록이 다섯 개 모일 때까지 되풀이해요
           - from: 63
-            to: 64
-            text: 버튼에서 손을 모두 뗄 때까지 기다려요
-          - from: 65
-            to: 67
-            text: 불 번호와 기다릴 시간을 무작위로 정하고 숫자 화면을 0 으로 해요
-          - from: 68
-            to: 73
+            to: 65
+            text: 버튼에서 손을 모두 떼고, 떨림이 가라앉을 때까지 잠깐 더 기다려요
+          - from: 66
+            to: 68
+            text: 불 번호와 기다릴 시간을 무작위로 정하고 숫자 화면을 비워요
+          - from: 69
+            to: 74
             text: 기다리는 동안 버튼이 눌리면 반칙으로 기억해요
-          - from: 74
-            to: 77
+          - from: 75
+            to: 78
             text: 반칙이 아니면 짝 불을 켜고 시작 시각을 다시 기억해요
-          - from: 78
-            to: 83
+          - from: 79
+            to: 84
             text: 버튼이 눌릴 때까지 걸린 시간을 재고 불을 꺼요
-          - from: 84
-            to: 85
+          - from: 85
+            to: 86
             text: 다른 번호를 눌렀거나 너무 늦으면 반칙이에요
-          - from: 86
-            to: 92
+          - from: 87
+            to: 93
             text: 반칙이면 ---- 를 보이고 부저를 잠깐 울려요
-          - from: 93
-            to: 98
+          - from: 94
+            to: 99
             text: 정상이면 횟수를 늘리고 합계에 더한 뒤 기록을 보여 줘요
-          - from: 99
-            to: 101
+          - from: 100
+            to: 102
             text: 합계를 5 로 나눠 평균을 구하고 숫자 화면에 보여 줘요
         prompts:
           - 어디에서 막혔나요? 막힌 곳이 없다면 가장 헷갈린 줄을 적어요.

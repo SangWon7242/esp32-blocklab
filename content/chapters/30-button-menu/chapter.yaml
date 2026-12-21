@@ -35,7 +35,7 @@ materials:
   - { name: M-F 듀폰선 6가닥, board: devkit, note: "보드의 D14 · D27 · D26 · D25 · D33 과 위 줄 GND → 브레드보드" }
   - { name: 점퍼선(M-M) 6가닥, board: devkit, note: "버튼 대각선 다리 줄 다섯 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
   - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로 — OLED VCC 가 V 줄을 따라가요" }
-  - { name: F-F 듀폰선 4가닥, board: expansion, note: "OLED GND · VCC · SDA · SCL → 보드 왼쪽 아래 I2C 헤더 GND · VCC · D21 · D22 에 바로" }
+  - { name: F-F 듀폰선 4가닥, board: expansion, note: "OLED GND · VCC · SDA · SCL → 보드 I2C 헤더 GND · VCC · D21 · D22 에 바로" }
   - { name: M-F 듀폰선 6가닥, board: expansion, note: "P14 · P27 · P26 · P25 · P33 칸 S → 버튼 줄, P13 칸 G 핀 → 아래 − 줄 (검정 G 핀은 모두 GND)" }
   - { name: 점퍼선(M-M) 6가닥, board: expansion, note: "버튼 대각선 다리 줄 다섯 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
@@ -43,7 +43,7 @@ wiring:
   image: images/wiring-breadboard.svg
   caption: "OLED 는 F-F 듀폰선으로 보드 I2C 묶음 첫 줄에 바로(GND · 5V · SDA · SCL). 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 10번 줄 B ← io33(ANALOG 묶음 S 핀, 선은 위 한 줄 io12 · io14 사이 틈으로), 14번 줄 다음 ← io14, 18번 줄 OK ← io27, 22번 줄 A ← io25, 26번 줄 뒤로 ← io26. 버튼마다 대각선 다리 줄(12 · 16 · 20 · 24 · 28번) → 위 − 줄. 보드 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
   captionDevkit: "OLED 는 F-F 듀폰선으로 보드에 바로: VCC → 위 줄 3V3, GND → 아래 줄 GND, SDA → D21, SCL → D22. 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 9번 줄 다음 ← D14, 13번 줄 OK ← D27, 17번 줄 뒤로 ← D26, 21번 줄 A ← D25, 25번 줄 B ← D33. 버튼마다 대각선 다리 줄(11 · 15 · 19 · 23 · 27번) → 위 − 줄. 위 줄 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
-  captionExpansion: "JUMP 점퍼는 평소 자리(3.3V)예요. OLED 는 F-F 듀폰선으로 보드 왼쪽 아래 I2C 헤더(GND · VCC · D21 · D22)에 바로. 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 7번 줄 다음 ← P14 칸 S, 11번 줄 OK ← P27 칸 S, 15번 줄 뒤로 ← P26 칸 S, 19번 줄 A ← P25 칸 S, 23번 줄 B ← P33 칸 S. 버튼마다 대각선 다리 줄(9 · 13 · 17 · 21 · 25번) → 위 − 줄. 버튼이 다섯 개라 GND 는 − 줄로 모아요: 위 줄 P13 칸 G 핀 → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
+  captionExpansion: "JUMP 점퍼는 평소 자리(3.3V)예요. OLED 는 F-F 듀폰선으로 보드 I2C 헤더(GND · VCC · D21 · D22)에 바로. 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 7번 줄 다음 ← P14 칸 S, 11번 줄 OK ← P27 칸 S, 15번 줄 뒤로 ← P26 칸 S, 19번 줄 A ← P25 칸 S, 23번 줄 B ← P33 칸 S. 버튼마다 대각선 다리 줄(9 · 13 · 17 · 21 · 25번) → 위 − 줄. 버튼이 다섯 개라 GND 는 − 줄로 모아요: 위 줄 P13 칸 G 핀 → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
 principle:
   image: images/state-diagram.svg
   body: |
@@ -197,12 +197,14 @@ parts:
         hint: "다음 버튼의 네 줄(누르면 +1, 3 이면 0, 손 뗄 때까지 기다리기)을 B 버튼용으로 고쳐 써요. +1 은 -1 로, 3 이면 0 은 -1 이면 2 로"
         code: step1_menu.py
         rules:
-          - codeMatches: 'if \w+\.value\(\) == 0:\n +cursor = cursor - 1'
-            fail: B 버튼을 누르면 cursor 를 하나 줄이는 줄이 있나요?
+          - codeMatches: 'if btn_b\.value\(\) == 0:\n +cursor (?:= cursor - 1|-= 1)$'
+            fail: B 버튼(btn_b)을 누르면 cursor 를 하나 줄이는 줄이 있나요?
           - codeMatches: 'if cursor (?:== -1|< 0|<= -1):\n +cursor = 2'
             fail: COUNTER(0) 에서 한 칸 앞으로 가면 cursor 는 몇이 될까요? 그때 어느 칸으로 보내야 할까요?
-          - codeMatches: '^        if \w+\.value\(\) == 0:\n            cursor = cursor - 1'
+          - codeMatches: '^        if btn_b\.value\(\) == 0:\n            cursor (?:= cursor - 1|-= 1)$'
             fail: 'B 버튼 확인은 메뉴 상태(if mode == "MENU": 바로 안)에 있나요?'
+          - codeMatches: 'while btn_b\.value\(\) == 0:\n +time\.sleep\('
+            fail: B 를 한 번 눌렀는데 여러 칸 넘어가지 않게, 손을 뗄 때까지 기다리나요?
           - hasLine: { text: "cursor = cursor + 1" }
             fail: 다음 버튼으로 칸을 옮기는 줄은 그대로 있나요?
         answerCode: mission1_prev.py
@@ -569,7 +571,7 @@ parts:
         rules:
           - codeMatches: '^import random$'
             fail: 무작위 수를 만드는 도구(random)를 불러왔나요?
-          - codeMatches: '(?:(?:el)?if mode == "DICE":\n +if \w+\.value\(\) == 0:|(?:el)?if mode == "DICE" and \w+\.value\(\) == 0:)\n +\w+ = random\.randint\(1, 6\)'
+          - codeMatches: '(?:(?:el)?if mode == "DICE":\n +if btn_a\.value\(\) == 0:|(?:el)?if mode == "DICE" and btn_a\.value\(\) == 0:)\n +\w+ = random\.randint\(1, 6\)'
             fail: DICE 상태에서 A 를 누르면 1~6 가운데 하나를 고르나요?
           - codeMatches: '(?:el)?if mode == "DICE":\n(?: +oled\.text\(.*\n)*? +oled\.text\(str\(\w+\)'
             fail: DICE 화면에 주사위 눈(수)을 글자로 바꿔 적나요?
