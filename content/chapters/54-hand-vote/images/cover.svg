@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>노트북 웹캠 앞에서 아이가 오른손을 들어 찬성에 한 표를 던지자, 숫자 화면에 찬성 3 반대 1 이 03:01 로 보이는 장면</title>
+  <path d="M24 296 H616" stroke-width="3"/>
+  <!-- 노트북 -->
+  <rect x="40" y="120" width="200" height="132" rx="10" fill="var(--card)"/>
+  <circle cx="140" cy="131" r="4" fill="currentColor" stroke="none"/>
+  <path d="M20 294 L38 252 H242 L260 294 Z" fill="var(--muted)"/>
+  <rect x="56" y="142" width="168" height="98" rx="6" fill="var(--muted)" stroke-width="1.5"/>
+  <path d="M140 230 V196 M140 200 L118 214 M140 200 L164 172" stroke-width="2.5"/>
+  <circle cx="140" cy="184" r="9" fill="var(--card)"/>
+  <circle cx="140" cy="184" r="4" fill="#7048e8" stroke="none"/>
+  <circle cx="118" cy="214" r="4.5" fill="#1c7ed6" stroke="none"/>
+  <circle cx="164" cy="166" r="4.5" fill="#e8590c" stroke="none"/>
+  <path d="M60 184 H220" stroke="#7048e8" stroke-dasharray="5 4" stroke-width="1.5"/>
+  <!-- 아이 (오른손 들기) -->
+  <circle cx="352" cy="132" r="22" fill="#f2c9a0"/>
+  <path d="M330 124 q22 -28 44 0" fill="#3b2a20" stroke="none"/>
+  <path d="M330 160 h44 v70 h-44 z" fill="#2f9e44"/>
+  <path d="M330 168 L304 112" stroke="#2f9e44" stroke-width="10"/>
+  <circle cx="302" cy="104" r="7" fill="#f2c9a0"/>
+  <path d="M374 168 L392 214" stroke="#2f9e44" stroke-width="10"/>
+  <circle cx="394" cy="222" r="7" fill="#f2c9a0"/>
+  <path d="M340 230 v58 M364 230 v58" stroke="#2b3a55" stroke-width="10"/>
+  <!-- 숫자 화면 -->
+  <rect x="450" y="120" width="160" height="92" rx="8" fill="#1c5fc9" stroke="none"/>
+  <rect x="466" y="138" width="128" height="56" rx="4" fill="#15181c" stroke="none"/>
+  <text x="530" y="178" text-anchor="middle" font-size="34" font-weight="700" font-family="monospace" fill="#ff6b6b" stroke="none">03:01</text>
+  <text x="496" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">찬성</text>
+  <text x="566" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">반대</text>
+  <text x="530" y="104" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">한 번 들면 한 표</text>
+  <path d="M248 270 C 300 272, 420 274, 456 270" stroke="#7048e8" stroke-dasharray="6 5" stroke-width="2"/>
+  <text x="530" y="274" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">on_body(68, 30, 92)</text>
+</svg>

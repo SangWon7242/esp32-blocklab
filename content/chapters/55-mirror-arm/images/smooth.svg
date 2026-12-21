@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>손이 조금씩 떨려 각도가 90, 96, 87, 93 처럼 흔들려도, 마지막으로 보낸 각도와 15도 이상 차이 날 때만 서보를 움직이면 로봇 팔이 떨지 않고, 손을 크게 움직였을 때만 따라간다</title>
+  <text x="320" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">작은 떨림은 모른 척: 15도 이상 바뀔 때만 움직여요</text>
+  <rect x="40" y="52" width="560" height="200" rx="12" fill="var(--card)"/>
+  <path d="M70 230 H580" stroke-width="1.5"/>
+  <text x="580" y="224" text-anchor="end" font-size="13" fill="currentColor" stroke="none">시간 →</text>
+  <text x="76" y="72" font-size="13" fill="#e8590c" stroke="none">AI 가 보낸 각도</text>
+  <text x="76" y="90" font-size="13" fill="#1c7ed6" stroke="none">서보가 간 각도</text>
+  <g fill="#e8590c" stroke="none" font-size="12" text-anchor="middle">
+    <circle cx="110" cy="170" r="5"/><text x="110" y="190">90</text>
+    <circle cx="160" cy="158" r="5"/><text x="160" y="150">96</text>
+    <circle cx="210" cy="176" r="5"/><text x="210" y="196">87</text>
+    <circle cx="260" cy="164" r="5"/><text x="260" y="156">93</text>
+    <circle cx="310" cy="172" r="5"/><text x="310" y="192">89</text>
+    <circle cx="380" cy="104" r="5"/><text x="380" y="96">135</text>
+    <circle cx="440" cy="110" r="5"/><text x="440" y="130">132</text>
+    <circle cx="500" cy="100" r="5"/><text x="500" y="92">138</text>
+  </g>
+  <path d="M100 170 H380 V104 H560" stroke="#1c7ed6" stroke-width="4"/>
+  <rect x="40" y="268" width="560" height="74" rx="12" fill="var(--muted)"/>
+  <text x="320" y="298" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">마지막으로 보낸 각도(last_angle)와 지금 각도의 차이 = abs(angle − last_angle)</text>
+  <text x="320" y="324" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">차이가 15 이상이면 움직이고, last_angle 을 새 각도로 바꿔요</text>
+</svg>

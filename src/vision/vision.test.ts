@@ -110,3 +110,24 @@ describe("카메라 오류", () => {
     expect(cameraErrorCode(new DOMException("", "NotReadableError"))).toBe("busy");
   });
 });
+
+describe("물건 이름 (56장 쓰레기 분류기)", () => {
+  it("물건은 우리말 이름, 물건 장의 none 은 「물건 없음」, 카드 장은 그대로", async () => {
+    const { cardLabel, visionNoun, CARD_SWATCH } = await import("./store");
+    expect(cardLabel("can")).toBe("캔");
+    expect(cardLabel("plastic", true)).toBe("플라스틱");
+    expect(cardLabel("none", true)).toBe("물건 없음");
+    expect(cardLabel("none")).toBe("카드 없음");
+    expect(cardLabel("red")).toBe("빨강 카드");
+    expect(visionNoun(["can", "paper", "none"])).toBe("물건");
+    expect(visionNoun(["red", "none"])).toBe("카드");
+    expect(CARD_SWATCH.paper).toMatch(/^#/);
+  });
+
+  it("vision.cards 는 색깔 카드와 물건을 받는다 (모르는 이름은 걸린다)", async () => {
+    const { VisionSchema } = await import("@/track/schema");
+    expect(VisionSchema.safeParse({ mode: "camera", cards: ["can", "paper", "plastic", "none"] }).success).toBe(true);
+    expect(VisionSchema.safeParse({ mode: "buttons", cards: ["red", "can"] }).success).toBe(true);
+    expect(VisionSchema.safeParse({ mode: "buttons", cards: ["glass"] }).success).toBe(false);
+  });
+});

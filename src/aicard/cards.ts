@@ -25,6 +25,19 @@ export const AI_CARD_LABELS: Record<AiCardId, string> = {
 
 export const isAiCardId = (s: string): s is AiCardId => (AI_CARD_IDS as readonly string[]).includes(s);
 
+/**
+ * 피지컬 AI 「AI 눈」에서 아이가 사진으로 가르치는 **물건** (56장 쓰레기 분류기). 카드처럼 on_card("<이름>") 으로 보드에 간다.
+ * 행사 카드 블록(aicard_name) 드롭다운에는 넣지 않는다 — 수업 코드에서는 글자 블록("can")으로 남는다.
+ */
+export const AI_OBJECT_IDS = ["can", "paper", "plastic"] as const;
+export type AiObjectId = (typeof AI_OBJECT_IDS)[number];
+export const AI_OBJECT_LABELS: Record<AiObjectId, string> = { can: "캔", paper: "종이", plastic: "플라스틱" };
+export const isAiObjectId = (s: string): s is AiObjectId => (AI_OBJECT_IDS as readonly string[]).includes(s);
+
+/** 「AI 눈」 vision.cards 에 쓸 수 있는 이름: 색깔 카드 + 물건 ("none" 은 둘 다 「없음」) */
+export const VISION_LABEL_IDS = [...AI_CARD_IDS, ...AI_OBJECT_IDS] as const;
+export type VisionLabelId = (typeof VISION_LABEL_IDS)[number];
+
 /** 이벤트 함수 이름과 매개변수 (`def on_card(card):`) */
 export const AI_CARD_FUNCTION = "on_card";
 export const AI_CARD_PARAM = "card";

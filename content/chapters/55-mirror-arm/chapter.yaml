@@ -1,0 +1,379 @@
+# 피지컬 AI P5 · 따라 하는 로봇 팔 — 형식 설명은 src/track/README.md
+id: 55-mirror-arm
+order: 55
+track: physical
+label: P5
+prerequisites: [53-air-instrument, 18-servo]
+subjects: [수학, 과학, 정보]
+sessions: 2
+teacherNotes: |
+  **준비** 18장 서보 배선(신호 4번, 5V)에서 가변저항만 뺀다. 서보 뿔에 팔 마디(3D 프린트 또는 아이스크림 막대)를 붙이면 로봇 팔이 된다. 카메라에서 1.5~2m 떨어져 손을 위아래로 크게 움직일 공간을 둔다.
+
+  - 몸 인식 AI 는 53장과 같다: 두 손 가운데 **더 높이 든 손**의 높이(0~100)를 `on_hand(height)` 로 보낸다(3 넘게 바뀔 때만).
+  - 1차시: 높이 20~80 을 각도 0~180 으로 바꾸는 식 `(height - 20) * 3`, 범위를 넘으면 0 · 180 으로 막기(if 두 개 또는 max · min). 20 · 80 은 예시 값이다 — 반마다 카메라 거리에 맞춰 바꿔도 된다(식의 3 도 함께).
+  - 2차시: 손 떨림으로 서보가 덜덜 떨 때, 마지막으로 보낸 각도(`last_angle`)와 15도 이상 차이 날 때만 움직이기. 15 도 예시 값이다(작게 하면 잘 따라오지만 떨고, 크게 하면 덜 떨지만 늦게 따라온다).
+  - **안전**: 서보는 5V 를 쓴다(확장 보드는 JUMP 점퍼 5V, 끝나면 3.3V 로). 팔 마디가 돌 때 손가락 · 얼굴을 가까이 대지 않는다. 범위를 막지 않은 1부 코드로 서보가 끝에 부딪혀 "지잉" 소리가 나면 바로 손을 내리거나 USB 를 뺀다.
+title: 따라 하는 로봇 팔
+subtitle: 내 팔을 들면 로봇 팔도 들어요
+summary: |
+  몸 인식 AI 가 내 손 높이를 재서 보드에 보내면, 서보 모터로 만든 **로봇 팔**이 그 높이를 따라 움직여요.
+  높이를 **각도로 바꾸는 식**을 세우고, 서보가 돌 수 없는 각도는 **막고**, 손이 조금 떨릴 때는 **모른 척**하는 방법을 배워요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북 (카메라), note: "Chrome 이나 Edge. 카메라에서 1.5~2m 떨어져 손을 위아래로 크게 움직여요" }
+  - { name: 서보 모터 (SG90), note: "18장과 같은 서보예요. 갈색 GND · 빨강 5V · 주황 신호" }
+  - { name: 팔 마디, note: "3D 프린트한 팔 마디나 아이스크림 막대를 서보 뿔에 붙여요" }
+  - { name: M-F 듀폰선 3가닥, board: devkit, note: "서보 플러그 주황 → D4, 빨강 → VIN(5V), 갈색 → GND" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. 서보가 5V 를 쓰니 이번 수업은 JUMP 점퍼를 5V 쪽으로 (끝나면 3.3V 로)" }
+  - { name: USB 선, note: 데이터가 되는 선 }
+wiring:
+  image: images/wiring-servo.svg
+  caption: "18장과 같은 서보 배선이에요(가변저항 없이). 서보 플러그를 ANALOG 묶음 io4 줄에 갈색 G · 빨강 V · 주황 S 가 맞게 그대로 꽂아요"
+  captionDevkit: "18장과 같은 서보 배선이에요(가변저항 없이). 서보 플러그 주황 → D4, 빨강 → VIN(5V), 갈색 → 아래 줄 GND 에 M-F 선으로"
+  captionExpansion: "18장과 같은 서보 배선이에요(가변저항 없이). JUMP 점퍼를 5V 쪽으로 옮기고, 서보 플러그를 아래 줄 P4 칸에 갈색 G · 빨강 V · 주황 S 가 맞게 그대로 꽂아요"
+principle:
+  image: images/angle-map.svg
+  body: |
+    몸 인식 AI 는 53장처럼 **더 높이 든 손의 높이**(0 화면 아래 ~ 100 위)를 재서, 높이가 바뀔 때마다 보드에서 `on_hand(height)` 를 불러요.
+
+    서보는 **각도**(0~180도)로 움직여요. 그래서 높이를 각도로 바꾸는 **식**이 필요해요. 손을 편하게 움직이는 높이 20~80 을 0~180 에 맞추면 `각도 = (높이 − 20) × 3` 이에요.
+
+    그런데 손을 아주 낮추거나 높이 들면 식이 −60도, 240도 같은 각도를 만들어요. 서보가 갈 수 없는 각도는 **0 · 180 으로 막아야** 해요. 또 손은 가만히 있어도 조금씩 떨려요. **조금 바뀐 것은 모른 척**해야 로봇 팔이 덜덜 떨지 않아요.
+goals:
+  content: 몸 인식 AI 가 보낸 손 높이를 on_hand 로 받아 식으로 서보 각도를 구하고, 0~180 으로 막고, 작은 변화는 무시해 로봇 팔이 손을 따라가게 한다
+  thinking: 입력 범위를 출력 범위로 바꾸는 식을 세우고, 범위 밖 값과 작은 흔들림을 어떻게 다룰지 정한다
+successCriteria:
+  - 손 높이 50 이면 각도가 몇 도인지 식으로 계산할 수 있다
+  - 각도를 0~180 으로 막지 않으면 무슨 일이 생기는지 설명할 수 있다
+  - last_angle 을 언제 새 각도로 바꿔야 하는지 설명할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 높이를 각도로
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 로봇 팔이 나를 따라 할 수 있을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 팔을 반쯤 들자 로봇 팔도 반쯤 들려요
+        body: |
+          공장의 로봇 팔은 사람이 시킨 각도로 움직여요. 오늘은 **내 팔을 보고 따라 하는** 로봇 팔을 만들어요. 카메라 속 AI 가 손 높이를 재면, 서보 모터가 그 높이에 맞는 각도로 돌아요.
+
+          손 높이는 0~100, 서보 각도는 0~180 이에요. 두 숫자를 어떻게 이어 주면 좋을지 생각해 봐요.
+        todo:
+          - 준비물(보드, 서보 배선, 팔 마디, 노트북 카메라)을 꺼내 놓기
+          - 18장에서 서보를 원하는 각도로 돌린 방법 떠올리기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 손을 맨 아래로 내렸을 때와 머리 위로 들었을 때, 로봇 팔은 각각 몇 도가 되면 좋을까요?
+          - 손 높이 0~100 을 각도 0~180 으로 바꾸려면 어떤 계산을 하면 될까요?
+          - 손이 조금만 떨려도 로봇 팔이 따라 떤다면 어떤 문제가 생길까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 높이에서 각도까지
+        minutes: 5
+        scene:
+          image: images/angle-map.svg
+          caption: 높이 20 은 0도, 50 은 90도, 80 은 180도
+        body: |
+          손 높이 하나에서 로봇 팔이 움직이기까지 일을 세 칸으로 나눠요. AI 가 보내는 것은 숫자 하나예요. 그 숫자로 무엇을 정해야 할까요?
+        todo:
+          - "**알아야 할 것**: AI 가 보내는 것과 서보가 돌 수 있는 범위 적기"
+          - "**정해야 할 것**: 각도 계산, 범위 밖일 때, 움직일지 말지 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["손 높이 (0~100)", "서보는 4번 핀, 0~180도만 돌 수 있어요", "마지막으로 보낸 각도"]
+          decide: ["각도 = (높이 − 20) × 3", "0 보다 작으면 0, 180 보다 크면 180", "조금(15도 아래) 바뀌면 그대로 두기"]
+          act: ["set_angle 로 서보를 그 각도로 돌리기"]
+
+      - id: run-sliders
+        type: run
+        title: 복사 · 실행 — 밀대로 로봇 팔 움직이기
+        minutes: 8
+        scene:
+          image: images/angle-map.svg
+          caption: 높이 50 이면 (50 − 20) × 3 = 90도
+        body: |
+          카메라를 켜기 전에 **AI 대신 밀대**로 손 높이를 보내 봐요. 보드에 `on_hand(height)` 를 올려 두면, 높이가 바뀔 때마다 높이를 각도로 바꿔 서보를 돌려요.
+
+          **실행**한 뒤 밀대를 천천히 움직이며 콘솔의 각도를 보세요. 「가운데」 는 몇 도인가요? 「낮게」 「높게」 를 누르면 각도가 어떻게 되나요?
+        todo:
+          - "**부품과 배선**대로 서보 꽂기 (18장과 같아요)"
+          - 보드 연결 → **실행** 으로 on_hand 올리기
+          - 밀대를 20 에서 80 까지 천천히 올리며 로봇 팔 보기
+          - 「낮게」 「높게」 를 눌러 콘솔의 각도 보기
+        code: step1_follow.py
+        vision: { kind: hand, mode: buttons }
+        expected: '밀대를 20 에서 80 까지 올리면 로봇 팔이 0도에서 180도까지 들려요. 그런데 「낮게」(15)는 콘솔에 각도 -15, 「높게」(90)는 각도 210 이 찍혀요 — 서보가 갈 수 없는 각도예요.'
+        codeNotes:
+          - { line: 3, note: "18장처럼 서보를 4번 핀에 PWM 으로 준비하고 처음엔 0도 (3~5번 줄)" }
+          - { line: 8, note: "`set_angle(servo, angle)`: 각도(0~180)를 서보가 알아듣는 신호로 바꿔 보내는 함수예요" }
+          - { line: 12, note: "`on_hand(height)`: AI 가 손 높이를 보낼 때마다 불리는 함수예요" }
+          - { line: 13, note: "높이를 각도로 바꾸는 식: 높이 20 이면 0도, 80 이면 180도" }
+          - { line: 15, note: "구한 각도로 서보를 돌려요" }
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 식으로 계산하기
+        minutes: 4
+        scene:
+          image: images/angle-map.svg
+          caption: 20 보다 낮거나 80 보다 높으면 식이 범위를 넘어요
+        body: |
+          13번 줄의 식으로 직접 계산해 봐요. 계산 결과가 0~180 안에 들어오는지도 살펴요.
+        todo:
+          - 13번 줄의 식을 다시 읽기
+          - 빈칸 세 개에 계산해서 쓰기
+        code: step1_follow.py
+        blanks:
+          - q: "손 높이가 60 이면 각도는 몇 도일까요?"
+          - q: "손 높이가 10 이면 각도는 몇 도일까요? 서보가 그 각도로 갈 수 있을까요?"
+          - q: "손을 머리 위 끝까지(높이 100) 들면 각도는 몇 도일까요?"
+
+      - id: mission-clamp
+        type: mission
+        title: 미션 1 — 0도와 180도 사이로 막기
+        minutes: 10
+        scene:
+          image: images/angle-map.svg
+          caption: 0 보다 작으면 0, 180 보다 크면 180
+        body: |
+          서보는 0도부터 180도까지만 돌 수 있어요. 범위를 넘는 각도를 보내면 서보가 끝에 부딪혀 "지잉" 하고 힘들어해요.
+
+          각도를 구한 다음, **서보로 보내기 전에** 0 보다 작으면 0 으로, 180 보다 크면 180 으로 바꿔 주세요. `if` 두 개로 해도 되고, 53장의 `min` 과 `max` 를 써도 돼요.
+        todo:
+          - 각도를 구한 줄 아래에 0 보다 작을 때를 막는 줄 더하기
+          - 180 보다 클 때를 막는 줄 더하기
+          - 「낮게」 「높게」를 눌러 콘솔에 0 · 180 이 찍히는지 보고 **채점하기**
+        instructions: 손 높이가 아주 낮거나 높아도 서보로 보내는 각도가 0~180 안에 있도록 on_hand 를 고치세요
+        hint: "`if angle < 0:` 아래에 `angle = 0`, `if angle > 180:` 아래에 `angle = 180`. 또는 `angle = max(0, min(angle, 180))` 한 줄"
+        code: step1_follow.py
+        vision: { kind: hand, mode: buttons }
+        rules:
+          - codeMatches: '(if angle < 0:\s*\n\s+angle = 0\b|max\(\s*0\s*,|max\(.*,\s*0\s*\))'
+            fail: 각도가 0 보다 작아지면 어떻게 하나요?
+          - codeMatches: '(if angle > 180:\s*\n\s+angle = 180\b|min\(\s*180\s*,|min\(.*,\s*180\s*\))'
+            fail: 각도가 180 보다 커지면 어떻게 하나요?
+          - codeMatches: '(angle = 0\b|max\()[\s\S]*set_angle\(servo, angle\)'
+            fail: 막는 줄은 서보로 보내기 전에 있나요, 뒤에 있나요?
+        answerCode: mission1_clamp.py
+        answerLabel: 쉬운 버전 (if 두 개)
+        answerVariants:
+          - { file: mission1_clamp_minmax.py, label: "한 줄 버전 (max · min)" }
+
+  - id: part2
+    title: 2부 · 떨지 않고 따라 하기
+    steps:
+      - id: run-camera
+        type: run
+        title: 실행 — 카메라 앞에서 따라 하게 하기
+        minutes: 8
+        scene:
+          image: images/cover.svg
+          caption: 팔을 천천히 올렸다 내리면 로봇 팔이 따라와요
+        body: |
+          AI 눈 칸에서 **카메라 켜기**를 누르고, 팔을 천천히 올렸다 내려 보세요. 로봇 팔이 내 팔을 따라 하나요?
+
+          이번에는 팔을 들고 **가만히** 있어 보세요. 로봇 팔도 가만히 있나요? 콘솔에 찍히는 각도도 함께 보세요.
+        todo:
+          - 보드 연결 → 미션 1 코드를 **실행** 으로 올리기
+          - "**카메라 켜기** 를 누르고 카메라를 허락하기"
+          - 팔을 천천히 올렸다 내리며 로봇 팔 보기
+          - 팔을 든 채 가만히 있으며 로봇 팔과 콘솔 보기
+        code: mission1_clamp.py
+        vision: { kind: hand, mode: camera }
+        expected: 로봇 팔이 내 손 높이를 따라 움직여요. 그런데 팔을 들고 가만히 있어도 콘솔의 각도가 조금씩 바뀌고, 로봇 팔이 덜덜 떨어요.
+        codeNotes:
+          - { line: 14, note: "0 보다 작으면 0 으로 (14~15번 줄)" }
+          - { line: 16, note: "180 보다 크면 180 으로 (16~17번 줄)" }
+          - { line: 19, note: "AI 가 보낼 때마다 서보를 돌려요 — 손이 조금 떨려도요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 4
+        scene:
+          image: images/read-code.svg
+          caption: 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          AI 가 보낸 높이가 코드 안에서 어떻게 각도가 되는지 따라가 봐요.
+        todo:
+          - "`def on_hand(height):` 아래 줄들을 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: mission1_clamp.py
+        questions:
+          - { kind: number, q: "AI 가 on_hand(50) 을 보냈어요. 서보로 보내는 각도는 몇 도인가요?", answer: 90, hint: "13번 줄: (50 − 20) × 3" }
+          - { kind: number, q: "AI 가 on_hand(95) 를 보냈어요. 서보로 보내는 각도는 몇 도인가요?", answer: 180, hint: "13번 줄로 계산한 다음 16~17번 줄을 보세요" }
+          - { kind: line, q: "서보를 실제로 돌리는 줄의 줄 번호를 클릭하세요", answer: 19 }
+
+      - id: mission-smooth
+        type: mission
+        title: 미션 2 — 작은 떨림은 모른 척
+        minutes: 12
+        scene:
+          image: images/smooth.svg
+          caption: 마지막으로 보낸 각도와 15도 이상 차이 날 때만 움직여요
+        body: |
+          손은 가만히 있어도 조금씩 떨려요. AI 는 그 떨림까지 재서 보내요. 로봇 팔이 떨지 않게 하려면, **조금 바뀐 각도는 무시**하면 돼요.
+
+          보드가 **마지막으로 서보에 보낸 각도**를 `last_angle` 에 기억해요. 새 각도와 `last_angle` 의 차이가 15 이상일 때만 서보를 돌리고, 그때 `last_angle` 도 새 각도로 바꿔요. 차이는 `abs(…)` 로 구해요 — 음수를 양수로 바꿔 주는 함수예요.
+        todo:
+          - "`last_angle = 0` 을 함수 아래, 마지막 print 위에 더하기"
+          - "함수 맨 위에 `global last_angle` 더하기"
+          - "`if abs(angle - last_angle) >= 15:` 안에 서보 돌리기와 `last_angle = angle` 넣기"
+          - 팔을 든 채 가만히 있을 때 로봇 팔이 떨지 않는지 보고 **채점하기**
+        instructions: 마지막으로 보낸 각도와 15도 이상 차이 날 때만 서보를 돌리도록 on_hand 를 고치세요
+        hint: "`if abs(angle - last_angle) >= 15:` 아래에 `set_angle(servo, angle)` 와 `last_angle = angle` 를 같은 들여쓰기로"
+        code: mission1_clamp.py
+        vision: { kind: hand, mode: camera }
+        rules:
+          - codeMatches: 'last_angle = 0'
+            fail: 마지막으로 보낸 각도를 기억할 칸(last_angle)을 처음에 만들었나요?
+          - codeMatches: 'global last_angle'
+            fail: 함수 안에서 last_angle 을 바꾸려면 어떤 약속이 먼저 필요할까요?
+          - codeMatches: 'if abs\((angle - last_angle|last_angle - angle)\) >=? ?\d+:'
+            fail: 지금 각도와 마지막 각도의 차이가 얼마 이상일 때만 움직이나요?
+          - codeMatches: 'if abs\(.*\) >=? ?\d+:\s*\n(\s+)(set_angle\(servo, angle\)\s*\n\1last_angle = angle|last_angle = angle\s*\n\1set_angle\(servo, angle\))'
+            fail: 서보를 돌릴 때만 last_angle 을 새 각도로 바꾸나요? 두 줄이 같은 if 안에 있나요?
+        answerCode: mission2_smooth.py
+
+      - id: debug-slow
+        type: debug
+        title: 디버깅 — 천천히 올리면 안 따라와요
+        minutes: 8
+        scene:
+          image: images/smooth.svg
+          caption: last_angle 은 서보를 실제로 움직였을 때만 바뀌어야 해요
+        body: |
+          친구의 로봇 팔은 팔을 **빨리** 올리면 잘 따라와요. 그런데 팔을 **천천히** 올리면 로봇 팔이 꼼짝도 안 한대요. 에러도 없어요.
+
+          천천히 올리면 AI 는 높이를 3~4씩 조금씩 보내요. 그때마다 `last_angle` 이 어떻게 바뀌는지 따라가 보세요.
+        todo:
+          - 증상의 "왜 이런 증상일까?" 에 내 생각 적기
+          - 고장 난 곳을 찾아 고치기
+          - 다시 실행해 팔을 천천히 올려도 따라오는지 보고 **채점하기**
+        symptoms:
+          - title: 팔을 천천히 올리면 로봇 팔이 움직이지 않아요
+            code: |
+              from machine import Pin, PWM
+
+              servo = PWM(Pin(4))  # 서보 신호선을 4번 핀에, 처음에는 0도
+              servo.freq(50)
+              servo.duty_u16(1638)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              def on_hand(height):
+                  global last_angle
+                  angle = (height - 20) * 3  # 손 높이 20~80 → 각도 0~180
+                  if angle < 0:
+                      angle = 0
+                  if angle > 180:
+                      angle = 180
+                  print("각도", angle)
+                  if abs(angle - last_angle) >= 15:
+                      set_angle(servo, angle)
+                  last_angle = angle
+
+
+              last_angle = 0  # 서보에 마지막으로 보낸 각도
+              print("AI 눈을 기다려요")
+            question: 높이가 3씩 바뀌면 각도는 9도씩 바뀌어요. 그런데 last_angle 이 서보를 돌리지 않았을 때도 새 각도로 바뀌면, 차이가 15 이상 되는 때가 올까요?
+            rules:
+              - codeMatches: 'if abs\(.*\) >=? ?\d+:\s*\n(\s+)(set_angle\(servo, angle\)\s*\n\1last_angle = angle|last_angle = angle\s*\n\1set_angle\(servo, angle\))'
+                fail: last_angle 은 서보를 실제로 돌렸을 때만 바뀌나요? 그 줄은 if 안에 있나요?
+              - codeMatches: 'if abs\((angle - last_angle|last_angle - angle)\) >=? ?\d+:'
+                fail: 작은 떨림을 무시하는 조건은 그대로 남아 있나요?
+            answer:
+              fix: "`last_angle = angle` 을 if 안으로 들여 써서, 서보를 실제로 돌렸을 때만 마지막 각도를 바꿔요."
+              code: |
+                from machine import Pin, PWM
+
+                servo = PWM(Pin(4))  # 서보 신호선을 4번 핀에, 처음에는 0도
+                servo.freq(50)
+                servo.duty_u16(1638)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                def on_hand(height):
+                    global last_angle
+                    angle = (height - 20) * 3  # 손 높이 20~80 → 각도 0~180
+                    if angle < 0:
+                        angle = 0
+                    if angle > 180:
+                        angle = 180
+                    print("각도", angle)
+                    if abs(angle - last_angle) >= 15:
+                        set_angle(servo, angle)
+                        last_angle = angle
+
+
+                last_angle = 0  # 서보에 마지막으로 보낸 각도
+                print("AI 눈을 기다려요")
+        answerCode: mission2_smooth.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/smooth.svg
+          caption: 식으로 바꾸고, 범위를 막고, 작은 떨림은 무시했어요
+        body: |
+          15 를 5 로 줄이면 로봇 팔이 어떻게 될까요? 30 으로 늘리면요? 피지컬 AI 는 **잘 따라오기**와 **떨지 않기** 사이에서 알맞은 값을 골라야 해요.
+
+          먼저 코드 빈칸에 알맞은 코드를 보기를 보고 직접 쓰고, 네 칸에 오늘 있었던 일을 적어요.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 질문에 모두 답하기
+        lineExplain: mission2_smooth.py
+        lineCards:
+          - { from: 1, text: "핀 기능과 PWM 기능을 가져와요", given: true }
+          - { from: 3, to: 5, text: "4번 핀을 서보로 준비하고 처음엔 0도로 둬요", given: true }
+          - { from: 8, to: 9, text: "각도를 서보 신호로 바꿔 보내는 함수 set_angle 을 만들어요", given: true }
+          - { from: 12, text: "AI 가 손 높이를 보낼 때마다 불리는 함수 on_hand 를 만들어요" }
+          - { from: 13, text: "함수 밖의 last_angle 을 이 함수 안에서 바꾸겠다고 약속해요" }
+          - { from: 14, text: "손 높이 20~80 을 각도 0~180 으로 바꿔요" }
+          - { from: 15, to: 16, text: "각도가 0 보다 작으면 0 으로 막아요" }
+          - { from: 17, to: 18, text: "각도가 180 보다 크면 180 으로 막아요" }
+          - { from: 19, text: "구한 각도를 콘솔에 찍어요" }
+          - { from: 20, text: "마지막으로 보낸 각도와 15도 이상 차이 나는지 물어요" }
+          - { from: 21, text: "그렇다면 서보를 새 각도로 돌려요" }
+          - { from: 22, text: "그리고 마지막으로 보낸 각도를 새 각도로 기억해요" }
+          - { from: 25, text: "처음에는 마지막으로 보낸 각도를 0 으로 둬요" }
+          - { from: 26, text: "AI 눈을 기다린다고 콘솔에 알려요" }
+        prompts:
+          - "오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 선 꽂기, 핀 번호, 코드 한 줄)"
+          - "막혔을 때 무엇을 해 봤나요? (예: 선을 다시 꽂았다, 숫자를 바꿔 봤다, 짝에게 물어봤다)"
+          - "알고 보니 무엇 때문에 안 됐나요? 고친 곳을 적어요"
+          - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 선이 맞게 꽂혔는지, 핀 번호, 빨간 글씨가 알려 주는 줄)"
+
+      - id: extra-range
+        type: problem
+        title: 추가 미션 — 내 몸에 맞는 식 찾기
+        optional: true
+        minutes: 8
+        scene:
+          image: images/angle-map.svg
+          caption: 20 과 80 은 예시예요. 내 팔이 실제로 닿는 높이는 얼마일까요?
+        body: |
+          카메라와 떨어진 거리, 키에 따라 손 높이의 범위가 달라져요. 콘솔에 찍히는 각도를 보며 **내 팔이 실제로 닿는 높이**(가장 낮게 · 가장 높게)를 재 보고, 그 범위가 0~180도가 되도록 식을 바꿔 봐요.
+
+          예를 들어 내 손이 30~90 사이를 움직인다면, 식의 20 과 3 은 얼마가 되어야 할까요?
+        todo:
+          - 내 손이 닿는 가장 낮은 높이와 가장 높은 높이 재기
+          - 그 범위가 0~180 이 되는 식 세우기
+          - 코드의 식을 바꿔 실행해 보기
+        questions:
+          - 내 손 높이 범위는 얼마부터 얼마까지였나요? 그 범위에 맞춘 식은 무엇인가요?
+          - 15 를 더 작게, 더 크게 바꿔 보았나요? 로봇 팔이 어떻게 달라졌나요?
+          - 진짜 공장이나 병원의 로봇 팔이 사람을 따라 한다면, 떨림 말고 또 무엇을 조심해야 할까요?
