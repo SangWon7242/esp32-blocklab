@@ -614,3 +614,19 @@ describe("확장 보드 그림 (.expansion.svg)", () => {
     }
   });
 });
+
+describe("미션 정답 단추", () => {
+  it("answerVariants 에 answerCode 와 같은 파일을 다시 넣지 않는다 (교사 모드 단추가 겹침)", () => {
+    const bad: string[] = [];
+    for (const dir of chapterDirs()) {
+      const { yaml, files, images } = readDir(dir);
+      const ch = parseChapter(yaml, files, dir, images);
+      for (const s of allSteps(ch)) {
+        if (s.type !== "mission" || !s.answerVariants) continue;
+        const names = [s.answerCode, ...s.answerVariants.map((v) => v.file)].filter(Boolean);
+        if (new Set(names).size !== names.length) bad.push(`${dir}/${s.id}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

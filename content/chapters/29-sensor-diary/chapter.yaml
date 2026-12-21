@@ -203,8 +203,8 @@ parts:
           - hasLine: { text: "temps.append(t)" }
             fail: 온도를 적는 줄은 그대로 있나요?
         answerCode: mission1_light.py
+        answerLabel: "읽은 값을 바로 append"
         answerVariants:
-          - { file: mission1_light.py, label: "읽은 값을 바로 append" }
           - { file: mission1_light_easy.py, label: "변수 v 에 먼저 담기" }
 
       - id: debug
@@ -450,8 +450,8 @@ parts:
           - codeMatches: 'plot\(temps, [^\n]*\)\n(?: +.*\n)*? +oled\.text\([^\n]*str\([^\n]*\n(?: +.*\n)*? +oled\.show\(\)'
             fail: 그래프를 그린 다음에 가장 높은 온도를 글자로 적고, 화면에 한 번 더 내보내나요?
         answerCode: mission2_max.py
+        answerLabel: "max 를 바로 글자로"
         answerVariants:
-          - { file: mission2_max.py, label: "max 를 바로 글자로" }
           - { file: mission2_max_easy.py, label: "변수 top 에 먼저 담기" }
 
       - id: extra

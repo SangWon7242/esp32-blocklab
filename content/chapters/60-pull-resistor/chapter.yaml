@@ -284,8 +284,8 @@ parts:
           - codeMatches: 'else:\n +led\.value\(0\)|\.value\(\) == 1:\n +led\.value\(0\)|led\.value\(1 - \w+\.value\(\)\)'
             fail: 손을 떼면 LED 를 끄라고 시키는 곳이 있나요?
         answerCode: mission_pullup_led.py
+        answerLabel: "if 로 나누기 (쉬운 정답)"
         answerVariants:
-          - { file: mission_pullup_led.py, label: "if 로 나누기 (쉬운 정답)" }
           - { file: mission_pullup_invert.py, label: "한 줄로 뒤집기 (1 − 값)" }
 
       - id: extra
