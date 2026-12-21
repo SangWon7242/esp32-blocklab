@@ -26,6 +26,12 @@ export type RunError = { line: number | null; message: string; traceback: string
  */
 export type RunResult = { ok: boolean; error?: RunError; stopped?: boolean };
 
+/**
+ * quiet: 상태를 running 으로 바꾸지 않는 짧은 실행 (노트북 패널이 보드 함수 한 줄을 부를 때 — on_label("…"), send_data()).
+ * 위쪽 실행 · 저장 단추와 상태 글자가 1~2초마다 깜빡이지 않게 한다. 그동안 들어온 실행 · 저장은 이것이 끝날 때까지 기다린다.
+ */
+export type RunOptions = { quiet?: boolean };
+
 export interface Device {
   readonly status: DeviceStatus;
   onStatus(cb: (s: DeviceStatus) => void): () => void;
@@ -34,7 +40,7 @@ export interface Device {
   connect(): Promise<void>;
   disconnect(): Promise<void>;
   /** raw REPL 실행, 출력은 onOutput 으로 스트리밍 */
-  run(code: string): Promise<RunResult>;
+  run(code: string, options?: RunOptions): Promise<RunResult>;
   saveFile(path: string, text: string): Promise<void>;
   listFiles(): Promise<string[]>;
   /** 보드 파일 이름 → 크기(바이트). 라이브러리가 옛 판인지(크기가 다른지) 보는 데 쓴다 */

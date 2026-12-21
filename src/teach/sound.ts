@@ -97,6 +97,8 @@ export const SAMPLE_SOUNDS = {
   조용: [8, 18, 10, 6, 4],
 } as const satisfies Record<string, readonly number[]>;
 export type SampleSound = keyof typeof SAMPLE_SOUNDS;
+/** 견본 박수는 실제처럼 짧게 — 이만큼 뒤 조용으로 */
+export const SAMPLE_CLAP_MS = 400;
 
 export function sampleShape(name: SampleSound, rand: () => number = Math.random, jitter = 6): number[] {
   return SAMPLE_SOUNDS[name].map((v) => clamp100(v + (rand() * 2 - 1) * jitter));

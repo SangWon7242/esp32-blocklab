@@ -1,6 +1,6 @@
 import { DeviceBase } from "./base";
 import { parseTraceback } from "./traceback";
-import { DEVICE_BUSY_MESSAGE, DeviceError, type Device, type RunResult, type Transport } from "./types";
+import { DEVICE_BUSY_MESSAGE, DeviceError, type Device, type RunOptions, type RunResult, type Transport } from "./types";
 
 /* ---------------- FakeTransport: 스크립트된 응답 (RawRepl 테스트용) ---------------- */
 
@@ -159,38 +159,50 @@ export class FakeDevice extends DeviceBase implements Device {
     this.setStatus("disconnected");
   }
 
-  async run(code: string): Promise<RunResult> {
+  async run(code: string, options: RunOptions = {}): Promise<RunResult> {
+    if (options.quiet) {
+      this.requireIdle();
+      if (this.quietBusy) throw new Error(DEVICE_BUSY_MESSAGE);
+      this.stopRequested = false;
+      return this.trackQuiet(this.exec(code));
+    }
+    if (this.quietBusy) await this.afterQuiet();
     this.requireIdle();
     this.setStatus("running");
     this.stopRequested = false;
     try {
-      const lines = code.split(/\r?\n/);
-      for (let i = 0; i < lines.length; i++) {
-        if (this.stopRequested) return { ok: true, stopped: true };
-        const line = lines[i].trim();
-        const raised = /^raise\s+([A-Za-z_]\w*)\s*(?:\((.*)\))?$/.exec(line);
-        if (raised) {
-          const args = splitArgs(raised[2] ?? "").map((a) => this.evaluate(a));
-          const traceback = `Traceback (most recent call last):\r\n  File "<stdin>", line ${i + 1}, in <module>\r\n${raised[1]}${args.length ? `: ${args.join(", ")}` : ""}\r\n`;
-          const parsed = parseTraceback(traceback)!;
-          return { ok: false, error: { ...parsed, traceback } };
-        }
-        const printed = /^print\((.*)\)$/.exec(line);
-        if (!printed) continue;
-        if (this.lineDelayMs > 0) {
-          await new Promise((r) => setTimeout(r, this.lineDelayMs));
-          if (this.stopRequested) return { ok: true, stopped: true };
-        }
-        const args = splitArgs(printed[1]).filter((a) => !/^\w+\s*=[^=]/.test(a));
-        this.emit({ kind: "stdout", text: `${args.map((a) => this.evaluate(a)).join(" ")}\r\n` });
-      }
-      return { ok: true };
+      return await this.exec(code);
     } finally {
       if (this.status === "running") this.setStatus("connected");
     }
   }
 
+  private async exec(code: string): Promise<RunResult> {
+    const lines = code.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      if (this.stopRequested) return { ok: true, stopped: true };
+      const line = lines[i].trim();
+      const raised = /^raise\s+([A-Za-z_]\w*)\s*(?:\((.*)\))?$/.exec(line);
+      if (raised) {
+        const args = splitArgs(raised[2] ?? "").map((a) => this.evaluate(a));
+        const traceback = `Traceback (most recent call last):\r\n  File "<stdin>", line ${i + 1}, in <module>\r\n${raised[1]}${args.length ? `: ${args.join(", ")}` : ""}\r\n`;
+        const parsed = parseTraceback(traceback)!;
+        return { ok: false, error: { ...parsed, traceback } };
+      }
+      const printed = /^print\((.*)\)$/.exec(line);
+      if (!printed) continue;
+      if (this.lineDelayMs > 0) {
+        await new Promise((r) => setTimeout(r, this.lineDelayMs));
+        if (this.stopRequested) return { ok: true, stopped: true };
+      }
+      const args = splitArgs(printed[1]).filter((a) => !/^\w+\s*=[^=]/.test(a));
+      this.emit({ kind: "stdout", text: `${args.map((a) => this.evaluate(a)).join(" ")}\r\n` });
+    }
+    return { ok: true };
+  }
+
   async saveFile(path: string, text: string): Promise<void> {
+    if (this.quietBusy) await this.afterQuiet();
     this.requireIdle();
     this.setStatus("saving");
     await Promise.resolve();

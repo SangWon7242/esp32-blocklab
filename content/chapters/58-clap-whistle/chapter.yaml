@@ -9,7 +9,7 @@ sessions: 2
 teacherNotes: |
   **준비** S24 LED 막대(74HC595 DS 23 · SHCP 5 · STCP 2, LED 8개 · 220Ω 8개) 배선에 12장 수동 부저(25번)를 같은 브레드보드에 더한다.
 
-  - 노트북 **마이크**가 귀예요. 「숫자로 가르치기」 패널이 0.1초마다 소리를 숫자 다섯 개(소리 크기 + 낮은 · 가운데 · 높은 · 아주 높은 소리 칸의 세기, 0~100점)로 바꾸고, 짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 본다. 녹음 · 저장은 하지 않는다 — 기억하는 것은 예시마다 숫자 다섯 개뿐이다.
+  - 노트북 **마이크**가 귀예요. 「숫자로 가르치기」 패널이 1초에 40번(25ms 마다) 소리를 숫자 다섯 개(소리 크기 + 낮은 · 가운데 · 높은 · 아주 높은 소리 칸의 세기, 0~100점)로 바꾸고, 짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 본다. 녹음 · 저장은 하지 않는다 — 기억하는 것은 예시마다 숫자 다섯 개뿐이다.
   - 가르치기 단추를 누르면 1.5초 동안 듣고 그 사이 가장 큰 소리를 예시로 삼는다. 단추를 누르고 바로 손뼉 · 휘파람을 하게 한다. 「조용」 도 꼭 가르친다 (교실 소음 수준).
   - 교실이 시끄러우면 옆 모둠 손뼉에도 반응한다. 모둠마다 돌아가며 하거나, 노트북을 가까이 둔다. 휘파람을 못 부는 학생은 「삐 — 」 같은 높은 목소리 · 리코더 높은 음으로 대신해도 된다 (소리 모양이 비슷하다).
   - 마이크를 쓸 수 없는 컴퓨터(허락 안 함 · 마이크 없음)는 패널의 **견본 소리**로 같은 흐름을 할 수 있다. 1부는 마이크 없이 이름 단추로 한다.
@@ -40,7 +40,7 @@ wiring:
 principle:
   image: images/sound-shape.svg
   body: |
-    AI 에게 소리는 **숫자**예요. 노트북은 소리를 0.1초마다 **숫자 다섯 개**로 바꿔요. 하나는 **소리 크기**, 나머지 넷은 **낮은 소리부터 아주 높은 소리까지 네 칸**에 소리가 얼마나 센지예요. 이것을 **소리 모양**이라고 불러요.
+    AI 에게 소리는 **숫자**예요. 노트북은 소리를 1초에 40번씩 **숫자 다섯 개**로 바꿔요. 하나는 **소리 크기**, 나머지 넷은 **낮은 소리부터 아주 높은 소리까지 네 칸**에 소리가 얼마나 센지예요. 이것을 **소리 모양**이라고 불러요.
 
     손뼉은 짧고 크며 네 칸이 고루 세요. 휘파람은 **높은 소리 칸 하나만** 우뚝해요. 조용하면 모두 낮아요. 내가 소리마다 이름을 붙여 가르치면, AI 는 57장처럼 **가장 가까운 예시 3개**의 투표로 답해요.
 
@@ -213,10 +213,10 @@ parts:
         rules:
           - codeMatches: 'label\s*==\s*["'']휘파람["'']'
             fail: AI 가 휘파람을 들으면 보내는 이름은 "휘파람" 이에요. on_label 안에 그 글자를 견주는 줄이 있나요?
-          - codeMatches: 'label\s*==\s*["'']휘파람["'']\s*:\s*\n\s+show_bar\(\s*4\s*\)'
-            fail: 휘파람일 때 바로 아래 줄에서 LED 를 몇 개 켜나요?
-          - codeMatches: 'label\s*==\s*["'']휘파람["'']\s*:\s*\n(\s+.*\n)*?\s+beeper\.freq\(\s*(9\d\d|1\d\d\d|2\d\d\d)\s*\)'
-            fail: 휘파람일 때 부저 진동수가 박수(262)보다 높은 음인가요?
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']휘파람["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+show_bar\(\s*4\s*\)'
+            fail: 휘파람일 때 LED 를 몇 개 켜나요?
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']휘파람["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+beeper\.freq\(\s*1047\s*\)'
+            fail: 휘파람일 때 부저를 높은 도(1047Hz)로 정했나요?
         answerCode: mission1_whistle.py
 
       - id: mission-count
@@ -244,15 +244,15 @@ parts:
         rules:
           - hasLine: { text: "global claps", inside: def }
             fail: 함수 안에서 바깥 변수 claps 를 바꾸려면 첫 줄에 무엇을 적어야 할까요?
-          - codeMatches: 'claps\s*=\s*claps\s*\+\s*1'
+          - codeMatches: 'claps\s*(=\s*claps\s*\+|\+=)\s*1\b'
             fail: 박수를 칠 때마다 claps 가 1 씩 늘어나나요?
-          - codeMatches: 'if\s+claps\s*>\s*8\s*:\s*\n\s+claps\s*=\s*0'
+          - codeMatches: 'if\s+claps\s*(>\s*8|>=\s*9)\s*:\s*\n\s+claps\s*=\s*0\b'
             fail: 8 칸을 넘으면 claps 가 다시 0 이 되나요?
           - codeMatches: 'show_bar\(\s*claps\s*\)'
             fail: 막대 칸 수에 지금까지 친 박수 수를 넣었나요?
-          - codeMatches: 'label\s*==\s*["'']휘파람["'']\s*:\s*\n\s+claps\s*=\s*0'
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']휘파람["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+claps\s*=\s*0\b'
             fail: 휘파람을 불면 박수 수도 0 으로 돌아가나요?
-          - codeMatches: '(?<![\s\S])(?![\s\S]*조용["'']\s*:\s*\n\s+show_bar\(\s*0\s*\))'
+          - codeMatches: '(?<![\s\S])(?![\s\S]*^([ \t]*)(?:el)?if\s+label\s*==\s*["'']조용["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+show_(bar|bits)\(\s*0\s*\))'
             fail: 손뼉 뒤에 AI 가 「조용」 을 보낼 때마다 막대가 지워지면 점수가 남아 있을까요?
           - codeMatches: '^claps\s*=\s*0'
             fail: 처음 시작할 때 claps 가 0 이라고 정해 두었나요?
@@ -285,7 +285,7 @@ parts:
                       show_bar(0)
             question: 콘솔을 보면 "박수" 바로 다음에 어떤 이름이 찍히나요? 그 이름일 때 이 코드는 막대를 어떻게 하나요?
             rules:
-              - codeMatches: '(?<![\s\S])(?![\s\S]*조용["'']\s*:\s*\n\s+show_bar\(\s*0\s*\))'
+              - codeMatches: '(?<![\s\S])(?![\s\S]*^([ \t]*)(?:el)?if\s+label\s*==\s*["'']조용["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+show_(bar|bits)\(\s*0\s*\))'
                 fail: AI 가 「조용」 을 보낼 때마다 막대를 지우고 있지 않나요?
             answer:
               fix: "`elif label == \"조용\":` 과 `show_bar(0)` 두 줄을 지워요. 조용할 때는 막대를 그대로 둬요."
@@ -296,7 +296,7 @@ parts:
                     if label == "박수":
                         claps = claps + 1
                         show_bar(claps)
-          - title: "첫 박수를 치자마자 콘솔에 빨간 오류가 나요: local variable referenced before assignment"
+          - title: "첫 박수를 치자마자 숫자로 가르치기 칸 아래에 빨간 글씨가 나와요: local variable referenced before assignment"
             focus: { where: code, label: global, text: "함수 안에서 바깥 변수를 바꾸려면 무엇이 필요한지 봐요" }
             code: |
               def on_label(label):
@@ -328,7 +328,7 @@ parts:
                       show_bar(claps)
             question: LED 는 8개뿐인데 claps 가 9, 10 이 되면 show_bar 는 어떻게 될까요? 8 을 넘으면 claps 를 몇으로 되돌려야 할까요?
             rules:
-              - codeMatches: 'if\s+claps\s*>\s*8\s*:\s*\n\s+claps\s*=\s*0'
+              - codeMatches: 'if\s+claps\s*(>\s*8|>=\s*9)\s*:\s*\n\s+claps\s*=\s*0\b'
                 fail: claps 가 8 을 넘으면 0 으로 되돌리는 if 가 있나요?
             answer:
               fix: "`claps = claps + 1` 아래에 `if claps > 8:` 과 `claps = 0` 을 더해요."

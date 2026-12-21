@@ -176,6 +176,14 @@ describe("배운 예시 저장", () => {
     clearTeachExamples("57-comfort-ai", ["쾌적"]);
     expect(teachExamples("57-comfort-ai")).toEqual([]);
   });
+  it("하나 지우기는 이 단계의 이름 가운데 마지막 것만 (다른 단계의 「덥고 어둡다」 는 그대로)", () => {
+    addTeachExample("57-comfort-ai", "쾌적", [24, 45, 1200]);
+    addTeachExample("57-comfort-ai", "덥고 어둡다", [31, 70, 3400]);
+    undoTeachExample("57-comfort-ai", ["쾌적", "덥다", "어둡다"]);
+    expect(teachExamples("57-comfort-ai").map((e) => e.label)).toEqual(["덥고 어둡다"]);
+    undoTeachExample("57-comfort-ai", ["쾌적", "덥다", "어둡다"]);
+    expect(teachExamples("57-comfort-ai").map((e) => e.label)).toEqual(["덥고 어둡다"]);
+  });
   it("이름마다 최근 것만 남긴다", () => {
     for (let i = 0; i < MAX_PER_LABEL + 3; i++) addTeachExample("c", "박수", [i, 0, 0, 0, 0]);
     const list = teachExamples("c");

@@ -1,18 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChartScatter, Mic, MicOff, Play, RotateCcw, Send, Square, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Mic, MicOff, Play, RotateCcw, Send, Square, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { DEVICE_ERROR_MESSAGES } from "@/device";
+import { DEVICE_ERROR_MESSAGES, type DeviceStatus } from "@/device";
 import { cn } from "@/lib/utils";
 import type { Teach } from "@/track/schema";
-import { Steady } from "@/vision/classifier";
-import { labelColor, SENSOR_FEATURES, SENSOR_START, TEACH_FEATURES } from "@/teach/inputs";
+import { callErrorText, isMissingFunction } from "@/vision/boardCall";
+import { labelColor, labelShape, SENSOR_FEATURES, SENSOR_START, shapePath, TEACH_FEATURES } from "@/teach/inputs";
+import { Ear, LabelGate, READ_MS, SENSOR_STEADY, SOUND_STEADY, THINK_MS } from "@/teach/listen";
 import { MIC_ERROR_MESSAGES, micErrorCode, openMic, type Mic as MicHandle } from "@/teach/mic";
 import { DATA_WORD, onLabelLine, parseDataLine, predictNumbers, SEND_DATA_LINE, to100, type NumExample, type NumFeature, type NumPrediction } from "@/teach/numbers";
-import { PeakWindow, SAMPLE_SOUNDS, sampleShape, type SampleSound } from "@/teach/sound";
+import { SAMPLE_CLAP_MS, SAMPLE_SOUNDS, sampleShape, type SampleSound } from "@/teach/sound";
 import { addTeachExample, clearTeachExamples, subscribeTeach, teachExamples, undoTeachExample } from "@/teach/store";
 import { sharedDevices } from "../lab/sharedDevice";
 import { SendLog, useDeviceStatus, type LogRow } from "../vision/VisionPanel";
@@ -25,16 +26,20 @@ import { SendLog, useDeviceStatus, type LogRow } from "../vision/VisionPanel";
  *   sensor: 보드 센서. 「숫자 받기」 를 켜면 1.5초마다 보드에서 send_data() 를 부른다. 학생 코드의 send_data 가
  *           print("data", numbers) 로 「data [24, 45, 1800]」 한 줄을 찍으면 그 줄을 읽는다 (보드 출력에 data 줄이 보이면 언제든 읽는다).
  *           보드 없이(가짜 보드 · 연습)는 밀대 셋으로 숫자를 정한다.
- *   sound:  노트북 마이크. 0.1초마다 소리 모양(크기 + 높낮이 네 칸)을 재고, 짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 본다.
- *           마이크가 없으면 「견본 소리」 단추로 한다.
- * AI 가 이름을 정하면(같은 답이 몇 번 이어지면) 보드에서 on_label("<이름>") 한 줄을 실행한다 (on_card 와 같은 약속).
+ *   sound:  노트북 마이크. 25ms 마다 소리 모양(크기 + 높낮이 네 칸)을 읽고, 짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 본다
+ *           (src/teach/listen.ts). 마이크가 없으면 「견본 소리」 단추로 한다.
+ * AI 는 시계에 맞춰(소리 0.1초 · 센서 0.7초) 생각하고, 같은 답이 몇 번 이어지면 보드에서 on_label("<이름>") 한 줄을 실행한다 (on_card 와 같은 약속).
+ * 보드 부르기는 조용한 실행(run quiet)이라 위쪽 실행 단추 · 상태 글자가 깜빡이지 않는다.
  * mode buttons: AI 없이 이름 단추로 on_label 을 바로 보낸다.
  */
 
 const POLL_MS = 1500;
-const SOUND_TICK_MS = 100;
+/** 센서는 밀대처럼 숫자가 멈춰 있을 수도 있어 이 간격으로 지금 생각을 센다 */
+const SENSOR_THINK_MS = 700;
 /** 「가르치기」 를 누르고 소리를 듣는 시간 (그동안 가장 큰 소리를 예시로) */
 const LISTEN_MS = 1500;
+/** send_data() 가 (함수가 없어서가 아니라) 이만큼 잇따라 실패하면 숫자 받기를 멈춘다 — DHT11 이 가끔 한 번씩 못 읽는 것은 넘긴다 */
+const POLL_FAILS_TO_STOP = 3;
 const MAX_LOG = 4;
 
 type Features = readonly NumFeature[];
@@ -43,6 +48,15 @@ function useTeachVersion(): number {
   const [v, setV] = useState(0);
   useEffect(() => subscribeTeach(() => setV((n) => n + 1)), []);
   return v;
+}
+
+/** 이름 표시: 이름 색 + 이름 모양 (색만으로 구별하지 않게) */
+function LabelMark({ labels, label, size = 14, className }: { labels: readonly string[]; label: string; size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size} className={cn("shrink-0", className)} aria-hidden>
+      <path d={shapePath(labelShape(labels, label), 8, 8, 6)} fill={labelColor(labels, label)} />
+    </svg>
+  );
 }
 
 /**
@@ -56,6 +70,7 @@ function useBoard(fake: boolean, count: number, onData: (v: number[]) => void) {
   const busy = useRef(false);
   const label = useRef<{ line: string; swatch: string } | null>(null);
   const poll = useRef(false);
+  const pollFails = useRef(0);
   const alive = useRef(true);
   const dataRef = useRef(onData);
   dataRef.current = onData;
@@ -92,15 +107,20 @@ function useBoard(fake: boolean, count: number, onData: (v: number[]) => void) {
       else poll.current = false;
       const line = job ? job.line : SEND_DATA_LINE;
       try {
-        const r = await device.run(line);
+        const r = await device.run(line, { quiet: true });
+        const message = r.error?.message ?? "";
         if (job) {
           if (r.ok) push({ swatch: job.swatch, ok: true, text: `${line} 보냈어요` });
-          else if (/NameError/.test(r.error?.message ?? "")) push({ swatch: job.swatch, ok: false, text: "보드가 on_label 을 몰라요. 먼저 「실행」을 눌러 코드를 보드에 올려 주세요" });
-          else push({ swatch: job.swatch, ok: false, text: `보드 코드에서 오류가 났어요: ${r.error?.message ?? ""}` });
-        } else if (!r.ok && alive.current) {
-          setPollError(/NameError/.test(r.error?.message ?? "")
-            ? "보드가 send_data 를 몰라요. 먼저 「실행」을 눌러 코드를 보드에 올려 주세요"
-            : `send_data() 에서 오류가 났어요: ${r.error?.message ?? ""}`);
+          else push({ swatch: job.swatch, ok: false, text: callErrorText("on_label", message) });
+        } else if (r.ok) {
+          pollFails.current = 0;
+        } else if (alive.current) {
+          // send_data 가 없으면 바로, 센서가 가끔 못 읽는 오류는 잇따라 여러 번일 때만 멈춘다
+          pollFails.current += 1;
+          if (isMissingFunction("send_data", message) || pollFails.current >= POLL_FAILS_TO_STOP) {
+            pollFails.current = 0;
+            setPollError(isMissingFunction("send_data", message) ? callErrorText("send_data", message) : `send_data() 가 잇따라 실패했어요. ${callErrorText("send_data", message)}`);
+          }
         }
       } catch (e) {
         if (job) push({ swatch: job.swatch, ok: false, text: e instanceof Error ? e.message : String(e) });
@@ -129,7 +149,12 @@ function useBoard(fake: boolean, count: number, onData: (v: number[]) => void) {
     return true;
   }, [device, flush]);
 
-  return { sendLabel, askData, log, pollError, setPollError, status: useDeviceStatus(fake) };
+  const resetPoll = useCallback(() => {
+    pollFails.current = 0;
+    setPollError(null);
+  }, []);
+
+  return { sendLabel, askData, log, pollError, resetPoll, status: useDeviceStatus(fake) };
 }
 
 /* ───────────── 점 그래프 ───────────── */
@@ -158,7 +183,7 @@ function AxisSelect({ features, value, onChange, label }: { features: Features; 
   );
 }
 
-/** 가르친 예시 = 이름 색 점, 지금 숫자 = 고리, AI 가 고른 가까운 예시 = 굵은 테두리 + 고리까지 선 */
+/** 가르친 예시 = 이름 색 · 모양 점, 지금 숫자 = 고리, AI 가 고른 가까운 예시 = 굵은 테두리 + 고리까지 선 */
 function DotChart({ features, labels, examples, now, guess, ax, ay }: {
   features: Features; labels: readonly string[]; examples: readonly NumExample[]; now: number[] | null; guess: NumPrediction | null; ax: number; ay: number;
 }) {
@@ -166,8 +191,9 @@ function DotChart({ features, labels, examples, now, guess, ax, ay }: {
   const fx = features[ax], fy = features[ay];
   const pos = (v: readonly number[]) => [px(to100(v[ax] ?? 0, fx)), py(to100(v[ay] ?? 0, fy))] as const;
   const nowAt = now ? pos(now) : null;
+  const counts = labels.map((l) => `${l} ${examples.filter((e) => e.label === l).length}개`).join(", ");
   return (
-    <svg viewBox={`0 0 ${CW} ${CH}`} className="w-full max-w-[420px] rounded-md border bg-background" role="img" aria-label={`점 그래프: 가로 ${fx.name}, 세로 ${fy.name}. 가르친 예시 ${examples.length}개`} data-testid="teach-chart">
+    <svg viewBox={`0 0 ${CW} ${CH}`} className="w-full max-w-[420px] rounded-md border bg-background" role="img" aria-label={`점 그래프: 가로 ${fx.name}, 세로 ${fy.name}. 가르친 예시 ${counts}`} data-testid="teach-chart">
       <title>{`가로 ${fx.name} · 세로 ${fy.name}`}</title>
       {[0, 25, 50, 75, 100].map((p) => (
         <g key={p} className="text-muted-foreground">
@@ -189,7 +215,7 @@ function DotChart({ features, labels, examples, now, guess, ax, ay }: {
       {examples.map((e, i) => {
         const [x, y] = pos(e.v);
         const hit = near.has(i);
-        return <circle key={i} cx={x} cy={y} r={hit ? 6 : 4.5} fill={labelColor(labels, e.label)} fillOpacity={hit ? 1 : 0.75} stroke={hit ? "currentColor" : "none"} strokeWidth={2} data-label={e.label} />;
+        return <path key={i} d={shapePath(labelShape(labels, e.label), x, y, hit ? 6 : 4.5)} fill={labelColor(labels, e.label)} fillOpacity={hit ? 1 : 0.75} stroke={hit ? "currentColor" : "none"} strokeWidth={2} data-label={e.label} />;
       })}
       {nowAt && <circle cx={nowAt[0]} cy={nowAt[1]} r={9} fill="none" stroke="currentColor" strokeWidth={2.5} data-testid="teach-now" />}
     </svg>
@@ -224,7 +250,7 @@ function Guess({ labels, guess, taught, ready }: { labels: readonly string[]; gu
         <div className="grid gap-1">
           <p className="flex items-center gap-2 text-base font-semibold">
             {sure ? (
-              <><span className="size-3.5 rounded-full" style={{ background: labelColor(labels, sure) }} aria-hidden />{sure}</>
+              <><LabelMark labels={labels} label={sure} />{sure}</>
             ) : (
               <span className="text-muted-foreground">잘 모르겠어요{guess?.best ? ` (${guess.best}일까?)` : ""}</span>
             )}
@@ -243,17 +269,29 @@ function Guess({ labels, guess, taught, ready }: { labels: readonly string[]; gu
   );
 }
 
-/** 두 가지 가운데 하나 (보드 센서 | 밀대, 마이크 | 견본 소리) */
+/** 두 가지 가운데 하나 (보드 센서 | 밀대, 마이크 | 견본 소리). 라디오 묶음처럼 고른 것 하나만 Tab 으로 가고, 화살표로 옮긴다 */
 function SourceSwitch<T extends string>({ value, options, onChange }: { value: T; options: ReadonlyArray<[T, string]>; onChange: (v: T) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (i + step + options.length) % options.length;
+    onChange(options[next][0]);
+    refs.current[next]?.focus();
+  };
   return (
     <div className="inline-flex rounded-md border p-0.5" role="radiogroup" aria-label="숫자가 오는 곳">
-      {options.map(([v, name]) => (
+      {options.map(([v, name], i) => (
         <button
           key={v}
+          ref={(el) => { refs.current[i] = el; }}
           type="button"
           role="radio"
           aria-checked={value === v}
+          tabIndex={value === v ? 0 : -1}
           onClick={() => onChange(v)}
+          onKeyDown={(e) => move(e, i)}
           data-testid={`teach-source-${v}`}
           className={cn("rounded px-2.5 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60", value === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted")}
         >
@@ -268,12 +306,13 @@ function SourceSwitch<T extends string>({ value, options, onChange }: { value: T
 
 type Source = { now: number[] | null; controls: ReactNode; note?: string | null };
 
-/** 보드 센서 (send_data) 또는 밀대 */
-function useSensorSource(fake: boolean, board: ReturnType<typeof useBoard>, boardNow: number[] | null): Source & { teachNow: () => number[] | null } {
+/** 보드 센서 (send_data) 또는 밀대. boardNow: 보드가 보낸 마지막 숫자 (멈추거나 끊기면 clearBoard 로 비운다 — 옛 숫자로 가르치지 않게) */
+function useSensorSource(fake: boolean, board: ReturnType<typeof useBoard>, boardNow: number[] | null, clearBoard: () => void): Source & { teachNow: () => number[] | null } {
   const [kind, setKind] = useState<"board" | "sliders">(fake ? "sliders" : "board");
   const [slide, setSlide] = useState<number[]>([...SENSOR_START]);
   const [on, setOn] = useState(false);
-  const { askData, status, pollError, setPollError } = board;
+  const { askData, status, pollError, resetPoll } = board;
+  const connected = status === "connected" || status === "running";
 
   useEffect(() => {
     if (kind !== "board" || !on) return;
@@ -282,9 +321,11 @@ function useSensorSource(fake: boolean, board: ReturnType<typeof useBoard>, boar
     return () => window.clearInterval(id);
   }, [kind, on, askData]);
   useEffect(() => { if (pollError) setOn(false); }, [pollError]);
+  // 멈춤 · 끊김 · 오류: 마지막 숫자를 비운다
+  useEffect(() => { if (!on || !connected) clearBoard(); }, [on, connected, clearBoard]);
+  useEffect(() => { if (!connected) setOn(false); }, [connected]);
 
   const now = kind === "sliders" ? slide : boardNow;
-  const connected = status === "connected" || status === "running";
   const controls = (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -293,7 +334,7 @@ function useSensorSource(fake: boolean, board: ReturnType<typeof useBoard>, boar
           on ? (
             <Button variant="outline" size="sm" onClick={() => setOn(false)} data-testid="teach-poll"><Square className="size-4" />숫자 받기 멈추기</Button>
           ) : (
-            <Button size="sm" onClick={() => { setPollError(null); setOn(true); }} disabled={!connected} data-testid="teach-poll"><Play className="size-4" />숫자 받기 시작</Button>
+            <Button size="sm" onClick={() => { resetPoll(); setOn(true); }} disabled={!connected} data-testid="teach-poll"><Play className="size-4" />숫자 받기 시작</Button>
           )
         )}
       </div>
@@ -322,75 +363,80 @@ function useSensorSource(fake: boolean, board: ReturnType<typeof useBoard>, boar
   return { now, controls, note: kind === "board" ? pollError : null, teachNow: () => now };
 }
 
-/** 마이크 또는 견본 소리 */
-function useSoundSource(): Source & { teachNow: () => Promise<number[] | null>; listening: boolean } {
+/** 마이크 또는 견본 소리. peek: AI 가 생각할 때 쓰는 지금 소리 (화면을 다시 그리지 않아도 늘 최신) */
+function useSoundSource(): Source & { teachNow: () => Promise<number[] | null>; peek: () => number[] | null } {
   const [kind, setKind] = useState<"mic" | "samples">("mic");
-  const [state, setState] = useState<"off" | "on">("off");
+  const [state, setState] = useState<"off" | "opening" | "on">("off");
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState<number[] | null>(null);
   const [sample, setSample] = useState<SampleSound>("조용");
-  const [listening, setListening] = useState(false);
   const mic = useRef<MicHandle | null>(null);
-  const win = useRef(new PeakWindow(8));
-  const latest = useRef<number[] | null>(null);
+  const ear = useRef(new Ear());
   const sampleRef = useRef(sample);
   sampleRef.current = sample;
+  /** 여는 중에 끄기 · 바꾸기 · 화면 떠남이 있었는지 알려고, 열 때마다 하나씩 늘린다 */
+  const openSeq = useRef(0);
 
   const stop = useCallback(() => {
+    openSeq.current += 1;
     mic.current?.close();
     mic.current = null;
-    win.current.clear();
-    latest.current = null;
+    ear.current.clear();
     setNow(null);
     setState("off");
   }, []);
   useEffect(() => stop, [stop]);
 
   const start = async () => {
+    if (state !== "off") return;
     setError(null);
+    setState("opening");
+    const seq = ++openSeq.current;
     try {
-      mic.current = await openMic();
+      const m = await openMic();
+      // 허락을 기다리는 사이 끄거나 견본으로 바꾸거나 단계를 떠났으면 바로 닫는다
+      if (seq !== openSeq.current) {
+        m.close();
+        return;
+      }
+      mic.current = m;
       setState("on");
     } catch (e) {
+      if (seq !== openSeq.current) return;
       setError(MIC_ERROR_MESSAGES[micErrorCode(e)]);
+      setState("off");
     }
   };
 
-  // 0.1초마다 소리 모양 → 최근 가장 큰 소리
+  // 25ms 마다 읽고 (짧은 손뼉을 놓치지 않게), 화면은 0.1초마다
   useEffect(() => {
     const live = kind === "mic" ? state === "on" : true;
     if (!live) return;
-    const id = window.setInterval(() => {
+    const read = window.setInterval(() => {
       const shape = kind === "mic" ? mic.current?.read() : sampleShape(sampleRef.current);
-      if (!shape) return;
-      latest.current = shape;
-      win.current.push(shape);
-      setNow(win.current.peak);
-    }, SOUND_TICK_MS);
-    return () => window.clearInterval(id);
+      if (shape) ear.current.hear(shape);
+    }, READ_MS);
+    const show = window.setInterval(() => setNow(ear.current.now), THINK_MS);
+    return () => {
+      window.clearInterval(read);
+      window.clearInterval(show);
+    };
   }, [kind, state]);
 
-  /** 가르치기: LISTEN_MS 동안 들은 소리 가운데 가장 큰 것 */
+  /** 가르치기: LISTEN_MS 동안 들은 소리 가운데 가장 큰 것 (견본은 단추를 먼저 눌렀어도 받아 준다) */
   const teachNow = async () => {
-    if (!latest.current) return null;
-    setListening(true);
-    // 듣는 동안 가장 큰 소리 하나만 남긴다 (창 크기를 넘겨 앞 소리를 잃지 않게)
-    let best: number[] | null = null;
-    const keep = (v: number[] | null) => { if (v && (!best || v[0] > best[0])) best = v; };
-    // 견본 소리는 단추를 먼저 눌렀어도 받아 준다 (견본을 고를 때 창을 비우니 앞 소리는 섞이지 않는다)
-    if (kind === "samples") keep(win.current.peak);
-    const id = window.setInterval(() => keep(latest.current), SOUND_TICK_MS / 2);
+    if (!ear.current.latest) return null;
+    ear.current.startListen(kind === "samples");
     await new Promise((r) => window.setTimeout(r, LISTEN_MS));
-    window.clearInterval(id);
-    setListening(false);
-    return best;
+    return ear.current.stopListen();
   };
 
   const pick = (s: SampleSound) => {
-    win.current.clear();
+    // 견본을 고르면 창을 비운다 (앞 견본 소리가 섞이지 않게)
+    ear.current.clear();
     setSample(s);
     // 견본 손뼉은 실제처럼 짧게 — 잠깐 뒤 조용으로
-    if (s === "박수") window.setTimeout(() => setSample((cur) => (cur === "박수" ? "조용" : cur)), 400);
+    if (s === "박수") window.setTimeout(() => setSample((cur) => (cur === "박수" ? "조용" : cur)), SAMPLE_CLAP_MS);
   };
 
   const controls = (
@@ -399,7 +445,7 @@ function useSoundSource(): Source & { teachNow: () => Promise<number[] | null>; 
         <SourceSwitch value={kind} options={[["mic", "마이크"], ["samples", "견본 소리"]]} onChange={(v) => { stop(); setKind(v); setError(null); }} />
         {kind === "mic" && (state === "on"
           ? <Button variant="outline" size="sm" onClick={stop}><MicOff className="size-4" />마이크 끄기</Button>
-          : <Button size="sm" onClick={() => void start()} data-testid="teach-mic-on"><Mic className="size-4" />마이크 켜기</Button>)}
+          : <Button size="sm" onClick={() => void start()} disabled={state === "opening"} data-testid="teach-mic-on"><Mic className="size-4" />{state === "opening" ? "마이크 여는 중…" : "마이크 켜기"}</Button>)}
       </div>
       {kind === "mic" ? (
         <p className="text-sm text-muted-foreground break-keep">마이크 소리는 이 컴퓨터 안에서 숫자 다섯 개로만 바꾸고 녹음하지 않아요.</p>
@@ -415,7 +461,7 @@ function useSoundSource(): Source & { teachNow: () => Promise<number[] | null>; 
       )}
     </div>
   );
-  return { now, controls, note: error, teachNow, listening };
+  return { now, controls, note: error, teachNow, peek: () => ear.current.now };
 }
 
 /* ───────────── 패널 ───────────── */
@@ -428,7 +474,7 @@ function ButtonsMode({ labels, fake }: { labels: readonly string[]; fake: boolea
       <div className="flex flex-wrap gap-2">
         {labels.map((l) => (
           <Button key={l} variant="outline" className="h-11 gap-2 px-4 text-base" onClick={() => board.sendLabel(l, labelColor(labels, l))} data-testid={`teach-send-${l}`}>
-            <span className="size-3.5 rounded-full" style={{ background: labelColor(labels, l) }} aria-hidden />
+            <LabelMark labels={labels} label={l} />
             {l}
             <Send className="size-4 opacity-60" />
           </Button>
@@ -443,8 +489,9 @@ function TeachMode({ chapterId, teach, fake }: { chapterId: string; teach: Teach
   const features = TEACH_FEATURES[teach.input];
   const labels = teach.labels;
   const [boardNow, setBoardNow] = useState<number[] | null>(null);
+  const clearBoard = useCallback(() => setBoardNow(null), []);
   const board = useBoard(fake, features.length, setBoardNow);
-  const sensor = useSensorSource(fake, board, boardNow);
+  const sensor = useSensorSource(fake, board, boardNow, clearBoard);
   const sound = useSoundSource();
   const isSensor = teach.input === "sensor";
   const src = isSensor ? sensor : sound;
@@ -456,37 +503,34 @@ function TeachMode({ chapterId, teach, fake }: { chapterId: string; teach: Teach
   const [ax, setAx] = useState(0);
   const [ay, setAy] = useState(isSensor ? 2 : 3);
   const [autoSend, setAutoSend] = useState(true);
-  const steady = useRef(new Steady(isSensor ? 2 : 3));
   const guess = useMemo(() => (now && examples.length ? predictNumbers(examples, now, features, { scaled }) : null), [now, examples, features, scaled]);
 
-  // 결과가 가라앉으면 보드로 (같은 이름을 연달아 보내지 않는다)
-  const sendRef = useRef(board.sendLabel);
-  sendRef.current = board.sendLabel;
-  const autoRef = useRef(autoSend);
-  autoRef.current = autoSend;
+  // AI 는 시계에 맞춰 생각하고, 같은 이름이 이어지면 보드로 (같은 이름을 연달아 보내지 않는다).
+  // 화면이 다시 그려질 때 세면, 손뼉처럼 「지금 소리」 가 그대로인 동안은 세지 못한다 (src/teach/listen.ts)
+  const gate = useRef(new LabelGate(isSensor ? SENSOR_STEADY : SOUND_STEADY));
   const connected = board.status === "connected" || board.status === "running";
-  const connectedRef = useRef(connected);
-  connectedRef.current = connected;
-  const settle = useCallback((label: string | null) => {
-    // 보드가 이어지기 전에는 세지 않는다 — 이어지면 그때 생각을 처음부터 보낸다
-    if (!connectedRef.current) return steady.current.reset();
-    const settled = steady.current.push(label);
-    if (settled && autoRef.current) sendRef.current(settled, labelColor(labels, settled), true);
-  }, [labels]);
-  // 소리는 0.1초마다 새 숫자가 오니 바뀔 때마다 센다
+  // 보드가 다른 코드를 실행하는 동안(running)은 세지 않는다 — 끝나면 처음부터 센다
+  const open = board.status === "connected" && autoSend;
+  const live = useRef({ examples, scaled, open, send: board.sendLabel, peek: isSensor ? () => sensor.now : sound.peek });
+  live.current = { examples, scaled, open, send: board.sendLabel, peek: isSensor ? () => sensor.now : sound.peek };
   useEffect(() => {
-    if (guess && !isSensor) settle(guess.label);
-  }, [guess, isSensor, settle]);
-  // 센서는 밀대처럼 숫자가 멈춰 있을 수도 있어 0.7초마다 지금 생각을 센다 (끄는 동안 사이 값은 건너뛴다)
-  const guessRef = useRef(guess);
-  guessRef.current = guess;
-  useEffect(() => {
-    if (!isSensor) return;
     const id = window.setInterval(() => {
-      if (guessRef.current) settle(guessRef.current.label);
-    }, 700);
+      const { examples: ex, scaled: sc, open, send, peek } = live.current;
+      const v = peek();
+      if (!v || !ex.length) return;
+      const label = predictNumbers(ex, v, features, { scaled: sc }).label;
+      const go = gate.current.tick(label, open);
+      if (go) send(go, labelColor(labels, go), true);
+    }, isSensor ? SENSOR_THINK_MS : THINK_MS);
     return () => window.clearInterval(id);
-  }, [isSensor, settle]);
+  }, [features, isSensor, labels]);
+  // 자동 보내기를 다시 켜면 · 보드를 다시 「실행」해 초기화되면(실행 중 → 연결됨) 지금 이름을 처음부터 다시 센다
+  useEffect(() => { gate.current.reset(); }, [autoSend]);
+  const lastStatus = useRef<DeviceStatus>(board.status);
+  useEffect(() => {
+    if (lastStatus.current === "running" && board.status === "connected") gate.current.reset();
+    lastStatus.current = board.status;
+  }, [board.status]);
 
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
   const teachAs = async (label: string) => {
@@ -494,7 +538,6 @@ function TeachMode({ chapterId, teach, fake }: { chapterId: string; teach: Teach
     setBusyLabel(null);
     if (!v) return;
     addTeachExample(chapterId, label, v);
-    steady.current.reset();
   };
 
   const count = (l: string) => examples.filter((e) => e.label === l).length;
@@ -512,7 +555,7 @@ function TeachMode({ chapterId, teach, fake }: { chapterId: string; teach: Teach
             <AxisSelect features={features} value={ax} onChange={setAx} label="가로" />
             <AxisSelect features={features} value={ay} onChange={setAy} label="세로" />
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              {labels.map((l) => <span key={l} className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: labelColor(labels, l) }} aria-hidden />{l}</span>)}
+              {labels.map((l) => <span key={l} className="inline-flex items-center gap-1"><LabelMark labels={labels} label={l} size={12} />{l}</span>)}
               <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full border-2 border-current" aria-hidden />지금</span>
             </span>
           </div>
@@ -535,14 +578,14 @@ function TeachMode({ chapterId, teach, fake }: { chapterId: string; teach: Teach
             </span>
           </p>
           <span className="flex gap-1">
-            <Button variant="ghost" size="sm" onClick={() => undoTeachExample(chapterId)} disabled={examples.length === 0}><Undo2 className="size-4" />하나 지우기</Button>
+            <Button variant="ghost" size="sm" onClick={() => undoTeachExample(chapterId, labels, features.length)} disabled={examples.length === 0}><Undo2 className="size-4" />하나 지우기</Button>
             <Button variant="ghost" size="sm" onClick={() => clearTeachExamples(chapterId, labels)} disabled={examples.length === 0}><RotateCcw className="size-4" />처음부터</Button>
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
           {labels.map((l) => (
             <Button key={l} variant="outline" className="h-11 gap-2 px-3" disabled={!now || busyLabel !== null} onClick={() => void teachAs(l)} data-testid={`teach-add-${l}`}>
-              <span className="size-3.5 rounded-full" style={{ background: labelColor(labels, l) }} aria-hidden />
+              <LabelMark labels={labels} label={l} />
               {busyLabel === l ? "듣는 중…" : l}
               <Badge variant={count(l) >= 3 ? "default" : "secondary"} className="tabular-nums">{count(l)}</Badge>
             </Button>
@@ -577,13 +620,9 @@ function TeachMode({ chapterId, teach, fake }: { chapterId: string; teach: Teach
 
 /** 「숫자로 가르치기」 패널 */
 export function TeachPanel({ chapterId, teach, fake }: { chapterId: string; teach: Teach; fake: boolean }) {
-  const badge = teach.mode === "buttons" ? "단추로 보내기" : teach.input === "sensor" ? "센서 숫자 3개" : "소리 숫자 5개";
   return (
     <section className="rounded-lg border bg-card p-3" aria-label="숫자로 가르치기" data-testid="teach-panel" data-mode={teach.mode} data-input={teach.input}>
-      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
-        <ChartScatter className="size-5 text-primary" aria-hidden />숫자로 가르치기
-        <Badge variant="secondary">{badge}</Badge>
-      </h3>
+      <h3 className="mb-2 text-base font-semibold">숫자로 가르치기</h3>
       {teach.mode === "buttons" ? <ButtonsMode labels={teach.labels} fake={fake} /> : <TeachMode chapterId={chapterId} teach={teach} fake={fake} />}
     </section>
   );

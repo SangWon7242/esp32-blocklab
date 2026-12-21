@@ -8,6 +8,7 @@ import { buzzing, deviceKind, ease, pinLevel, rgbOf } from "./common";
 import { Plant } from "./pieces";
 import { Corner, Desk, useHaloMat, wallFront } from "./rooms";
 import { AiLaptop, type V3 } from "./ailab";
+import { labelColor } from "@/teach/inputs";
 
 /*
  * 피지컬 AI 「숫자로 가르치기」 현장 모형 (57 · 58장). 노트북 화면에 AI 가 받은 숫자와 정한 이름을 띄운다.
@@ -25,14 +26,17 @@ function lastLine(st: ViewerState, prefix: string): string {
   return "";
 }
 
-const LABEL_COLOR: Record<string, string> = { 쾌적: "#2f9e44", 덥다: "#e03131", 어둡다: "#7048e8", "덥고 어둡다": "#e8590c", 박수: "#2f9e44", 휘파람: "#e03131", 조용: "#adb5bd" };
+/** 「숫자로 가르치기」 패널과 같은 이름 색 (각 챕터 단계의 이름 차례) */
+const COMFORT_LABELS = ["쾌적", "덥다", "어둡다", "덥고 어둡다"] as const;
+const CLAP_LABELS = ["박수", "휘파람", "조용"] as const;
+const nameColor = (label: string) => labelColor((COMFORT_LABELS as readonly string[]).includes(label) ? COMFORT_LABELS : CLAP_LABELS, label);
 
 function paintLabel(g: CanvasRenderingContext2D, label: string, line: string) {
   g.textAlign = "left";
   g.fillStyle = "#adb5bd";
   g.font = "20px sans-serif";
   g.fillText("AI 의 생각", 24, 150);
-  g.fillStyle = label ? LABEL_COLOR[label] ?? "#ffffff" : "#868e96";
+  g.fillStyle = label ? nameColor(label) : "#868e96";
   g.font = "bold 34px sans-serif";
   g.fillText(label || "기다리는 중", 24, 192);
   g.fillStyle = "#adb5bd";

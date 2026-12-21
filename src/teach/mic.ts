@@ -9,7 +9,7 @@ export type MicErrorCode = "unsupported" | "denied" | "missing" | "busy";
 
 export const MIC_ERROR_MESSAGES: Record<MicErrorCode, string> = {
   unsupported: "이 브라우저에서는 마이크를 쓸 수 없어요. 컴퓨터의 Chrome 이나 Edge 에서 열어 주세요. 안 되면 「견본 소리」로 해 봐요",
-  denied: "마이크를 쓰도록 허락하지 않았어요. 주소창 왼쪽의 자물쇠를 눌러 마이크를 「허용」으로 바꿔 주세요. 안 되면 「견본 소리」로 해 봐요",
+  denied: "마이크를 쓰도록 허락하지 않았어요. 주소창 앞의 사이트 정보 아이콘을 눌러 마이크를 「허용」으로 바꿔 주세요. 안 되면 「견본 소리」로 해 봐요",
   missing: "마이크를 찾지 못했어요. 노트북 마이크나 이어폰 마이크가 있는지 확인해 주세요. 없으면 「견본 소리」로 해 봐요",
   busy: "마이크를 열 수 없어요. 다른 프로그램(화상 수업 등)이 쓰고 있으면 닫아 주세요",
 };
@@ -30,6 +30,7 @@ export type Mic = {
   close(): void;
 };
 
+/** 2048 샘플(48kHz 에서 약 43ms)만 보이므로, 패널은 25ms 마다 읽어야 짧은 손뼉을 놓치지 않는다 (src/teach/listen.ts READ_MS) */
 const FFT = 2048;
 
 /** 마이크를 열고 AnalyserNode 를 단다. 소리를 바꾸지 않게(손뼉이 작아지지 않게) 메아리 · 잡음 줄이기 · 자동 크기를 끈다 */

@@ -25,3 +25,23 @@ export const labelColor = (labels: readonly string[], label: string | null | und
   const i = label ? labels.indexOf(label) : -1;
   return i >= 0 ? LABEL_COLORS[i % LABEL_COLORS.length] : "#adb5bd";
 };
+
+/** 이름 모양 (차례대로 동그라미 · 네모 · 세모 · 마름모 · 더하기) — 색을 구별하기 어려워도 점 그래프에서 이름을 알 수 있게 */
+export const LABEL_SHAPES = ["circle", "square", "triangle", "diamond", "plus"] as const;
+export type LabelShape = (typeof LABEL_SHAPES)[number];
+export const labelShape = (labels: readonly string[], label: string | null | undefined): LabelShape => {
+  const i = label ? labels.indexOf(label) : -1;
+  return LABEL_SHAPES[(i >= 0 ? i : 0) % LABEL_SHAPES.length];
+};
+
+/** (x, y) 가운데 크기 r 인 모양의 SVG path */
+export function shapePath(shape: LabelShape, x: number, y: number, r: number): string {
+  const f = (n: number) => Math.round(n * 100) / 100;
+  switch (shape) {
+    case "square": { const s = r * 0.88; return `M${f(x - s)} ${f(y - s)}H${f(x + s)}V${f(y + s)}H${f(x - s)}Z`; }
+    case "triangle": return `M${f(x)} ${f(y - r * 1.15)}L${f(x + r * 1.1)} ${f(y + r * 0.8)}H${f(x - r * 1.1)}Z`;
+    case "diamond": return `M${f(x)} ${f(y - r * 1.2)}L${f(x + r * 1.2)} ${f(y)}L${f(x)} ${f(y + r * 1.2)}L${f(x - r * 1.2)} ${f(y)}Z`;
+    case "plus": { const a = r * 1.15, b = r * 0.42; return `M${f(x - b)} ${f(y - a)}H${f(x + b)}V${f(y - b)}H${f(x + a)}V${f(y + b)}H${f(x + b)}V${f(y + a)}H${f(x - b)}V${f(y + b)}H${f(x - a)}V${f(y - b)}H${f(x - b)}Z`; }
+    default: return `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`;
+  }
+}

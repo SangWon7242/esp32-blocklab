@@ -37,8 +37,8 @@ materials:
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "모듈은 모두 보드에 바로 꽂아요. RGB LED 모듈은 보드 위 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): R · G · B → io27 · io25 · io26, − → io14 기둥 G. DHT11 G · V · S → io13 기둥 G · V · S. 팬은 보드 아래에 핀이 위로: G · V → 아래 줄 GND · 5V, IN+ · IN− → 아래 줄 io32 · io33. 조도 센서 모듈은 팬 아래: VCC → 아래 줄 3V3, AO → 아래 줄 io34, GND → 보드 왼쪽 바깥으로 돌아 위 줄 GND. DO 핀은 비워 둬요. 배터리 홀더는 외부 전원 단자에"
-  captionDevkit: "팬 V · IN+ · IN− → VIN · D32 · D33 에 바로, 팬 G → 보드 왼쪽 바깥으로 돌아 띠 − 줄. RGB LED 모듈은 보드 위에 핀이 보드 쪽(왼쪽부터 − · B · G · R): R · G · B → D27 · D25 · D26, − → 위 줄 GND. 보드 아래 + − 줄 띠: 3V3 → + 줄, GND(아래 줄) → − 줄. DHT11 V · G → 띠 + · − 줄, S → D13. 조도 센서 모듈 VCC · GND → 띠 + · − 줄, AO → D34. DO 핀은 비워 둬요"
+  caption: "모듈은 모두 보드에 바로 꽂아요. RGB LED 모듈은 보드 위에 핀이 보드 쪽(− · B · G · R 차례): R · G · B → io27 · io25 · io26, − → io14 기둥 G. DHT11 G · V · S → io13 기둥 G · V · S. 팬은 보드 아래에 핀이 위로: G · V → 아래 줄 GND · 5V, IN+ · IN− → 아래 줄 io32 · io33. 조도 센서 모듈은 팬 아래: VCC → 아래 줄 3V3, AO → 아래 줄 io34, GND → 보드 바깥으로 돌아 위 줄 GND. DO 핀은 비워 둬요. 배터리 홀더는 외부 전원 단자에"
+  captionDevkit: "팬 V · IN+ · IN− → VIN · D32 · D33 에 바로, 팬 G → 보드 바깥으로 돌아 띠 − 줄. RGB LED 모듈은 보드 위에 핀이 보드 쪽(− · B · G · R 차례): R · G · B → D27 · D25 · D26, − → 위 줄 GND. 보드 아래 + − 줄 띠: 3V3 → + 줄, GND(아래 줄) → − 줄. DHT11 V · G → 띠 + · − 줄, S → D13. 조도 센서 모듈 VCC · GND → 띠 + · − 줄, AO → D34. DO 핀은 비워 둬요"
   captionExpansion: "모듈은 모두 보드에 바로 꽂아요. 팬 G → 전원 헤더 GND, V → 위 줄 5V 칸 S(늘 5V), IN+ · IN− → P32 · P33 칸 S. DHT11 G · V · S → 위 줄 P13 칸 G · V · S. 조도 센서 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V(DO 는 비워 둬요). RGB LED 모듈 R · G · B → P27 · P25 · P26 칸 S, − → 위 줄 P14 칸 G 핀(검정 G 핀은 모두 GND). JUMP 점퍼는 3.3V 쪽 그대로"
 principle:
   image: images/number-flow.svg
@@ -222,8 +222,10 @@ parts:
         rules:
           - codeMatches: 'label\s*==\s*["'']어둡다["'']'
             fail: AI 가 어두울 때 보내는 이름은 "어둡다" 예요. on_label 안에 그 글자를 견주는 줄이 있나요?
-          - codeMatches: 'label\s*==\s*["'']어둡다["'']\s*:(\n\s+(set_color\(\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*\)|stop\(\))){2}'
-            fail: 어두울 때 바로 아래 두 줄에서 무엇을 하나요? 하얀 빛은 어떤 세 빛을 섞을까요, 팬은 멈췄나요?
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']어둡다["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+set_color\(\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*\)'
+            fail: 어두울 때 하얀 조명을 켜나요? 하얀 빛은 어떤 세 빛을 섞을까요?
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']어둡다["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+(stop\(\s*\)|forward\(\s*0\s*\))'
+            fail: 어두울 때 팬은 멈췄나요?
         answerCode: mission1_dark.py
 
       - id: mission-hot-dark
@@ -249,8 +251,10 @@ parts:
         rules:
           - codeMatches: 'label\s*==\s*["'']덥고 어둡다["'']'
             fail: 새 이름 "덥고 어둡다" 를 견주는 줄이 있나요? 단추에 쓰인 글자와 빈칸까지 같나요?
-          - codeMatches: 'label\s*==\s*["'']덥고 어둡다["'']\s*:(\n\s+(set_color\(\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*\)|forward\(\s*([3-9]\d\d|10[0-2]\d)\s*\))){2}'
-            fail: 덥고 어두울 때 바로 아래 두 줄이 조명도 켜고 팬도 돌리나요?
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']덥고 어둡다["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+set_color\(\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*\)'
+            fail: 덥고 어두울 때 하얀 조명을 켜나요?
+          - codeMatches: '^([ \t]*)(?:el)?if\s+label\s*==\s*["'']덥고 어둡다["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+forward\(\s*([3-9]\d\d|10[0-2]\d)\s*\)'
+            fail: 덥고 어두울 때 팬도 덥다 때처럼 돌리나요?
           - codeMatches: 'label\s*==\s*["'']어둡다["'']'
             fail: 미션 1 에서 더한 「어둡다」 는 그대로 남아 있나요?
         answerCode: mission2_hot_dark.py

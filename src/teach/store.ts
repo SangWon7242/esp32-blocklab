@@ -58,13 +58,21 @@ export function addTeachExample(chapterId: string, label: string, v: number[]): 
   save();
 }
 
-/** 마지막으로 가르친 예시 하나 지우기 (잘못 가르쳤을 때) */
-export function undoTeachExample(chapterId: string): void {
+/**
+ * 마지막으로 가르친 예시 하나 지우기 (잘못 가르쳤을 때). labels 가 있으면 그 이름 가운데 마지막 것만
+ * — 한 챕터의 단계마다 이름 목록이 달라, 이 단계에 안 보이는 예시를 지우지 않게. size 를 주면 숫자 개수가 같은 것만.
+ */
+export function undoTeachExample(chapterId: string, labels?: readonly string[], size?: number): void {
   const all = load();
   const list = all[chapterId] ?? [];
-  if (!list.length) return;
-  all[chapterId] = list.slice(0, -1);
-  save();
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i];
+    if (labels && !labels.includes(e.label)) continue;
+    if (size !== undefined && e.v.length !== size) continue;
+    all[chapterId] = [...list.slice(0, i), ...list.slice(i + 1)];
+    save();
+    return;
+  }
 }
 
 /** labels 가 있으면 그 이름만, 없으면 이 챕터 전부 지운다 */
