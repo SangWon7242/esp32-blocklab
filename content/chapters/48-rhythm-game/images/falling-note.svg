@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rgf-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="rgf-title">음표 하나가 떨어지는 박자: LED 7번 칸(맨 위)부터 0번 칸(바닥)까지 한 칸에 0.2초씩, 모두 1.6초. 한 칸에서 0.02초마다 10번 버튼을 살핀다. 처음 누른 순간의 칸이 0번이면 맞힘, 그보다 먼저 누르거나 안 누르면 놓침</title>
+  <text x="32" y="38" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">음표 하나 = 8칸 × 0.2초 = 1.6초</text>
+  <text x="32" y="64" text-anchor="start" font-size="13" fill="currentColor" stroke="none" opacity="0.8">위(7번 칸)에서 바닥(0번 칸)으로, 시간은 이쪽 방향으로 흘러요 →</text>
+  <rect x="60" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="88" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">7번 칸</text>
+  <text x="88" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="124" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="152" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">6번 칸</text>
+  <text x="152" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="188" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="216" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">5번 칸</text>
+  <text x="216" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="252" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="280" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">4번 칸</text>
+  <text x="280" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="316" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="344" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">3번 칸</text>
+  <text x="344" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="380" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="408" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">2번 칸</text>
+  <text x="408" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="444" y="96" width="56" height="44" rx="6" fill="var(--card)" fill-opacity="1"/>
+  <text x="472" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">1번 칸</text>
+  <text x="472" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <rect x="508" y="96" width="56" height="44" rx="6" fill="#fab005" fill-opacity="0.55"/>
+  <text x="536" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">0번 칸</text>
+  <text x="536" y="164" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">0.2초</text>
+  <!-- 한 칸 확대: 10번 살피기 -->
+  <path d="M60 184 H572" stroke-dasharray="2 5" opacity="0.5"/>
+  <text x="32" y="214" text-anchor="start" font-size="14" font-weight="700" fill="currentColor" stroke="none">한 칸 안에서는 0.02초마다 버튼을 10번 살펴요</text>
+  <g fill="#4562f5" stroke="none">
+    <rect x="60" y="230" width="22" height="22" rx="4"/><rect x="90" y="230" width="22" height="22" rx="4"/><rect x="120" y="230" width="22" height="22" rx="4"/><rect x="150" y="230" width="22" height="22" rx="4"/><rect x="180" y="230" width="22" height="22" rx="4"/><rect x="210" y="230" width="22" height="22" rx="4"/><rect x="240" y="230" width="22" height="22" rx="4"/><rect x="270" y="230" width="22" height="22" rx="4"/><rect x="300" y="230" width="22" height="22" rx="4"/><rect x="330" y="230" width="22" height="22" rx="4"/>
+  </g>
+  <text x="362" y="246" font-size="13" fill="currentColor" stroke="none">0.02 × 10 = 0.2초</text>
+  <!-- 판정 -->
+  <g stroke="none">
+    <rect x="60" y="276" width="250" height="60" rx="8" fill="#2f9e44" fill-opacity="0.18"/>
+    <rect x="330" y="276" width="250" height="60" rx="8" fill="#e03131" fill-opacity="0.15"/>
+  </g>
+  <g fill="currentColor" stroke="none">
+    <text x="76" y="300" font-size="15" font-weight="700">맞힘: 처음 누른 칸이 0번</text>
+    <text x="76" y="322" font-size="13" opacity="0.8">pressed_at == 0</text>
+    <text x="346" y="300" font-size="15" font-weight="700">놓침: 먼저 눌렀거나 안 누름</text>
+    <text x="346" y="322" font-size="13" opacity="0.8">pressed_at 가 1~7 이거나 -1</text>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ import { PLANT_ROOM, SmartPlant } from "./garden";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
+import { RHYTHM_ROOM, RhythmArcade } from "./rhythm";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -34,6 +35,7 @@ const SPECS: Record<string, Spec> = {
   "40": { room: CROSSWALK_ROOM, name: "현장 모형 · 횡단보도", text: "사람이 다가오면(초음파) 보행자 신호가 초록으로 바뀌고 차단기가 올라가며 삐 소리가 나요.", view: () => <Crosswalk /> },
   "41": { room: CONSOLE_ROOM, name: "현장 모형 · 폭탄 피하기 게임기", text: "A · B 버튼으로 떨어지는 폭탄을 피하는 게임기예요.", view: () => <GameConsole pads="bomb" /> },
   "42": { room: CONSOLE_ROOM, name: "현장 모형 · 달리기 게임기", text: "버튼을 눌러 점프하며 벽돌을 넘고, 손잡이로 빠르기를 바꾸는 게임기예요.", view: () => <GameConsole pads="runner" /> },
+  "48": { room: RHYTHM_ROOM, name: "현장 모형 · 리듬 게임 오락기", text: "불빛 음표가 LED 길을 따라 떨어져요. OLED 에 뜬 번호의 버튼을, 음표가 맨 아래 칸에 닿는 순간 눌러 보세요. 맞히면 그 음이 울리고 콤보가 이어져요.", view: () => <RhythmArcade /> },
   "43": { room: CHICK_ROOM, name: "현장 모형 · 병아리 집", text: "병아리 집의 온습도가 알맞고 사람이 와서 놀아 주면 병아리가 웃으며 뛰어요.", view: () => <ChickPen /> },
   "51": { room: AI_DESK_ROOM, name: "현장 모형 · AI 눈 책상", text: "노트북 웹캠이 AI 의 눈이에요. 색깔 카드를 누르면 웹캠 앞으로 들어 올리고, AI 가 알아본 카드를 보드에 on_card 로 보내요. 실행 중이면 무드등이 그 색으로 켜져요.", view: () => <AiDesk /> },
   "52": { room: SIGNAL_ROOM, name: "현장 모형 · 팔 신호 건널목", text: "노트북 웹캠(AI 눈)이 사람의 머리와 두 손 높이를 재서 보드에 on_body 로 보내요. 실행을 누르고 사람의 팔을 눌러 들어 보세요. 오른손은 빨강, 왼손은 초록, 두 손은 노랑이에요.", view: () => <ArmSignal /> },
