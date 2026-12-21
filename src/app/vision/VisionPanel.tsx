@@ -29,14 +29,14 @@ const TICK_MS = 150;
 const STEADY_TICKS = 4;
 const MAX_LOG = 4;
 
-type LogRow = { swatch: string; ok: boolean; text: string };
+export type LogRow = { swatch: string; ok: boolean; text: string };
 
 /** 보드에 보낼 한 줄 */
 export const onCardLine = (card: string) => `on_card("${card}")`;
 export const onBodyLine = (h: BodyHeights) => `on_body(${h.head}, ${h.left}, ${h.right})`;
 export const onHandLine = (height: number) => `on_hand(${height})`;
 
-function useDeviceStatus(fake: boolean): DeviceStatus {
+export function useDeviceStatus(fake: boolean): DeviceStatus {
   const device = sharedDevices().get(fake);
   return useSyncExternalStore(
     (cb) => device.onStatus(() => cb()),
@@ -110,7 +110,7 @@ function useCardSender(fake: boolean) {
   return { send: sendCard, log };
 }
 
-function SendLog({ log }: { log: LogRow[] }) {
+export function SendLog({ log }: { log: LogRow[] }) {
   if (!log.length) return null;
   return (
     <ul className="grid gap-1 text-sm" aria-live="polite" data-testid="vision-log">
