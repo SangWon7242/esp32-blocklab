@@ -6,6 +6,7 @@ import { Entrance, ENTRANCE_ROOM } from "./entrance";
 import { ALARM_ROOM, AlarmRoom, BOARD_ROOM, CHICK_ROOM, ChickPen, CLIMATE_ROOM, ClimateRoom, CONSOLE_ROOM, DeskFan, FAN_ROOM, GameConsole, HAMMER_ROOM, HammerGame, MOOD_ROOM, MoodLamp, SensorBoard } from "./rooms";
 import { CANE_ROOM, SmartCane } from "./cane";
 import { PLANT_ROOM, SmartPlant } from "./garden";
+import { PARKING_ROOM, ParkingLot } from "./parking";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
@@ -39,6 +40,7 @@ const SPECS: Record<string, Spec> = {
   "52": { room: SIGNAL_ROOM, name: "현장 모형 · 팔 신호 건널목", text: "노트북 웹캠(AI 눈)이 사람의 머리와 두 손 높이를 재서 보드에 on_body 로 보내요. 실행을 누르고 사람의 팔을 눌러 들어 보세요. 오른손은 빨강, 왼손은 초록, 두 손은 노랑이에요.", view: () => <ArmSignal /> },
   "53": { room: STAGE_ROOM, name: "현장 모형 · 허공 악기 무대", text: "노트북 웹캠(AI 눈)이 손 높이를 재서 보드에 on_hand 로 보내요. 실행을 누르고 사람을 위아래로 끌어 보세요. 손이 높을수록 스피커에서 높은 음이 나요.", view: () => <AirStage /> },
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
+  "46": { room: PARKING_ROOM, name: "현장 모형 · 두 칸 주차장", text: "두 칸짜리 장난감 주차장이에요. 빨간 차를 1번 칸 벽(초음파 센서) 쪽으로 끌고, 파란 차를 눌러 2번 칸(장애물 감지 센서)에 넣어 보세요. 입구 안내판에 빈자리 수가 뜨고, 빈자리가 있으면 초록 · 꽉 차면 빨강이 켜져요.", view: () => <ParkingLot /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);
