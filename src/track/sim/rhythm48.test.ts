@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Simulator } from "./engine";
 import { run, simFor } from "./testing";
+import { fileOf, gradeMission, gradeSymptom, missionAnswers, symptomCodes } from "./kitMission.testutil";
 
 /** 48장 리듬 게임 동작 (behaviors/ch48.ts) — behaviors 폴더 안에는 ch*.test.ts 를 두지 않는다 */
 
@@ -72,5 +73,75 @@ describe("48장 리듬 게임", () => {
     expect(sim.outputs.oled).toEqual(["PRESS 3", "SCORE 2", "COMBO 0", "BEST 2"]);
     playNote(sim, null); // 안 누르면 놓침
     expect(sim.outputs.oled?.[2]).toBe("COMBO 0");
+  });
+});
+
+/** 교차 검토 3 에서 찾은 오답이 떨어지는지 */
+describe("48장 리듬 게임 채점 규칙", () => {
+  const ch = "48-rhythm-game";
+  const swap = (code: string, from: string, to: string) => {
+    expect(code).toContain(from);
+    return code.replace(from, to);
+  };
+
+  it("미션 1: 정답 둘은 통과, 시작 코드는 떨어진다", () => {
+    for (const code of missionAnswers(ch, "mission")) expect(gradeMission(ch, "mission", code)).toEqual({ pass: true, failures: [] });
+    expect(gradeMission(ch, "mission", fileOf(ch, "step1_falling_note.py")).pass).toBe(false);
+  });
+  it("미션 1: 콤보 · 점수를 음표마다 0 으로 만들거나 점수를 찍지 않으면 떨어진다", () => {
+    const [ans] = missionAnswers(ch, "mission");
+    const pos = "    for pos in range(7, -1, -1):";
+    // for pos 반복 안에서 콤보를 0 으로 (콤보가 늘 1)
+    const comboInPos = swap(ans, "        show_bits(2 ** pos)\n", "        combo = 0\n        show_bits(2 ** pos)\n");
+    expect(gradeMission(ch, "mission", comboInPos).pass).toBe(false);
+    // for pos 반복 안에서 점수를 0 으로
+    const scoreInPos = swap(ans, "        show_bits(2 ** pos)\n", "        score = 0\n        show_bits(2 ** pos)\n");
+    expect(gradeMission(ch, "mission", scoreInPos).pass).toBe(false);
+    // while 바로 안에서 점수를 0 으로
+    const scoreInLoop = swap(ans, pos, "    score = 0\n" + pos);
+    expect(gradeMission(ch, "mission", scoreInLoop).pass).toBe(false);
+    // 콤보만 찍고 점수는 안 찍기
+    const noScorePrint = swap(ans, 'print("SCORE " + str(score) + " COMBO " + str(combo))', 'print("COMBO " + str(combo))');
+    expect(gradeMission(ch, "mission", noScorePrint).pass).toBe(false);
+  });
+
+  it("미션 2: 정답 둘과 note == key 꼴은 통과", () => {
+    const answers = missionAnswers(ch, "mission2");
+    for (const code of answers) expect(gradeMission(ch, "mission2", code)).toEqual({ pass: true, failures: [] });
+    const flipped = swap(answers[0], "if pressed_at == 0 and key == note:", "if note == key and pressed_at == 0:");
+    expect(gradeMission(ch, "mission2", flipped)).toEqual({ pass: true, failures: [] });
+    expect(gradeMission(ch, "mission2", fileOf(ch, "step2_four_pads.py")).pass).toBe(false);
+  });
+  it("미션 2: 반복 안에서 콤보 · 점수를 0 으로, or 로 묻기, OLED 글을 show 뒤에 쓰면 떨어진다", () => {
+    const [ans, func] = missionAnswers(ch, "mission2");
+    const comboInPos = swap(ans, "            show_bits(2 ** pos)\n", "            combo = 0\n            show_bits(2 ** pos)\n");
+    expect(gradeMission(ch, "mission2", comboInPos).pass).toBe(false);
+    const scoreInNote = swap(ans, "        oled.fill(0)\n", "        score = 0\n        oled.fill(0)\n");
+    expect(gradeMission(ch, "mission2", scoreInNote).pass).toBe(false);
+    const orHit = swap(ans, "if pressed_at == 0 and key == note:", "if pressed_at == 0 or key == note:");
+    expect(gradeMission(ch, "mission2", orHit).pass).toBe(false);
+    const score = '        oled.text("SCORE " + str(score), 0, 24)\n';
+    const combo = '        oled.text("COMBO " + str(combo), 0, 40)\n';
+    // 점수 · 콤보 줄을 oled.show() 뒤로 (다음 fill(0) 이 지운다)
+    const afterShow = swap(swap(ans, score + combo + "        oled.show()\n", "        oled.show()\n"), "        pressed_at = -1\n", score + combo + "        pressed_at = -1\n");
+    expect(gradeMission(ch, "mission2", afterShow).pass).toBe(false);
+    const comboAfterShow = swap(swap(ans, combo + "        oled.show()\n", "        oled.show()\n"), "        pressed_at = -1\n", combo + "        pressed_at = -1\n");
+    expect(gradeMission(ch, "mission2", comboAfterShow).pass).toBe(false);
+    // 함수 버전도 show 뒤로 옮기면 떨어진다
+    const funcAfter = swap(func, '    oled.text("COMBO " + str(combo), 0, 40)\n    oled.show()\n', '    oled.show()\n    oled.text("COMBO " + str(combo), 0, 40)\n');
+    expect(gradeMission(ch, "mission2", funcAfter).pass).toBe(false);
+  });
+
+  it("디버깅: 고장 코드는 떨어지고 강사 정답은 통과", () => {
+    for (const k of [0, 1, 2]) {
+      const { broken, answer } = symptomCodes(ch, "debug", k);
+      expect(gradeSymptom(ch, "debug", k, broken).pass).toBe(false);
+      expect(gradeSymptom(ch, "debug", k, answer)).toEqual({ pass: true, failures: [] });
+    }
+  });
+  it("디버깅 2: 콤보 0 을 for pos 안으로 옮겨도 떨어진다", () => {
+    const { answer } = symptomCodes(ch, "debug", 1);
+    const moved = swap(answer, "        show_bits(2 ** pos)\n", "        combo = 0\n        show_bits(2 ** pos)\n");
+    expect(gradeSymptom(ch, "debug", 1, moved).pass).toBe(false);
   });
 });
