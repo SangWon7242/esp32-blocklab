@@ -121,6 +121,10 @@ describe("56장 동작 (피지컬 AI P6 쓰레기 분류기)", () => {
       expect(rgb()).toEqual([0, 0, pct(100)]);
       expect(show("none")).toBe(90);
       expect(rgb()).toEqual([0, 0, 0]);
+    }
+  });
+});
+
 describe("57장 동작 (피지컬 AI P7 쾌적한 교실 AI)", () => {
   it("1.5초마다 숫자 줄을 찍고, 가르친 AI 가 정한 이름대로 팬 · RGB 를 바꾼다", () => {
     for (const board of ["plus", "devkit", "expansion"] as const) {
