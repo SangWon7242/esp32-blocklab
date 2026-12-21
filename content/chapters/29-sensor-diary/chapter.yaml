@@ -1,0 +1,552 @@
+# 챕터 29 · 센서 일기장 (센서 S26) — 리스트에 값을 차례로 기록하고, 최근 N개 · 최고 · 평균 · 꺾은선 그래프로 본다. 형식 설명은 src/track/README.md
+# DHT11 S → 13번, 조도 센서 모듈 AO → 34번(VCC 3.3V, DO 는 비움), OLED SCL 22 · SDA 21. 모두 모듈이라 F-F 로 보드에 바로(DevKit 은 3V3 · GND 를 + − 줄 띠로 나눔).
+# 1부: 기록하기(append · pop(0) · max · sum / len). 2부: OLED 그래프(plot 도우미), 미션은 10초마다 기록 + 그래프 + 가장 높은 온도.
+id: 29-sensor-diary
+order: 29
+track: sensor
+label: S26
+prerequisites: [15-temp-humidity, 14-light-sensor, 21-oled]
+subjects: [과학, 수학]
+sessions: 2
+teacherNotes: |
+  **이 장의 핵심은 리스트에 "기록"하는 생각이에요.** 지금까지는 센서 값을 한 번 보고 버렸다면, 이제는 `temps.append(t)` 로 맨 뒤에 적어 두고, `if len(temps) > 10:` · `temps.pop(0)` 으로 가장 오래된 값을 지워 **최근 N개만** 남겨요. 그러면 `max(temps)`(최고) · `sum(temps) / len(temps)`(평균) 처럼 여러 값을 한꺼번에 볼 수 있어요.
+
+  - **재는 간격**: 1부 · 2부 실행 코드는 결과를 빨리 보려고 **2초**마다 재요. 미션에서 10초로 바꿔요. DHT11 은 1초보다 자주 재면 오류가 날 수 있으니 2초보다 줄이지 마세요.
+  - **값을 바꿔 보기**: 교실 온도는 잘 안 바뀌어요. 센서를 손으로 감싸거나 입김을 불면 1~3도 오르고, 조도 센서는 손으로 가리면 값이 커져요(어두울수록 큰 값). 그래서 1부 미션의 "가장 밝았던 값" 은 `min` 이에요 — 여기서 많이 헷갈리니 꼭 물어봐 주세요.
+  - **그래프 범위 `plot(temps, 0, 40)` 은 예시예요.** 교실이 20~30도면 선이 화면 가운데에만 그려져요. `plot(temps, 15, 35)` 처럼 좁히면 오르내림이 더 잘 보여요. 범위를 벗어난 값은 화면 밖으로 나가 선이 잘려요.
+  - **빈 리스트 조심**: `plot` 은 `128 // len(values)` 로 점 사이 간격을 정해서 값이 하나도 없으면 0 으로 나누다 멈춰요. 점이 하나면 선을 그을 수 없어 화면이 비어요. 그래서 2부 코드는 `if len(temps) < 2:` 일 때 WAIT... 만 보여요. 평균(`/ len(temps)`)도 같은 까닭으로 반드시 append 다음에 구해요(디버깅 증상 2와 이어짐).
+  - **최근 20개만** 그리는 까닭: 점이 128개를 넘으면 간격이 0 이 되어 그래프가 뭉개져요. 10초마다 20개면 최근 3분 남짓이에요.
+  - `plot` 은 블록 「OLED 에 리스트 그래프 그리기」를 쓰면 함수 블록으로 함께 생겨요. 화면을 지우고(`fill(0)`) 그린 뒤 `show()` 까지 하므로, 그 위에 글자를 더 적었으면 `oled.show()` 를 한 번 더 불러야 보여요(미션 2의 핵심).
+  - **배선**: 세 모듈 모두 F-F 로 보드에 바로. 조도 센서 모듈 VCC 는 꼭 **3.3V**(5V 면 AO 가 34번 핀 한도를 넘을 수 있어요). DevKit 은 3V3 핀이 하나뿐이라 + − 줄 띠로 나눠 써요. 확장 보드는 JUMP 점퍼 평소 자리(3.3V) 그대로입니다. 위험 부품(팬 · 서보 · 5V 모터)은 없어요.
+title: 센서 일기장
+subtitle: 리스트에 기록하고 그래프로 보기
+summary: |
+  온습도 센서와 조도 센서가 잰 값을 **리스트**에 차례로 적어 두는 **센서 일기장**을 만들어요. 최근 10개만 남기고, 그중 **가장 높은 값**과 **평균**을 구해요.
+  이어서 적어 둔 온도를 **OLED 에 꺾은선 그래프**로 그리고, 10초마다 기록하며 가장 높은 온도를 함께 보여 줘요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 마이크로 USB 선으로 노트북과 연결 }
+  - { name: 온습도 센서 (DHT11 모듈), note: "핀 3개 G · V · S. S → 13번 (S12 와 같은 자리)" }
+  - { name: 조도 센서 모듈, note: "핀 4개 VCC · GND · DO · AO. AO → 34번, DO 는 비워 둬요. VCC 는 꼭 3.3V 쪽에 (어두울수록 값이 커져요)" }
+  - { name: OLED 화면 (0.96인치 I2C), note: "핀 4개: GND · VCC · SCL · SDA (모듈에 적힌 글자를 읽기)" }
+  - { name: F-F 듀폰선 10가닥, board: plus, note: "OLED → 위 한 줄 GND · 5V · SCL · SDA, DHT11 → io13 기둥 G · V · S, 조도 센서 VCC · GND · AO → 아래 줄 3V3 · GND · io34" }
+  - { name: 브레드보드 (+ − 줄만), board: devkit, note: "3V3 핀이 하나뿐이라 세 모듈이 + − 줄로 3.3V 와 GND 를 나눠 써요" }
+  - { name: F-F 듀폰선 5가닥, board: devkit, note: "DHT11 S → D13, 조도 센서 AO → D34, OLED GND · SDA · SCL → 아래 줄 GND · D21 · D22" }
+  - { name: M-F 듀폰선 7가닥, board: devkit, note: "3V3 · 위 줄 GND → + − 줄, DHT11 G · V, 조도 센서 GND · VCC, OLED VCC → + − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로 — 조도 센서 VCC 가 V 줄이라 꼭 3.3V" }
+  - { name: F-F 듀폰선 10가닥, board: expansion, note: "DHT11 G · V · S → P13 칸 G · V · S, 조도 센서 AO · GND · VCC → P34 칸 S · G · V, OLED → I2C 헤더 GND · VCC · D21 · D22" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "세 모듈 모두 F-F 듀폰선으로 보드에 바로 꽂아요. OLED 는 보드 위: GND · VCC · SCL · SDA → 위 한 줄 GND · 5V · SCL · SDA. DHT11 은 보드 오른쪽: G · V · S → io13 기둥 G · V · S (세 선은 보드 가운데 빈 띠를 지나요). 조도 센서 모듈은 보드 아래(핀이 위로): VCC → 아래 줄 3V3, GND → 아래 줄 GND, AO → 아래 줄 io34. DO 핀은 비워 둬요"
+  captionDevkit: "3V3 핀이 하나뿐이라 맨 위에 + − 줄 띠를 두고 나눠 써요: 3V3(위 줄 오른쪽 끝) → + 줄, 위 줄 GND → − 줄. DHT11 은 D13 위(핀이 아래로): S → D13 에 바로, G · V → − · + 줄. 조도 센서 모듈은 D34 위(핀이 아래로): AO → D34 에 바로, GND · VCC → − · + 줄(3.3V), DO 는 비워 둬요. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22 에 바로, VCC → 보드 왼쪽 바깥으로 돌아 + 줄"
+  captionExpansion: "JUMP 점퍼는 평소 자리(3.3V)라 V 줄이 3.3V 예요. 세 모듈 모두 F-F 듀폰선으로 보드에 바로: DHT11 G · V · S → 위 줄 P13 칸 G · V · S, 조도 센서 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V (DO 는 비워 둬요), OLED GND · VCC · SDA · SCL → 왼쪽 아래 I2C 헤더 GND · VCC · D21 · D22"
+principle:
+  image: images/list-diary.svg
+  body: |
+    센서 값을 한 번 보고 버리면 "아까는 몇 도였지?" 를 알 수 없어요. **리스트**는 값을 차례대로 적어 두는 일기장이에요.
+
+    - `temps.append(t)`: 새로 잰 값을 **맨 뒤**에 적어요
+    - `temps.pop(0)`: **맨 앞**(가장 오래된 값)을 지워요. 10개를 넘을 때만 지우면 늘 **최근 10개**만 남아요
+    - `max(temps)` 는 가장 큰 값, `min(temps)` 는 가장 작은 값, `sum(temps) / len(temps)` 는 모두 더해 개수로 나눈 **평균**이에요
+goals:
+  content: 온도 · 빛 값을 리스트에 기록해 최근 값만 남기고, 최고 · 평균을 구하며, OLED 에 꺾은선 그래프와 가장 높은 온도를 보여 준다
+  thinking: 값을 하나씩 보는 대신 여러 값을 모아 두고 한꺼번에 살피는(최고 · 평균 · 그래프) 생각, 비어 있는 리스트를 조심하는 생각을 코드로 옮긴다
+successCriteria:
+  - append 와 pop(0) 으로 리스트에 최근 10개만 남는 까닭을 설명할 수 있다
+  - max · min · sum · len 으로 최고 · 최저 · 평균을 구하고, 빈 리스트에서 평균을 구하면 왜 멈추는지 말할 수 있다
+  - 10초마다 기록하며 OLED 에 그래프와 가장 높은 온도를 함께 보여 주게 고쳐 만들 수 있다
+parts:
+  - id: part1
+    title: 리스트에 기록하기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 아까는 몇 도였지?
+        minutes: 4
+        scene:
+          image: images/cover.svg
+          caption: 오늘의 목표 — 잰 값을 리스트에 적어 두고, OLED 에 그래프와 가장 높은 온도를 보여 주는 일기장
+        body: |
+          과학 시간에 하루 동안 교실 온도를 재서 표로 적어 본 적이 있나요? 한 번 보고 마는 것과 **적어 두는 것**은 달라요. 적어 두면 가장 더웠던 때도, 평균도, 오르내림도 알 수 있어요.
+
+          오늘은 보드가 대신 적어 주는 **센서 일기장**을 만들어요. 코드를 보기 전에 내 생각부터 적어 봐요. 정답은 없고, 틀려도 괜찮아요.
+        todo:
+          - 준비물(온습도 센서, 조도 센서 모듈, OLED, 듀폰선)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+          - 숫자를 묻는 질문에는 **숫자와 그 이유**를 함께 쓰기
+        questions:
+          - 센서 값을 한 번 보고 버리는 것과 계속 적어 두는 것은 무엇이 다를까요? 적어 두면 무엇을 알 수 있나요?
+          - 10초마다 하나씩 적으면 1시간에 몇 개가 쌓일까요? 끝없이 쌓이면 어떤 문제가 생길까요?
+          - 숫자 20개 가운데 "가장 더웠던 때" 를 빨리 찾으려면 어떻게 하면 좋을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 세 칸 보드
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 해야 할 것 순서로 나눠요
+        body: |
+          "일기를 써라" 라고 하면 보드는 몰라요. 재고, 적고, 오래된 것은 지우고, 살펴보는 일로 잘게 나눠야 해요.
+
+          활동 칸의 세 칸에 각각 한 가지 이상 적어 보세요. 세 칸을 다 쓰면 **예시 답 보기**가 열려요.
+        todo:
+          - "**알아야 할 것**: 보드가 시작 전에 알고 있어야 할 사실 적기"
+          - "**정해야 할 것**: 사람이 정해 줘야 하는 숫자나 규칙 적기"
+          - "**해야 할 것**: 보드가 실제로 하는 일 적기"
+        answer:
+          know: ["DHT11 은 13번, 조도 센서 AO 는 34번, OLED 는 SCL 22 · SDA 21 에 꽂혀 있다는 것", "DHT11 은 너무 자주(1초보다 빨리) 재면 안 된다는 것"]
+          decide: ["얼마마다 잴지 (2초, 미션은 10초)", "몇 개까지 남길지 (최근 10개)", "값을 적어 둘 리스트 이름 (temps)"]
+          act: ["온도를 재서 리스트 맨 뒤에 적기", "10개를 넘으면 가장 오래된 맨 앞 값 지우기", "가장 높은 값과 평균을 찍기", "이것을 끝없이 되풀이하기"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 리스트에는 몇 개가 남을까?
+        minutes: 5
+        scene:
+          image: images/list-diary.svg
+          caption: "append 는 맨 뒤에 적기, pop(0) 은 맨 앞 지우기"
+        body: |
+          아직 실행하지 않아요. `temps = []` 는 **빈 리스트**예요. `while True:` 아래를 한 바퀴씩 따라가며 리스트가 어떻게 바뀌는지 그려 보세요.
+
+          `len(temps)` 는 리스트에 든 값의 **개수**예요. 손으로 칸을 그려 가며 빈칸에 내 예측을 적어요.
+        todo:
+          - 처음 temps 가 무엇인지 찾기
+          - 한 바퀴 돌 때마다 리스트가 어떻게 바뀌는지 따라가기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_record.py
+        blanks:
+          - q: "처음 한 바퀴를 돌면 print(temps) 는 무엇을 찍을까요? (잰 온도가 24도라면)"
+          - q: 오래 켜 두면 리스트에는 값이 가장 많을 때 몇 개 들어 있을까요?
+            unit: 개
+          - q: "세 번 잰 온도가 24, 26, 25 였다면 MAX 와 AVG 는 얼마일까요?"
+
+      - id: run
+        type: run
+        title: 복사 · 실행 — 온도 일기
+        minutes: 10
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "DHT11 S → io13, 조도 센서 AO → io34(3V3), OLED → 위 한 줄 SCL · SDA. 오늘 쓸 세 모듈을 한 번에 꽂아 둬요"
+          captionDevkit: "DHT11 S → D13, 조도 센서 AO → D34, OLED SDA · SCL → D21 · D22. 3.3V 와 GND 는 맨 위 + − 줄 띠로 나눠 써요"
+          captionExpansion: "DHT11 → P13 칸, 조도 센서 → P34 칸(점퍼 3.3V), OLED → I2C 헤더. 세 모듈을 한 번에 꽂아 둬요"
+        body: |
+          **USB 를 뺀 채로** 배선도와 연결표를 한 줄씩 짚으며 꽂아요. 1부 실행은 온습도 센서만 쓰지만, 조도 센서와 OLED 도 지금 꽂아 두면 미션과 2부가 편해요.
+
+          다 꽂았으면 실행해서 시리얼 창에 찍히는 리스트를 지켜봐요. 센서를 손으로 감싸면 온도가 조금 올라가요. 리스트가 10개가 된 다음에는 어떻게 바뀌나요?
+        todo:
+          - 세 모듈을 체크하며 꽂기 (조도 센서 VCC 는 3.3V)
+          - "**보드 연결** → **실행** 누르기"
+          - 리스트가 10개가 된 뒤 맨 앞 값이 어떻게 되는지 지켜보기
+        code: step1_record.py
+        expected: 2초마다 [24], [24, 24], [24, 24, 25] 처럼 리스트가 하나씩 길어지고, MAX 와 AVG 가 함께 찍혀요. 10개가 된 뒤로는 맨 앞 값이 빠지고 새 값이 맨 뒤에 붙어 늘 10개예요.
+        codeNotes:
+          - { line: 5, note: "13번 핀에 꽂은 온습도 센서를 `dht11` 이라고 불러요" }
+          - { line: 7, note: "`temps = []`: 값을 적어 둘 **빈 리스트**. 반복 밖에서 한 번만 만들어요" }
+          - { line: 11, note: "`append`: 잰 온도를 리스트 **맨 뒤**에 적어요" }
+          - { line: 12, note: "`len(temps)`: 리스트에 든 값의 개수. 10개를 넘었는지 물어요" }
+          - { line: 13, note: "`pop(0)`: 0번 자리(맨 앞, 가장 오래된 값)를 지워요" }
+          - { line: 15, note: "`max(temps)`: 리스트에서 가장 큰 값" }
+          - { line: 16, note: "`sum(temps) / len(temps)`: 모두 더해서 개수로 나눈 **평균**" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          `if len(temps) > 10:` 아래에 들여 쓴 줄은 리스트가 10개를 넘을 때만 실행돼요. 손가락으로 한 줄씩 짚으며 읽고, 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - append · pop(0) · max · sum 이 들어 있는 줄 찾기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_record.py
+        codeNotes:
+          - { line: 8, note: "`while True:` 아래 들여 쓴 줄들을 끝없이 되풀이해요" }
+          - { line: 12, note: "`>` 는 \"보다 크다\" — 10개일 때는 지우지 않아요" }
+        questions:
+          - { kind: number, q: "오래 켜 두면 리스트에는 값이 몇 개 남나요?", answer: 10, hint: "if 줄의 숫자와 그 아래 줄이 하는 일을 보세요" }
+          - { kind: choice, q: "temps.pop(0) 은 어떤 값을 지우나요?", options: ["가장 오래된 맨 앞 값", "방금 잰 맨 뒤 값", "가장 큰 값"], answer: 0, hint: "0 은 리스트의 첫 번째 자리예요" }
+          - { kind: line, q: "평균을 구해 찍는 줄을 클릭하세요", answer: 16 }
+
+      - id: mission
+        type: mission
+        title: 미션 — 빛 일기도 함께
+        minutes: 7
+        scene:
+          image: images/stats.svg
+          caption: "min(리스트) 는 가장 작은 값. 이 조도 센서는 어두울수록 값이 커져요"
+        body: |
+          온도 일기 옆에 **빛 일기**도 써 봐요. 조도 센서(34번) 값을 새 리스트에 같은 방법으로 적고, 최근 10개만 남긴 뒤 **가장 밝았던 값**을 찍어요.
+
+          S11 에서 배운 조도 센서를 떠올려 보세요. 이 센서는 **어두울수록 값이 커져요.** 그러면 가장 밝았던 때는 가장 큰 값일까요, 가장 작은 값일까요?
+        todo:
+          - 34번 조도 센서를 아날로그 입력(ADC)으로 준비하고 빈 리스트 하나 더 만들기
+          - 반복 안에서 빛 값을 적고, 10개를 넘으면 맨 앞 지우기
+          - 가장 밝았던 값을 찍고 손으로 가렸다 떼 보며 **채점하기** 누르기
+        instructions: 조도 센서(34번) 값을 새 리스트에 2초마다 적어 최근 10개만 남기고, 그중 가장 밝았던 값을 찍어 주세요. 온도 일기는 그대로 둬요
+        hint: "light = ADC(Pin(34)) 와 lights = [] 를 반복 밖에, lights.append(light.read()) 와 if len(lights) > 10: lights.pop(0) 을 반복 안에. 어두울수록 커지는 값이라 가장 밝을 때는 max 일까요 min 일까요?"
+        code: step1_record.py
+        rules:
+          - codeMatches: 'ADC\(Pin\(\s*\d+\s*\)\)'
+            fail: 조도 센서(꽂은 핀, 보통 34번)를 아날로그 입력(ADC)으로 준비했나요?
+          - codeMatches: '^\w+ = \[\]$[\s\S]*^\w+ = \[\]$'
+            fail: 빛 값을 적어 둘 빈 리스트를 하나 더 만들었나요?
+          - codeMatches: '(?:\w+\.append\(\w+\.read\(\)\)|(\w+) = \w+\.read\(\)\n +\w+\.append\(\1\))'
+            fail: 빛 값을 읽어 리스트 맨 뒤에 적나요?
+          - codeMatches: 'if len\((?!temps\))(\w+)\) > \d+:\n +\1\.pop\(0\)'
+            fail: 빛 리스트도 10개를 넘으면 가장 오래된 값을 지우나요?
+          - codeMatches: 'min\((?!temps\))\w+\)'
+            fail: 가장 밝았던 값을 찾나요? 어두울수록 커지는 센서라면 가장 밝을 때는 큰 값일까요, 작은 값일까요?
+          - hasLine: { text: "temps.append(t)" }
+            fail: 온도를 적는 줄은 그대로 있나요?
+        answerCode: mission1_light.py
+        answerVariants:
+          - { file: mission1_light.py, label: "읽은 값을 바로 append" }
+          - { file: mission1_light_easy.py, label: "변수 v 에 먼저 담기" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 이상한 일기장 세 개
+        minutes: 7
+        scene:
+          image: images/read-code.svg
+          caption: 빨간 글씨(에러)가 뜨는 것도, 에러 없이 이상하게만 구는 것도 있어요
+        body: |
+          고장 난 일기장 코드 세 개가 있어요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요. 리스트가 이상하면 리스트를 만들고 적는 줄부터, 숫자가 이상하면 계산하는 줄부터 봐요.
+
+          최소 4분은 혼자 해 봐요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 리스트에 늘 값이 하나뿐이에요 ([24] 만 계속)
+            focus:
+              where: code
+              label: 빈 리스트 만드는 자리
+              text: "`temps = []` 가 반복 안에 있는지 밖에 있는지 — 반복 안이면 한 바퀴마다 무슨 일이 생길지"
+            code: |
+              from machine import Pin
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(13))
+
+              while True:
+                  temps = []
+                  dht11.measure()
+                  t = dht11.temperature()
+                  temps.append(t)
+                  if len(temps) > 10:
+                      temps.pop(0)
+                  print(temps)
+                  print("MAX:", max(temps))
+                  print("AVG:", sum(temps) / len(temps))
+                  time.sleep(2)
+            question: 반복이 한 바퀴 돌 때마다 temps 는 어떻게 될까요? 빈 리스트를 만드는 줄은 어디에 있어야 할까요?
+            rules:
+              - hasLine: { text: "temps = []", inside: top }
+                fail: 빈 리스트를 만드는 줄은 반복 밖(처음 한 번)에 있나요?
+            answer:
+              fix: "`temps = []` 줄을 `while True:` 안에서 빼서 반복 위(처음 한 번)로 옮겨요. 반복 안에 있으면 한 바퀴마다 일기장을 새로 펴서 전에 적은 것이 모두 사라져요."
+              code: |
+                from machine import Pin
+                import time
+                import dht
+
+                dht11 = dht.DHT11(Pin(13))
+
+                temps = []
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    temps.append(t)
+                    if len(temps) > 10:
+                        temps.pop(0)
+                    print(temps)
+                    print("MAX:", max(temps))
+                    print("AVG:", sum(temps) / len(temps))
+                    time.sleep(2)
+          - title: "[] 가 찍히고 ValueError: arg is an empty sequence"
+            focus:
+              where: code
+              label: append 줄의 들여쓰기
+              text: "`temps.append(t)` 가 `if len(temps) > 10:` 안으로 들어가 있지 않은지 — 그러면 언제 적힐지"
+            code: |
+              from machine import Pin
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(13))
+
+              temps = []
+              while True:
+                  dht11.measure()
+                  t = dht11.temperature()
+                  if len(temps) > 10:
+                      temps.append(t)
+                      temps.pop(0)
+                  print(temps)
+                  print("MAX:", max(temps))
+                  print("AVG:", sum(temps) / len(temps))
+                  time.sleep(2)
+            question: 처음 temps 는 빈 리스트예요. 그러면 if len(temps) > 10 은 참일까요? append 는 언제 실행될까요? 빈 리스트에서 가장 큰 값을 찾을 수 있을까요?
+            rules:
+              - codeMatches: '^    temps\.append\(t\)'
+                fail: 잰 값을 적는 줄은 조건과 상관없이 반복 바로 안(한 칸 들여쓰기)에 있나요?
+              - codeMatches: 'if len\(temps\) > 10:\n        temps\.pop\(0\)'
+                fail: 10개를 넘을 때 지우는 줄은 그대로 if 안에 있나요?
+            answer:
+              fix: "`temps.append(t)` 를 if 밖으로 빼서 반복 바로 안(if 위)에 두어요. if 안에 있으면 리스트가 비어 있어 조건이 거짓이라 한 번도 적히지 않고, 빈 리스트에서 max 를 찾다 멈춰요."
+              code: |
+                from machine import Pin
+                import time
+                import dht
+
+                dht11 = dht.DHT11(Pin(13))
+
+                temps = []
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    temps.append(t)
+                    if len(temps) > 10:
+                        temps.pop(0)
+                    print(temps)
+                    print("MAX:", max(temps))
+                    print("AVG:", sum(temps) / len(temps))
+                    time.sleep(2)
+          - title: 처음 몇 번은 평균이 2.4, 4.8 처럼 너무 작게 나와요
+            focus:
+              where: code
+              label: 평균을 나누는 수
+              text: "AVG 줄에서 모두 더한 값을 무엇으로 나누는지 — 아직 3개밖에 없을 때도 10으로 나누면 어떻게 될지"
+            code: |
+              from machine import Pin
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(13))
+
+              temps = []
+              while True:
+                  dht11.measure()
+                  t = dht11.temperature()
+                  temps.append(t)
+                  if len(temps) > 10:
+                      temps.pop(0)
+                  print(temps)
+                  print("MAX:", max(temps))
+                  print("AVG:", sum(temps) / 10)
+                  time.sleep(2)
+            question: 값이 하나(24)일 때 24 / 10 은 얼마인가요? 평균은 모두 더한 값을 무엇으로 나눠야 할까요?
+            rules:
+              - codeMatches: 'sum\(temps\) / len\(temps\)'
+                fail: 평균을 구할 때 지금 리스트에 든 값의 개수로 나누나요?
+            answer:
+              fix: "`sum(temps) / 10` 을 `sum(temps) / len(temps)` 로 고쳐요. 10개가 다 차기 전에는 값이 그보다 적어서, 늘 10으로 나누면 평균이 너무 작게 나와요."
+              code: |
+                from machine import Pin
+                import time
+                import dht
+
+                dht11 = dht.DHT11(Pin(13))
+
+                temps = []
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    temps.append(t)
+                    if len(temps) > 10:
+                        temps.pop(0)
+                    print(temps)
+                    print("MAX:", max(temps))
+                    print("AVG:", sum(temps) / len(temps))
+                    time.sleep(2)
+        answerCode: step1_record.py
+
+  - id: part2
+    title: OLED 에 그래프 그리기
+    steps:
+      - id: run2
+        type: run
+        title: 복사 · 실행 — 온도 그래프
+        minutes: 10
+        scene:
+          image: images/graph.svg
+          caption: "plot(temps, 0, 40): 0도는 맨 아래, 40도는 맨 위. 값마다 오른쪽으로 가며 앞 점과 선으로 이어요"
+        body: |
+          숫자 10개보다 **그래프** 하나가 한눈에 잘 보여요. 이번에는 적어 둔 온도를 OLED 에 꺾은선 그래프로 그려요.
+
+          - `plot(temps, 0, 40)`: 리스트의 값을 높이로 바꿔 선으로 이어요. 0도는 맨 아래, 40도는 맨 위
+          - `plot` 함수는 블록 「OLED 에 리스트 그래프 그리기」를 쓰면 함께 만들어져요
+          - 점이 **둘**은 있어야 선을 그을 수 있어서, 그 전에는 `WAIT...` 를 보여요
+
+          실행하고 센서를 손으로 감쌌다 떼 보세요. 그래프가 어떻게 움직이나요?
+        todo:
+          - 코드를 복사해 실행하기
+          - 처음에 WAIT... 가 보이다가 그래프로 바뀌는지 보기
+          - 센서를 손으로 감쌌다 떼며 선이 오르내리는지 보기
+        code: step2_graph.py
+        expected: 처음 2초 동안 OLED 에 WAIT... 가 보이고, 그다음부터 2초마다 점이 하나씩 늘며 꺾은선이 그려져요. 센서를 손으로 감싸면 선의 끝이 위로 올라가요. 20개가 넘으면 가장 오래된 점이 빠지며 그래프가 옆으로 흘러가요.
+        codeNotes:
+          - { line: 11, note: "`plot(values, low, high)`: 리스트를 꺾은선으로 그리는 함수. 블록 하나로 함께 생겨요" }
+          - { line: 13, note: "`128 // len(values)`: 화면 가로 128칸을 값의 개수로 나눈 점 사이 간격. 값이 없으면 0 으로 나누게 돼요" }
+          - { line: 17, note: "값을 높이(y)로 바꿔요. low 면 맨 아래(63), high 면 맨 위(0)" }
+          - { line: 19, note: "앞 점과 지금 점을 선으로 이어요" }
+          - { line: 25, note: "온도를 적어 둘 빈 리스트" }
+          - { line: 29, note: "최근 20개만 남겨요" }
+          - { line: 31, note: "점이 둘이 안 되면 그래프 대신 WAIT... 를 보여요" }
+          - { line: 36, note: "아래 0도, 위 40도로 그래프를 그려요" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 — 그래프와 빈 리스트
+        minutes: 5
+        scene:
+          image: images/graph.svg
+          caption: 점 사이 간격 = 128 // 값의 개수
+        body: |
+          `plot` 함수 안을 한 줄씩 짚어 봐요. 값이 20개면 점 사이 간격은 몇 칸일까요? 리스트가 비어 있으면 어떻게 될까요? 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - "`step = 128 // len(values)` 를 손으로 계산해 보기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_graph.py
+        questions:
+          - { kind: number, q: "temps 에 값이 20개일 때 점 사이 간격(step)은 몇 칸인가요?", answer: 6, hint: "128 // 20 은 128 을 20 으로 나눈 몫이에요" }
+          - { kind: choice, q: "temps 가 빈 리스트일 때 plot(temps, 0, 40) 을 부르면 어떻게 될까요?", options: ["0 으로 나누게 되어 오류로 멈춘다", "빈 화면이 보인다", "WAIT... 가 보인다"], answer: 0, hint: "len(values) 가 0 이면 128 // 0 이 돼요" }
+          - { kind: line, q: "그래프를 그리라고 plot 을 부르는 줄을 클릭하세요", answer: 36 }
+
+      - id: mission2
+        type: mission
+        title: 미션 — 10초 일기와 가장 높은 온도
+        minutes: 9
+        scene:
+          image: images/cover.svg
+          caption: "그래프 위 왼쪽에 MAX 27C 처럼 가장 높은 온도를 함께"
+        body: |
+          진짜 일기장처럼 **10초마다** 기록하고, 그래프 위에 **가장 높은 온도**를 `MAX 27C` 처럼 함께 보여 줘요.
+
+          조심할 것이 하나 있어요. `plot` 은 그리기 전에 화면을 지우고(`fill(0)`) 다 그린 뒤 화면에 내보내요(`show()`). 그러면 글자는 plot **다음**에 적어야 할까요, 앞에 적어야 할까요? 적은 뒤에는 무엇을 한 번 더 해야 할까요?
+        todo:
+          - 쉬는 시간을 10초로 바꾸기
+          - "그래프를 그린 다음 `max(temps)` 를 글자로 바꿔(`str`) OLED 에 적기"
+          - 화면에 한 번 더 내보내고 **채점하기** 누르기
+        instructions: 10초마다 온도를 기록하고, OLED 에 그래프와 함께 가장 높은 온도를 "MAX 27C" 처럼 보여 주세요
+        hint: "else: 안의 plot(temps, 0, 40) 아래에 oled.text(\"MAX \" + str(max(temps)) + \"C\", 0, 0) 와 oled.show() 를 넣어요. 숫자는 str 로 글자로 바꿔야 이어 붙일 수 있어요"
+        code: step2_graph.py
+        rules:
+          - hasLine: { text: "time.sleep(10)", inside: loop }
+            fail: 10초마다 한 번씩 기록하나요?
+          - count: { text: "time.sleep(2)", max: 0 }
+            fail: 2초마다 재던 줄이 아직 남아 있지 않나요?
+          - codeMatches: 'max\(temps\)'
+            fail: 리스트에서 가장 높은 온도를 찾나요?
+          - codeMatches: 'plot\(temps, [^\n]*\)\n(?: +.*\n)*? +oled\.text\([^\n]*str\([^\n]*\n(?: +.*\n)*? +oled\.show\(\)'
+            fail: 그래프를 그린 다음에 가장 높은 온도를 글자로 적고, 화면에 한 번 더 내보내나요?
+        answerCode: mission2_max.py
+        answerVariants:
+          - { file: mission2_max.py, label: "max 를 바로 글자로" }
+          - { file: mission2_max_easy.py, label: "변수 top 에 먼저 담기" }
+
+      - id: extra
+        type: mission
+        title: 추가 미션 — 평균 온도도 함께
+        optional: true
+        minutes: 6
+        scene:
+          image: images/stats.svg
+          caption: 평균 = 모두 더한 값(sum) ÷ 개수(len)
+        body: |
+          먼저 끝낸 사람을 위한 미션이에요. 그래프 위 오른쪽에 **평균 온도**도 `AVG 25C` 처럼 보여 줘요.
+
+          평균은 24.5 처럼 소수가 나올 수 있어요. 화면이 좁으니 `int(...)` 로 소수점 아래를 버리고 적어 봐요.
+        todo:
+          - "평균을 `sum(temps) / len(temps)` 로 구해 변수에 담기"
+          - "`AVG` 와 함께 화면 오른쪽 위(64, 0)에 적기"
+          - 화면에 내보내고 **채점하기** 누르기
+        instructions: 그래프 위에 가장 높은 온도와 함께 평균 온도를 "AVG 25C" 처럼 보여 주세요
+        hint: "avg = sum(temps) / len(temps) 다음에 oled.text(\"AVG \" + str(int(avg)) + \"C\", 64, 0). 그다음 oled.show()"
+        code: mission2_max.py
+        rules:
+          - codeMatches: 'sum\(temps\) / len\(temps\)'
+            fail: 모두 더한 값을 개수로 나눠 평균을 구하나요?
+          - codeMatches: 'oled\.text\("AVG[^\n]*str\('
+            fail: 평균을 AVG 글자와 함께 글자로 바꿔 적나요?
+          - codeMatches: 'oled\.text\("AVG[^\n]*\n(?: +.*\n)*? +oled\.show\(\)'
+            fail: 평균을 적은 다음 화면에 내보내나요?
+        answerCode: extra_avg.py
+
+      - id: design
+        type: design
+        title: 설계 — 빛 일기장
+        minutes: 7
+        scene:
+          image: images/graph.svg
+          caption: 빛 값은 0~4095. 어두울수록 커서 그래프가 위로 올라가요
+        body: |
+          이번엔 **빛 일기장**을 설계해요. 10초마다 조도 센서 값을 적어 최근 12개(2분)만 남기고, 0~4095 범위로 그래프를 그려요. 그리고 가장 어두웠던 값을 `DARK` 와 함께 보여 줘요.
+
+          설계도의 빈칸을 채우고, 번역표를 본 뒤, 섞인 블록을 그 순서대로 이어 붙여요. 이 센서는 어두울수록 값이 커지니 "가장 어두웠던 값" 은 가장 큰 값이에요.
+        todo:
+          - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
+          - 번역표에서 "맨 앞 값을 지운다" 가 어떤 코드인지 찾아보기
+          - 섞인 블록을 설계도 순서대로 이어 붙이고 **채점하기** 누르기
+        pseudocode:
+          - text: 조도 센서(34번)와 OLED 를 준비하고, 그래프를 그리는 plot 함수를 만든다
+          - text: 빛 값을 적을 빈 리스트 lights 를 만든다
+          - text: 되풀이 — 빛 값을 읽어 리스트 맨 뒤에 적는다
+          - text: 리스트가 __ 개를 넘으면 맨 앞 값을 지운다
+            blank: { answer: 12 }
+          - text: 점이 둘 이상이면 아래 0, 위 __ 로 그래프를 그린다
+            blank: { answer: 4095 }
+          - text: 가장 큰 값을 DARK 와 함께 적고 화면에 내보낸다
+          - text: __ 초 쉬고 다시 되풀이한다
+            blank: { answer: 10 }
+        translation:
+          - ["빛 값을 적을 빈 리스트", "lights = []"]
+          - ["빛 값을 맨 뒤에 적는다", "lights.append(light.read())"]
+          - ["12개를 넘으면 맨 앞 값을 지운다", "if len(lights) > 12: lights.pop(0)"]
+          - ["0~4095 로 그래프를 그린다", "plot(lights, 0, 4095)"]
+          - ["가장 큰 값", "max(lights)"]
+        targetCode: design_light_diary.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 적어 두고, 오래된 것은 지우고, 한꺼번에 살펴보기
+        body: |
+          오늘은 센서 값을 리스트에 적어 두는 **센서 일기장**을 만들었어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요.
+
+          먼저 코드 줄마다 알맞은 설명 조각을 맞추고, 아래 네 칸에 오늘 있었던 일을 솔직하게 적어요. 다 쓰면 짝에게 1분 동안 설명해 보세요.
+        todo:
+          - 코드 줄마다 알맞은 설명 조각을 맞추고 **확인** 누르기
+          - 네 칸을 모두 채우기
+          - 짝에게 1분 동안 설명하기
+        lineExplain: step2_graph.py
+        lineCards:
+          - { from: 1, text: "핀과 I2C(SoftI2C) 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 를 다루는 ssd1306 도구를 가져와요", given: true }
+          - { from: 3, text: "기다리기에 쓰는 시간 기능을 가져와요", given: true }
+          - { from: 4, text: "온습도 센서를 다루는 dht 도구를 가져와요", given: true }
+          - { from: 6, text: "13번 핀의 온습도 센서를 dht11 로 준비해요", given: true }
+          - { from: 7, to: 8, text: "OLED 를 SCL 22번, SDA 21번으로 준비해요", given: true }
+          - { from: 11, to: 22, text: "리스트 값을 꺾은선 그래프로 그리는 plot 함수를 만들어요", given: true }
+          - { from: 25, text: "온도를 적어 둘 빈 리스트를 만들어요" }
+          - { from: 26, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 27, to: 28, text: "온도를 재서 리스트 맨 뒤에 적어요" }
+          - { from: 29, to: 30, text: "20개를 넘으면 가장 오래된 맨 앞 값을 지워요" }
+          - { from: 31, to: 34, text: "점이 둘이 안 되면 그래프 대신 WAIT... 를 보여요" }
+          - { from: 35, to: 36, text: "점이 둘 이상이면 아래 0도, 위 40도로 그래프를 그려요" }
+          - { from: 37, text: "2초 쉬어요" }
+        prompts:
+          - 오늘 가장 오래 막혔던 곳(배선이나 코드)은 어디였고, 어떻게 풀었나요?
+          - "값을 한 번 보고 버리지 않고 리스트에 적어 두니 무엇을 할 수 있게 되었나요? 최고 · 평균 · 그래프 가운데 하나를 골라 적어 보세요."
+          - 우리 생활에서 기록을 모아 그래프로 보는 것(날씨, 키, 걸음 수 등) 하나를 골라, 무엇을 얼마마다 몇 개 남기면 좋을지 적어 보세요.
+          - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 선이 맞게 꽂혔는지, 핀 번호, 빨간 글씨가 알려 주는 줄)"
