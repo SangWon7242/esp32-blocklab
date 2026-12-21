@@ -1,3 +1,4 @@
+import { lessonDuration } from "@/track/duration";
 import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Clock, ListOrdered, Search, X } from "lucide-react";
@@ -201,7 +202,7 @@ function ChapterCard({
   const records = progress?.chapters[ch.id] ?? {};
   const steps = allSteps(withBugHunt(withRewrite(ch, rewriteLevelFor(rewriteLevel, records), records), bugHuntLevelFor(rewriteLevel, records), records));
   const done = steps.filter((s) => records[s.id]?.status === "done").length;
-  const minutes = steps.reduce((n, s) => n + (s.minutes ?? 0), 0);
+  const duration = lessonDuration(steps);
   const titleSnippet = hit?.snippets.find((s) => s.field === "제목");
   // 제목·번호 밖에서 맞은 곳 두 군데까지 (어디서 맞았는지 보이게)
   const more = hit?.snippets.filter((s) => s.field !== "제목" && s.field !== "번호").slice(0, 2) ?? [];
@@ -242,7 +243,7 @@ function ChapterCard({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <Sessions sessions={ch.sessions} />
           <span className="flex items-center gap-1"><ListOrdered className="size-3.5" />{steps.length}단계</span>
-          {minutes > 0 && <span className="flex items-center gap-1"><Clock className="size-3.5" />약 {minutes}분</span>}
+          {duration && <span className="flex items-center gap-1"><Clock className="size-3.5" />{duration}</span>}
         </div>
         <PrerequisiteList chapter={ch} chapters={chapters} progressChapters={progress?.chapters} />
         <div className="mt-auto flex items-center gap-3 pt-1 text-sm text-muted-foreground">

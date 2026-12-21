@@ -112,7 +112,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
   // 장면이 바뀌면 시뮬레이션 · 조립 순서도 새로 (새 장면을 처음 그리기 전에 — 이전 장면의 고른 부품 · 빛이 한 번이라도 그려지지 않게)
   useLayoutEffect(() => {
     const devices = readDevices(scene);
-    set({ sim: new Simulator(devices, behavior, defaultInputs()), devices, running: false, selected: null, hover: null, picked: null, readings: [], serial: [], assembly: buildAssembly(scene), step: null, chapterId: chapterId ?? null, oledZoom: null });
+    set({ sim: new Simulator(devices, behavior, defaultInputs()), devices, running: false, selected: null, hover: null, picked: null, preview: null, flowFocus: null, flowStep: null, phone: null, ledColor: {}, dim: 1, readings: [], serial: [], assembly: buildAssembly(scene), step: null, chapterId: chapterId ?? null, oledZoom: null });
   }, [scene, behavior, set, chapterId]);
   const devices = useViewer((s) => s.devices);
   const has = (k: Device["kind"]) => devices.some((d) => d.kind === k);
@@ -131,12 +131,19 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
   // 조립 안전: 위험한 챕터는 조립 순서 첫 단계에서 「USB 를 뺐어요」 를 눌러야 다음으로 간다(챕터마다 다시)
   const safety = chapterSafety(chapterId);
   const [safetyOk, setSafetyOk] = useState(false);
-  const [safetyFor, setSafetyFor] = useState(chapterId);
-  if (safetyFor !== chapterId) { setSafetyFor(chapterId); setSafetyOk(false); }
+  const [safetyFor, setSafetyFor] = useState(sceneKey);
+
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [pinout, setPinout] = useState(false);
   const flow = useViewer((s) => s.flow);
-  const [schematic, setSchematic] = useState(Boolean(stage || large));
+  const [schematic, setSchematic] = useState(false);
+  if (safetyFor !== sceneKey) {
+    setSafetyFor(sceneKey);
+    setSafetyOk(false);
+    setSafetyOpen(false);
+    setSchematic(false);
+    setPinout(false);
+  }
   const boxRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   // 새 장면 준비 중: 받는 중(pending) 이거나 새 보드 실물 모델을 기다리는 중(loading)
@@ -178,6 +185,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === " " && e.target === e.currentTarget && e.repeat) { e.preventDefault(); return; }
     if (e.key === " " && behavior && e.target === e.currentTarget) { e.preventDefault(); run(!running); }
     else if (e.key === "Escape" && selected) { set({ selected: null }); invalidate(); }
     else if (e.key === "Escape" && step !== null) goStep(null);
@@ -254,17 +262,17 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
       </div>
 
       {/* 위: 실행 · 소리 · (크게 보기) */}
-      <div className="absolute top-2 left-2 z-10 flex flex-wrap items-center gap-1">
+      <div className={cn("absolute top-2 right-2 left-2 z-10 flex items-center gap-1 overflow-x-auto [&>*]:shrink-0", stage && "lg:right-40")}>
         {behavior && (
-          <Button type="button" size="sm" variant="outline" className={cn("h-8", running ? "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white" : "bg-background/95")} aria-pressed={running} data-testid="wiring-3d-run" onClick={() => run(!running)} title="실행 (스페이스)">
-            {running ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{running ? "멈춤" : "실행"}
+          <Button type="button" size="sm" variant="outline" className={cn("h-8", running ? "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white" : "bg-background/95")} aria-pressed={running} data-testid="wiring-3d-run" onClick={() => run(!running)} title={running ? "멈춤 (스페이스)" : "완성 예시 실행 (스페이스)"}>
+            {running ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{running ? "멈춤" : "완성 예시 실행"}
           </Button>
         )}
         {room && (
           <div className="inline-flex h-8 items-center rounded-lg border bg-background/95 p-[3px]" role="group" aria-label="보는 방법">
             {([["site", "현장", Armchair], ["circuit", "회로", Cable]] as const).map(([id, name, Icon]) => (
               <button key={id} type="button" aria-pressed={mode === id} data-testid={`wiring-3d-mode-${id}`}
-                onClick={() => { setMode(id); set({ selected: null, hover: null, step: null }); invalidate(); }}
+                onClick={() => { setMode(id); setSafetyOpen(false); setSchematic(false); set({ selected: null, hover: null, step: null, picked: null, preview: null, flowFocus: null, oledZoom: null }); invalidate(); }}
                 title={id === "site" ? "가전 · 가구에 단 모듈로 시뮬레이션해요" : "보드 · 브레드보드 배선만 봐요"}
                 className={cn("flex h-full items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50", mode === id && "bg-foreground text-background")}>
                 <Icon className="size-3.5" />{name}
@@ -272,7 +280,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
             ))}
           </div>
         )}
-        {!site && assembly && assembly.steps.length > 2 && (
+        {!site && assembly && assembly.steps.length > 1 && (
           <Button type="button" size="sm" variant="outline" className={cn("h-8", step !== null ? "border-[#0f2239] bg-[#0f2239] text-white hover:bg-[#0f2239]/90 hover:text-white" : "bg-background/95")} aria-pressed={step !== null} data-testid="wiring-3d-steps" onClick={() => goStep(step === null ? 0 : null)} title="한 단계씩 꽂아 보기">
             <ListOrdered className="size-3.5" />조립 순서
           </Button>
@@ -311,6 +319,12 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
         {toolbar}
       </div>
 
+      {site && chapterId === "52-arm-signal" && !selected && (
+        <div className="absolute top-14 right-2 z-10 rounded-xl border bg-background/95 p-2 text-xs shadow-sm">
+          <p className="font-semibold">가상 입력 · 카메라를 쓰지 않아요</p>
+          {running && sim ? <ArmButtons sim={sim} /> : <p>예시 실행 후 모형의 팔을 눌러 보세요.</p>}
+        </div>
+      )}
       {selected && <PartCard />}
       <OledZoom />
       {pinout && <PinoutDialog scene={scene} onClose={() => setPinout(false)} />}
@@ -327,7 +341,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
       <Phone />
 
       {hasSchematic && schematic && step === null && (
-        <div className={cn("absolute right-2 bottom-12 z-10 hidden w-72 rounded-xl border bg-white/97 p-2 shadow-[0_3px_0_rgba(15,34,57,0.18)] sm:block", ink)} data-testid="wiring-3d-schematic">
+        <div className={cn("absolute right-2 bottom-12 z-10 max-h-[60%] w-[min(18rem,calc(100%-1rem))] overflow-y-auto rounded-xl border bg-white/97 p-2 shadow-[0_3px_0_rgba(15,34,57,0.18)] ", ink)} data-testid="wiring-3d-schematic">
           <div className="mb-1 flex items-center gap-1.5 px-1 text-xs font-bold text-[#0f2239]">
             <CircuitBoard className="size-3.5" />회로도
             <button type="button" className="ml-auto rounded p-0.5 text-[#5b6168] outline-none hover:bg-neutral-100 focus-visible:ring-3 focus-visible:ring-ring/60" aria-label="회로도 숨기기" onClick={() => setSchematic(false)}><XIcon className="size-3.5" /></button>
@@ -556,6 +570,22 @@ function Controls({ has }: { has: (k: Device["kind"]) => boolean }) {
   );
 }
 
+function ArmButtons({ sim }: { sim: Simulator }) {
+  // 모형에서 직접 팔을 움직인 경우도 시뮬레이션 측정 주기에 맞춰 반영한다.
+  useViewer(s => s.readings);
+  const body = sim.inputs.body;
+  return <div className="mt-1 flex gap-1">
+    {(["left", "right"] as const).map(side => {
+      const up = body[side] > body.head;
+      return <Button key={side} type="button" size="sm" variant={up ? "default" : "outline"} aria-pressed={up}
+        onClick={() => {
+          const current = sim.inputs.body;
+          sim.inputs.body = { ...current, [side]: current[side] > current.head ? 30 : 90 };
+        }}>{side === "left" ? "왼팔" : "오른팔"} {up ? "내리기" : "들기"}</Button>;
+    })}
+  </div>;
+}
+
 /** 시리얼 모니터: 실행 중에 보드가 읽은 센서 값과 print() 줄 */
 function SerialMonitor() {
   const running = useViewer((s) => s.running);
@@ -564,7 +594,7 @@ function SerialMonitor() {
   if (!running) return null;
   return (
     <div className={cn("absolute bottom-14 left-2 z-10 w-64 overflow-hidden rounded-xl border bg-[#fffcf8]/97 shadow-[0_3px_0_rgba(15,34,57,0.18)]", ink)} data-testid="wiring-3d-serial">
-      <p className="flex items-center gap-1.5 border-b border-neutral-200 px-2.5 py-1 text-xs font-bold text-[#0f2239]"><span className="size-2 animate-pulse rounded-full bg-emerald-500" />시리얼 모니터 · 실행 중</p>
+      <p className="flex items-center gap-1.5 border-b border-neutral-200 px-2.5 py-1 text-xs font-bold text-[#0f2239]"><span className="size-2 animate-pulse rounded-full bg-emerald-500" />시리얼 모니터 · 완성 예시 실행 중</p>
       {readings.length > 0 && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 border-b border-neutral-200 px-2.5 py-1.5 text-xs">
           {readings.map(([k, v]) => <div key={k} className="contents"><dt className="text-[#5b6168]">{k}</dt><dd className="text-right font-mono font-semibold text-[#0f2239]">{v}</dd></div>)}

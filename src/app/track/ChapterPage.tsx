@@ -1,3 +1,4 @@
+import { lessonDuration } from "@/track/duration";
 import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -19,7 +20,7 @@ import { canShow3D, hasScene3D } from "@/track/wiring3d";
 import { useScene3D } from "./useScene3D";
 import { BoardSelect, chapterShowsBoardSelect } from "../board/BoardSelect";
 import { FirmwareInstallButton } from "../firmware/FirmwareInstall";
-import { BOARD_IDS, useBoardChoice } from "../board/boardChoice";
+import { BOARD_IDS, BOARD_LABELS, useBoardChoice } from "../board/boardChoice";
 import { useSettings } from "../settings/settings";
 import { GuideBody } from "./GuideBody";
 import { Illustration, JumperNotice, resolveBoardImage, shownJumperNotice } from "./Illustration";
@@ -100,7 +101,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   const done = steps.filter((s) => states[s.id] === "done").length;
   // 이어서 하기: 아직 끝내지 않은 열린(확인 대기 포함) 단계 중 첫 번째 (다 끝냈으면 마지막 단계)
   const resume = steps.find((s) => states[s.id] === "open" || states[s.id] === "awaiting") ?? steps[steps.length - 1];
-  const minutes = steps.reduce((n, s) => n + (s.minutes ?? 0), 0);
+  const duration = lessonDuration(steps);
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-background text-foreground lg:overflow-hidden" data-testid="chapter-page">
@@ -122,10 +123,15 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               뒤로 가기 줄의 오른쪽에 두어 머리띠 높이를 늘리지 않는다 (첫 화면 단계 카드 수). 좁으면 다음 줄로 */}
           {/* 펌웨어 설치: 수업 전에 보드에 MicroPython 이 있는지 보고 없으면 바로 설치 (열람 모드엔 없음) */}
           {(chapterShowsBoardSelect(chapter) || !review) && (
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 sm:ml-auto">
-              {chapterShowsBoardSelect(chapter) && <BoardSelect />}
-              {!review && <FirmwareInstallButton />}
-            </div>
+            <details key={chapter.id} data-testid="device-settings" className="min-w-0 text-sm sm:ml-auto">
+              <summary className="cursor-pointer rounded-lg border bg-background px-3 py-2 font-medium">
+                장치 설정{chapterShowsBoardSelect(chapter) && <span className="ml-2 text-muted-foreground">{BOARD_LABELS[board]}</span>}
+              </summary>
+              <div className="flex flex-wrap items-center gap-2 py-2">
+                {chapterShowsBoardSelect(chapter) && <BoardSelect />}
+                {!review && <FirmwareInstallButton />}
+              </div>
+            </details>
           )}
           {/* 호스트 끼움 자리 (lib-v1.1.1): 저장 상태 등. 줄 끝에 붙는다 */}
           {slots.headerEnd && (
@@ -141,7 +147,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               {chapter.subtitle && <p className="w-full text-base text-muted-foreground md:text-md xl:w-auto">{chapter.subtitle}</p>}
               <Sessions sessions={chapter.sessions} />
               <span className="flex items-center gap-1"><ListOrdered className="size-3.5" />{steps.length}단계</span>
-              {minutes > 0 && <span className="flex items-center gap-1"><Clock className="size-3.5" />약 {minutes}분</span>}
+              {duration && <span className="flex items-center gap-1"><Clock className="size-3.5" />{duration}</span>}
               <SubjectChips chapter={chapter} />
             </div>
           </div>
@@ -150,6 +156,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               <Progress value={(done / steps.length) * 100} className="h-2" aria-label="진행률" />
               <span className="shrink-0 tabular-nums">{done} / {steps.length} 완료</span>
             </div>
+            {chapter.wiring && <Button variant="outline" className="lg:hidden" onClick={() => document.getElementById("chapter-workbench")?.scrollIntoView({ block: "center" })}>배선 보기</Button>}
             <Button asChild className="h-11 px-5 text-base" data-testid="chapter-start">
               <HostLink to={nav.href.step(chapter.id, resume.id)}>{review ? "기록 보기" : done > 0 ? "이어서 하기" : "시작하기"} <ArrowRight className="size-4" /></HostLink>
             </Button>
@@ -159,7 +166,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
 
       <div className="flex flex-col lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_clamp(400px,42%,600px)]">
         {/* 작업대: 배선을 크게. 읽는 순서(DOM)는 넓은 화면 기준이고, 좁은 화면에서는 옆 칸 뒤로 보낸다 */}
-        <section aria-label="배선 작업대" className={cn("relative order-2 min-h-[22rem] border-t lg:order-1 lg:min-h-0 lg:border-t-0", STAGE_BG)} data-testid="chapter-stage">
+        <section id="chapter-workbench" aria-label="배선 작업대" className={cn("relative order-2 min-h-[34rem] border-t lg:order-1 lg:min-h-0 lg:border-t-0", STAGE_BG)} data-testid="chapter-stage">
           {chapter.wiring ? (
             <div className="lg:absolute lg:inset-0" data-testid="chapter-wiring">
               {has3d && (
@@ -180,7 +187,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               )}
               {has3d && view === "3d" ? (
                 scene ? (
-                  <div className="absolute inset-0">
+                  <div className="absolute inset-x-0 top-12 bottom-0 lg:top-0">
                     <Suspense fallback={null}>
                       <Wiring3DView scene={scene} pending={pending} chapterId={chapter.id} stage infoContainer={infoBox} onUnsupported={onUnsupported} />
                     </Suspense>
@@ -333,7 +340,7 @@ function StepCard({ chapterId, step, n, state, resume }: { chapterId: string; st
           className={cn(
             box,
             "transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-            resume && state !== "done" && "border-primary/70 ring-1 ring-primary/30",
+            resume && state !== "done" && "border-primary bg-primary/5 ring-2 ring-primary/30",
           )}
         >
           {inner}

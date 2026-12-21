@@ -1,3 +1,4 @@
+import { ClassBoardContext, isBoardId, type BoardId } from "@/app/board/boardChoice";
 import type { RewriteLevel } from "@/track/rewrite";
 import type { LiveHost } from "./live";
 import { createContext, useContext, useMemo, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
@@ -44,6 +45,8 @@ export type Navigator = {
  */
 export type HostSlots = { headerStart?: ReactNode; headerEnd?: ReactNode };
 export type HostProps = {
+  /** 반 기본 보드가 있으면 학생이 이 탭에서 고른 값만 우선한다. */
+  defaultBoard?: BoardId;
   user: HostUser | null;
   mode: HostMode;
   store: ProgressStore;
@@ -87,9 +90,28 @@ export function BlocklabProvider({ children, ...host }: HostProps & { children: 
   // 자식 편집기의 useEffect(Blockly.inject)가 이 Provider 의 effect 보다 먼저 돌므로 그리는 동안 정한다 (같은 값을 다시 넣는 것뿐)
   if (host.blocklyMediaPath !== undefined) setBlocklyMediaPath(host.blocklyMediaPath);
   if (host.mediapipePath !== undefined) setMediapipePath(host.mediapipePath);
+  const scope = host.user?.id + ":" + host.defaultBoard;
+  const content = host.defaultBoard
+    ? <ClassBoard key={scope} storageKey={"blocklab:board:" + scope} initial={host.defaultBoard}>{children}</ClassBoard>
+    : children;
   return (
-    <HostContext.Provider value={host}>{outer ? children : <BlocklabChrome>{children}</BlocklabChrome>}</HostContext.Provider>
+    <HostContext.Provider value={host}>{outer ? content : <BlocklabChrome>{content}</BlocklabChrome>}</HostContext.Provider>
   );
+}
+
+function ClassBoard({ storageKey, initial, children }: { storageKey: string; initial: BoardId; children: ReactNode }) {
+  const [board, setBoard] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(storageKey);
+      if (isBoardId(saved)) return saved;
+    } catch { /* 서버 또는 저장이 제한된 환경 */ }
+    return initial;
+  });
+  function choose(id: BoardId) {
+    setBoard(id);
+    try { sessionStorage.setItem(storageKey, id); } catch { /* 현재 화면에서는 유지 */ }
+  }
+  return <ClassBoardContext.Provider value={{ board, choose }}>{children}</ClassBoardContext.Provider>;
 }
 
 function BlocklabChrome({ children }: { children: ReactNode }) {

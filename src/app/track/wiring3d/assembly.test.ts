@@ -8,7 +8,7 @@ const ids = readdirSync(join(import.meta.dirname, "../../../../content/chapters"
 
 describe("조립 순서", () => {
   for (const id of ids) {
-    for (const board of ["plus", "devkit"] as const) {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
       const scene = sceneFor(id, board);
       if (!scene) continue;
       it(`${id} ${board}: 부품 · 선이 모두 한 단계에 한 번씩`, () => {
@@ -24,4 +24,13 @@ describe("조립 순서", () => {
       });
     }
   }
+});
+
+it("확장 보드 LED는 실제 구멍 번호와 극성을 안내하고 G로 직접 연결한다", () => {
+  const { steps } = buildAssembly(sceneFor("01-led", "expansion")!);
+  const lines = steps.flatMap(step => step.lines.map(line => line.text)).join(" ");
+  expect(lines).toContain("긴 다리(+) 12번 줄 f칸");
+  expect(lines).toContain("짧은 다리(−) 11번 줄 f칸");
+  expect(lines).toContain("P13 G");
+  expect(lines).not.toContain("− 줄");
 });

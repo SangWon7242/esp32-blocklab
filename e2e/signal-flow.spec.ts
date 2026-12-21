@@ -11,6 +11,8 @@ test("3D: 신호 흐름 카드 · 차례대로 흐름 · 끄고 켜기", async (
   const view = page.getByTestId("chapter-stage").getByTestId("wiring-3d");
   await expect(view).toHaveAttribute("data-drawn-boards", "plus", { timeout: 40_000 });
 
+  await expect(view.getByTestId("wiring-3d-flow-toggle")).toHaveAttribute("aria-pressed", "false");
+  await view.getByTestId("wiring-3d-flow-toggle").click();
   const card = view.getByTestId("wiring-3d-flow");
   await expect(card).toBeVisible();
   await expect(card.getByTestId("wiring-3d-flow-step-1")).toHaveAttribute("data-role", "power");

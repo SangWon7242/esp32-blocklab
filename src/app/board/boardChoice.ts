@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { BOARD_IDS, BOARD_LABELS, DEFAULT_BOARD, isBoardId, type BoardId } from "@/track/board";
 
 /*
@@ -80,5 +80,13 @@ const serverSnapshot = (): BoardId => DEFAULT_BOARD;
 
 /** 고른 보드 ("plus" | "devkit" | "expansion"). 바꾸면 모든 구독자가 다시 그린다 */
 export function useBoardChoice(): BoardId {
-  return useSyncExternalStore(subscribeBoardChoice, boardChoice, serverSnapshot);
+  const classroom = useContext(ClassBoardContext);
+  const device = useSyncExternalStore(subscribeBoardChoice, boardChoice, serverSnapshot);
+  return classroom?.board ?? device;
+}
+
+export const ClassBoardContext = createContext<{ board: BoardId; choose: (id: BoardId) => void } | null>(null);
+
+export function useChooseBoard() {
+  return useContext(ClassBoardContext)?.choose ?? setBoardChoice;
 }

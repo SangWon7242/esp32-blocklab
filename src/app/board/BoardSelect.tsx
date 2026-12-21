@@ -6,7 +6,7 @@ import { chapterHasBoardChoice } from "@/track/board";
 import { warmBoardSwitch } from "@/track/wiring3d";
 import { chapterImageRefs } from "@/track/images";
 import type { Chapter } from "@/track/schema";
-import { BOARD_IDS, BOARD_LABELS, isBoardId, setBoardChoice, useBoardChoice, type BoardId } from "./boardChoice";
+import { BOARD_IDS, BOARD_LABELS, isBoardId, useChooseBoard, useBoardChoice, type BoardId } from "./boardChoice";
 
 /** 좁은 화면에서 보이는 짧은 이름 (읽기 프로그램은 늘 BOARD_LABELS 의 긴 이름을 읽는다) */
 const SHORT_LABELS: Record<BoardId, string> = { plus: "ESP32 Plus", devkit: "기본 보드", expansion: "확장 보드" };
@@ -15,7 +15,7 @@ const TINY_LABELS: Record<BoardId, string> = { plus: "Plus", devkit: "기본", e
 
 export const BOARD_SELECT_TEXT = {
   label: "수업 보드",
-  help: "고른 보드에 맞춰 배선 그림·설명·준비물이 바뀌어요. 이 기기에 기억돼 모든 챕터에 적용돼요.",
+  help: "고른 보드에 맞춰 배선 그림·설명·준비물이 바뀌어요. 다른 챕터에도 적용돼요.",
 } as const;
 
 /** 보드 고르는 칸을 보일 챕터인가: 배선도가 있거나 보드 그림(.devkit.svg · .expansion.svg)·captionDevkit·captionExpansion·보드별 준비물이 있다 */
@@ -37,6 +37,7 @@ type Props = {
  */
 export function BoardSelect({ compact = false, className }: Props) {
   const board = useBoardChoice();
+  const choose = useChooseBoard();
   const labelId = useId();
   return (
     <div
@@ -59,7 +60,7 @@ export function BoardSelect({ compact = false, className }: Props) {
       <RadioGroupPrimitive.Root
         value={board}
         onValueChange={(v) => {
-          if (isBoardId(v)) setBoardChoice(v);
+          if (isBoardId(v)) choose(v);
         }}
         orientation="horizontal"
         loop

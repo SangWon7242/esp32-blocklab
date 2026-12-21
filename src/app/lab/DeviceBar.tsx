@@ -38,7 +38,7 @@ function BarButton({ icon: Icon, label, tip, disabled, onClick, spin }: BarButto
       <TooltipTrigger asChild>
         <span tabIndex={disabled ? 0 : -1} className="inline-flex rounded-md">
           <Button variant="outline" size="sm" disabled={disabled} aria-label={label} onClick={onClick}>
-            <Icon className={cn("size-4", spin && "animate-spin")} /><span className="hidden md:inline">{label}</span>
+            <Icon className={cn("size-4", spin && "animate-spin")} /><span className="hidden @[590px]/workbench:inline">{label}</span>
           </Button>
         </span>
       </TooltipTrigger>
@@ -76,7 +76,7 @@ export function DeviceBar(props: Props): ReactNode {
       )}
       <BarButton
         icon={Play}
-        label="실행"
+        label="내 코드로 보드 실행"
         tip={!connected ? needBoard : busy ? "지금 하는 일이 끝나면 실행할 수 있어요" : "지금 코드를 보드에서 실행해요 (보드에 저장하지는 않아요)"}
         disabled={!props.canRun}
         onClick={props.onRun}

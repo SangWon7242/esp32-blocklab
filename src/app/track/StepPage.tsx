@@ -354,10 +354,27 @@ function StepGuide({
     />
   );
   const body = <GuideBody text={step.body ?? STEP_TYPE_GUIDE[step.type]} className="mt-4" />;
-  const todo = step.todo && <StepTodo todo={step.todo} done={done} />;
+  const wiring = step.type === "run" && chapter.wiring && figureCaption(chapter.wiring, board);
+  const todo = step.todo && <StepTodo todo={wiring && ["01-led", "02-breathing-led", "03-traffic-light"].includes(chapter.id) ? [wiring, ...step.todo] : step.todo} done={done} />;
 
   return (
     <>
+      {hasKit && !codeTask && (
+        <Collapsible className="mb-3 rounded-lg border bg-background lg:sticky lg:top-0 lg:z-10" data-testid="step-kit">
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" className="group h-11 w-full justify-start rounded-lg text-base">
+              <Cable className="size-4" />부품과 배선
+              <ChevronDown className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="max-h-[50dvh] space-y-4 overflow-y-auto px-3 pt-1 pb-3">
+            {chapter.materials && <MaterialChips chapterId={chapter.id} materials={chapter.materials} board={board} />}
+            {chapter.wiring && (
+              <WiringFigure chapterId={chapter.id} image={chapter.wiring.image} caption={figureCaption(chapter.wiring, board)} className="rounded-md bg-muted/30 p-2" />
+            )}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
       {partTitle && <p className="text-sm text-muted-foreground">{partTitle}</p>}
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <Badge variant="secondary"><StepTypeIcon type={step.type} />{STEP_TYPE_LABEL[step.type]}</Badge>
@@ -396,9 +413,10 @@ function StepGuide({
         </Tabs>
       ) : (
         <>
+          {step.type === "run" && todo}
           {scene}
           {body}
-          {todo}
+          {step.type !== "run" && todo}
         </>
       )}
 
@@ -414,22 +432,7 @@ function StepGuide({
         </Card>
       )}
 
-      {hasKit && !codeTask && (
-        <Collapsible className="mt-4 rounded-lg border" data-testid="step-kit">
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" className="group h-11 w-full justify-start rounded-lg text-base">
-              <Cable className="size-4" />부품과 배선
-              <ChevronDown className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="space-y-4 px-3 pt-1 pb-3">
-            {chapter.materials && <MaterialChips chapterId={chapter.id} materials={chapter.materials} board={board} />}
-            {chapter.wiring && (
-              <WiringFigure chapterId={chapter.id} image={chapter.wiring.image} caption={figureCaption(chapter.wiring, board)} className="rounded-md bg-muted/30 p-2" />
-            )}
-          </CollapsibleContent>
-        </Collapsible>
-      )}
+
 
       {(step.minutes || done) && (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">

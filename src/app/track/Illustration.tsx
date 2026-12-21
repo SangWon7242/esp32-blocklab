@@ -107,7 +107,7 @@ export function Illustration({ chapterId, image, caption, className, captionClas
               data-testid="illustration-zoom"
             >
               {picture}
-              <span className="pointer-events-none absolute top-1 right-1 flex items-center gap-1 rounded-md border bg-background/90 px-1.5 py-0.5 text-xs text-muted-foreground shadow-xs transition-colors group-hover:text-foreground group-focus-visible:text-foreground">
+              <span className="pointer-events-none mt-1 ml-auto flex w-fit items-center gap-1 rounded-md border bg-background/90 px-1.5 py-0.5 text-xs text-muted-foreground shadow-xs transition-colors group-hover:text-foreground group-focus-visible:text-foreground">
                 <Maximize2 className="size-3" />크게 보기
               </span>
             </button>

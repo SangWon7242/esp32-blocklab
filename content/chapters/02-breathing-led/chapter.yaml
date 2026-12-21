@@ -48,6 +48,7 @@ parts:
     steps:
       - id: problem
         type: problem
+        minutes: 4
         title: 문제 만나기 — 반쯤 밝게는 어떻게?
         scene:
           image: images/cover.svg
@@ -67,6 +68,7 @@ parts:
 
       - id: analysis
         type: analysis
+        minutes: 5
         title: 조건 분석 — 세 칸 보드
         scene:
           image: images/three-boxes.svg
@@ -86,6 +88,7 @@ parts:
 
       - id: predict
         type: predict
+        minutes: 4
         title: 예측하기 — 실행 전 3문항
         scene:
           image: images/pwm-duty.svg
@@ -107,6 +110,7 @@ parts:
 
       - id: run
         type: run
+        minutes: 10
         title: 복사 · 실행 — 숨쉬는 LED
         scene:
           image: images/wiring-breadboard.svg
@@ -120,7 +124,7 @@ parts:
 
           멈추고 싶으면 **정지**를 눌러요.
         todo:
-          - LED 긴 다리가 저항 쪽(26번), 짧은 다리가 − 줄(GND) 쪽인지 확인하기
+          - LED 긴 다리가 저항 쪽(26번), 짧은 다리가 배선도대로 GND에 이어지는지 확인하기
           - "**보드 연결** → **실행** 누르기"
           - 숨 한 번이 몇 초인지 세어 보고, 예측과 비교하기
         code: step1_breathing.py
@@ -137,6 +141,7 @@ parts:
 
       - id: readcheck
         type: readcheck
+        minutes: 4
         title: 읽기 체크
         scene:
           image: images/read-code.svg
@@ -165,6 +170,7 @@ parts:
 
       - id: mission
         type: mission
+        minutes: 8
         title: 미션 — 더 천천히 숨쉬기
         scene:
           image: images/breathing-curve.svg
@@ -191,6 +197,7 @@ parts:
 
       - id: extra1
         type: mission
+        minutes: 8
         title: 추가 미션 1 — 가장 밝을 때 잠깐 멈추기
         optional: true
         scene:
@@ -216,6 +223,7 @@ parts:
 
       - id: extra2
         type: mission
+        minutes: 8
         title: 추가 미션 2 — 절반 밝기로 고정
         optional: true
         scene:
@@ -329,22 +337,23 @@ parts:
             focus:
               where: wire
               label: GND 선 연결
-              text: "코드가 아니라 선 — LED 짧은 다리(−)가 브레드보드 − 줄을 거쳐 보드 GND 까지 이어져 있는지"
+              text: "코드가 아니라 선 — LED 짧은 다리(−)가 선택한 보드의 배선도대로 GND까지 이어져 있는지"
             code: |
               from machine import Pin, PWM
 
               pwm = PWM(Pin(26))
               pwm.freq(10000)
               pwm.duty(512)
-            question: "이번에는 코드가 맞아요. 전기는 26번 핀에서 나와 저항과 LED를 지나 **보드 GND** 로 돌아와야 한 바퀴가 완성돼요. 짧은 다리(−) 쪽 점퍼선이나 보드 GND 선이 빠져 있으면 불이 켜지지 않아요. 선이 끝까지 꽂혔는지 확인해 고친 뒤, 코드는 그대로 둔 채 **채점하기**를 눌러요."
+            question: "이번에는 코드가 맞아요. 전기는 26번 핀에서 나와 저항과 LED를 지나 **보드 GND** 로 돌아와야 한 바퀴가 완성돼요. 짧은 다리(−) 쪽에서 GND로 이어진 선이 빠져 있으면 불이 켜지지 않아요. 선이 끝까지 꽂혔는지 확인해 고친 뒤, 코드는 그대로 둔 채 **채점하기**를 눌러요."
             rules:
               - codeMatches: '^pwm\s*=\s*PWM\(\s*Pin\(\s*26\s*\)\s*\)'
                 fail: "코드는 그대로 두고 GND 선을 확인해요. 26번 핀을 PWM 으로 준비하는 줄이 그대로 있나요?"
             answer:
-              fix: "코드는 그대로 두고, LED 짧은 다리(−) 쪽 점퍼선을 브레드보드 − 줄에, − 줄을 보드 GND 핀에 끝까지 꽂아요."
+              fix: "코드는 그대로 두고, 배선도를 확인해 LED 짧은 다리(−)에서 GND까지 선을 끝까지 꽂아요. 확장 38핀은 검정 G 핀에 바로 연결해요."
 
       - id: design
         type: design
+        minutes: 6
         title: 설계 — 우리말로 먼저 쓰기
         scene:
           image: images/breathing-curve.svg
@@ -377,6 +386,7 @@ parts:
 
       - id: reflect
         type: reflect
+        minutes: 5
         title: 성찰 — 오늘 한 생각 쓰기
         scene:
           image: images/cover.svg

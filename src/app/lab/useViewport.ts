@@ -1,16 +1,16 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
 
-/** 이 폭 아래에서는 블록과 코드를 나란히 두지 않고 탭으로 하나씩 보여 준다 */
-const QUERY = "(max-width: 1023px)";
-
-export function useIsNarrow(): boolean {
-  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia(QUERY).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(QUERY);
-    const on = () => setNarrow(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
+/** 안내 칸을 접거나 늘려도 실제 작업대 폭을 기준으로 탭과 분할 보기를 전환한다. */
+export function useIsNarrow(container: RefObject<HTMLElement | null>): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const measure = () => setNarrow(node.clientWidth < 840);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [container]);
   return narrow;
 }

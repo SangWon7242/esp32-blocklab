@@ -48,6 +48,7 @@ parts:
     steps:
       - id: problem
         type: problem
+        minutes: 4
         title: 문제 만나기 — 신호등은 어떻게 바뀔까?
         scene:
           image: images/cover.svg
@@ -57,7 +58,7 @@ parts:
 
           1장에서는 LED 하나를 켜고 껐어요. 이번에는 LED가 **세 개**예요. 보드는 셋 중 어느 LED를 켜라는 건지 어떻게 알아들을까요? 코드를 보기 전에 내 생각부터 적어 봐요.
         todo:
-          - 준비물(ESP32 보드, 브레드보드, LED 3개, 저항 3개, 듀폰선·점퍼선, USB 선)을 책상에 꺼내 놓기
+          - 준비물(ESP32 보드, 브레드보드, LED 3개, 저항 3개, 배선도에 표시된 선, USB 선)을 책상에 꺼내 놓기
           - 질문마다 내 생각을 한두 문장으로 쓰기
           - 다 적으면 **완료** 누르기
         questions:
@@ -67,6 +68,7 @@ parts:
 
       - id: analysis
         type: analysis
+        minutes: 5
         title: 조건 분석 — 세 칸 보드
         scene:
           image: images/three-boxes.svg
@@ -86,6 +88,7 @@ parts:
 
       - id: predict
         type: predict
+        minutes: 4
         title: 예측하기
         scene:
           image: images/sequence-timeline.svg
@@ -105,12 +108,13 @@ parts:
 
       - id: run
         type: run
+        minutes: 12
         title: 복사 · 실행 — 신호등 켜기
         scene:
           image: images/breadboard-basics.svg
           caption: "브레드보드 읽는 법: 같은 번호의 다섯 칸은 이어져 있고, − 줄은 가로로 끝까지 이어져요"
         body: |
-          이제 예측을 직접 확인해요. LED마다 **저항을 하나씩** 달고, 세 LED의 짧은 다리(−)는 모두 브레드보드의 같은 **− 줄**에 이어요. − 줄은 가로로 끝까지 이어져 있어서 GND 선 하나로 셋이 함께 돌아와요.
+          이제 예측을 직접 확인해요. LED마다 **저항을 하나씩** 달고, 세 LED의 짧은 다리(−)는 **GND**로 이어요. 확장 38핀은 각각 검정 G 핀으로, 기본 38핀과 ESP32 Plus는 브레드보드의 같은 − 줄을 거쳐 GND로 연결해요.
 
           아래 **부품과 배선**의 배선도를 보고 꽂은 뒤 실행하세요. 불이 바뀌는 순서와 시간이 내 예측과 같았나요?
         todo:
@@ -130,6 +134,7 @@ parts:
 
       - id: readcheck
         type: readcheck
+        minutes: 4
         title: 읽기 체크
         scene:
           image: images/read-code.svg
@@ -158,6 +163,7 @@ parts:
 
       - id: mission
         type: mission
+        minutes: 8
         title: 미션 — 노란불을 다섯 번 깜빡이게
         scene:
           image: images/for-repeat.svg
@@ -294,6 +300,7 @@ parts:
 
       - id: design
         type: design
+        minutes: 6
         title: 설계 — 우리말로 먼저 쓰기
         scene:
           image: images/sequence-timeline.svg
@@ -332,6 +339,7 @@ parts:
 
       - id: extra1
         type: mission
+        minutes: 8
         title: 추가 미션 1 — 신호 시간 바꾸기
         optional: true
         scene:
@@ -358,6 +366,7 @@ parts:
 
       - id: extra2
         type: mission
+        minutes: 8
         title: 추가 미션 2 — 순서 바꾸기
         optional: true
         scene:
@@ -384,6 +393,7 @@ parts:
 
       - id: reflect
         type: reflect
+        minutes: 5
         title: 성찰 — 오늘 한 생각 쓰기
         scene:
           image: images/for-repeat.svg

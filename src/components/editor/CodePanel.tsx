@@ -119,6 +119,7 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
     const host = hostRef.current;
     if (!host) return;
     const extensions: Extension[] = [
+      EditorView.lineWrapping,
       lineNumbers({
         domEventHandlers: {
           mousedown(view, line, event) {

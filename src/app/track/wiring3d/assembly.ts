@@ -189,6 +189,19 @@ export function buildAssembly(scene: Scene3D): Assembly {
     }
     const title = [...count].map(([n, c]) => (c > 1 ? `${n} ${c}개` : n)).join(" · ");
     const wires = scene.wires.flatMap((_, k) => (wireGroup[k] === gi ? [k] : []));
+    // 초보자가 LED 방향과 저항 위치를 먼저 맞춘 뒤 선을 잇게 한다.
+    if (groups.length === 1 && main.length === 1 && scene.parts[main[0]].type === "led" && res.length === 1 && wires.length) {
+      const led = scene.parts[main[0]], resistor = scene.parts[res[0]];
+      if (led.type === "led" && resistor.type === "resistor") {
+        const a = holeAt(led.a), c = holeAt(led.c), r1 = holeAt(resistor.a), r2 = holeAt(resistor.b);
+        if (a && c && r1 && r2) {
+          steps.push({ title: partName(resistor), lines: [{ color: "#8b5a2b", text: r1.name + " ↔ " + r2.name }], parts: res, wires: [] });
+          steps.push({ title: "LED 방향 확인", lines: [{ color: led.color, text: "긴 다리(+) " + a.name + " · 짧은 다리(−) " + c.name }], parts: main, wires: [] });
+          steps.push({ title: "신호와 GND 연결", lines: wires.map(lineOf), parts: [], wires });
+          return;
+        }
+      }
+    }
     steps.push({ title, lines: wires.map(lineOf), parts: g, wires });
   });
 

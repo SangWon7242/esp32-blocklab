@@ -20,7 +20,7 @@ export function FlowCard({ scene }: { scene: Scene3D }) {
   if (steps.length === 0) return null;
   const pick = (n: number | null) => { set({ flowFocus: n }); invalidate(); };
   return (
-    <div className="absolute top-12 left-2 z-10 hidden w-64 overflow-hidden rounded-xl border bg-[#fffcf8]/97 text-[#0f2239] shadow-[0_3px_0_rgba(15,34,57,0.18)] sm:block" data-testid="wiring-3d-flow" onPointerLeave={() => pick(null)}>
+    <div className="absolute top-12 left-2 z-10 max-h-[50%] w-64 overflow-y-auto rounded-xl border bg-[#fffcf8]/97 text-[#0f2239] shadow-[0_3px_0_rgba(15,34,57,0.18)]" data-testid="wiring-3d-flow" onPointerLeave={() => pick(null)}>
       <div className="flex items-center gap-1.5 border-b px-3 py-1.5 text-xs font-bold">
         <button type="button" className="-ml-1 flex items-center gap-1 rounded-md px-1 outline-none hover:bg-neutral-100 focus-visible:ring-3 focus-visible:ring-ring/60" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="wiring-3d-flow-fold">
           <ChevronDown className={cn("size-3.5 transition-transform", !open && "-rotate-90")} />신호 흐름

@@ -13,6 +13,7 @@ const expansionRadio = (page: Page) => boardGroup(page).getByRole("radio", { nam
 test("확장 보드를 고르면 자동문 배선 그림이 .expansion.svg 로, 점퍼 5V 안내가 보이고, 1장은 안내가 없다", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "off"));
   await page.goto("/#/track/10-auto-door");
+  await page.getByTestId("device-settings").locator("summary").click();
   await expansionRadio(page).click();
   await expect(expansionRadio(page)).toHaveAttribute("aria-checked", "true");
   expect(await page.evaluate((k) => localStorage.getItem(k), BOARD_KEY)).toBe("expansion");
@@ -38,6 +39,7 @@ test("확장 보드를 고르면 자동문 배선 그림이 .expansion.svg 로, 
 
   // 1장 LED: 점퍼 평소 자리 — 안내 없음
   await page.goto("/#/track/01-led");
+  await page.getByTestId("device-settings").locator("summary").click();
   await expect(page.getByTestId("chapter-wiring").getByTestId("illustration")).toHaveAttribute("data-shown-image", "images/wiring-led.expansion.svg");
   await expect(page.getByTestId("jumper-notice")).toHaveCount(0);
 });
@@ -46,6 +48,7 @@ test("3D: 확장 보드 장면 — 점퍼 5V 표시 · 핀 배치도 · 크게 �
   // 시험 브라우저는 그래픽 가속이 없어 3D 가 꺼지므로 이 시험에서만 켠다
   await page.addInitScript((k) => { localStorage.setItem("esp32-blocklab:3d", "on"); localStorage.setItem(k, "expansion"); }, BOARD_KEY);
   await page.goto("/#/track/10-auto-door");
+  await page.getByTestId("device-settings").locator("summary").click();
   const wiring = page.getByTestId("chapter-wiring");
   await expect(wiring.getByTestId("wiring-3d")).toBeVisible({ timeout: 20_000 });
   await wiring.getByTestId("wiring-3d-mode-circuit").click();
@@ -71,6 +74,7 @@ test("폰 390px: 보드 세 칸이 화면 안에 들어오고 가로 스크롤�
   await page.setViewportSize({ width: 390, height: 844 });
   for (const url of ["/#/track/10-auto-door", "/#/track/10-auto-door/problem"]) {
     await page.goto(url);
+    if (url.split("/").length === 4) await page.getByTestId("device-settings").locator("summary").click();
     const select = page.getByTestId("board-select");
     await expect(select).toBeVisible();
     for (const id of ["plus", "devkit", "expansion"]) {

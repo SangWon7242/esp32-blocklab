@@ -54,6 +54,7 @@ test("챕터 작업대: 보드를 바꿔도 캔버스 하나, 이전 보드가 �
   test.setTimeout(90_000);
   await page.addInitScript(() => { localStorage.setItem("esp32-blocklab:3d", "on"); localStorage.removeItem("esp32-blocklab:board"); });
   await page.goto("/#/track/01-led");
+  await page.getByTestId("device-settings").locator("summary").click();
   const stage = page.getByTestId("chapter-stage");
   const view = stage.getByTestId("wiring-3d");
   await expect(view).toHaveAttribute("data-drawn-boards", "plus", { timeout: 30_000 });

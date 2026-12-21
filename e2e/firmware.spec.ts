@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 
 test("가짜 보드: 펌웨어가 없으면 설치하고, 다시 열면 이미 들어 있다고 알려 준다", async ({ page }) => {
   await page.goto("/#/track/01-led?device=fake");
+  await page.getByTestId("device-settings").locator("summary").click();
   await page.getByTestId("firmware-button").click();
   const dialog = page.getByTestId("firmware-dialog");
   await expect(dialog).toHaveAttribute("data-view", "checked");
@@ -31,6 +32,7 @@ test("가짜 보드: 펌웨어가 없으면 설치하고, 다시 열면 이미 �
 
 test("진짜 보드: 허락한 보드가 없으면 연결되어 있지 않다고 먼저 알려 준다", async ({ page }) => {
   await page.goto("/#/track/01-led");
+  await page.getByTestId("device-settings").locator("summary").click();
   await page.getByTestId("firmware-button").click();
   const dialog = page.getByTestId("firmware-dialog");
   await expect(dialog).toHaveAttribute("data-view", /no-board|unsupported/);

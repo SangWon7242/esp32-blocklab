@@ -42,7 +42,7 @@ export function RunStep({ step, chapter, input, onInput, onComplete, pinMap, rea
           )}
           <span className="inline-flex items-center gap-1"><Usb className="size-4" /><strong className="text-foreground">보드 연결</strong></span>
           <ChevronRight className="size-3.5 opacity-60" aria-hidden />
-          <span className="inline-flex items-center gap-1"><Play className="size-4" /><strong className="text-foreground">실행</strong>하고 콘솔 보기</span>
+          <span className="inline-flex items-center gap-1"><Play className="size-4" /><strong className="text-foreground">내 코드로 보드 실행</strong>하고 콘솔 보기</span>
           <ChevronRight className="size-3.5 opacity-60" aria-hidden />
           <span className="inline-flex items-center gap-1">끝없이 돌면<Square className="size-4" /><strong className="text-foreground">멈춤</strong></span>
           {step.codeNotes && (

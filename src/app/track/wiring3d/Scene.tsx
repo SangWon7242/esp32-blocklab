@@ -1,3 +1,4 @@
+import { simulationReadings } from "@/track/sim/readings";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -97,7 +98,7 @@ function OverlaySync({ anchors, L }: { anchors: Anchor[]; L: Layout }) {
       v.copy(a.position).project(camera);
       return { a, x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
     });
-    const cards = !s.selected && w >= 760 && h >= 420 && anchors.length <= (L.diorama ? 4 : 6);
+    const cards = s.flow && !s.running && !s.selected && w >= 760 && h >= 420 && anchors.length <= (L.diorama ? 4 : 6);
     if (s.dom.callouts) s.dom.callouts.dataset.mode = cards ? "cards" : "pills";
     const spot = new Map<string, { x: number; y: number; h: number }>();
     if (cards) {
@@ -218,7 +219,7 @@ function SimDriver({ blueLed }: { blueLed: THREE.MeshStandardMaterial }) {
       acc.current += dt;
       if (acc.current > 0.16) {
         acc.current = 0;
-        s.set({ readings: [...sim.readings.entries()], serial: [...sim.outputs.serial], phone: sim.outputs.phone });
+        s.set({ readings: simulationReadings(s.chapterId, sim), serial: [...sim.outputs.serial], phone: sim.outputs.phone });
       }
       s.invalidate();
     }

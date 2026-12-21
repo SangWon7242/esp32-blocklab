@@ -37,7 +37,7 @@ async function fakeCamera(page: Page) {
 async function connectAndRun(page: Page) {
   await page.getByRole("button", { name: "보드 연결" }).click();
   await expect(page.getByTestId("device-status")).toHaveText("연결됨");
-  await page.getByRole("button", { name: "실행", exact: true }).click();
+  await page.getByRole("button", { name: "내 코드로 보드 실행", exact: true }).click();
   await expect(page.getByText("실행에 성공했어요")).toBeVisible();
 }
 

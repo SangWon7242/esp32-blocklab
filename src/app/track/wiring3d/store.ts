@@ -92,7 +92,7 @@ export type ViewerState = {
 
 const FLOW_PREF = "esp32-blocklab:flow";
 function readFlowPref(): boolean {
-  try { return globalThis.localStorage?.getItem(FLOW_PREF) !== "off"; } catch { return true; }
+  try { return globalThis.localStorage?.getItem(FLOW_PREF) === "on"; } catch { return false; }
 }
 /** 신호 흐름 켜고 끄기를 기억한다 (다음에 열어도 그대로) */
 export function saveFlowPref(on: boolean) {

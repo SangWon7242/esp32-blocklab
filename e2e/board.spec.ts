@@ -16,6 +16,7 @@ const devkitRadio = (page: Page) => boardGroup(page).getByRole("radio", { name: 
 
 test("보드를 고르면 기억되고, 다른 챕터·단계 화면에도 같은 값 · 방향키로 바꾼다", async ({ page }) => {
   await page.goto("/#/track/10-auto-door");
+  await page.getByTestId("device-settings").locator("summary").click();
   await expect(plusRadio(page)).toHaveAttribute("aria-checked", "true");
   await expect(devkitRadio(page)).toHaveAttribute("aria-checked", "false");
 
@@ -25,8 +26,10 @@ test("보드를 고르면 기억되고, 다른 챕터·단계 화면에도 같�
 
   // 새로 고쳐도, 다른 챕터에서도
   await page.reload();
+  await page.getByTestId("device-settings").locator("summary").click();
   await expect(devkitRadio(page)).toHaveAttribute("aria-checked", "true");
   await page.goto("/#/track/01-led");
+  await page.getByTestId("device-settings").locator("summary").click();
   await expect(devkitRadio(page)).toHaveAttribute("aria-checked", "true");
 
   // 단계 화면 윗줄의 작은 칸도 같은 값
@@ -54,6 +57,7 @@ test("기본 보드를 고르면 자동문 배선 그림이 기본 보드 그림
     "content/chapters/10-auto-door/images/wiring-door.devkit.svg 가 아직 없음 (콘텐츠 작업에서 더한다)",
   );
   await page.goto("/#/track/10-auto-door");
+  await page.getByTestId("device-settings").locator("summary").click();
   // 시험 브라우저는 그래픽 가속이 없어 작업대에 배선도 그림이 바로 보인다 (3D 는 track.spec 에서 따로 켜서 본다)
   const wiring = page.getByTestId("chapter-wiring");
   const title = () => wiring.getByTestId("illustration").locator("svg > title").first().textContent();
@@ -73,6 +77,7 @@ test("폰 375px: 챕터·단계 화면에서 고르는 칸이 화면 안에 들�
   await page.setViewportSize({ width: 375, height: 812 });
   for (const url of ["/#/track/10-auto-door", "/#/track/10-auto-door/problem"]) {
     await page.goto(url);
+    if (url.split("/").length === 4) await page.getByTestId("device-settings").locator("summary").click();
     const select = page.getByTestId("board-select");
     await expect(select).toBeVisible();
     const box = await select.boundingBox();

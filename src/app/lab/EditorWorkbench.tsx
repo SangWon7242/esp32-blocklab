@@ -166,7 +166,8 @@ export function EditorWorkbench({
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const narrow = useIsNarrow();
+  const container = useRef<HTMLDivElement>(null);
+  const narrow = useIsNarrow(container);
   const narrowRef = useRef(narrow);
   narrowRef.current = narrow;
   const [panels, setPanels] = useState<Panels>(codeOnly ? { blocks: false, code: true, bottom: false } : INITIAL_PANELS);
@@ -491,8 +492,8 @@ export function EditorWorkbench({
   const unconvertedCount = codeMode ? state.unparsed.length : countCodeBlocks(state.blocks);
 
   return (
-    <div className="flex h-full flex-col bg-background text-foreground">
-      <div className={cn("flex h-12 shrink-0 items-center overflow-hidden border-b px-3 whitespace-nowrap", toolbarStart || toolbarEnd ? "gap-2 sm:gap-3" : "gap-3")}>
+    <div ref={container} className="@container/workbench flex h-full min-w-0 flex-col bg-background text-foreground">
+      <div className={cn("flex h-12 shrink-0 items-center overflow-x-auto border-b px-2 whitespace-nowrap", toolbarStart || toolbarEnd ? "gap-2 sm:gap-3" : "gap-3")}>
         {toolbarStart && <div className="flex shrink-0 items-center gap-1" data-slot="blocklab-header-start">{toolbarStart}</div>}
         <Tabs value={state.source} onValueChange={(v) => switchSource(v as Source)}>
           <TabsList>
@@ -501,7 +502,7 @@ export function EditorWorkbench({
             <TabsTrigger value="code" disabled={assemblyMode} title={assemblyMode ? "조립은 블록으로만 해요" : undefined}><Code2 className="size-4" /><span className="max-sm:sr-only">코드</span></TabsTrigger>
           </TabsList>
         </Tabs>
-        <span className="hidden truncate text-sm text-muted-foreground lg:inline">
+        <span className="hidden truncate text-sm text-muted-foreground @[920px]/workbench:inline">
           {assemblyMode ? "블록을 이어 붙이면 코드가 바로 바뀝니다" : codeOnly ? "블록 없이 코드로만 써요" : codeMode ? "코드를 고치면 블록이 따라옵니다" : "블록을 놓으면 코드가 바로 바뀝니다"}
         </span>
         <div className="ml-auto flex items-center gap-2">
