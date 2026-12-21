@@ -9,6 +9,7 @@ import { PLANT_ROOM, SmartPlant } from "./garden";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
+import { AutoBlind, BLIND_ROOM } from "./blind";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -39,6 +40,7 @@ const SPECS: Record<string, Spec> = {
   "52": { room: SIGNAL_ROOM, name: "현장 모형 · 팔 신호 건널목", text: "노트북 웹캠(AI 눈)이 사람의 머리와 두 손 높이를 재서 보드에 on_body 로 보내요. 실행을 누르고 사람의 팔을 눌러 들어 보세요. 오른손은 빨강, 왼손은 초록, 두 손은 노랑이에요.", view: () => <ArmSignal /> },
   "53": { room: STAGE_ROOM, name: "현장 모형 · 허공 악기 무대", text: "노트북 웹캠(AI 눈)이 손 높이를 재서 보드에 on_hand 로 보내요. 실행을 누르고 사람을 위아래로 끌어 보세요. 손이 높을수록 스피커에서 높은 음이 나요.", view: () => <AirStage /> },
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
+  "49": { room: BLIND_ROOM, name: "현장 모형 · 자동 블라인드", text: "창가에 단 자동 블라인드예요. 창틀 바깥의 빛 센서가 밝기를 재면 블라인드 통 끝의 서보가 블라인드를 닫거나(밝음) 반만 열거나(중간) 활짝 열어요(어두움). 도구 줄의 빛 밀대를 내리면(어두워지면) 반 열림 → 열림이 되고, 빛 센서를 눌러 손으로 가려도 열려요. 버튼을 누르면 수동 모드가 되어 손잡이를 돌린 만큼 움직여요.", view: () => <AutoBlind /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);

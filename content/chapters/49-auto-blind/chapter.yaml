@@ -1,0 +1,639 @@
+# 교과 융합 트랙 F22 · 자동 블라인드 — 조도 센서 모듈 AO 34 · SG90 서보 4 · 버튼 14(내부 풀업, 자동 ↔ 수동) · 가변저항 35(수동 각도).
+# 센서 트랙 S11(14-light-sensor, 세 구간 비교) · S15(18-servo, set_angle 도우미 · 손잡이 → 각도) · S10(13-clap-dial, 아날로그 값) 의 코드 꼴을 묶었다. 형식 설명은 src/track/README.md
+# 1부: 빛 세 단계 → 서보 세 각도. 2부: 버튼으로 모드 바꾸기 + 손잡이, 통합 미션에서 두 모드를 한 기계로.
+id: 49-auto-blind
+order: 49
+track: fusion
+label: F22
+prerequisites: [14-light-sensor, 18-servo, 13-clap-dial]
+subjects: [과학(빛)]
+sdg: [7]
+sessions: 2
+teacherNotes: |
+  **핀 번호** 조도 센서 모듈 AO **34번**(DO 는 비워 둠), SG90 서보 신호 **4번**, 버튼 **14번**(다른 다리는 GND, 내부 풀업이라 누르면 0), 가변저항 가운데 다리 **35번**. 세 보드 모두 같은 번호다. 34 · 35 는 입력 전용 ADC1 핀이라 아날로그 값을 읽기에 알맞다.
+
+  **교과 연결** 초등 과학 「그림자와 거울」(빛의 곧게 나아감, 빛을 막으면 그림자가 생김)과 「빛과 렌즈」로 이어진다. SDG 7(깨끗하고 알맞은 에너지)은 "햇빛을 알맞게 들이면 조명 · 냉방을 덜 쓸 수 있다"는 이야기로 연다. 다만 블라인드를 닫으면 방이 어두워져 조명을 켜야 할 수도 있으므로 "언제나 절약"이 아니라 **눈부심 · 더위 · 조명을 함께 따지는 판단**임을 성찰에서 다룬다. 수학으로는 가림 정도별 센서 값을 표로 적고, 손잡이 값(0~4095)과 각도(0~180)의 비례를 확인한다.
+
+  **임계값은 예시** 1500 · 3000 은 예시 기준이다. 이 모듈은 **밝을수록 값이 작다**(14장과 같은 방향). 교실 · 창가 · 손으로 가린 값을 먼저 재고 반 상황에 맞게 두 기준을 정하게 한다. 미션 판정은 기준 숫자를 보지 않고 "작으면 닫기 · 사이면 반 · 크면 열기" 꼴만 본다. 방향이 반대인 모듈이면 비교 부호를 바꾸게 하고 교사가 동작으로 확인한다.
+
+  **버튼 한 번 = 한 번만 바꾸기** `previous` 에 바로 전 값을 기억했다가 "전에는 1(뗌), 지금은 0(누름)"일 때만 `mode = 1 - mode` 로 바꾼다. 0.2초 쉬는 것은 접점 떨림을 줄이려는 것이고 바꾼 순간에만 쉰다. 디버깅 증상 2 · 3 이 이 생각을 다시 짚는다.
+
+  **안전 (서보 · 5V)**
+  - 배선은 USB 를 뺀 채로 한다. SG90 빨강 = 5V, 갈색 = GND, 주황 = 신호(4번). 기본 보드는 빨강을 5V 핀(VIN)에 꽂는다.
+  - 확장 보드는 서보 때문에 **JUMP 점퍼를 5V** 로 옮긴다. 이때 V 줄이 5V 가 되므로 **조도 모듈 VCC 와 가변저항 끝은 V 줄 대신 전원 헤더 3V** 에 꽂는다(34 · 35 번에 5V 가 들어가지 않게). 끝나면 점퍼를 3.3V 로 되돌린다.
+  - 움직이는 서보 축 · 혼을 손으로 잡거나 억지로 돌리지 않는다. 서보가 떨거나 윙 소리가 계속 나면 USB 를 빼고 걸린 곳을 푼다.
+
+  **메이킹 (종이 모형)** 박스지로 창틀을 만들고, 가벼운 종이 블라인드(주름 접은 종이)를 실로 서보 혼에 감아 올린다. 혼을 달기 전에 코드로 0도를 맞추고 USB 를 뺀 뒤 단다. 0도 = 닫힘 · 90도 = 반 열림 · 180도 = 열림에 맞춰 실 길이를 조절한다. 조도 모듈은 창틀 바깥쪽(빛이 들어오는 쪽)에 붙인다. 블라인드 안쪽에 붙이면 블라인드를 닫는 순간 어두워져 다시 여는 "왔다 갔다"가 생긴다 — 이 현상을 2차시 토의 거리로 써도 좋다.
+
+  **3D 시뮬레이션** 현장 모형은 통합 미션 정답(mission_blind.py)처럼 움직인다. 1부 실행(자동만)과 다르니 "버튼을 누르면 수동"이라는 점을 미리 말해 준다. 도구 줄의 「빛」 밀대로 밝기를, 창가의 빛 센서를 눌러 손으로 가리기를 해 볼 수 있다.
+title: 자동 블라인드
+subtitle: 빛을 보고 열고 닫는 창문
+summary: |
+  **조도 센서**로 창가의 밝기를 재고, **서보 모터**로 블라인드를 닫거나 열어요. 밝으면 닫고, 조금 어두우면 반만, 어두우면 활짝 열어요.
+  버튼을 누르면 **수동 모드**가 되어 손잡이(가변저항)를 돌린 만큼 블라인드가 움직여요. 다시 누르면 자동으로 돌아와요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 마이크로 USB 선으로 노트북과 연결. 배선할 때는 USB 를 빼 두기 }
+  - { name: 조도 센서 모듈, note: "AO → 34번, VCC → 3V3, GND → GND. DO 핀은 비워 둬요" }
+  - { name: SG90 서보 모터, note: "주황(신호) → 4번, 빨강 → 5V, 갈색 → GND" }
+  - { name: 버튼(푸시 버튼) 1개, note: "자동 · 수동 바꾸기. 대각선 다리 하나는 14번, 다른 하나는 GND" }
+  - { name: 가변저항 1개, note: "수동 각도 손잡이. 가운데 다리 → 35번, 양 끝 → 3V3 · GND" }
+  - { name: 브레드보드, note: 버튼과 가변저항을 꽂아요 }
+  - { name: M-F 듀폰선 5가닥, note: "보드 핀 → 브레드보드(버튼 2 · 가변저항 3)" }
+  - { name: F-F 듀폰선 3가닥, note: "조도 모듈 AO · VCC · GND → 보드에 바로" }
+  - { name: M-F 듀폰선 3가닥, board: devkit, note: "서보 플러그 → D4 · 5V · 아래 줄 GND" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "JUMP 점퍼를 5V 로 옮겨요(서보). 조도 모듈 · 가변저항 전원은 V 줄 대신 전원 헤더 3V 에 꽂고, 끝나면 점퍼를 3.3V 로 되돌려요" }
+  - { name: 박스지 · 종이 · 실 · 테이프, note: 창틀과 종이 블라인드 모형 (2차시) }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "조도 모듈은 F-F 듀폰선으로 보드에 바로: AO → ANALOG io34, VCC · GND → 보드 오른쪽 바깥으로 돌아 아래 줄 3V3 · GND. 버튼은 8 · 10번 줄에 걸쳐 꽂고 io14 → 8번 줄, 대각선 다리 10번 줄 → GND. 가변저항은 18 · 19 · 20번 줄: 18번 → 3V3, 가운데 19번 → io35, 20번 → GND. 서보 플러그는 ANALOG io4 줄 G · V · S 에 색을 맞춰 꽂아요(갈색 G · 빨강 V · 주황 S)"
+  captionDevkit: "조도 모듈은 F-F 듀폰선으로 보드에 바로: AO → D34, VCC → 3V3(위 줄), GND → 보드 바깥으로 돌아 아래 줄 GND. 버튼은 8 · 10번 줄에 걸쳐 꽂고 D14 → 8번 줄, 대각선 다리 10번 줄 → GND. 가변저항 18번 줄 → 3V3, 가운데 19번 → D35, 20번 → GND. 서보는 M-F 듀폰선으로 주황 → D4, 빨강 → 5V, 갈색 → 아래 줄 GND"
+  captionExpansion: "JUMP 점퍼는 5V 예요(서보). 서보 플러그는 P4 칸 G · V · S 에 꽂아요. 조도 모듈 AO → P34 칸 S, GND → P34 칸 G, VCC → 전원 헤더 3V(V 줄은 5V 라 쓰지 않아요). 버튼 8번 줄 → P14 칸 S, 10번 줄 → 가까운 G 핀. 가변저항 18번 줄 → 전원 헤더 3V, 가운데 19번 → P35 칸 S, 20번 → G 핀"
+principle:
+  image: images/light-levels.svg
+  body: |
+    빛은 **곧게 나아가요**. 그래서 창문 앞을 블라인드로 막으면 빛의 길이 막혀 방에 들어오는 빛이 줄고, 블라인드를 걷으면 다시 들어와요. 블라인드의 각도로 들어오는 빛의 양을 조절할 수 있어요.
+
+    - 조도 센서 모듈은 빛을 받으면 저항이 작아지는 부품(포토레지스터)으로 밝기를 0~4095 숫자로 바꿔요. 이 모듈은 **밝을수록 값이 작아요**
+    - 숫자를 기준 두 개로 나누면 밝음 · 중간 · 어두움 **세 단계**가 돼요. 단계마다 서보 각도를 하나씩 정해요: 0도 닫힘 · 90도 반 열림 · 180도 열림
+    - 손잡이(가변저항)는 돌린 만큼 값이 0~4095 로 바뀌어요. 이 값을 0~180 도로 바꾸면 사람이 직접 각도를 정할 수 있어요
+why: [pull-up, voltage-divider, motor-capacitor]
+goals:
+  content: 조도 센서 · 버튼 · 가변저항의 입력을 서보 각도로 이어, 자동과 수동 두 모드가 있는 블라인드를 만든다
+  thinking: 밝기를 세 단계로 나누는 조건과, 버튼으로 바뀌는 모드(상태)를 기억하는 생각을 나눠서 코드로 옮긴다
+successCriteria:
+  - 자동 모드에서 밝음 · 중간 · 어두움에 따라 블라인드가 닫힘 · 반 열림 · 열림이 되는 까닭을 조건으로 설명할 수 있다
+  - 버튼을 누른 채 있어도 모드가 한 번만 바뀌는 까닭을 previous 로 설명할 수 있다
+  - 두 모드를 한 코드에 합쳐 버튼 · 손잡이 · 빛으로 블라인드를 움직일 수 있다
+parts:
+  - id: part1
+    title: 1부 · 빛을 보고 움직이는 블라인드
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 눈부신 창가
+        minutes: 4
+        scene:
+          image: images/cover.svg
+          caption: 오늘의 목표 — 밝기를 재서 스스로 닫히고 열리는 블라인드, 버튼을 누르면 손잡이로도 움직여요
+        body: |
+          오후가 되면 창가 자리에 햇빛이 쏟아져 칠판이 잘 안 보이고 더워져요. 블라인드를 내리면 괜찮지만, 해가 지거나 구름이 끼면 다시 올려야 해요. 누가 계속 지켜보지 않아도 **밝기를 재서 스스로 움직이는 블라인드**가 있으면 어떨까요?
+
+          햇빛을 알맞게 들이면 조명과 냉방을 덜 써도 돼요. 이것은 모두가 깨끗한 에너지를 알맞게 쓰자는 **SDG 7** 과 이어져요. 코드를 보기 전에 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(조도 센서 모듈, 서보, 버튼, 가변저항, 브레드보드, 듀폰선)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 아주 밝을 때 · 조금 어두울 때 · 아주 어두울 때, 블라인드는 각각 어떻게 되면 좋을까요?
+          - 자동 블라인드가 있어도 사람이 직접 각도를 정하고 싶을 때는 언제일까요?
+          - 블라인드를 닫으면 에너지를 아끼게 될까요, 더 쓰게 될까요? 둘 다 생각해 봐요.
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 센서마다 세 칸
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 해야 할 것 순서로 나눠요
+        body: |
+          이 기계는 부품이 넷이에요. **빛 센서 · 버튼 · 손잡이**는 알려 주는 쪽, **서보**는 움직이는 쪽이에요. 부품마다 무엇을 알고, 무엇을 정하고, 무엇을 해야 하는지 나눠 적어 봐요.
+
+          세 칸을 다 쓰면 **예시 답 보기**가 열려요. 수학 시간처럼 표를 하나 그려 보세요. 맨손 · 종이 한 장으로 가림 · 손으로 꽉 가림, 세 경우의 센서 값을 적고 값이 어떻게 바뀌는지 찾아봐요.
+        todo:
+          - "**알아야 할 것**: 보드가 읽어야 하는 값 적기 (센서마다)"
+          - "**정해야 할 것**: 사람이 정해 줘야 하는 기준 · 각도 · 모드 적기"
+          - "**해야 할 것**: 서보가 실제로 하는 일 적기"
+        answer:
+          know: ["빛 센서 값 (34번, 밝을수록 작아요)", "버튼 값 (14번, 누르면 0 · 떼면 1)", "손잡이 값 (35번, 0~4095)"]
+          decide: ["밝음 · 중간 · 어두움을 나눌 기준 두 개 (예 1500 · 3000)", "단계마다 서보 각도 (0 · 90 · 180)", "지금이 자동인지 수동인지 (mode)"]
+          act: ["자동이면 밝기 단계에 맞는 각도로 서보 돌리기", "수동이면 손잡이 값을 0~180 도로 바꿔 서보 돌리기", "버튼을 누른 순간 모드 바꾸기"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 값이 이러면 몇 도?
+        minutes: 5
+        scene:
+          image: images/light-levels.svg
+          caption: 이 모듈은 밝을수록 값이 작아요. 1500 보다 작으면 밝음, 3000 보다 작으면 중간, 나머지는 어두움
+        body: |
+          아직 실행하지 않아요. 1부 코드는 자동 블라인드만 있어요. `value` 는 방금 읽은 빛 센서 값이에요.
+
+          `if` → `elif` → `else` 는 위에서부터 차례로 물어보고, **처음 참인 갈래 하나만** 실행해요. 숫자 하나를 골라 위에서부터 손가락으로 따라가 보세요.
+        todo:
+          - "`if` · `elif` · `else` 세 갈래에서 각도 숫자 찾기"
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_auto.py
+        blanks:
+          - q: 창가가 아주 밝아서 값이 500 이면 서보는 몇 도로 갈까요?
+            unit: 도
+            hint: 500 은 1500 보다 작을까요? 첫 갈래부터 물어봐요
+          - q: 구름이 끼어 값이 2200 이면 몇 도일까요?
+            unit: 도
+          - q: 해가 져서 값이 3500 이면 몇 도일까요? 그때 블라인드는 닫힐까요, 열릴까요?
+            unit: 도
+
+      - id: run1
+        type: run
+        title: 복사 · 실행 1 — 빛에 따라 세 각도
+        minutes: 10
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "조도 AO → io34, 서보 → ANALOG io4 줄, 버튼 → io14, 가변저항 가운데 → io35. 버튼 · 손잡이는 2부에서 써요"
+          captionDevkit: "조도 AO → D34, 서보 주황 → D4 · 빨강 → 5V, 버튼 → D14, 가변저항 가운데 → D35. 버튼 · 손잡이는 2부에서 써요"
+          captionExpansion: "점퍼 5V. 서보 → P4 칸, 조도 AO · GND → P34 칸 S · G, 버튼 → P14 칸 S, 가변저항 가운데 → P35 칸 S. 조도 · 가변저항 전원은 전원 헤더 3V"
+        body: |
+          **USB 를 뺀 채로** 배선도와 연결표를 한 줄씩 짚으며 꽂아요. 버튼과 손잡이도 지금 꽂아 두면 2부가 편해요. 조도 모듈과 가변저항은 **3.3V** 에, 서보만 **5V** 에 꽂아요.
+
+          코드는 복사하고, 생각은 직접 해요. 실행한 뒤 센서를 손으로 가렸다 뗐다 하며 출력 칸의 값과 서보 각도를 지켜봐요. 움직이는 서보 축은 손으로 잡지 않아요.
+        todo:
+          - 연결표를 짚으며 꽂고, 서보 빨강선이 5V 인지 확인하기
+          - "**보드 연결** → **실행** 누르기"
+          - 맨손 · 반쯤 가림 · 꽉 가림의 값과 각도를 표에 적기
+        code: step1_auto.py
+        expected: 밝은 곳에서는 서보가 0도(닫힘)에 있어요. 센서를 반쯤 가리면 90도, 손으로 꽉 가리면 180도(열림)로 돌아요. 출력 칸에는 0.5초마다 빛 센서 값이 찍혀요.
+        codeNotes:
+          - { line: 7, note: "34번 핀을 아날로그 입력으로 준비하고 이름을 `light` 로 붙여요" }
+          - { line: 12, note: "`set_angle(servo, 각도)`: 0~180 도를 서보가 알아듣는 신호로 바꿔 주는 도우미예요 (18장과 같아요)" }
+          - { line: 17, note: "지금 빛 센서 값(0~4095)을 읽어 `value` 에 담아요" }
+          - { line: 19, note: "1500 보다 작으면 **밝음** → 0도, 블라인드를 닫아요" }
+          - { line: 21, note: "첫 조건이 거짓일 때만 물어요. 3000 보다 작으면 **중간** → 90도" }
+          - { line: 23, note: "둘 다 아니면 **어두움** → 180도, 활짝 열어요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크 — 어느 갈래일까요?
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          경계에 딱 걸리는 값도 생각해 봐요. `value < 1500` 은 "1500 보다 **작은가?**" 라서 1500 은 들어가지 않아요. 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - "`if` · `elif` 줄의 숫자와 `<` 기호 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_auto.py
+        codeNotes:
+          - { line: 16, note: "`while True:` 아래 들여 쓴 줄들을 끝없이 되풀이해요" }
+          - { line: 21, note: "`elif` 는 앞 조건이 거짓일 때만 물어보는 \"아니면 만약\" 이에요" }
+        questions:
+          - { kind: number, q: "값이 딱 1500 이면 서보는 몇 도로 갈까요?", answer: 90, hint: "1500 < 1500 은 참일까요? 그다음 갈래는요?" }
+          - { kind: choice, q: "센서를 손으로 가리면 값은 어떻게 될까요?", options: ["커져요", "작아져요", "그대로예요"], answer: 0, hint: "원리 카드에서 이 모듈의 값 방향을 다시 보세요" }
+          - { kind: line, q: "블라인드를 활짝 여는(180도) 줄을 클릭하세요", answer: 24 }
+
+  - id: part2
+    title: 2부 · 자동과 수동, 두 모드
+    steps:
+      - id: run2
+        type: run
+        title: 복사 · 실행 2 — 버튼으로 모드 바꾸기
+        minutes: 8
+        scene:
+          image: images/mode-flow.svg
+          caption: 버튼을 누른 순간마다 자동(0) ↔ 수동(1) 이 바뀌어요. 수동일 때는 손잡이가 각도를 정해요
+        body: |
+          이번에는 **모드**를 만들어요. `mode` 가 0 이면 자동, 1 이면 수동이에요. 버튼을 누를 때마다 `mode = 1 - mode` 로 0 ↔ 1 을 바꿔요.
+
+          그런데 버튼을 1초 누르고 있으면 반복은 스무 번 넘게 돌아요. 그동안 계속 바뀌면 안 되지요. 그래서 바로 전에 읽은 버튼 값을 `previous` 에 기억했다가, **전에는 뗐고(1) 지금은 눌렀을(0) 때만** 바꿔요.
+
+          이 코드의 자동 자리는 아직 비어 있어서 90도로 서 있기만 해요. 빛을 보는 자동은 미션에서 합쳐요.
+        todo:
+          - 실행하고 버튼을 한 번 눌러 출력 칸에 1 이 찍히는지 보기
+          - 손잡이를 끝까지 돌려 서보가 0도 ~ 180도로 따라오는지 보기
+          - 버튼을 3초 누르고 있어도 한 번만 바뀌는지 보기
+        code: step2_modes.py
+        expected: 시작하면 서보가 90도에 서 있어요(자동 자리). 버튼을 누르면 출력 칸에 1 이 찍히고, 손잡이를 돌린 만큼 서보가 움직여요. 다시 누르면 0 이 찍히고 90도로 돌아가요. 누른 채로 있어도 한 번만 바뀌어요.
+        codeNotes:
+          - { line: 10, note: "35번 핀을 손잡이(가변저항) 입력으로 준비해요" }
+          - { line: 13, note: "14번 버튼을 내부 풀업 입력으로: 떼면 1, 누르면 0" }
+          - { line: 20, note: "`mode`: 지금 모드를 기억하는 변수. 0 = 자동으로 시작해요" }
+          - { line: 21, note: "`previous`: 바로 전에 읽은 버튼 값. 처음엔 뗀 상태(1)" }
+          - { line: 24, note: "**전에는 뗐고 지금은 눌렀다** = 방금 누른 순간이에요" }
+          - { line: 25, note: "1 - 0 = 1, 1 - 1 = 0 이라서 누를 때마다 0 ↔ 1 이 바뀌어요" }
+          - { line: 28, note: "이번 값을 기억해 두었다가 다음 바퀴에서 비교해요" }
+          - { line: 32, note: "손잡이 값 0~4095 를 각도 0~180 으로 바꿔요 (범위 바꾸기 블록)" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 2 — 모드는 언제 바뀔까요?
+        minutes: 5
+        scene:
+          image: images/mode-flow.svg
+          caption: 누른 순간 = 전에는 1, 지금은 0
+        body: |
+          `pressed` 는 지금 버튼 값, `previous` 는 바로 전 바퀴의 버튼 값이에요. 버튼을 누르기 전 · 누르는 순간 · 누르고 있는 동안 · 뗀 뒤, 두 값이 어떻게 되는지 공책에 표로 적고 답해요.
+        todo:
+          - 누르기 전 · 누른 순간 · 누르고 있는 동안의 두 값 적기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_modes.py
+        codeNotes:
+          - { line: 24, note: "`and`: 두 조건이 **모두** 참일 때만 참이에요" }
+          - { line: 29, note: "`mode == 0` 이면 자동 갈래, 아니면(`else`) 수동 갈래" }
+        questions:
+          - { kind: number, q: "처음 실행한 뒤 버튼을 세 번 눌렀다 떼면 mode 는 몇일까요?", answer: 1, hint: "0 → ? → ? → ? 차례로 바꿔 보세요" }
+          - { kind: choice, q: "버튼을 누르고 3초 동안 그대로 있으면 모드는 어떻게 될까요?", options: ["한 번만 바뀌어요", "계속 바뀌어요", "하나도 안 바뀌어요"], answer: 0, hint: "누르고 있는 동안 previous 는 몇일까요?" }
+          - { kind: line, q: "손잡이 값으로 각도를 정하는 줄을 클릭하세요", answer: 32 }
+
+      - id: mission
+        type: mission
+        title: 통합 미션 — 두 모드를 한 기계에
+        minutes: 12
+        scene:
+          image: images/mode-flow.svg
+          caption: 자동 갈래에는 1부의 세 단계, 수동 갈래에는 손잡이. 버튼은 둘 사이를 바꿔요
+        body: |
+          실행 2 의 블라인드는 자동일 때 90도에 서 있기만 해요. 자동 갈래(`if mode == 0:` 아래)에 **1부의 빛 세 단계**를 넣어 진짜 자동 블라인드를 완성해요. 수동 갈래와 버튼 부분은 그대로 둬요.
+
+          미션은 기능 체크리스트로 판정해요. 걸린 항목은 되묻는 질문을 읽고 그 부분만 고쳐요. 기준 숫자는 내가 잰 값으로 바꿔도 괜찮아요. 다 되면 **밝기 세 번 · 버튼 두 번 · 손잡이 세 번**을 직접 시험해 봐요.
+        todo:
+          - "자동 갈래의 `set_angle(servo, 90)` 자리에 빛 값 읽기와 세 갈래 넣기"
+          - 수동 갈래와 버튼 부분이 그대로인지 확인하기
+          - 밝기 · 버튼 · 손잡이를 모두 시험하고 **채점하기** 누르기
+        instructions: "실행 2 코드의 자동 갈래에 빛 세 단계를 넣어 자동 블라인드를 완성하세요. 체크리스트: (1) 자동 갈래(mode == 0) 안에서 빛 센서 값 읽기 (2) 값이 작으면(밝음) 0도 (3) 그 사이(중간)면 90도 (4) 값이 크면(어두움) 180도 (5) 수동 갈래는 손잡이 값으로 각도 정하기 그대로 (6) 버튼은 누른 순간에만 모드 바꾸기 그대로 (7) 반복마다 지금 버튼 값을 previous 에 기억하기 그대로"
+        hint: "1부 코드의 value = light.read() 부터 else 갈래까지를 if mode == 0: 아래로 옮겨 오면 돼요. 옮긴 줄들은 if mode == 0: 보다 한 칸 더 들여 써야 자동 갈래 안에 들어가요"
+        code: step2_modes.py
+        rules:
+          - codeMatches: '^( +)if mode == 0:\n(?:\1 {4}.*\n)*?\1 {4}.*light\.read\(\)'
+            fail: (1) 자동 갈래(if mode == 0 아래) 안에서 빛 센서 값을 읽나요? 자동일 때 블라인드는 무엇을 보고 움직여야 할까요?
+          - codeMatches: 'if (?:\w+|light\.read\(\)) < \d+:\n +set_angle\(servo, 0\)'
+            fail: (2) 밝을 때 블라인드를 닫는(0도) 갈래가 있나요? 이 모듈은 밝을수록 값이 커질까요, 작아질까요?
+          - codeMatches: '(?:el)?if [^\n]*<[^\n]*:\n +set_angle\(servo, 90\)'
+            fail: (3) 중간 밝기일 때 반만 여는(90도) 갈래가 있나요? 두 기준 사이의 값은 어느 갈래로 가야 할까요?
+          - codeMatches: '(?:else|(?:el)?if [^\n]*>[^\n]*):\n +set_angle\(servo, 180\)'
+            fail: (4) 어두울 때 블라인드를 활짝 여는(180도) 갈래가 있나요? 남은 경우는 어떻게 받을까요?
+          - codeMatches: '^( +)(?:else|(?:el)?if mode == 1):\n(?:\1 {4}.*\n)*?\1 {4}.*knob\.read\(\)'
+            fail: (5) 수동 갈래에서는 여전히 손잡이 값으로 각도를 정하나요? 자동을 넣다가 수동 갈래가 사라지지 않았나요?
+          - codeMatches: 'if (?:pressed == 0 and previous == 1|previous == 1 and pressed == 0):'
+            fail: (6) 버튼은 누른 순간에만 모드를 바꾸나요? 누르고 있는 동안 계속 바뀌지 않으려면 무엇과 비교해야 할까요?
+          - hasLine: { text: "previous = pressed", inside: loop }
+            fail: (7) 반복마다 지금 버튼 값을 previous 에 기억하나요? 기억하지 않으면 다음 바퀴에서 무엇과 비교할까요?
+        answerCode: mission_blind.py
+        answerLabel: elif 로 세 갈래
+        answerVariants:
+          - { file: mission_easy.py, label: "if 세 개로 (경계를 모두 적기)" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 이상한 블라인드 세 개
+        minutes: 8
+        scene:
+          image: images/read-code.svg
+          caption: 빨간 글씨(에러)는 없지만 움직임이 이상해요. 값 하나를 골라 조건을 따라가 봐요
+        body: |
+          고장 난 블라인드 코드 세 개가 있어요. 셋 다 에러 없이 실행되지만 움직임이 이상해요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요.
+
+          각도가 이상하면 밝기 비교부터, 모드가 이상하면 `mode` · `previous` 가 바뀌는 줄부터 봐요. 값을 하나 골라 위에서부터 손으로 따라가면 찾을 수 있어요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 밝은데 반만 열리고, 어두우면 오히려 닫혀요
+            focus: { where: code, label: 밝기 비교, text: 자동 갈래의 첫 비교 기호를 살펴봐요 }
+            code: |
+              from machine import Pin, PWM, ADC
+              import time
+
+              servo = PWM(Pin(4))
+              servo.freq(50)
+              servo.duty_u16(1638)
+              light = ADC(Pin(34))
+              light.atten(ADC.ATTN_11DB)
+              light.width(ADC.WIDTH_12BIT)
+              knob = ADC(Pin(35))
+              knob.atten(ADC.ATTN_11DB)
+              knob.width(ADC.WIDTH_12BIT)
+              button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              mode = 0  # 0 = 자동, 1 = 수동
+              previous = 1  # 바로 전에 읽은 버튼 값 (떼면 1)
+              while True:
+                  pressed = button.value()
+                  if pressed == 0 and previous == 1:
+                      mode = 1 - mode
+                      print(mode)
+                      time.sleep(0.2)
+                  previous = pressed
+                  if mode == 0:
+                      value = light.read()
+                      if value > 1500:
+                          set_angle(servo, 0)  # 밝음: 닫기
+                      elif value < 3000:
+                          set_angle(servo, 90)  # 중간: 반 열기
+                      else:
+                          set_angle(servo, 180)  # 어두움: 열기
+                  else:
+                      angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)  # 0~4095 → 0~180
+                      set_angle(servo, angle)
+                  time.sleep(0.05)
+            question: 밝을 때 값이 500 이면 첫 조건은 참일까요, 거짓일까요? 어두워서 값이 3500 이면 어느 갈래로 갈까요?
+            rules:
+              - codeMatches: 'if value < 1500:\n +set_angle\(servo, 0\)'
+                fail: 밝아서 값이 작을 때 닫는 갈래로 들어가나요? 이 모듈은 밝을수록 값이 어떻게 되나요?
+            answer:
+              fix: "첫 비교 `value > 1500` 을 `value < 1500` 으로 고쳐요. 이 모듈은 밝을수록 값이 작아서, 작은 값이 닫는 갈래로 가야 해요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                knob = ADC(Pin(35))
+                knob.atten(ADC.ATTN_11DB)
+                knob.width(ADC.WIDTH_12BIT)
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                mode = 0  # 0 = 자동, 1 = 수동
+                previous = 1  # 바로 전에 읽은 버튼 값 (떼면 1)
+                while True:
+                    pressed = button.value()
+                    if pressed == 0 and previous == 1:
+                        mode = 1 - mode
+                        print(mode)
+                        time.sleep(0.2)
+                    previous = pressed
+                    if mode == 0:
+                        value = light.read()
+                        if value < 1500:
+                            set_angle(servo, 0)  # 밝음: 닫기
+                        elif value < 3000:
+                            set_angle(servo, 90)  # 중간: 반 열기
+                        else:
+                            set_angle(servo, 180)  # 어두움: 열기
+                    else:
+                        angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)  # 0~4095 → 0~180
+                        set_angle(servo, angle)
+                    time.sleep(0.05)
+          - title: 버튼을 누르고 있으면 모드가 계속 바뀌어요
+            focus: { where: code, label: 누른 순간, text: 버튼을 확인하는 if 조건을 살펴봐요 }
+            code: |
+              from machine import Pin, PWM, ADC
+              import time
+
+              servo = PWM(Pin(4))
+              servo.freq(50)
+              servo.duty_u16(1638)
+              light = ADC(Pin(34))
+              light.atten(ADC.ATTN_11DB)
+              light.width(ADC.WIDTH_12BIT)
+              knob = ADC(Pin(35))
+              knob.atten(ADC.ATTN_11DB)
+              knob.width(ADC.WIDTH_12BIT)
+              button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              mode = 0  # 0 = 자동, 1 = 수동
+              previous = 1  # 바로 전에 읽은 버튼 값 (떼면 1)
+              while True:
+                  pressed = button.value()
+                  if pressed == 0:
+                      mode = 1 - mode
+                      print(mode)
+                      time.sleep(0.2)
+                  previous = pressed
+                  if mode == 0:
+                      value = light.read()
+                      if value < 1500:
+                          set_angle(servo, 0)  # 밝음: 닫기
+                      elif value < 3000:
+                          set_angle(servo, 90)  # 중간: 반 열기
+                      else:
+                          set_angle(servo, 180)  # 어두움: 열기
+                  else:
+                      angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)  # 0~4095 → 0~180
+                      set_angle(servo, angle)
+                  time.sleep(0.05)
+            question: 버튼을 누르고 있는 동안 반복이 돌 때마다 pressed == 0 은 참일까요? 누른 '순간'은 무엇과 비교해야 알 수 있을까요?
+            rules:
+              - codeMatches: 'if (?:pressed == 0 and previous == 1|previous == 1 and pressed == 0):'
+                fail: 지금 값만 보지 않고, 바로 전 값(previous)도 함께 보나요?
+            answer:
+              fix: "`if pressed == 0:` 을 `if pressed == 0 and previous == 1:` 로 고쳐요. 전에는 뗐고 지금은 누른 순간에만 모드가 바뀌어요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                knob = ADC(Pin(35))
+                knob.atten(ADC.ATTN_11DB)
+                knob.width(ADC.WIDTH_12BIT)
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                mode = 0  # 0 = 자동, 1 = 수동
+                previous = 1  # 바로 전에 읽은 버튼 값 (떼면 1)
+                while True:
+                    pressed = button.value()
+                    if pressed == 0 and previous == 1:
+                        mode = 1 - mode
+                        print(mode)
+                        time.sleep(0.2)
+                    previous = pressed
+                    if mode == 0:
+                        value = light.read()
+                        if value < 1500:
+                            set_angle(servo, 0)  # 밝음: 닫기
+                        elif value < 3000:
+                            set_angle(servo, 90)  # 중간: 반 열기
+                        else:
+                            set_angle(servo, 180)  # 어두움: 열기
+                    else:
+                        angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)  # 0~4095 → 0~180
+                        set_angle(servo, angle)
+                    time.sleep(0.05)
+          - title: 버튼을 눌러도 손잡이로 움직이지 않아요
+            focus: { where: code, label: 모드 기억, text: mode 를 0 으로 정하는 줄이 어디 있는지 살펴봐요 }
+            code: |
+              from machine import Pin, PWM, ADC
+              import time
+
+              servo = PWM(Pin(4))
+              servo.freq(50)
+              servo.duty_u16(1638)
+              light = ADC(Pin(34))
+              light.atten(ADC.ATTN_11DB)
+              light.width(ADC.WIDTH_12BIT)
+              knob = ADC(Pin(35))
+              knob.atten(ADC.ATTN_11DB)
+              knob.width(ADC.WIDTH_12BIT)
+              button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              previous = 1  # 바로 전에 읽은 버튼 값 (떼면 1)
+              while True:
+                  mode = 0  # 0 = 자동, 1 = 수동
+                  pressed = button.value()
+                  if pressed == 0 and previous == 1:
+                      mode = 1 - mode
+                      print(mode)
+                      time.sleep(0.2)
+                  previous = pressed
+                  if mode == 0:
+                      value = light.read()
+                      if value < 1500:
+                          set_angle(servo, 0)  # 밝음: 닫기
+                      elif value < 3000:
+                          set_angle(servo, 90)  # 중간: 반 열기
+                      else:
+                          set_angle(servo, 180)  # 어두움: 열기
+                  else:
+                      angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)  # 0~4095 → 0~180
+                      set_angle(servo, angle)
+                  time.sleep(0.05)
+            question: 출력 칸에 1 이 찍히는데도 수동이 안 돼요. mode = 0 이 반복 안에 있으면 한 바퀴가 시작될 때마다 mode 는 몇이 될까요?
+            rules:
+              - hasLine: { text: "mode = 0", inside: top }
+                fail: mode 를 0 으로 정하는 줄은 반복 밖(처음 한 번)에 있나요?
+              - count: { text: "mode = 0", max: 1 }
+                fail: 반복 안에 mode 를 0 으로 되돌리는 줄이 아직 남아 있지 않나요?
+            answer:
+              fix: "`mode = 0` 줄을 `while True:` 안에서 빼서 반복 밖(`previous = 1` 위)으로 옮겨요. 처음 한 번만 자동으로 정해야 버튼이 바꾼 모드가 남아요."
+              code: |
+                from machine import Pin, PWM, ADC
+                import time
+
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                knob = ADC(Pin(35))
+                knob.atten(ADC.ATTN_11DB)
+                knob.width(ADC.WIDTH_12BIT)
+                button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                mode = 0  # 0 = 자동, 1 = 수동
+                previous = 1  # 바로 전에 읽은 버튼 값 (떼면 1)
+                while True:
+                    pressed = button.value()
+                    if pressed == 0 and previous == 1:
+                        mode = 1 - mode
+                        print(mode)
+                        time.sleep(0.2)
+                    previous = pressed
+                    if mode == 0:
+                        value = light.read()
+                        if value < 1500:
+                            set_angle(servo, 0)  # 밝음: 닫기
+                        elif value < 3000:
+                            set_angle(servo, 90)  # 중간: 반 열기
+                        else:
+                            set_angle(servo, 180)  # 어두움: 열기
+                    else:
+                        angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)  # 0~4095 → 0~180
+                        set_angle(servo, angle)
+                    time.sleep(0.05)
+
+      - id: design
+        type: design
+        title: 설계 — 블라인드 한 바퀴
+        minutes: 7
+        scene:
+          image: images/mode-flow.svg
+          caption: 버튼 확인 → 모드 고르기 → 각도 정하기 → 잠깐 쉬고 다시
+        body: |
+          완성한 블라인드가 한 바퀴 동안 하는 일을 **우리말 설계도**로 정리해요. 빈칸을 채운 뒤, 번역표를 보고 흩어진 블록을 차례대로 조립해요.
+
+          버튼 확인은 모드를 고르기 **전에**, 두 갈래 밖에서 해요. 버튼 확인을 자동 갈래 안에 넣으면 수동에서 자동으로 돌아올 수 없어요.
+        todo:
+          - 설계도 빈칸 채우기
+          - 번역표를 보며 블록을 차례대로 조립하기
+        pseudocode:
+          - text: 빛 센서 · 손잡이 · 버튼 · 서보를 준비한다
+          - text: 모드를 __ (자동) 으로 정하고, 이전 버튼 값은 뗀 값 1 로 기억한다
+            blank: { answer: 0 }
+          - text: 계속 되풀이한다
+          - text: "  버튼을 지금 막 눌렀으면 모드를 바꾸고 0.2초 쉰다"
+          - text: "  지금 버튼 값을 이전 값으로 기억한다"
+          - text: "  자동이면 빛 값이 1500 보다 작을 때 0도, 3000 보다 작을 때 __ 도, 나머지는 180도"
+            blank: { answer: 90 }
+          - text: "  수동이면 손잡이 값 0~4095 를 0~__ 도로 바꿔 서보를 돌린다"
+            blank: { answer: 180 }
+          - text: "  0.05초 쉬고 다시 읽는다"
+        translation:
+          - [모드를 바꾼다, "mode = 1 - mode"]
+          - [지금 버튼 값을 기억한다, "previous = pressed"]
+          - [자동인지 묻는다, "if mode == 0:"]
+          - [빛 값을 읽는다, "value = light.read()"]
+          - [손잡이 값을 각도로 바꾼다, "angle = ((knob.read() - 0) * (180 - 0) // (4095 - 0) + 0)"]
+          - [서보를 그 각도로 돌린다, "set_angle(servo, angle)"]
+        targetCode: mission_blind.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 빛을 알맞게 쓰려면
+        minutes: 6
+        scene:
+          image: images/cover.svg
+          caption: 블라인드 각도와 방의 밝기 · 더위 · 조명을 함께 생각해요
+        body: |
+          완성한 코드의 줄마다 알맞은 설명 조각을 끼워 맞춰요. 그리고 종이 블라인드를 닫기 전과 후에 **같은 자리**에서 센서 값을 재어 비교해 봐요.
+
+          블라인드를 닫으면 눈부심과 더위는 줄지만 방이 어두워져 전등을 켜야 할 수도 있어요. 수학 시간처럼 "열림 · 반 · 닫힘" 세 경우의 책상 밝기 값을 표로 적고, 언제 닫는 것이 에너지를 아끼는 길인지 짝과 이야기해 봐요.
+        todo:
+          - 설명 조각을 알맞은 줄에 끼워 맞추기
+          - 네 질문에 답하기
+        lineExplain: mission_blind.py
+        lineCards:
+          - { from: 1, text: "핀 · 서보 신호(PWM) · 아날로그 값(ADC) 기능을 가져와요", given: true }
+          - { from: 2, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 4, to: 6, text: "4번 핀을 서보로 준비하고 0도(닫힘)에 둬요", given: true }
+          - { from: 7, to: 9, text: "34번 핀을 빛 센서(light)로 준비해요", given: true }
+          - { from: 10, to: 12, text: "35번 핀을 손잡이(knob)로 준비해요", given: true }
+          - { from: 13, text: "14번 핀을 풀업 버튼으로 준비해요 (떼면 1, 누르면 0)", given: true }
+          - { from: 16, to: 17, text: "각도(0~180)를 서보 신호로 바꾸는 도우미 set_angle 을 만들어요", given: true }
+          - { from: 20, text: "모드를 자동(0)으로 시작해요" }
+          - { from: 21, text: "바로 전 버튼 값을 뗀 상태(1)로 기억해 둬요" }
+          - { from: 22, text: "아래 일을 끝없이 되풀이해요", given: true }
+          - { from: 23, text: "지금 버튼 값을 읽어요" }
+          - { from: 24, text: "전에는 뗐고 지금은 눌렀는지(누른 순간인지) 물어요" }
+          - { from: 25, to: 27, text: "모드를 0 ↔ 1 로 바꾸고, 바뀐 모드를 찍고, 0.2초 쉬어요" }
+          - { from: 28, text: "이번 버튼 값을 다음 바퀴에서 비교하려고 기억해요" }
+          - { from: 29, text: "지금이 자동 모드인지 물어요" }
+          - { from: 30, text: "빛 센서 값을 읽어요" }
+          - { from: 31, to: 32, text: "밝으면(1500 보다 작으면) 블라인드를 닫아요" }
+          - { from: 33, to: 34, text: "중간이면(3000 보다 작으면) 반만 열어요" }
+          - { from: 35, to: 36, text: "어두우면 블라인드를 활짝 열어요" }
+          - { from: 37, to: 39, text: "수동이면 손잡이 값을 각도로 바꿔 서보를 돌려요" }
+          - { from: 40, text: "0.05초 쉬고 다시 읽어요", given: true }
+        prompts:
+          - 예상과 실제가 달랐던 밝기는 언제였나요? 왜 달랐을까요?
+          - 버튼을 길게 눌러도 모드가 한 번만 바뀌는 까닭을 내 말로 설명해 보세요.
+          - 블라인드를 닫으면 눈부심 · 더위 · 전등 사용은 각각 어떻게 바뀔까요?
+          - 우리 교실 창가에 단다면 기준 숫자나 각도를 어떻게 바꾸고, 무엇을 재서 확인할까요?
