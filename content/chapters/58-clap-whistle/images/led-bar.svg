@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>show_bar(k) 는 LED 여덟 개 가운데 1번부터 k 개를 켠다: show_bar(0) 은 모두 꺼짐, show_bar(3) 은 1~3번 켜짐, show_bar(8) 은 여덟 개 모두 켜짐</title>
+  <text x="320" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">show_bar(k) 는 1번부터 k 개를 켜요</text>
+  <g font-size="12" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.6">
+    <text x="236" y="78">1</text><text x="282" y="78">2</text><text x="328" y="78">3</text><text x="374" y="78">4</text><text x="420" y="78">5</text><text x="466" y="78">6</text><text x="512" y="78">7</text><text x="558" y="78">8</text>
+  </g>
+  <!-- show_bar(0) -->
+  <rect x="24" y="82" width="592" height="68" rx="12" fill="var(--card)"/>
+  <rect x="40" y="99" width="128" height="34" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="104" y="122" text-anchor="middle" font-size="16" font-family="monospace" fill="currentColor" stroke="none">show_bar(0)</text>
+  <g stroke-width="2"><circle cx="236" cy="116" r="13" fill="var(--card)"/><circle cx="282" cy="116" r="13" fill="var(--card)"/><circle cx="328" cy="116" r="13" fill="var(--card)"/><circle cx="374" cy="116" r="13" fill="var(--card)"/><circle cx="420" cy="116" r="13" fill="var(--card)"/><circle cx="466" cy="116" r="13" fill="var(--card)"/><circle cx="512" cy="116" r="13" fill="var(--card)"/><circle cx="558" cy="116" r="13" fill="var(--card)"/></g>
+  <text x="592" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">0개</text>
+  <!-- show_bar(3) -->
+  <rect x="24" y="162" width="592" height="68" rx="12" fill="var(--card)"/>
+  <rect x="40" y="179" width="128" height="34" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="104" y="202" text-anchor="middle" font-size="16" font-family="monospace" fill="currentColor" stroke="none">show_bar(3)</text>
+  <g stroke="none" fill="#ff2d2d" fill-opacity="0.22"><circle cx="236" cy="196" r="21"/><circle cx="282" cy="196" r="21"/><circle cx="328" cy="196" r="21"/></g>
+  <g stroke-width="2"><circle cx="236" cy="196" r="13" fill="#e03131"/><circle cx="282" cy="196" r="13" fill="#e03131"/><circle cx="328" cy="196" r="13" fill="#e03131"/><circle cx="374" cy="196" r="13" fill="var(--card)"/><circle cx="420" cy="196" r="13" fill="var(--card)"/><circle cx="466" cy="196" r="13" fill="var(--card)"/><circle cx="512" cy="196" r="13" fill="var(--card)"/><circle cx="558" cy="196" r="13" fill="var(--card)"/></g>
+  <text x="592" y="202" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">3개</text>
+  <!-- show_bar(8) -->
+  <rect x="24" y="242" width="592" height="68" rx="12" fill="var(--card)"/>
+  <rect x="40" y="259" width="128" height="34" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="104" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="currentColor" stroke="none">show_bar(8)</text>
+  <g stroke="none" fill="#ff2d2d" fill-opacity="0.22"><circle cx="236" cy="276" r="21"/><circle cx="282" cy="276" r="21"/><circle cx="328" cy="276" r="21"/><circle cx="374" cy="276" r="21"/><circle cx="420" cy="276" r="21"/><circle cx="466" cy="276" r="21"/><circle cx="512" cy="276" r="21"/><circle cx="558" cy="276" r="21"/></g>
+  <g stroke-width="2"><circle cx="236" cy="276" r="13" fill="#e03131"/><circle cx="282" cy="276" r="13" fill="#e03131"/><circle cx="328" cy="276" r="13" fill="#e03131"/><circle cx="374" cy="276" r="13" fill="#e03131"/><circle cx="420" cy="276" r="13" fill="#e03131"/><circle cx="466" cy="276" r="13" fill="#e03131"/><circle cx="512" cy="276" r="13" fill="#e03131"/><circle cx="558" cy="276" r="13" fill="#e03131"/></g>
+  <text x="592" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">8개</text>
+  <text x="320" y="340" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">k 는 0부터 8까지, 켜진 LED 수가 곧 k 예요</text>
+</svg>

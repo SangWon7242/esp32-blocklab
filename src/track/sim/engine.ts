@@ -48,12 +48,14 @@ export type Inputs = {
   aiCard: string;
   /** 노트북 몸 인식 AI 가 본 머리 · 왼손 · 오른손 높이 (피지컬 AI, 0 화면 아래 ~ 100 위) */
   body: { head: number; left: number; right: number };
+  /** 노트북 「숫자로 가르치기」 AI 가 정한 이름 (피지컬 AI P8 — "박수" · "휘파람" · "조용", 정하지 않았으면 "") */
+  aiLabel: string;
 };
 
 export const defaultInputs = (): Inputs => ({
   pressed: {}, knob: {}, joy: {}, light: 0.75, covered: {}, distance: {}, motion: false, tilted: {},
   sound: 0, flame: false, obstacle: {}, temp: 24, humidity: 45, soil: 0.3, water: 0.8, card: null, keys: [], ir: [], web: [], aiCard: "none",
-  body: { head: 70, left: 30, right: 30 },
+  body: { head: 70, left: 30, right: 30 }, aiLabel: "",
 });
 
 /**
@@ -114,6 +116,8 @@ export type Board = {
   aiCard: () => string;
   /** 노트북 몸 인식 AI 가 본 머리 · 왼손 · 오른손 높이 — 보드에서 on_body(head, left, right) · on_hand(height) 가 불리는 값 */
   body: () => { head: number; left: number; right: number };
+  /** 노트북 「숫자로 가르치기」 AI 가 정한 이름 — 보드에서 on_label(label) 이 불리는 값 */
+  aiLabel: () => string;
   write: (pin: number, v: number | boolean) => void;
   /** PWM 0~1 (duty / 1023) */
   pwm: (pin: number, v: number) => void;
@@ -263,6 +267,7 @@ export class Simulator {
       key: () => sim.inputs.keys.shift() ?? null,
       ir: () => sim.inputs.ir.shift() ?? null,
       aiCard: () => { note("AI 가 본 카드", sim.inputs.aiCard); return sim.inputs.aiCard; },
+      aiLabel: () => { if (sim.inputs.aiLabel) note("AI 가 정한 이름", sim.inputs.aiLabel); return sim.inputs.aiLabel; },
       body: () => {
         const { head, left, right } = sim.inputs.body;
         note("머리 · 왼손 · 오른손", `${head} · ${left} · ${right}`);

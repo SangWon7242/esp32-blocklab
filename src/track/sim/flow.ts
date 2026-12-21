@@ -280,6 +280,13 @@ export function readFlow(scene: Scene3D): { wires: WireFlow[]; steps: FlowStep[]
       if (has[0] !== has[1]) board = has[0] ? 0 : 1;
     }
     if (board < 0) {
+      // 74HC595 출력(Q0~Q7) → LED: 칩이 보드 핀처럼 내보내는 선 (ESP32 → 부품 차례에 넣는다)
+      const qAt = ends.map((e) => partsIn(find, find(key(e))).find((h) => is595(h.part) && (SR595_PIN.Q as readonly number[]).includes(h.li + 1)));
+      const q = qAt[0] ? 0 : qAt[1] ? 1 : -1;
+      if (q >= 0 && !qAt[1 - q]) {
+        raw.push({ wire: k, role: "out", forward: q === 0, path: [nameOfPart(qAt[q]!.part, qAt[q]!.li), ...farName(find, ends[1 - q])] });
+        return;
+      }
       // 보드에 닿지 않는 회로: 건전지 · 전원 플러그 · 펌프
       const pa = ends.map(propAt);
       const src = pa.findIndex((p) => p && p.kind !== "pump");

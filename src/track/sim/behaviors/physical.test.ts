@@ -96,3 +96,30 @@ describe("57장 동작 (피지컬 AI P7 쾌적한 교실 AI)", () => {
     }
   });
 });
+
+describe("58장 동작 (피지컬 AI P8 박수 점수판)", () => {
+  it("박수마다 막대가 한 칸씩(8 넘으면 0), 휘파람이면 0, 조용은 그대로. 부저는 0.2초만", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("58-clap-whistle", board);
+      run(sim, 0.2);
+      const lit = () => [100, 101, 102, 103, 104, 105, 106, 107].filter((p) => (sim.outputs.pins[p] ?? 0) > 0.5).length;
+      const clap = () => { sim.inputs.aiLabel = "박수"; run(sim, 0.1); const hz = sim.outputs.tone[25]; sim.inputs.aiLabel = "조용"; run(sim, 0.4); return hz; };
+      expect(lit()).toBe(0);
+      expect(clap()).toBe(262);
+      expect(sim.outputs.tone[25]).toBe(0);
+      expect(lit()).toBe(1);
+      clap();
+      clap();
+      expect(lit()).toBe(3);
+      sim.inputs.aiLabel = "휘파람";
+      run(sim, 0.1);
+      expect(sim.outputs.tone[25]).toBe(1047);
+      expect(lit()).toBe(0);
+      sim.inputs.aiLabel = "조용";
+      run(sim, 0.3);
+      for (let i = 0; i < 9; i++) clap();
+      expect(lit()).toBe(0);
+      expect(sim.outputs.serial).toContain("AI 가 들은 소리: 박수");
+    }
+  });
+});

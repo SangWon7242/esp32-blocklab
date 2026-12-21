@@ -9,6 +9,7 @@ import { PLANT_ROOM, SmartPlant } from "./garden";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
+import { CLAP_ROOM, ClapStage, COMFORT_ROOM, ComfortRoom } from "./numberlab";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -38,6 +39,8 @@ const SPECS: Record<string, Spec> = {
   "51": { room: AI_DESK_ROOM, name: "현장 모형 · AI 눈 책상", text: "노트북 웹캠이 AI 의 눈이에요. 색깔 카드를 누르면 웹캠 앞으로 들어 올리고, AI 가 알아본 카드를 보드에 on_card 로 보내요. 실행 중이면 무드등이 그 색으로 켜져요.", view: () => <AiDesk /> },
   "52": { room: SIGNAL_ROOM, name: "현장 모형 · 팔 신호 건널목", text: "노트북 웹캠(AI 눈)이 사람의 머리와 두 손 높이를 재서 보드에 on_body 로 보내요. 실행을 누르고 사람의 팔을 눌러 들어 보세요. 오른손은 빨강, 왼손은 초록, 두 손은 노랑이에요.", view: () => <ArmSignal /> },
   "53": { room: STAGE_ROOM, name: "현장 모형 · 허공 악기 무대", text: "노트북 웹캠(AI 눈)이 손 높이를 재서 보드에 on_hand 로 보내요. 실행을 누르고 사람을 위아래로 끌어 보세요. 손이 높을수록 스피커에서 높은 음이 나요.", view: () => <AirStage /> },
+  "57": { room: COMFORT_ROOM, name: "현장 모형 · 쾌적한 교실", text: "노트북이 보드에서 온도 · 습도 · 빛 숫자를 받아, 가르친 AI 가 「쾌적 · 덥다 · 어둡다」 를 정해 on_label 로 보내요. 실행을 누르고 조절판으로 온도를 올리거나 빛을 줄여 보세요. 더우면 선풍기가 돌고, 어두우면 하얀 조명이 켜져요.", view: () => <ComfortRoom /> },
+  "58": { room: CLAP_ROOM, name: "현장 모형 · 박수 점수판", text: "노트북 마이크(AI 의 귀)가 소리를 듣고 on_label 로 보내요. 실행을 누르고 손을 누르면 박수, 휘파람을 누르면 휘파람이에요. 박수마다 LED 막대가 한 칸씩 올라가요.", view: () => <ClapStage /> },
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
 };
 
