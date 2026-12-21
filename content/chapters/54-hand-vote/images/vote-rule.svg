@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>기억 변수 right_up 이 하는 일: 손이 머리보다 높은데 아까는 내려 있었으면(right_up 이 False) 한 표를 세고 right_up 을 True 로 바꾼다. 계속 들고 있으면 세지 않고, 손을 내리면 right_up 을 다시 False 로 바꾼다</title>
+  <text x="320" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">보드가 「아까」 를 기억해요: right_up</text>
+  <rect x="24" y="64" width="184" height="220" rx="14" fill="var(--card)"/>
+  <rect x="228" y="64" width="184" height="220" rx="14" fill="var(--card)"/>
+  <rect x="432" y="64" width="184" height="220" rx="14" fill="var(--card)"/>
+  <text x="116" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">막 들었다</text>
+  <text x="320" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">계속 들고 있다</text>
+  <text x="524" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">내렸다</text>
+  <g font-size="14" fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="116" y="130">손이 머리보다 높다</text><text x="116" y="154">아까 right_up: False</text>
+    <text x="320" y="130">손이 머리보다 높다</text><text x="320" y="154">아까 right_up: True</text>
+    <text x="524" y="130">손이 머리보다 낮다</text><text x="524" y="154">(아까는 상관없어요)</text>
+  </g>
+  <path d="M44 172 H188 M248 172 H392 M452 172 H596" stroke-width="1" stroke-opacity="0.4"/>
+  <text x="116" y="204" text-anchor="middle" font-size="17" font-weight="700" fill="#2f9e44" stroke="none">찬성 + 1</text>
+  <text x="320" y="204" text-anchor="middle" font-size="17" font-weight="700" fill="#868e96" stroke="none">세지 않아요</text>
+  <text x="524" y="204" text-anchor="middle" font-size="17" font-weight="700" fill="#868e96" stroke="none">세지 않아요</text>
+  <g font-size="14" font-family="monospace" fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="116" y="244">right_up = True</text>
+    <text x="320" y="244">right_up = True</text>
+    <text x="524" y="244">right_up = False</text>
+  </g>
+  <path d="M208 176 H228 M412 176 H432" stroke-width="2.5" marker-end="none"/>
+  <text x="320" y="322" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">손을 내려야 right_up 이 False 가 되고, 그래야 다음에 다시 들 때 한 표를 셀 수 있어요</text>
+</svg>

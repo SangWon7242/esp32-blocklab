@@ -66,3 +66,24 @@ describe("53장 동작 (피지컬 AI P3 허공 악기)", () => {
     }
   });
 });
+
+describe("54장 동작 (피지컬 AI P4 손 들기 투표)", () => {
+  it("손을 막 든 순간에만 센다: 들고 흔들어도 한 표, 내렸다 다시 들면 한 표 더. 오른손 찬성 · 왼손 반대", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("54-hand-vote", board);
+      run(sim, 0.2);
+      expect(sim.outputs.tm).toBe("00:00");
+      const body = (left: number, right: number) => { sim.inputs.body = { head: 70, left, right }; run(sim, 0.1); };
+      body(30, 90);
+      body(30, 93);
+      body(30, 88);
+      expect(sim.outputs.tm).toBe("01:00");
+      body(30, 30);
+      body(30, 90);
+      expect(sim.outputs.tm).toBe("02:00");
+      body(90, 30);
+      body(95, 30);
+      expect(sim.outputs.tm).toBe("02:01");
+    }
+  });
+});
