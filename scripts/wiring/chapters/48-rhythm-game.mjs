@@ -1,284 +1,241 @@
 // 융합 F21 "리듬 게임" — 버튼 1 · 2 · 3 · 4(13 · 14 · 27 · 26, 풀업, 왼→오 = 도 레 미 솔), 수동 부저 + → 25번,
 // 74HC595 LED 8개(DS 23 · SHCP 5 · STCP 2, 칩 전원 3V3) = 음표가 떨어지는 길, OLED(SCL 22 · SDA 21) = 점수 · 콤보.
-// 판이 둘이다: 위 브레드보드(버튼 넷 · 부저, 45장처럼 보드 위)와 아래 브레드보드(74HC595 한 벌, shift595-kit.mjs, 보드 아래).
-// 아래 판의 칩 다리 DS · SHCP · STCP 는 판 아래 칸(j)이라, 보드에서 오는 선은 판 옆 바깥 길로 내려가 판 밑으로 돌아 올라온다.
-// 칩 전원(3V3 · GND)은 판 위 + − 줄로 (위 + 줄 ↔ 아래 + 줄은 오른쪽 점퍼, 위 − 줄 ↔ 아래 − 줄은 왼쪽 점퍼).
-// 엇갈림: 칩 다리 순서(SHCP · STCP · DS)와 보드 핀 자리가 맞지 않아 보드마다 한두 번 선이 엇갈린다 (kit-parts 보고와 같은 까닭).
+// 키트의 400칸 브레드보드 하나에 모두 꽂는다.
+//   - 74HC595 한 벌(shift595-kit.mjs): 칩 2~9번 줄(가운데 홈을 건넘), Q0 LED 11 · 12번 줄 아래 칸, Q1~Q7 LED 14~27번 줄 위 칸.
+//   - 버튼 넷은 아래 칸(f~j)에만 꽂는다: 다리 (col, f) (col+2, f) (col, i) (col+2, i). 같은 열 두 다리(f · i)는 버튼 안에서
+//     늘 이어진 짝이라 판의 세로 다섯 칸에 함께 꽂혀도 괜찮다. 누르면 col 줄과 col+2 줄이 이어진다.
+//     신호는 (col, j), 반대쪽 (col+2, j) → 점퍼 → 아래 − 줄. 풀업이라 저항이 없다.
+//   - 수동 부저: + 다리 (p, f), − 다리 (p+3, f), 몸통은 아래 칸 위에 눕힌다. 신호 (p, j), − 쪽 (p+3, j) → 아래 − 줄.
+// 보드 선은 모두 아래 칸 j 나 아래 + · − 줄로 밑에서 꽂는다. 보드마다 핀 자리가 달라 버튼 · 부저 열 순서와 선 길이 다르다.
+// 엇갈림은 칩 다리 순서(SHCP · STCP · DS)와 보드 핀 순서가 맞지 않아 생긴다 (보드마다 서너 곳).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, svgDoc } from "../common.mjs";
 import { makePlus } from "../boards/plus.mjs";
 import { makeDevkit } from "../boards/devkit.mjs";
 import { makeExpansion } from "../boards/expansion.mjs";
 import { breadboard, button, buzzer, oled } from "../parts.mjs";
-import { railCol, railLink } from "./11-button-touch.mjs";
+import { railCol } from "./11-button-touch.mjs";
 import { SR_TOP_SPAN, shift595Bar } from "./shift595-kit.mjs";
-import { columnRun } from "./15-temp-humidity.mjs";
+import { seamX } from "./03-traffic-light.mjs";
 
-const TITLE = "이렇게 꽂아요 — 위 판은 버튼 넷 · 부저, 아래 판은 74HC595 와 LED 8개";
-const label = (at, s, size = 15, anchor = "middle") =>
-  `<text x="${at.x}" y="${at.y}" text-anchor="${anchor}" dominant-baseline="central" font-size="${size}" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="4" paint-order="stroke">${s}</text>`;
+const TITLE = "이렇게 꽂아요 — 브레드보드 하나에 74HC595 · LED 8개 · 버튼 넷 · 부저";
+const text = (at, s, size = 15) =>
+  `<text x="${at.x}" y="${at.y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="4" paint-order="stroke">${s}</text>`;
 
 const K = { k1: C.green, k2: C.yellow, k3: C.teal ?? "#0c8599", k4: C.purple, buz: C.orange };
-const NAMES = { k1: "1(도)", k2: "2(레)", k3: "3(미)", k4: "4(솔)" };
+const NOTE = { k1: "도", k2: "레", k3: "미", k4: "솔" };
+const BB_Y = SR_TOP_SPAN + 14;
 
-/** 풀업 버튼: 다리 (col,e)(col+2,e)(col,f)(col+2,f), 신호 (col, j), 대각선 (col+2, a) → 위 − 줄 (railTop 이 없으면 점퍼 없이) */
-function namedButton(bb, col, name, { jumper = true } = {}) {
-  const btn = button(bb, col);
+/** 아래 칸에만 꽂는 풀업 버튼 (머리말 참고). 단추 위에 번호 */
+function halfButton(bb, col, n) {
+  const btn = button({ hole: (c, r) => bb.hole(c, r === "e" ? "f" : "i") }, col);
   bb.tint(col, "bottom");
-  bb.tint(col + 2, "top");
-  const j = jumper ? mmWire(bb.hole(col + 2, "a"), bb.rail("top", "-", railCol(col + 2)), C.black) : null;
-  return { svg: [btn.svg, label(bb.hole(col + 1, "i"), name, 13)], jumper: j, signalHole: bb.hole(col, "j"), gndHole: bb.hole(col + 2, "a"), cols: { sig: col, gnd: col + 2 } };
+  bb.tint(col + 2, "bottom");
+  const mid = { x: bb.hole(col + 1, "f").x, y: (bb.hole(col, "f").y + bb.hole(col, "i").y) / 2 };
+  const jumper = mmWire(bb.hole(col + 2, "j"), bb.rail("bottom", "-", railCol(col + 2)), C.black);
+  return { svg: [btn.svg, text(mid, n)], jumper, hole: bb.hole(col, "j"), cols: { sig: col, gnd: col + 2 } };
 }
 
-/** 수동 부저: + 다리 (p, f), − 다리 (p+3, f). 신호 (p, j), − 쪽 (p+3, j) → 아래 − 줄 */
-function buzzerCircuit(bb, p, { jumper = true } = {}) {
+/** 수동 부저 (머리말 참고) */
+function buzzerOn(bb, p) {
   [p, p + 3].forEach((c) => bb.tint(c, "bottom"));
-  const svg = buzzer(bb.hole(p, "f"), bb.hole(p + 3, "f")).svg;
-  const at = { x: (bb.hole(p, "c").x + bb.hole(p + 3, "c").x) / 2, y: bb.hole(p, "b").y };
-  const j = jumper ? mmWire(bb.hole(p + 3, "j"), bb.rail("bottom", "-", railCol(p + 3)), C.black) : null;
-  return { svg: [svg, label(at, "수동 부저", 13)], jumper: j, signalHole: bb.hole(p, "j"), minusHole: bb.hole(p + 3, "j"), cols: { plus: p, minus: p + 3 } };
+  const svg = buzzer(bb.hole(p, "f"), bb.hole(p + 3, "f"), { up: false, lift: 26 }).svg;
+  const jumper = mmWire(bb.hole(p + 3, "j"), bb.rail("bottom", "-", railCol(p + 3)), C.black);
+  return { svg: [svg], jumper, hole: bb.hole(p, "j"), cols: { plus: p, minus: p + 3 } };
 }
 
-/** 위 판: 버튼 넷 + 부저 (cols: { k1, k2, k3, k4, buz }) */
-function topCircuits(bb, cols, opt = {}) {
-  const c = {
-    k1: namedButton(bb, cols.k1, NAMES.k1, opt), k2: namedButton(bb, cols.k2, NAMES.k2, opt),
-    k3: namedButton(bb, cols.k3, NAMES.k3, opt), k4: namedButton(bb, cols.k4, NAMES.k4, opt),
-    bz: buzzerCircuit(bb, cols.buz, opt),
-  };
-  const svg = [c.k1, c.k2, c.k3, c.k4, c.bz].flatMap((x) => x.svg);
-  const jumpers = [c.k1, c.k2, c.k3, c.k4, c.bz].map((x) => x.jumper).filter(Boolean);
-  if (opt.jumper !== false) jumpers.push(railLink(bb));
-  return { ...c, svg, jumpers };
-}
-
-/** 보드 핀 → 위 판 구멍 (위로 올라가 lane 에서 가로로) */
-const up = (pin, hole, color, laneY) => mfWire(pin, hole, color, [{ x: pin.x, y: laneY }, { x: hole.x, y: laneY }], "orth");
-
-/**
- * 아래 판(74HC595 한 벌). 위 + 줄 ↔ 아래 + 줄 오른쪽 점퍼까지.
- * under(p, hole, color, sideX, laneY, depth): 보드 핀 p 에서 아래로 laneY 까지, 옆 길 sideX 로, 판 밑 depth 로, 구멍 아래까지 가서 위로.
- */
-function lowerBar(x, y) {
+/** 브레드보드 하나: 74HC595 한 벌 + 버튼 넷 + 부저. cols = { k1, k2, k3, k4, buz } (버튼은 col ~ col+2, 부저는 p ~ p+3) */
+function rhythmBoard(x, y, cols) {
   const bb = breadboard({ x, y });
   const sr = shift595Bar(bb, 2);
-  const tp = bb.rail("top", "+", 30), bp = bb.rail("bottom", "+", 30);
-  const rx = bb.x + bb.w + 8;
-  const plusLink = mmWire(tp, bp, C.red, [{ x: rx, y: tp.y }, { x: rx, y: bp.y }], "orth");
-  return { bb, sr, jumpers: [...sr.jumpers, plusLink], bottom: bb.y + bb.h };
-}
-function under(p, hole, color, sideX, laneY, depth, { ends = "mf" } = {}) {
-  const via = [{ x: p.x, y: laneY }, { x: sideX, y: laneY }, { x: sideX, y: depth }, { x: hole.x, y: depth }];
-  return ends === "ff" ? ffWire(p, hole, color, via, "orth") : mfWire(p, hole, color, via, "orth");
+  const keys = Object.fromEntries(["k1", "k2", "k3", "k4"].map((k, i) => [k, halfButton(bb, cols[k], String(i + 1))]));
+  const bz = buzzerOn(bb, cols.buz);
+  const parts = [...Object.values(keys), bz];
+  return {
+    bb, sr, ...keys, bz,
+    svg: [bb.svg, ...sr.svg, ...parts.flatMap((p) => p.svg)],
+    jumpers: [...sr.jumpers, ...parts.map((p) => p.jumper)],
+    bottom: bb.y + bb.h,
+  };
 }
 
-function barRows(sr, where) {
-  const c = sr.cols;
+/** 꺾은 선 (M-F): 점 목록을 차례로 */
+const path = (pin, hole, color, pts) => mfWire(pin, hole, color, pts, "orth");
+/** 핀에서 laneY 까지 곧게, 가로로 구멍 x 까지, 다시 곧게 */
+const step = (pin, hole, color, laneY) => path(pin, hole, color, [{ x: pin.x, y: laneY }, { x: hole.x, y: laneY }]);
+
+/** 연결 표: 버튼 · 부저 줄 */
+function keyRows(c, where) {
   return [
-    { color: C.yellow, part: `${where.DS} → 아래 판 칩 DS`, to: `${c.DS}번 줄 (판 옆으로 내려가 밑에서)` },
-    { color: C.green, part: `${where.SHCP} → 칩 SHCP`, to: `${c.SHCP}번 줄` },
-    { color: C.blue, part: `${where.STCP} → 칩 STCP`, to: `${c.STCP}번 줄` },
-    { colors: [C.red, C.black], part: `${where.V} · ${where.G}`, to: "아래 판 위 + 줄 · 위 − 줄" },
-    { color: C.red, part: "아래 판 위 + 줄 ↔ 아래 + 줄", to: "오른쪽 점퍼 (칩 VCC · MR 은 아래 + 줄)" },
-    { color: C.orange, part: `칩 Q0~Q7 → LED 8개`, to: "LED 마다 220Ω, 짧은 다리 쪽 − 줄 (shift595 한 벌 그대로)" },
+    ...["k1", "k2", "k3", "k4"].map((k, i) => ({ color: K[k], part: `${where[k]}`, to: `${c[k].cols.sig}번 줄 아래 칸 (${i + 1}번 버튼 · ${NOTE[k]}, 반대쪽 ${c[k].cols.gnd}번 줄 → − 줄)` })),
+    { color: K.buz, part: `${where.buz}`, to: `${c.bz.cols.plus}번 줄 아래 칸 (부저 + 다리, − 다리 ${c.bz.cols.minus}번 줄 → − 줄)` },
+  ];
+}
+/** 연결 표: 칩 · 전원 줄 */
+function chipRows(c, w) {
+  const s = c.sr.cols;
+  return [
+    { color: C.yellow, part: `${w.DS} → 칩 DS`, to: `${s.DS}번 줄 아래 칸` },
+    { color: C.green, part: `${w.SHCP} → 칩 SHCP`, to: `${s.SHCP}번 줄 아래 칸` },
+    { color: C.blue, part: `${w.STCP} → 칩 STCP`, to: `${s.STCP}번 줄 아래 칸` },
+    { color: C.red, part: `${w.V}`, to: "아래 + 줄 (칩 VCC · MR)" },
+    { color: C.black, part: `${w.G}`, to: "아래 − 줄 (위 − 줄과는 왼쪽 점퍼)" },
+    { color: C.orange, part: "칩 Q0~Q7 → LED 8개", to: "LED 마다 220Ω, 짧은 다리 쪽 − 줄 (27장과 같은 자리)" },
   ];
 }
 
-function topRows(p, c, gndPart) {
-  return [
-    { color: K.k1, part: `${p.k1.label}`, to: `위 판 ${c.k1.cols.sig}번 줄 (1번 버튼 · 도)` },
-    { color: K.k2, part: `${p.k2.label}`, to: `${c.k2.cols.sig}번 줄 (2번 버튼 · 레)` },
-    { color: K.k3, part: `${p.k3.label}`, to: `${c.k3.cols.sig}번 줄 (3번 버튼 · 미)` },
-    { color: K.k4, part: `${p.k4.label}`, to: `${c.k4.cols.sig}번 줄 (4번 버튼 · 솔)` },
-    { color: C.orange, part: `${p.buz.label}`, to: `${c.bz.cols.plus}번 줄 수동 부저 + 다리 (− 다리 ${c.bz.cols.minus}번 줄)` },
-    { color: C.black, part: gndPart, to: "버튼 · 부저 GND (위 − 줄 ↔ 아래 − 줄 점퍼)" },
-  ];
-}
-
-/* ───── ESP32 Plus ───── */
+/* ───── ESP32 Plus: 브레드보드 위, 보드 아래. 위 한 줄 핀은 곧게 올라간다 ───── */
 function plus() {
-  // 위 판 (버튼 · 부저): 45장과 같은 자리. 보드 위 한 줄 io13 · io14 · io27 · io25 · io26 에서 바로 올라간다
-  const bb = breadboard({ x: 72, y: 30 });
-  const b = makePlus({ x: 100, y: bb.y + bb.h + 24 });
-  const c = topCircuits(bb, { k1: 11, k2: 15, k3: 19, buz: 23, k4: 27 });
-  const p = { k1: b.gpio(13), k2: b.gpio(14), k3: b.gpio(27), k4: b.gpio(26), buz: b.gpio(25), gnd: { ...b.pin("io17:G"), label: "io17 칸 G" } };
-  const top = p.k1.y;
-  const wires = [
-    up(p.k1, c.k1.signalHole, K.k1, top - 30),
-    up(p.k2, c.k2.signalHole, K.k2, top - 14),
-    up(p.k3, c.k3.signalHole, K.k3, top - 14),
-    up(p.buz, c.bz.signalHole, K.buz, top - 26),
-    up(p.k4, c.k4.signalHole, K.k4, top - 18),
-    mfWire(p.gnd, bb.rail("bottom", "-", railCol(bb.nearestCol(p.gnd.x, true))), C.black),
-    ...c.jumpers,
-  ];
-  const used = [p.k1, p.k2, p.k3, p.k4, p.buz, p.gnd];
-  const parts = [bb.svg, ...c.svg];
-
-  // OLED: 보드 오른쪽, 빈 띠를 지나 I2C 묶음 첫 줄로 (45장과 같은 길)
-  const o = oled(530, b.bounds.y + 162, { titleAt: { x: 584, y: b.bounds.y + 290 } });
-  parts.push(o.svg);
+  // 버튼 열: 보드 위 한 줄 순서(io13 · io14 · io27 · io25 · io26)에 맞춰 부저가 3번과 4번 버튼 사이
+  const c = rhythmBoard(80, BB_Y, { k1: 13, k2: 16, k3: 19, buz: 22, k4: 26 });
+  const b = makePlus({ x: 100, y: c.bottom + 46 });
+  const top = b.gpio(13).y;
+  const L = (k) => top - 12 - 7 * k; // 0 이 보드에 가장 가까운 길
+  const used = [];
+  const P = (p) => (used.push(p), p);
+  const wires = [...c.jumpers];
+  // 왼쪽으로 가는 무리 (가장 왼쪽 구멍이 가장 낮은 길): GND · SHCP · DS · 1번 · 2번
+  wires.push(step(P(b.power("GND", 0)), c.bb.rail("bottom", "-", 2), C.black, L(0)));
+  wires.push(step(P(b.gpio(5)), c.sr.holes.SHCP, C.green, L(1)));
+  wires.push(step(P(b.gpio(23)), c.sr.holes.DS, C.yellow, L(2)));
+  wires.push(step(P(b.gpio(13)), c.k1.hole, K.k1, L(3)));
+  wires.push(step(P(b.gpio(14)), c.k2.hole, K.k2, L(4)));
+  wires.push(step(P(b.gpio(27)), c.k3.hole, K.k3, L(2)));
+  // 오른쪽으로 가는 무리 (왼쪽 핀이 높은 길): 부저 · 4번
+  wires.push(step(P(b.gpio(25)), c.bz.hole, K.buz, L(4)));
+  wires.push(step(P(b.gpio(26)), c.k4.hole, K.k4, L(3)));
+  // STCP(ANALOG io2 S) · 3V3(아래 줄): 보드 아래로 나와 왼쪽 바깥 길로 올라간다 (STCP 가 안쪽)
+  const bot = b.bounds.y + b.bounds.h;
+  const stcp = P(b.gpio(2)), v33 = P(b.power("3V3"));
+  const vHole = c.bb.rail("bottom", "+", 1);
+  // STCP 는 아래 줄 3V3 핀 위를 지나지 않게 ANALOG 묶음 바로 밑에서 왼쪽으로 비켜 아래 줄 왼쪽 끝 밖으로 내려간다
+  wires.push(path(stcp, c.sr.holes.STCP, C.blue, [{ x: stcp.x, y: stcp.y + 9 }, { x: 262, y: stcp.y + 9 }, { x: 262, y: bot - 14 }, { x: 44, y: bot - 14 }, { x: 44, y: L(5) }, { x: c.sr.holes.STCP.x, y: L(5) }]));
+  wires.push(path(v33, vHole, C.red, [{ x: v33.x, y: bot - 6 }, { x: 34, y: bot - 6 }, { x: 34, y: L(6) }, { x: vHole.x, y: L(6) }]));
+  // OLED: 보드 오른쪽 위, 핀이 아래. I2C 묶음 첫 줄에서 보드 안 빈 띠로 올라가 오른쪽으로 (왼쪽 핀이 높은 길)
+  const o = oled(530, b.bounds.y - 42, { side: "bottom", titleAt: { x: 584, y: b.bounds.y + 150 } });
   const bus = b.i2c(0);
-  const lane = { GND: b.lane.top + 3, VCC: b.lane.top + 8, SDA: b.lane.top + 13, SCL: b.lane.top + 18 };
-  const via = (k) => [{ x: o.pins[k].x, y: lane[k] }, { x: bus[k].x, y: lane[k] }];
-  wires.push(ffWire(o.pins.GND, bus.GND, C.black, via("GND"), "orth"), ffWire(o.pins.VCC, bus.VCC, C.red, via("VCC"), "orth"), ffWire(o.pins.SDA, bus.SDA, C.blue, via("SDA"), "orth"), ffWire(o.pins.SCL, bus.SCL, C.purple, via("SCL"), "orth"));
+  const lane = { GND: b.lane.top + 1, VCC: b.lane.top + 6, SDA: b.lane.top + 11, SCL: b.lane.top + 16 };
+  const oc = { GND: C.black, VCC: C.red, SDA: C.blue, SCL: C.purple };
+  for (const k of ["GND", "VCC", "SDA", "SCL"]) wires.push(ffWire(bus[k], o.pins[k], oc[k], [{ x: bus[k].x, y: lane[k] }, { x: o.pins[k].x, y: lane[k] }], "orth"));
   used.push(bus.GND, bus.VCC, bus.SDA, bus.SCL);
 
-  // 아래 판: 보드 아래. 칩 줄은 판 밑에서 올라온다
-  const boardBottom = b.bounds.y + b.bounds.h;
-  const low = lowerBar(48, boardBottom + 40 + SR_TOP_SPAN);
-  const { sr } = low;
-  parts.push(low.bb.svg, ...sr.svg);
-  wires.push(...low.jumpers);
-  const depth = (k) => low.bottom + 10 + 8 * k;
-  const ds = b.gpio(23), shcp = b.gpio(5), stcp = b.gpio(2);
-  // DS · SHCP: 위 한 줄에서 위로 나와 보드 왼쪽 바깥 길로 내려간다 (DS 가 가장 바깥 · 가장 깊이)
-  const topLane = (k) => top - 10 - 8 * k;
-  wires.push(mfWire(ds, sr.holes.DS, C.yellow, [{ x: ds.x, y: topLane(1) }, { x: 8, y: topLane(1) }, { x: 8, y: depth(2) }, { x: sr.holes.DS.x, y: depth(2) }], "orth"));
-  wires.push(mfWire(shcp, sr.holes.SHCP, C.green, [{ x: shcp.x, y: topLane(0) }, { x: 26, y: topLane(0) }, { x: 26, y: depth(0) }, { x: sr.holes.SHCP.x, y: depth(0) }], "orth"));
-  // STCP: ANALOG io2 줄 S 에서 보드 아래로 나와 왼쪽 바깥 길로
-  wires.push(under(stcp, sr.holes.STCP, C.blue, 17, boardBottom + 8, depth(1)));
-  // 칩 전원: 아래 줄 3V3 · GND → 아래 판 위 + · − 줄 (LED 오른쪽 끝, 28 · 29번 줄 위)
-  const v33 = b.power("3V3"), gnd = b.power("GND", 1);
-  const pT = low.bb.rail("top", "+", 28), gT = low.bb.rail("top", "-", 29);
-  wires.push(mfWire(v33, pT, C.red, [{ x: v33.x, y: boardBottom + 22 }, { x: pT.x, y: boardBottom + 22 }], "orth"));
-  wires.push(mfWire(gnd, gT, C.black, [{ x: gnd.x, y: boardBottom + 14 }, { x: gT.x, y: boardBottom + 14 }], "orth"));
-  used.push(ds, shcp, stcp, v33, gnd);
-
   const rows = [
-    ...topRows(p, c, "io17 칸 G → 위 판 아래 − 줄"),
+    ...keyRows(c, { k1: "io13", k2: "io14", k3: "io27", k4: "io26", buz: "io25" }),
+    ...chipRows(c, { DS: "io23", SHCP: "io5", STCP: "io2 (ANALOG S)", V: "3V3 (아래 줄, 보드 왼쪽을 돌아서)", G: "GND (위 한 줄)" }),
     { colors: [C.black, C.red, C.blue, C.purple], part: "OLED GND · VCC · SDA · SCL", to: "I2C 묶음 GND · 5V · SDA · SCL" },
-    ...barRows(sr, { DS: "io23", SHCP: "io5", STCP: "io2 (ANALOG S)", V: "3V3(아래 줄)", G: "GND(아래 줄)" }),
   ];
-  const table = connectionTable(depth(2) + 30, TITLE, rows, "plus");
-  return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
+  const table = connectionTable(bot + 20, TITLE, rows, "plus");
+  return { body: compose(b.draw(used), [...c.svg, o.svg], wires, [table.svg]), height: table.bottom };
 }
 
-/**
- * 기본 보드 · 확장 보드 공통: 보드 아래 띠 → OLED(핀이 아래로) → 아래 판(74HC595).
- * bot = 보드 아래 끝 y. src = { stcp, shcp, gnd, sda, scl, ds, v } — 각 { pin, pre: [보드에서 띠까지 앞 길] }.
- * 길 규칙 (엇갈림이 하나만 남게):
- *   왼쪽 무리(STCP · SHCP · GND): 보드 아래 줄에서 왼쪽 바깥 길(8 · 18 · 28)로. STCP · SHCP 는 판 밑을 돌아 j 칸으로,
- *     GND 는 판 바로 밑에서 아래 − 줄 2번 열 구멍으로 (위 − 줄과는 판 왼쪽 점퍼로 이어져 칩 GND 까지 간다).
- *   오른쪽 무리(SDA · SCL · DS · V): 오른쪽 바깥 길(596 · 606 · 616 · 628). SDA · SCL 은 OLED 핀 아래 틈으로 들어가 위로,
- *     DS 는 판 밑을 돌아 7번 열, V(3.3V) 는 아래 + 줄 28번 열 구멍(+ 줄과 − 줄 사이로 들어감). V 와 DS 가 한 번 엇갈린다.
- *   OLED VCC · GND 는 아래 판 위 + · − 줄 28번 열(바로 아래)에서. 위 + 줄 ↔ 아래 + 줄은 판 오른쪽 점퍼.
- */
-function lowerHalf(bot, src) {
-  const o = oled(480, bot + 40, { side: "bottom", titleAt: { x: 470, y: bot + 96, anchor: "end" } });
-  const pinY = o.pins.GND.y;
-  const low = lowerBar(48, bot + 210);
-  const { bb, sr } = low;
-  const bbBottom = bb.y + bb.h;
-  const dep = (k) => bbBottom + 12 + 8 * k;
-  const go = (s, color, rest) => mfWire(s.pin, rest.hole, color, [...(s.pre ?? []), ...rest.via], "orth");
-  const ff = (s, pin, color, via) => ffWire(s.pin, pin, color, [...(s.pre ?? []), ...via], "orth");
-  const lane = (s, y, x) => [{ x: (s.pre?.at(-1) ?? s.pin).x, y }, { x, y }];
-  const wires = [...low.jumpers];
-  // 왼쪽 무리
-  wires.push(go(src.stcp, C.blue, { hole: sr.holes.STCP, via: [...lane(src.stcp, bot + 8, 8), { x: 8, y: dep(1) }, { x: sr.holes.STCP.x, y: dep(1) }] }));
-  wires.push(go(src.shcp, C.green, { hole: sr.holes.SHCP, via: [...lane(src.shcp, bot + 16, 18), { x: 18, y: dep(0) }, { x: sr.holes.SHCP.x, y: dep(0) }] }));
-  const gHole = bb.rail("bottom", "-", 2);
-  wires.push(go(src.gnd, C.black, { hole: gHole, via: [...lane(src.gnd, bot + 24, 28), { x: 28, y: bbBottom + 4 }, { x: gHole.x, y: bbBottom + 4 }] }));
-  // 오른쪽 무리
-  wires.push(ff(src.sda, o.pins.SDA, C.blue, [...lane(src.sda, bot + 24, 596), { x: 596, y: pinY + 10 }, { x: o.pins.SDA.x, y: pinY + 10 }]));
-  wires.push(ff(src.scl, o.pins.SCL, C.purple, [...lane(src.scl, bot + 16, 606), { x: 606, y: pinY + 18 }, { x: o.pins.SCL.x, y: pinY + 18 }]));
-  wires.push(go(src.ds, C.yellow, { hole: sr.holes.DS, via: [...lane(src.ds, bot + 8, 616), { x: 616, y: dep(2) }, { x: sr.holes.DS.x, y: dep(2) }] }));
-  const vHole = bb.rail("bottom", "+", 28);
-  const vY = vHole.y + 8;
-  const vVia = src.v.fromTop ? src.v.pre : [...(src.v.pre ?? []), ...lane(src.v, bot + 4, 628)];
-  wires.push(mfWire(src.v.pin, vHole, C.red, [...vVia, { x: 628, y: vY }, { x: vHole.x, y: vY }], "orth"));
-  // OLED 전원: 위 + · − 줄 28번 열
-  const tP = bb.rail("top", "+", 28), tM = bb.rail("top", "-", 28);
-  const jy = tP.y - 8;
-  wires.push(mfWire(o.pins.VCC, tP, C.red, [{ x: o.pins.VCC.x, y: jy - 4 }, { x: tP.x, y: jy - 4 }], "orth"));
-  wires.push(mfWire(o.pins.GND, tM, C.black, [{ x: o.pins.GND.x, y: jy }, { x: tM.x - 8, y: jy }, { x: tM.x - 8, y: tM.y }], "orth"));
-  return { parts: [o.svg, bb.svg, ...sr.svg], wires, sr, bottom: dep(2) };
-}
-
-const lowerRows = (sr, w) => [
-  { colors: [C.blue, C.purple], part: `${w.SDA} · ${w.SCL}`, to: "OLED SDA · SCL (오른쪽 바깥 길, 핀 밑에서)" },
-  { colors: [C.red, C.black], part: "OLED VCC · GND", to: "아래 판 위 + · − 줄 28번 열" },
-  { color: C.yellow, part: `${w.DS} → 칩 DS`, to: `${sr.cols.DS}번 줄 (오른쪽 바깥 길, 판 밑에서)` },
-  { color: C.green, part: `${w.SHCP} → 칩 SHCP`, to: `${sr.cols.SHCP}번 줄 (왼쪽 바깥 길, 판 밑에서)` },
-  { color: C.blue, part: `${w.STCP} → 칩 STCP`, to: `${sr.cols.STCP}번 줄 (왼쪽 바깥 길, 판 밑에서)` },
-  { color: C.red, part: `${w.V} → 아래 판 아래 + 줄`, to: "28번 열 (위 + 줄과는 오른쪽 점퍼)" },
-  { color: C.black, part: `${w.G} → 아래 판 아래 − 줄`, to: "2번 열 (위 − 줄과는 왼쪽 점퍼)" },
-  { color: C.orange, part: "칩 Q0~Q7 → LED 8개", to: "LED 마다 220Ω, 짧은 다리 쪽 − 줄" },
-];
-
-/* ───── 기본 보드(DevKit 38핀) ───── */
+/* ───── 기본 보드(DevKit 38핀): 보드 위, 브레드보드 아래. 칩 · 버튼 선은 보드 왼쪽 바깥 길로 내려가 판 밑에서 올라온다 ───── */
+// 바깥 길일수록 판 밑 길이 깊고 오른쪽 구멍으로 간다. 안쪽 → 바깥: DS · SHCP · STCP (아래 줄), 1번 · GND · 2번 · 3번 · 4번 · 부저 · 3V3 (위 줄)
 function devkit() {
-  const bb = breadboard({ x: 72, y: 30 });
-  const b = makeDevkit({ x: 60, y: bb.y + bb.h + 30 });
-  const c = topCircuits(bb, { k1: 5, k2: 9, k3: 13, k4: 17, buz: 21 });
-  const p = { k1: b.gpio(13), k2: b.gpio(14), k3: b.gpio(27), k4: b.gpio(26), buz: b.gpio(25), gnd: b.power("GND", 0) };
-  const top = p.k1.y;
-  const wires = [
-    mfWire(p.k1, c.k1.signalHole, K.k1, [{ x: p.k1.x, y: top - 14 }, { x: c.k1.signalHole.x, y: top - 14 }], "orth"),
-    mfWire(p.k2, c.k2.signalHole, K.k2),
-    up(p.k3, c.k3.signalHole, K.k3, top - 26),
-    up(p.k4, c.k4.signalHole, K.k4, top - 18),
-    up(p.buz, c.bz.signalHole, K.buz, top - 10),
-    mfWire(p.gnd, bb.rail("bottom", "-", railCol(bb.nearestCol(p.gnd.x, true))), C.black),
-    ...c.jumpers,
+  const b = makeDevkit({ x: 98, y: 64 });
+  const top = b.gpio(13).y, bot = b.bounds.y + b.bounds.h;
+  // OLED: 보드 아래 오른쪽, 핀이 아래 (바로 밑 판의 위 + · − 줄로)
+  const o = oled(510, bot + 30, { side: "bottom", titleAt: { x: 502, y: bot + 80, anchor: "end" } });
+  const c = rhythmBoard(100, o.pins.GND.y + 28 + SR_TOP_SPAN, { k1: 13, k2: 16, k3: 19, k4: 22, buz: 26 });
+  const used = [];
+  const P = (p) => (used.push(p), p);
+  const wires = [...c.jumpers];
+  const under = (k) => c.bottom + 10 + 7 * k; // 판 밑 길 (0 이 가장 얕다)
+  const over = (i) => top - 10 - 6 * i; // 보드 위 길
+  const side = (k) => 84 - 7 * k; // 보드 왼쪽 바깥 길 (0 이 가장 안쪽)
+  const ub = (k) => bot + 8 + 7 * k; // 보드 아래 길
+  const low = [
+    [P(b.gpio(2)), c.sr.holes.STCP, C.blue],
+    [P(b.gpio(5)), c.sr.holes.SHCP, C.green],
+    [P(b.gpio(23)), c.sr.holes.DS, C.yellow],
   ];
-  const used = [p.k1, p.k2, p.k3, p.k4, p.buz, p.gnd];
-  const parts = [bb.svg, ...c.svg];
-  const bot = b.bounds.y + b.bounds.h;
-  const v33 = b.power("3V3"), g = b.power("GND", 1);
-  const L = lowerHalf(bot, {
-    stcp: { pin: b.gpio(2) }, shcp: { pin: b.gpio(5) }, gnd: { pin: g },
-    sda: { pin: b.gpio(21) }, scl: { pin: b.gpio(22) }, ds: { pin: b.gpio(23) },
-    v: { pin: v33, fromTop: true, pre: [{ x: v33.x, y: top - 6 }, { x: 628, y: top - 6 }] },
+  // 아래 줄 무리: 왼쪽 핀일수록 얕은 길 · 바깥 길 · 판 밑 깊은 길 (DS 는 칩 다리 순서와 맞지 않아 STCP · SHCP 와 엇갈린다)
+  low.forEach(([pin, hole, color], k) => wires.push(path(pin, hole, color, [{ x: pin.x, y: ub(k) }, { x: side(2 - k), y: ub(k) }, { x: side(2 - k), y: under(2 - k) }, { x: hole.x, y: under(2 - k) }])));
+  const high = [
+    [P(b.gpio(13)), c.k1.hole, K.k1],
+    [P(b.power("GND", 0)), c.bb.rail("bottom", "-", 14), C.black],
+    [P(b.gpio(14)), c.k2.hole, K.k2],
+    [P(b.gpio(27)), c.k3.hole, K.k3],
+    [P(b.gpio(26)), c.k4.hole, K.k4],
+    [P(b.gpio(25)), c.bz.hole, K.buz],
+    [P(b.power("3V3")), c.bb.rail("bottom", "+", 27), C.red],
+  ];
+  high.forEach(([pin, hole, color], i) => {
+    const k = i + 3;
+    wires.push(path(pin, hole, color, [{ x: pin.x, y: over(i) }, { x: side(k), y: over(i) }, { x: side(k), y: under(k) }, { x: hole.x, y: under(k) }]));
   });
-  parts.push(...L.parts);
-  wires.push(...L.wires);
-  used.push(b.gpio(2), b.gpio(5), g, b.gpio(21), b.gpio(22), b.gpio(23), v33);
+  // OLED 전원: 위 + 줄 28번 열 · 위 − 줄 27번 열, 위 + 줄 ↔ 아래 + 줄은 판 오른쪽 점퍼
+  const tP = c.bb.rail("top", "+", 28), tM = c.bb.rail("top", "-", 27);
+  wires.push(path(o.pins.VCC, tP, C.red, [{ x: o.pins.VCC.x, y: tP.y - 30 }, { x: tP.x, y: tP.y - 30 }]));
+  wires.push(path(o.pins.GND, tM, C.black, [{ x: o.pins.GND.x, y: tM.y - 26 }, { x: tM.x, y: tM.y - 26 }]));
+  const rx = c.bb.x + c.bb.w + 6;
+  const pTop = c.bb.rail("top", "+", 30), pBot = c.bb.rail("bottom", "+", 30);
+  wires.push(mmWire(pTop, pBot, C.red, [{ x: rx, y: pTop.y }, { x: rx, y: pBot.y }], "orth"));
+  // OLED SDA · SCL: 보드 오른쪽 바깥 길로 올라가 보드 아래 줄 D21 · D22
+  const sda = P(b.gpio(21)), scl = P(b.gpio(22));
+  const py = o.pins.SDA.y;
+  wires.push(ffWire(o.pins.SCL, scl, C.purple, [{ x: o.pins.SCL.x, y: py + 12 }, { x: 632, y: py + 12 }, { x: 632, y: ub(3) }, { x: scl.x, y: ub(3) }], "orth"));
+  wires.push(ffWire(o.pins.SDA, sda, C.blue, [{ x: o.pins.SDA.x, y: py + 6 }, { x: 622, y: py + 6 }, { x: 622, y: ub(4) }, { x: sda.x, y: ub(4) }], "orth"));
+
   const rows = [
-    ...topRows(p, c, `${p.gnd.label}(위 줄) → 위 판 아래 − 줄`),
-    ...lowerRows(L.sr, { SDA: "D21", SCL: "D22", DS: "D23", SHCP: "D5", STCP: "D2", V: "3V3(위 줄 끝)", G: "GND (아래 줄)" }),
+    ...keyRows(c, { k1: "D13", k2: "D14", k3: "D27", k4: "D26", buz: "D25" }),
+    ...chipRows(c, { DS: "D23", SHCP: "D5", STCP: "D2", V: "3V3 (위 줄 끝)", G: "GND (위 줄)" }),
+    { colors: [C.red, C.black], part: "OLED VCC · GND", to: "위 + 줄 · 위 − 줄 오른쪽 끝 (위 + 줄 ↔ 아래 + 줄은 오른쪽 점퍼)" },
+    { colors: [C.blue, C.purple], part: "OLED SDA · SCL", to: "D21 · D22 (보드 오른쪽 바깥을 돌아서)" },
   ];
-  const table = connectionTable(L.bottom + 30, TITLE, rows, "devkit");
-  return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
+  const table = connectionTable(under(9) + 24, TITLE, rows, "devkit");
+  return { body: compose(b.draw(used), [...c.svg, o.svg], wires, [table.svg]), height: table.bottom };
 }
 
-/* ───── 확장 보드(38핀 확장 보드 + DevKit), 점퍼 3.3V ───── */
+/* ───── 확장 보드(38핀 확장 보드 + DevKit, 점퍼 3.3V): 브레드보드 위, 보드 아래 ───── */
+// 위 줄 칸 S 는 곧게 위로. 아래 줄 칸 S(STCP · SHCP · DS)는 보드 아래로 나와 칸 사이 틈(seamX)으로 보드를 건너 올라온다.
+// OLED 는 보드 아래: SDA · SCL → P21 · P22 칸 S, VCC → P19 칸 V, GND → P19 칸 G (틈으로). DS 선은 OLED 밑으로 지나간다.
 function expansion() {
-  const bb = breadboard({ x: 92, y: 30 });
-  const b = makeExpansion({ x: 22, y: bb.y + bb.h + 56, jumper: "3V3" });
-  const c = topCircuits(bb, { k1: 10, k2: 14, k3: 18, k4: 22, buz: 26 });
-  const p = { k1: b.gpio(13), k2: b.gpio(14), k3: b.gpio(27), k4: b.gpio(26), buz: b.gpio(25) };
-  const top = p.k1.y;
-  const g12 = { ...b.triple(12).G };
-  const wires = [
-    up(p.k1, c.k1.signalHole, K.k1, b.bounds.y - 12),
-    up(p.k2, c.k2.signalHole, K.k2, b.bounds.y - 12),
-    up(p.k3, c.k3.signalHole, K.k3, b.bounds.y - 36),
-    up(p.k4, c.k4.signalHole, K.k4, b.bounds.y - 28),
-    up(p.buz, c.bz.signalHole, K.buz, b.bounds.y - 20),
-    // 위 판 GND: P12 칸 G 핀 → 왼쪽 틈(P13 · P12 사이)으로 올라가 위 판 아래 − 줄 (P13 선은 왼쪽, P14 선은 틈 오른쪽에서 꺾여 엇갈리지 않는다)
-    mfWire(g12, bb.rail("bottom", "-", railCol(bb.nearestCol(g12.x - 9.9, true))), C.black, [{ x: g12.x - 9.9, y: g12.y }, { x: g12.x - 9.9, y: bb.y + bb.h - 4 }, { x: bb.rail("bottom", "-", railCol(bb.nearestCol(g12.x - 9.9, true))).x, y: bb.y + bb.h - 4 }], "orth"),
-    ...c.jumpers,
+  const c = rhythmBoard(80, BB_Y, { k1: 13, k2: 16, k3: 19, k4: 22, buz: 26 });
+  const b = makeExpansion({ x: 22, y: c.bottom + 64, jumper: "3V3" });
+  const used = [];
+  const P = (p) => (used.push(p), p);
+  const wires = [...c.jumpers];
+  const L = (k) => b.bounds.y - 8 - 7 * k; // 0 이 보드에 가장 가까운 길
+  const seam = (i) => seamX(b.bounds.x, i);
+  // 위 줄: 1번은 거의 곧게, 2~4번 · 부저는 오른쪽으로 (왼쪽 핀이 높은 길)
+  wires.push(step(P(b.triple(13).S), c.k1.hole, K.k1, L(4)));
+  wires.push(step(P(b.triple(14).S), c.k2.hole, K.k2, L(4)));
+  wires.push(step(P(b.triple(27).S), c.k3.hole, K.k3, L(3)));
+  wires.push(step(P(b.triple(26).S), c.k4.hole, K.k4, L(2)));
+  wires.push(step(P(b.triple(25).S), c.bz.hole, K.buz, L(1)));
+  // − 줄: P12 칸 G → 왼쪽 틈(P13 · P12 사이)으로 올라가 1번과 2번 사이 − 줄 구멍
+  const g12 = P(b.triple(12).G), gs = seam(4), gHole = c.bb.rail("bottom", "-", 14);
+  wires.push(path(g12, gHole, C.black, [{ x: gs, y: g12.y }, { x: gs, y: L(3) }, { x: gHole.x, y: L(3) }]));
+  // + 줄: P33 칸 V → 오른쪽 틈으로 올라가 + 줄 오른쪽 끝
+  const v33 = P(b.triple(33).V), vs = seam(10), vHole = c.bb.rail("bottom", "+", 27);
+  wires.push(path(v33, vHole, C.red, [{ x: vs, y: v33.y }, { x: vs, y: L(0) }, { x: vHole.x, y: L(0) }]));
+  // OLED: 보드 아래, 핀이 위
+  const bot = b.triple(2).S.y;
+  const ub = (k) => bot + 10 + 7 * k;
+  const o = oled(404, ub(3) + 28, { side: "top" });
+  const deep = ub(3) + 28 + 112 + 32; // OLED 이름 글 밑
+  // 칩: 아래 줄 P2 · P5 · P23 칸 S → 보드 아래 → 틈 2 · 1 · 3 → 판 밑 (DS 는 OLED 밑으로)
+  const chip = [
+    [P(b.triple(2).S), c.sr.holes.STCP, C.blue, seam(2), ub(0), 6],
+    [P(b.triple(5).S), c.sr.holes.SHCP, C.green, seam(1), ub(1), 5],
+    [P(b.triple(23).S), c.sr.holes.DS, C.yellow, seam(3), deep, 7],
   ];
-  const used = [p.k1, p.k2, p.k3, p.k4, p.buz, g12];
-  const parts = [bb.svg, ...c.svg];
-  const bot = b.bounds.y + 314;
-  const s2 = b.triple(2), s5 = b.triple(5), s21 = b.triple(21), s22 = b.triple(22), s23 = b.triple(23), s19 = b.triple(19);
-  const L = lowerHalf(bot, {
-    stcp: { pin: s2.S }, shcp: { pin: s5.S },
-    gnd: { pin: s19.G, pre: [{ x: s19.G.x + 9.9, y: s19.G.y }] },
-    sda: { pin: s21.S }, scl: { pin: s22.S }, ds: { pin: s23.S },
-    v: { pin: s23.V, pre: [{ x: s23.V.x + 9.9, y: s23.V.y }] },
-  });
-  parts.push(...L.parts);
-  wires.push(...L.wires);
-  used.push(s2.S, s5.S, s19.G, s21.S, s22.S, s23.S, s23.V);
+  for (const [pin, hole, color, sx, uy, l] of chip) wires.push(path(pin, hole, color, [{ x: pin.x, y: uy }, { x: sx, y: uy }, { x: sx, y: L(l) }, { x: hole.x, y: L(l) }]));
+  const s19 = b.triple(19), s21 = b.triple(21), s22 = b.triple(22);
+  const T = o.pins;
+  const gx = s19.G.x - 9.9, vx = s19.V.x + 9.9;
+  wires.push(ffWire(T.GND, P(s19.G), C.black, [{ x: T.GND.x, y: ub(2) }, { x: gx, y: ub(2) }, { x: gx, y: s19.G.y }], "orth"));
+  wires.push(ffWire(T.VCC, P(s19.V), C.red, [{ x: T.VCC.x, y: ub(3) - 2 }, { x: vx, y: ub(3) - 2 }, { x: vx, y: s19.V.y }], "orth"));
+  wires.push(ffWire(T.SDA, P(s21.S), C.blue, [{ x: T.SDA.x, y: ub(4) + 4 }, { x: s21.S.x, y: ub(4) + 4 }], "orth"));
+  wires.push(ffWire(T.SCL, P(s22.S), C.purple, [{ x: T.SCL.x, y: ub(3) + 6 }, { x: s22.S.x, y: ub(3) + 6 }], "orth"));
+
   const rows = [
-    ...topRows({ k1: { label: "P13 칸 S" }, k2: { label: "P14 칸 S" }, k3: { label: "P27 칸 S" }, k4: { label: "P26 칸 S" }, buz: { label: "P25 칸 S" } }, c, "P12 칸 G → 위 판 아래 − 줄"),
-    ...lowerRows(L.sr, { SDA: "P21 칸 S", SCL: "P22 칸 S", DS: "P23 칸 S", SHCP: "P5 칸 S", STCP: "P2 칸 S", V: "P23 칸 V (점퍼 3.3V)", G: "P19 칸 G" }),
+    ...keyRows(c, { k1: "P13 칸 S", k2: "P14 칸 S", k3: "P27 칸 S", k4: "P26 칸 S", buz: "P25 칸 S" }),
+    ...chipRows(c, { DS: "P23 칸 S", SHCP: "P5 칸 S", STCP: "P2 칸 S", V: "P33 칸 V (점퍼 3.3V)", G: "P12 칸 G" }),
+    { colors: [C.blue, C.purple], part: "OLED SDA · SCL", to: "P21 칸 S · P22 칸 S" },
+    { colors: [C.red, C.black], part: "OLED VCC · GND", to: "P19 칸 V · P19 칸 G (칸 사이 틈으로)" },
   ];
-  const table = connectionTable(L.bottom + 30, TITLE, rows, b.legend);
-  return { body: compose(b.draw(used, { note: false }), parts, wires, [table.svg]), height: table.bottom };
+  const table = connectionTable(deep + 24, TITLE, rows, b.legend);
+  return { body: compose(b.draw(used, { note: false }), [...c.svg, o.svg], wires, [table.svg]), height: table.bottom };
 }
 
 const T = {
