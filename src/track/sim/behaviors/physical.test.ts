@@ -87,3 +87,18 @@ describe("54장 동작 (피지컬 AI P4 손 들기 투표)", () => {
     }
   });
 });
+
+describe("55장 동작 (피지컬 AI P5 따라 하는 로봇 팔)", () => {
+  it("각도 = (높이 − 20) × 3 을 0~180 으로 막고, 15도 이상 바뀔 때만 서보를 돌린다", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("55-mirror-arm", board);
+      run(sim, 0.2);
+      const hand = (h: number) => { sim.inputs.body = { head: 70, left: 10, right: h }; run(sim, 0.1); return sim.outputs.servo[4]; };
+      expect(hand(10)).toBe(0);
+      expect(hand(50)).toBe(90);
+      expect(hand(53)).toBe(90); // 99 − 90 = 9 < 15: 그대로
+      expect(hand(56)).toBe(108);
+      expect(hand(95)).toBe(180);
+    }
+  });
+});
