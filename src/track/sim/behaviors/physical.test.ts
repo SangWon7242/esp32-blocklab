@@ -66,3 +66,33 @@ describe("53장 동작 (피지컬 AI P3 허공 악기)", () => {
     }
   });
 });
+
+describe("57장 동작 (피지컬 AI P7 쾌적한 교실 AI)", () => {
+  it("1.5초마다 숫자 줄을 찍고, 가르친 AI 가 정한 이름대로 팬 · RGB 를 바꾼다", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("57-comfort-ai", board);
+      run(sim, 0.2);
+      expect(sim.outputs.serial).toContain("AI 를 기다려요");
+      expect(sim.outputs.serial.some((l) => /^data \[24, 45, \d+\]$/.test(l))).toBe(true);
+      const rgb = () => [sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[26]];
+      const fan = () => sim.outputs.pins[32] ?? 0;
+      expect(rgb()).toEqual([0, pct(100), 0]);
+      expect(fan()).toBe(0);
+      sim.inputs.temp = 32;
+      sim.inputs.humidity = 72;
+      run(sim, 2);
+      expect(sim.outputs.serial).toContain("AI 가 정한 이름: 덥다");
+      expect(rgb()).toEqual([pct(100), 0, 0]);
+      expect(fan()).toBeCloseTo(800 / 1023);
+      sim.inputs.light = 0.02;
+      run(sim, 2);
+      expect(sim.outputs.serial).toContain("AI 가 정한 이름: 덥고 어둡다");
+      expect(rgb()).toEqual([pct(100), pct(100), pct(100)]);
+      sim.inputs.temp = 24;
+      sim.inputs.humidity = 45;
+      run(sim, 2);
+      expect(sim.outputs.serial.filter((l) => l.startsWith("AI 가")).at(-1)).toBe("AI 가 정한 이름: 어둡다");
+      expect(fan()).toBe(0);
+    }
+  });
+});

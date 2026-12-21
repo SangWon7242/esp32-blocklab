@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>점 지도: 가로는 온도(°C), 세로는 빛 센서 값(어두울수록 큼). 쾌적(초록)은 온도가 알맞고 빛 값이 작은 곳, 덥다(빨강)는 온도가 높은 곳, 어둡다(보라)는 빛 값이 큰 곳에 모여 있다. 지금 잰 숫자(동그라미)에서 가장 가까운 점 3개에 선을 그으면 덥다 2개, 쾌적 1개라서 답은 덥다</title>
+  <text x="320" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">가장 가까운 점 3개가 투표해요</text>
+  <!-- 축 -->
+  <path d="M90 290 H440 M90 290 V74"/>
+  <path d="M128 290 v6 M222 290 v6 M317 290 v6 M411 290 v6 M90 237 h-6 M90 185 h-6 M90 132 h-6 M90 80 h-6" stroke-width="1.5"/>
+  <g font-size="13" fill="currentColor" stroke="none" opacity="0.7">
+    <text x="128" y="310" text-anchor="middle">20</text>
+    <text x="222" y="310" text-anchor="middle">25</text>
+    <text x="317" y="310" text-anchor="middle">30</text>
+    <text x="411" y="310" text-anchor="middle">35</text>
+    <text x="80" y="294" text-anchor="end">0</text>
+    <text x="80" y="241" text-anchor="end">1000</text>
+    <text x="80" y="189" text-anchor="end">2000</text>
+    <text x="80" y="136" text-anchor="end">3000</text>
+    <text x="80" y="84" text-anchor="end">4000</text>
+  </g>
+  <text x="265" y="336" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">온도(°C)</text>
+  <text x="98" y="64" font-size="14" font-weight="700" fill="currentColor" stroke="none">빛 센서 값 <tspan font-weight="400" opacity="0.7">(어두울수록 커요)</tspan></text>
+  <!-- 가까운 3개로 잇는 선 -->
+  <path d="M256 244 L290 238 M256 244 L212 240 M256 244 L306 252" stroke-dasharray="4 4" stroke-width="2"/>
+  <!-- 어둡다 무리 -->
+  <g stroke="none" fill="#6741d9">
+    <circle cx="176" cy="118" r="8"/><circle cx="196" cy="104" r="8"/><circle cx="214" cy="124" r="8"/><circle cx="232" cy="110" r="8"/><circle cx="204" cy="140" r="8"/>
+  </g>
+  <!-- 쾌적 무리 -->
+  <g stroke="none" fill="#2f9e44">
+    <circle cx="168" cy="248" r="8"/><circle cx="186" cy="234" r="8"/><circle cx="196" cy="260" r="8"/><circle cx="212" cy="240" r="8"/><circle cx="174" cy="266" r="8"/>
+  </g>
+  <!-- 덥다 무리 -->
+  <g stroke="none" fill="#e03131">
+    <circle cx="290" cy="238" r="8"/><circle cx="306" cy="252" r="8"/><circle cx="322" cy="234" r="8"/><circle cx="338" cy="256" r="8"/><circle cx="318" cy="268" r="8"/>
+  </g>
+  <!-- 지금 -->
+  <circle cx="256" cy="244" r="10" fill="var(--card)" stroke-width="3"/>
+  <text x="256" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">지금</text>
+  <!-- 범례 -->
+  <g stroke="none">
+    <circle cx="486" cy="80" r="7" fill="#2f9e44"/>
+    <circle cx="486" cy="106" r="7" fill="#e03131"/>
+    <circle cx="486" cy="132" r="7" fill="#6741d9"/>
+  </g>
+  <circle cx="486" cy="158" r="7" fill="var(--card)" stroke-width="2.5"/>
+  <g font-size="14" fill="currentColor" stroke="none">
+    <text x="502" y="85">쾌적</text>
+    <text x="502" y="111">덥다</text>
+    <text x="502" y="137">어둡다</text>
+    <text x="502" y="163">지금 잰 숫자</text>
+  </g>
+  <!-- 투표 -->
+  <rect x="468" y="190" width="150" height="106" rx="12" fill="#e03131" fill-opacity="0.12" stroke="#e03131"/>
+  <text x="543" y="220" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">덥다 2표</text>
+  <text x="543" y="244" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">쾌적 1표</text>
+  <text x="543" y="276" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">→ 덥다!</text>
+</svg>

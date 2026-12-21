@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>같은 자로 재기: 온도 자는 0부터 40까지, 빛 자는 0부터 4095까지라서, 그대로의 숫자로는 온도 5도 차이와 빛 5 차이가 똑같이 5 로 보이지만 자 위에서는 온도 5도가 큰 칸이고 빛 5 는 점 하나만큼이다. 두 자를 모두 0~100점으로 바꾸면 온도 5도는 12.5점, 빛 5 는 0.1점이 되어 공평하게 견줄 수 있다</title>
+  <text x="320" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">같은 자로 재기</text>
+  <!-- 1. 그대로의 숫자 -->
+  <text x="24" y="64" font-size="15" font-weight="700" fill="currentColor" stroke="none">그대로의 숫자로 재면</text>
+  <!-- 온도 자 0~40 -->
+  <text x="24" y="97" font-size="14" fill="currentColor" stroke="none">온도 (0~40)</text>
+  <path d="M150 92 H510 M150 86 V98 M510 86 V98"/>
+  <path d="M195 89 V95 M240 89 V95 M285 89 V95 M330 89 V95 M375 89 V95 M420 89 V95 M465 89 V95" stroke-width="1.5"/>
+  <rect x="330" y="84" width="45" height="16" rx="3" fill="#e8590c" fill-opacity="0.35" stroke="#e8590c"/>
+  <g font-size="13" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.7">
+    <text x="150" y="116">0</text><text x="510" y="116">40</text>
+  </g>
+  <text x="352" y="116" text-anchor="middle" font-size="13" fill="#e8590c" stroke="none">20 → 25</text>
+  <text x="530" y="97" font-size="15" font-weight="700" fill="currentColor" stroke="none">차이 5</text>
+  <!-- 빛 자 0~4095 -->
+  <text x="24" y="143" font-size="14" fill="currentColor" stroke="none">빛 (0~4095)</text>
+  <path d="M150 138 H510 M150 132 V144 M510 132 V144"/>
+  <path d="M238 135 V141 M326 135 V141 M414 135 V141 M502 135 V141" stroke-width="1.5"/>
+  <path d="M229 130 V146" stroke="#e8590c" stroke-width="3"/>
+  <g font-size="13" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.7">
+    <text x="150" y="162">0</text><text x="510" y="162">4095</text>
+  </g>
+  <text x="229" y="162" text-anchor="middle" font-size="13" fill="#e8590c" stroke="none">900 → 905</text>
+  <text x="530" y="143" font-size="15" font-weight="700" fill="currentColor" stroke="none">차이 5</text>
+  <text x="320" y="190" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">숫자로는 둘 다 5 인데, 자 위에서는 크기가 아주 달라요</text>
+  <path d="M24 204 H616" stroke-dasharray="5 5" stroke-width="1.5" opacity="0.5"/>
+  <!-- 2. 0~100점으로 바꾸면 -->
+  <text x="24" y="230" font-size="15" font-weight="700" fill="currentColor" stroke="none">0~100점으로 바꿔 재면</text>
+  <text x="24" y="263" font-size="14" fill="currentColor" stroke="none">온도 → 점수</text>
+  <path d="M150 258 H510 M150 252 V264 M510 252 V264"/>
+  <path d="M240 255 V261 M330 255 V261 M420 255 V261" stroke-width="1.5"/>
+  <rect x="330" y="250" width="45" height="16" rx="3" fill="#e8590c" fill-opacity="0.35" stroke="#e8590c"/>
+  <g font-size="13" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.7">
+    <text x="150" y="282">0점</text><text x="510" y="282">100점</text>
+  </g>
+  <text x="530" y="263" font-size="15" font-weight="700" fill="currentColor" stroke="none">12.5점</text>
+  <text x="24" y="309" font-size="14" fill="currentColor" stroke="none">빛 → 점수</text>
+  <path d="M150 304 H510 M150 298 V310 M510 298 V310"/>
+  <path d="M240 301 V307 M330 301 V307 M420 301 V307" stroke-width="1.5"/>
+  <path d="M229 296 V312" stroke="#e8590c" stroke-width="3"/>
+  <g font-size="13" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.7">
+    <text x="150" y="328">0점</text><text x="510" y="328">100점</text>
+  </g>
+  <text x="530" y="309" font-size="15" font-weight="700" fill="currentColor" stroke="none">0.1점</text>
+  <text x="320" y="352" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">같은 0~100점 자로 재야 두 센서를 공평하게 견줄 수 있어요</text>
+</svg>
