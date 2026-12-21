@@ -81,6 +81,7 @@ export const MODULE: Record<string, { name: string; text: string }> = {
   tm1637: { name: "숫자 화면 (TM1637)", text: "숫자 네 칸과 가운데 점(:)을 켜요. 보드는 CLK · DIO 두 선으로 어느 칸에 무엇을 켤지 보내요." },
   relay: { name: "릴레이 모듈", text: "보드의 작은 신호로 안의 스위치를 철컥 붙여서, 펌프처럼 큰 전기가 필요한 것을 켜고 꺼요." },
   rgb: { name: "RGB LED 모듈", text: "빨강 · 초록 · 파랑 LED 셋이 한 몸에 들어 있어요. R · G · B 핀에 주는 세기를 섞어 여러 색을 만들어요." },
+  irobstacle: { name: "장애물 감지 센서", text: "투명한 LED 가 눈에 안 보이는 빛을 쏘고, 검은 LED 가 물건에 부딪혀 돌아온 빛을 받아요. 앞에 물건이 있으면 DO 가 0 이 되고 초록 불이 켜져요. 파란 가변저항을 돌리면 알아채는 거리가 바뀌어요. 누르면 앞에 손을 대요." },
   generic: { name: "모듈", text: "보드와 선으로 이어 쓰는 부품이에요." },
 };
 

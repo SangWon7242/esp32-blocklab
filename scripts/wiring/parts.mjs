@@ -138,6 +138,32 @@ export function ldrModule(x, y, opt = {}) {
 }
 
 /**
+ * 적외선 장애물 감지 센서 모듈 (kind "irobstacle", LM393 비교기 · 3핀 VCC GND DO). 핀 반대쪽 끝에 적외선 LED 둘
+ * (투명 = 빛을 쏘는 쪽, 검정 = 돌아온 빛을 받는 쪽), 가운데 파란 가변저항(알아채는 거리), 불 둘(전원 · 감지).
+ * 앞에 물건이 있으면 DO 가 0 (LOW). 3.3V 에서도 움직인다. F-F 로 보드에 바로 꽂는다.
+ * 실물 핀 순서는 고정이라 ldrModule 처럼: 핀이 위를 보면 왼→오 VCC GND DO, 아래를 보면 DO GND VCC.
+ * 반환 { svg, pins: { VCC, GND, DO } }
+ */
+export const IROBS = { w: 64, h: 150 };
+export function irObstacle(x, y, opt = {}) {
+  const side = opt.side ?? "bottom";
+  const { w, h } = IROBS;
+  const pins = side === "top" ? ["VCC", "GND", "DO"] : ["DO", "GND", "VCC"];
+  const at = (k) => (side === "top" ? y + h * k : y + h * (1 - k));
+  const decor = (x0) => {
+    const cx = x0 + w / 2;
+    const eye = (ex, fill, stroke) => `<rect x="${ex - 6}" y="${Math.min(at(0.84), at(0.97))}" width="12" height="${Math.abs(at(0.97) - at(0.84))}" rx="2" fill="${fill}" stroke="${stroke}"/><circle cx="${ex}" cy="${at(0.97)}" r="6" fill="${fill}" stroke="${stroke}"/>`;
+    const eyes = eye(cx - 14, "#e7f5ff", "#74c0fc") + eye(cx + 14, "#212529", "#868e96");
+    const legs = `<path d="M${cx - 14} ${at(0.84)} V${at(0.8)} M${cx + 14} ${at(0.84)} V${at(0.8)}" stroke="#adb5bd" stroke-width="2"/>`;
+    const pot = `<rect x="${cx - 11}" y="${at(0.55) - 11}" width="22" height="22" rx="3" fill="#4dabf7" stroke="#1864ab"/><circle cx="${cx}" cy="${at(0.55)}" r="6" fill="#f8f9fa" stroke="#1864ab"/><path d="M${cx - 3.5} ${at(0.55)} h7 M${cx} ${at(0.55) - 3.5} v7" stroke="#1864ab" stroke-width="2"/>`;
+    const chip = `<rect x="${cx - 7}" y="${at(0.33) - 8}" width="14" height="16" rx="2" fill="#212529" stroke="none"/>`;
+    const lamps = `<circle cx="${x0 + w * 0.2}" cy="${at(0.72)}" r="3.5" fill="#ff8787" stroke="none"/><circle cx="${x0 + w * 0.8}" cy="${at(0.72)}" r="3.5" fill="#8ce99a" stroke="none"/>`;
+    return eyes + legs + pot + chip + lamps;
+  };
+  return module({ kind: "irobstacle", x, y, w, h, color: "#1864ab", pins, side, firstPin: 12, title: opt.title ?? "장애물 감지 센서", titleAt: opt.titleAt, decor });
+}
+
+/**
  * 숫자 화면 TM1637 (kind "tm1637", 4자리 7세그먼트 + 가운데 점). 실물 판 42 × 24mm 를 k 배(px/mm)로, 핀은 오른쪽으로 누운 ㄱ자 헤더.
  * 핀 자리는 SolidCraft 모델(tm1637_display_module.glb)과 같다: 위부터 CLK · DIO · VCC · GND, 간격 2.54mm, 끝은 판 가운데에서 +26.4mm.
  * 3D(parts.tsx Tm1637)는 판 가운데 · 배율(w / 42)을 이 그림에서 다시 구해 모델을 놓는다. 선은 ffSideWire 로 핀 끝에 옆에서 씌운다.
@@ -626,15 +652,45 @@ export function irReceiver(holes, { up = true, lift = 26 } = {}) {
  * DIP 칩 (홈을 건너 꽂음). n 핀(짝수), 왼쪽 열 col. 1번 핀은 아래쪽(f) 왼쪽, 아래쪽 왼→오 1..n/2, 위쪽(e) 오→왼 n/2+1..n.
  * 반환 pin(k) → 구멍 좌표.
  */
-export function dip(bb, col, n, { label = "", notch = true } = {}) {
+/**
+ * DIP 칩 (가운데 홈을 건너 col ~ col+n/2-1 열). 반달 홈이 왼쪽이면 1번 다리가 아래 칸(f) 왼쪽 끝, 아래 칸 왼→오 · 위 칸 오→왼 차례.
+ * flip: true 면 180° 돌려 반달 홈이 오른쪽 — 1번 다리가 위 칸(e) 오른쪽 끝, 위 칸 오→왼 · 아래 칸 왼→오 (3D 기록에 flip 이 남는다).
+ */
+export function dip(bb, col, n, { label = "", notch = true, flip = false } = {}) {
   const half = n / 2;
-  const pinAt = (k) => (k <= half ? bb.hole(col + k - 1, "f") : bb.hole(col + (n - k), "e"));
+  const pinAt = flip
+    ? (k) => (k <= half ? bb.hole(col + half - k, "e") : bb.hole(col + k - half - 1, "f"))
+    : (k) => (k <= half ? bb.hole(col + k - 1, "f") : bb.hole(col + (n - k), "e"));
   const l = bb.hole(col, "e"), r = bb.hole(col + half - 1, "f");
   const out = [`<rect x="${l.x - 9}" y="${l.y + 3}" width="${r.x - l.x + 18}" height="${r.y - l.y - 6}" rx="3" fill="#212529" stroke="#343a40" stroke-width="2"/>`];
-  if (notch) out.push(`<path d="M${l.x - 9} ${(l.y + r.y) / 2 - 6} a6 6 0 0 1 0 12" stroke="#868e96" stroke-width="2"/>`);
+  if (notch) out.push(flip
+    ? `<path d="M${r.x + 9} ${(l.y + r.y) / 2 - 6} a6 6 0 0 0 0 12" stroke="#868e96" stroke-width="2"/>`
+    : `<path d="M${l.x - 9} ${(l.y + r.y) / 2 - 6} a6 6 0 0 1 0 12" stroke="#868e96" stroke-width="2"/>`);
   if (label) out.push(`<text x="${(l.x + r.x) / 2}" y="${(l.y + r.y) / 2}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">${label}</text>`);
-  rec("parts", { type: "dip", l: pt(l), r: pt(r), label });
+  rec("parts", { type: "dip", l: pt(l), r: pt(r), label, ...(flip ? { flip: true } : {}) });
   return { svg: mark(out.join("")), pin: pinAt };
+}
+
+/**
+ * 74HC595 시프트 레지스터 (DIP-16), 가운데 홈을 건너 col ~ col+7 열에 꽂는다. 기본은 반달 홈이 오른쪽(flip) —
+ * 보드에서 오는 DS · SHCP · STCP 와 전원 VCC · MR · OE 가 모두 아래 칸(보드 쪽)에 와서 선이 짧다 (옛 6장과 같은 방향).
+ *   flip(기본)  위 칸(e) 왼→오: GND Q7 Q6 Q5 Q4 Q3 Q2 Q1      아래 칸(f) 왼→오: Q7' MR SHCP STCP OE DS Q0 VCC
+ *   flip: false 위 칸(e) 왼→오: VCC Q0 DS OE STCP SHCP MR Q7'  아래 칸(f) 왼→오: Q1 Q2 Q3 Q4 Q5 Q6 Q7 GND
+ * 반환 { svg, pin(k), col: { 이름 → 열 }, half: { 이름 → "top" | "bottom" }, hole(이름, 칸) }
+ *   hole("DS", "j") = DS 다리와 같은 줄의 j 구멍. 칸을 안 주면 칩에서 가장 먼 구멍(위 칸 a · 아래 칸 j).
+ * 3D · 시뮬레이션은 label 에 "595" 가 든 16핀 dip 을 74HC595 로 읽는다 (src/track/sim/circuit.ts dipPins · SR595_PIN).
+ */
+const SR595_NAMES = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "GND", "Q7'", "MR", "SHCP", "STCP", "OE", "DS", "Q0", "VCC"];
+export function shift595(bb, col, { label = "74HC595", flip = true } = {}) {
+  const d = dip(bb, col, 16, { label, flip });
+  const colOf = {}, half = {};
+  SR595_NAMES.forEach((n, i) => {
+    const h = d.pin(i + 1);
+    colOf[n] = bb.nearestCol(h.x);
+    half[n] = Math.abs(h.y - bb.hole(col, "e").y) < 1 ? "top" : "bottom";
+  });
+  const hole = (n, row) => bb.hole(colOf[n], row ?? (half[n] === "top" ? "a" : "j"));
+  return { svg: d.svg, pin: d.pin, col: colOf, half, hole };
 }
 
 /* ───────────── 소품 (배선 없이 책상 위에) ───────────── */

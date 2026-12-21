@@ -33,6 +33,36 @@ export function pinKind(label: string): PinKind {
 
 const key = (p: Pt) => `${Math.round(p.x)}:${Math.round(p.y)}`;
 
+/**
+ * DIP 칩 다리 자리 (1번부터 차례로). 배선 키트 dip() 와 같은 꼴, 다리 사이는 16px (브레드보드 한 칸):
+ *   반달 홈 왼쪽   1번 ~ n/2 번은 아래 칸(r.y) 왼→오, 그다음은 위 칸(l.y) 오→왼
+ *   flip(홈 오른쪽) 1번 ~ n/2 번은 위 칸(l.y) 오→왼, 그다음은 아래 칸(r.y) 왼→오
+ */
+export function dipPins(p: Extract<Part3D, { type: "dip" }>): Pt[] {
+  const half = Math.round((p.r.x - p.l.x) / 16) + 1;
+  const step = half > 1 ? (p.r.x - p.l.x) / (half - 1) : 0;
+  const x = (k: number) => p.l.x + k * step;
+  const out: Pt[] = [];
+  if (p.flip) {
+    for (let k = half - 1; k >= 0; k--) out.push({ x: x(k), y: p.l.y });
+    for (let k = 0; k < half; k++) out.push({ x: x(k), y: p.r.y });
+  } else {
+    for (let k = 0; k < half; k++) out.push({ x: x(k), y: p.r.y });
+    for (let k = half - 1; k >= 0; k--) out.push({ x: x(k), y: p.l.y });
+  }
+  return out;
+}
+
+/** 74HC595 다리 번호 (1번부터): Q0 15 · Q1~Q7 1~7 · GND 8 · DS 14 · SHCP 11 · STCP 12 · VCC 16 */
+export const SR595_PIN = { Q: [15, 1, 2, 3, 4, 5, 6, 7], GND: 8, MR: 10, SHCP: 11, STCP: 12, OE: 13, DS: 14, VCC: 16 } as const;
+export const is595 = (p: Part3D): p is Extract<Part3D, { type: "dip" }> => p.type === "dip" && /595/.test(p.label) && Math.round((p.r.x - p.l.x) / 16) === 7;
+/**
+ * 74HC595 출력(Q0~Q7)에 붙인 LED 를 보드 핀처럼 다루려고 붙이는 「가짜 핀 번호」: 칩 c 의 Qk → 100 + c*8 + k.
+ * 시뮬레이션은 칩이 내보낸 값을 outputs.pins[그 번호] 에 쓴다 → LED 는 다른 LED 와 똑같이 켜진다.
+ */
+export const SR_PIN_BASE = 100;
+export const isVirtualPin = (n: number) => n >= SR_PIN_BASE;
+
 class Union {
   private parent = new Map<string, string>();
   find(a: string): string {
@@ -91,6 +121,7 @@ export function readCircuit(scene: Scene3D): Circuit {
     }
     if (p.type === "resistor") signal.join(key(p.a), key(p.b));
   }
+  const chips = scene.parts.filter(is595);
 
   // 그물마다 보드 핀 종류를 모은다
   const tag = (u: Union) => {
@@ -110,6 +141,15 @@ export function readCircuit(scene: Scene3D): Circuit {
         else if (kind.kind === "v5") n.v5 = true;
       }
     }
+    // 74HC595 의 Q0~Q7: 가짜 핀 번호 (보드 핀보다 뒤 — 진짜 GPIO 가 먼저)
+    chips.forEach((c, ci) => {
+      const at = dipPins(c);
+      SR595_PIN.Q.forEach((pinNo, k) => {
+        const n = get(u.find(key(at[pinNo - 1])));
+        const v = SR_PIN_BASE + ci * 8 + k;
+        if (!n.gpio.includes(v)) n.gpio.push(v);
+      });
+    });
     return (p: Pt): Net => nets.get(u.find(key(p))) ?? { gpio: [], gnd: false, v33: false, v5: false };
   };
   const copperNet = tag(copper), signalNet = tag(signal);
@@ -150,7 +190,11 @@ export type Device =
   | { kind: "keypad"; part: number }
   | { kind: "fan"; part: number; inP?: number; inM?: number }
   /** 숫자 화면 TM1637 (4자리 + 가운데 점) */
-  | { kind: "tm1637"; part: number };
+  | { kind: "tm1637"; part: number }
+  /** 적외선 장애물 감지 센서: 앞에 물건이 있으면 DO 가 0 (LOW) */
+  | { kind: "obstacle"; part: number; pin: number }
+  /** 74HC595: DS · SHCP · STCP 를 받아 Q0~Q7 을 가짜 핀 base … base+7 로 내보낸다 (SR_PIN_BASE 참고) */
+  | { kind: "shift595"; part: number; ds?: number; shcp?: number; stcp?: number; base: number };
 
 export const legsOf = (p: Part3D): Pt[] => {
   switch (p.type) {
@@ -159,7 +203,7 @@ export const legsOf = (p: Part3D): Pt[] => {
     case "button": case "pot": case "rgb": case "irrx": return p.legs;
     case "servo": return p.plug;
     case "module": return p.pins;
-    case "dip": return [p.l, p.r];
+    case "dip": return dipPins(p);
     case "touch": return [p.clip];
     case "prop": return [];
   }
@@ -255,6 +299,7 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
           case "keypad": out.push({ kind: "keypad", part }); break;
           case "fan": out.push({ kind: "fan", part, inP: pin("IN+"), inM: pin("IN−") }); break;
           case "tm1637": out.push({ kind: "tm1637", part }); break;
+          case "irobstacle": { const d = pin("DO") ?? s; if (d !== undefined) out.push({ kind: "obstacle", part, pin: d }); break; }
         }
         break;
       }
@@ -263,7 +308,15 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
         if (pin !== undefined) out.push({ kind: "touch", part, pin });
         break;
       }
-      case "dip": case "resistor": case "prop": break;
+      case "dip": {
+        const ci = scene.parts.filter(is595).indexOf(p);
+        if (ci < 0) break;
+        const at = dipPins(p);
+        const leg = (n: number) => { const v = g(at[n - 1]); return v !== undefined && !isVirtualPin(v) ? v : undefined; };
+        out.push({ kind: "shift595", part, ds: leg(SR595_PIN.DS), shcp: leg(SR595_PIN.SHCP), stcp: leg(SR595_PIN.STCP), base: SR_PIN_BASE + ci * 8 });
+        break;
+      }
+      case "resistor": case "prop": break;
     }
   });
   return out;

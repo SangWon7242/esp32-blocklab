@@ -13,7 +13,8 @@ export type Part3D =
   | { type: "tilt"; a: Pt; b: Pt }
   | { type: "rgb"; legs: Pt[] }
   | { type: "irrx"; legs: Pt[] }
-  | { type: "dip"; l: Pt; r: Pt; label: string }
+  /** DIP 칩. flip: 반달 홈이 오른쪽(180° 돌림 — 1번 다리가 위 칸 오른쪽 끝) */
+  | { type: "dip"; l: Pt; r: Pt; label: string; flip?: boolean }
   | { type: "servo"; x: number; y: number; plug: Pt[]; onBoard: boolean; plugBox?: { x: number; y: number; w: number; h: number } }
   | { type: "module"; kind: string; x: number; y: number; w: number; h: number; color: string; side: "top" | "bottom" | "right"; title: string; pins: (Pt & { name: string })[] }
   /** 호일 터치 패드: 판(pad)과 악어 클립 끝(clip, 선이 물리는 자리) */

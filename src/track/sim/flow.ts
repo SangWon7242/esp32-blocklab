@@ -1,5 +1,5 @@
 import type { Part3D, Pt, Scene3D } from "../wiring3d";
-import { legsOf, pinKind, readCircuit, readDevices, type Device } from "./circuit";
+import { is595, legsOf, pinKind, readCircuit, readDevices, SR595_PIN, type Device } from "./circuit";
 
 /*
  * 신호 흐름: 배선 장면의 선마다 「무슨 전기가 · 어느 쪽으로」 흐르는지 읽는다 (3D 시뮬레이션이 화살표 · 차례로 보여 준다).
@@ -52,6 +52,7 @@ const LED_COLOR: Record<string, string> = { "#e03131": "빨강", "#2f9e44": "초
 const MODULE_NAME: Record<string, string> = {
   dht: "온습도 센서", fan: "팬 모듈", flame: "불꽃 센서", joystick: "조이스틱", keypad: "키패드", ldr: "조도 센서 모듈", oled: "OLED 화면", pir: "인체 감지 센서",
   relay: "릴레이 모듈", rfid: "RFID 모듈", rgb: "RGB LED", rgbmod: "RGB LED 모듈", soil: "토양 수분 센서", sound: "소리 센서", tm1637: "숫자 화면", ultrasonic: "초음파 센서", water: "수위 센서", ir: "적외선 수신 모듈",
+  irobstacle: "장애물 감지 센서",
 };
 
 /** 핀 하나를 쓰는 부품 쪽에서 본 방향: 입력이면 "in" */
@@ -64,8 +65,9 @@ function modeOf(n: number, devices: Device[], farModulePins: string[]): "in" | "
       case "fan": if ([d.inP, d.inM].includes(n)) return "out"; break;
       case "ultrasonic": if (d.trig === n) return "out"; if (d.echo === n) return "in"; break;
       case "joystick": if ([d.x, d.y, d.b].includes(n)) return "in"; break;
-      case "button": case "touch": case "tilt": case "pot": case "photo": case "irrx": case "dht": case "pir": case "sound": case "flame": case "soil": case "water":
+      case "button": case "touch": case "tilt": case "pot": case "photo": case "irrx": case "dht": case "pir": case "sound": case "flame": case "soil": case "water": case "obstacle":
         if (d.pin === n) return "in"; break;
+      case "shift595": if ([d.ds, d.shcp, d.stcp].includes(n)) return "out"; break;
       default: break;
     }
   }
@@ -202,6 +204,12 @@ export function readFlow(scene: Scene3D): { wires: WireFlow[]; steps: FlowStep[]
       const many = scene.parts.filter((x) => x.type === "led").length > 1;
       const color = many ? LED_COLOR[part.color.toLowerCase()] : undefined;
       return `${color ? `${color} ` : ""}LED ${li === 0 ? "긴 다리" : "짧은 다리"}`;
+    }
+    if (is595(part)) {
+      // 74HC595 다리 이름 (1번부터): Q1~Q7 · GND · Q7' · MR · SHCP · STCP · OE · DS · Q0 · VCC
+      const names: Record<number, string> = { [SR595_PIN.GND]: "GND", 9: "Q7'", [SR595_PIN.MR]: "MR", [SR595_PIN.SHCP]: "SHCP", [SR595_PIN.STCP]: "STCP", [SR595_PIN.OE]: "OE", [SR595_PIN.DS]: "DS", [SR595_PIN.VCC]: "VCC" };
+      SR595_PIN.Q.forEach((no, k) => (names[no] = `Q${k}`));
+      return `74HC595 ${names[li + 1] ?? ""}`.trim();
     }
     return PART_NAME[part.type] ?? "부품";
   };

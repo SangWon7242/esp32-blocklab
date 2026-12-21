@@ -29,6 +29,8 @@ export type Inputs = {
   sound: number;
   /** 불꽃이 가까이 있는지 */
   flame: boolean;
+  /** 부품 번호 → 장애물 감지 센서 앞에 물건(손)이 있는지 */
+  obstacle: Record<number, boolean>;
   temp: number;
   humidity: number;
   /** 화분 흙의 촉촉함 0(바싹 마름)~1(물에 잠김). 펌프가 물을 주면 오르고, 가만두면 아주 천천히 마른다 */
@@ -50,7 +52,7 @@ export type Inputs = {
 
 export const defaultInputs = (): Inputs => ({
   pressed: {}, knob: {}, joy: {}, light: 0.75, covered: {}, distance: {}, motion: false, tilted: {},
-  sound: 0, flame: false, temp: 24, humidity: 45, soil: 0.3, water: 0.8, card: null, keys: [], ir: [], web: [], aiCard: "none",
+  sound: 0, flame: false, obstacle: {}, temp: 24, humidity: 45, soil: 0.3, water: 0.8, card: null, keys: [], ir: [], web: [], aiCard: "none",
   body: { head: 70, left: 30, right: 30 },
 });
 
@@ -126,6 +128,11 @@ export type Board = {
   page: (title: string, buttons: { label: string; path: string }[], lines?: string[]) => void;
   /** 폰에서 새로 온 요청 주소 (없으면 null) */
   request: () => string | null;
+  /**
+   * 74HC595 LED 8개에 바로 보이기 (show_bits(n) 과 같다: k 번째 비트가 1 이면 Qk 의 LED 가 켜짐). chip 은 장면 속 몇 번째 칩인지.
+   * write 로 DS · SHCP · STCP 핀을 학생 코드처럼 하나씩 바꿔도 칩이 똑같이 움직인다 (SHCP 가 0→1 이면 한 칸 밀고, STCP 가 0→1 이면 내보낸다)
+   */
+  shift595: (bits: number, chip?: number) => void;
 };
 
 export type Behavior = (b: Board) => void;
@@ -139,6 +146,8 @@ export class Simulator {
   readonly readings = new Map<string, string>();
   private t = 0;
   private state: Record<string, unknown> = {};
+  /** 74HC595 칩마다 속의 8칸 (아직 내보내지 않은 값) */
+  private shiftRegs = new Map<number, number>();
 
   readonly devices: Device[];
   readonly behavior: Behavior | undefined;
@@ -153,6 +162,7 @@ export class Simulator {
   reset() {
     this.t = 0;
     this.state = {};
+    this.shiftRegs.clear();
     Object.assign(this.outputs, { pins: {}, servo: {}, tone: {}, oled: null, tm: null, serial: [], activity: -1, phone: null });
     this.inputs.web.length = 0;
     this.inputs.keys.length = 0;
@@ -176,6 +186,8 @@ export class Simulator {
       }
       if (d.kind === "pir" && d.pin === pin) return i.motion ? 1 : 0;
       if (d.kind === "flame" && d.pin === pin) return i.flame ? 0 : 1;
+      // 장애물 감지 센서: 앞에 물건이 있으면 0 (LOW)
+      if (d.kind === "obstacle" && d.pin === pin) return i.obstacle[d.part] ? 0 : 1;
       if (d.kind === "sound" && d.pin === pin) return i.sound > 0.5 ? 1 : 0;
       if (d.kind === "joystick" && d.b === pin) return i.joy[d.part]?.pressed ? 0 : 1;
       if (d.kind === "ultrasonic" && d.echo === pin) return 0;
@@ -218,8 +230,10 @@ export class Simulator {
     const sim = this;
     const note = (k: string, v: string) => sim.readings.set(k, v);
     const set = (pin: number, v: number) => {
+      const before = o.pins[pin] ?? 0;
       if (o.pins[pin] !== v) o.activity = sim.t;
       o.pins[pin] = v;
+      if (before < 0.5 && v >= 0.5) sim.clock595(pin);
     };
     const board: Board = {
       t: this.t,
@@ -284,9 +298,36 @@ export class Simulator {
         o.serial.push(line);
         if (o.serial.length > 40) o.serial.splice(0, o.serial.length - 40);
       },
+      shift595: (bits, chip = 0) => {
+        const d = sim.devices.filter((x): x is Extract<Device, { kind: "shift595" }> => x.kind === "shift595")[chip];
+        if (!d) return;
+        sim.shiftRegs.set(d.part, bits & 0xff);
+        sim.latch595(d);
+      },
     };
     this.behavior?.(board);
     this.plant(dt);
+  }
+
+  /** 핀이 0 → 1 로 바뀌었을 때: 그 핀이 74HC595 의 SHCP 면 DS 값을 한 칸 밀어 넣고, STCP 면 Q0~Q7 로 내보낸다 */
+  private clock595(pin: number) {
+    for (const d of this.devices) {
+      if (d.kind !== "shift595") continue;
+      if (d.shcp === pin) {
+        const bit = d.ds !== undefined && (this.outputs.pins[d.ds] ?? 0) >= 0.5 ? 1 : 0;
+        this.shiftRegs.set(d.part, (((this.shiftRegs.get(d.part) ?? 0) << 1) | bit) & 0xff);
+      }
+      if (d.stcp === pin) this.latch595(d);
+    }
+  }
+
+  private latch595(d: Extract<Device, { kind: "shift595" }>) {
+    const bits = this.shiftRegs.get(d.part) ?? 0;
+    for (let k = 0; k < 8; k++) {
+      const v = (bits >> k) & 1;
+      if (this.outputs.pins[d.base + k] !== v) this.outputs.activity = this.t;
+      this.outputs.pins[d.base + k] = v;
+    }
   }
 
   /** 펌프가 돌면 흙이 젖고 물통이 준다 (릴레이가 있는 장면만) */
