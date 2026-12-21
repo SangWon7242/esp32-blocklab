@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="bmc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="bmc-title">버튼 다섯 개 메뉴: OLED 에 COUNTER · STOPWATCH · DICE 메뉴가 있고 COUNTER 앞에 &gt; 표시. 아래에 다음 · OK · 뒤로 · A · B 버튼 다섯 개. OK 를 누르면 고른 기능 화면(카운터 7, 초시계 12 s, 주사위 4)으로 가고 뒤로를 누르면 메뉴로 돌아온다</title>
+  <defs><marker id="bmc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <text x="40" y="52" font-size="26" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">버튼 다섯 개 메뉴</text>
+  <text x="40" y="78" font-size="15" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75" xml:space="preserve">화면이 곧 상태, 버튼은 상태를 바꿔요</text>
+  <rect x="40" y="104" width="230" height="142.6" rx="11.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="53.8" cy="118.3" r="6.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="256.2" cy="118.3" r="6.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="53.8" cy="232.3" r="6.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="256.2" cy="232.3" r="6.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="67.6" y="126.8" width="174.8" height="97.0" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="69.6" y="144.3" font-size="18.9" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve"></text>
+  <text x="69.6" y="168.5" font-size="18.9" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">&gt; COUNTER</text>
+  <text x="69.6" y="192.8" font-size="18.9" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">  STOPWATCH</text>
+  <text x="69.6" y="217.0" font-size="18.9" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">  DICE</text>
+  <rect x="47.0" y="261.0" width="30" height="30" rx="4" fill="#2b2f33" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="62" cy="276" r="9.0" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/>
+  <text x="62" y="308.0" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">다음</text>
+  <rect x="93.0" y="261.0" width="30" height="30" rx="4" fill="#2b2f33" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="108" cy="276" r="9.0" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/>
+  <text x="108" y="308.0" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">OK</text>
+  <rect x="139.0" y="261.0" width="30" height="30" rx="4" fill="#2b2f33" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="154" cy="276" r="9.0" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/>
+  <text x="154" y="308.0" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">뒤로</text>
+  <rect x="185.0" y="261.0" width="30" height="30" rx="4" fill="#2b2f33" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="200" cy="276" r="9.0" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/>
+  <text x="200" y="308.0" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">A</text>
+  <rect x="231.0" y="261.0" width="30" height="30" rx="4" fill="#2b2f33" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="246" cy="276" r="9.0" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/>
+  <text x="246" y="308.0" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">B</text>
+  <rect x="430" y="64" width="130" height="80.6" rx="6.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="437.8" cy="72.1" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="552.2" cy="72.1" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="437.8" cy="136.5" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="552.2" cy="136.5" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="445.6" y="76.9" width="98.8" height="54.8" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="447.6" y="86.8" font-size="10.7" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">COUNTER</text>
+  <text x="490.8" y="103.2" font-size="17.1" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">7</text>
+  <text x="447.6" y="127.9" font-size="10.7" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">A +1  B 0</text>
+  <path d="M286 176 C350 176 360 104 422 104" stroke-width="2" marker-end="url(#bmc-arrow)"/>
+  <rect x="430" y="160" width="130" height="80.6" rx="6.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="437.8" cy="168.1" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="552.2" cy="168.1" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="437.8" cy="232.5" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="552.2" cy="232.5" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="445.6" y="172.9" width="98.8" height="54.8" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="447.6" y="182.8" font-size="10.7" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">STOPWATCH</text>
+  <text x="478.5" y="199.2" font-size="17.1" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">12 s</text>
+  <text x="447.6" y="223.9" font-size="10.7" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">A START  B STOP</text>
+  <path d="M286 176 C350 176 360 200 422 200" stroke-width="2" marker-end="url(#bmc-arrow)"/>
+  <rect x="430" y="256" width="130" height="80.6" rx="6.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="437.8" cy="264.1" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="552.2" cy="264.1" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="437.8" cy="328.5" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="552.2" cy="328.5" r="3.9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="445.6" y="268.9" width="98.8" height="54.8" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="447.6" y="278.8" font-size="10.7" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">DICE</text>
+  <text x="490.8" y="295.2" font-size="17.1" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">4</text>
+  <text x="447.6" y="319.9" font-size="10.7" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">A = ROLL</text>
+  <path d="M286 176 C350 176 360 296 422 296" stroke-width="2" marker-end="url(#bmc-arrow)"/>
+  <rect x="339.4" y="101" width="25.1" height="22" rx="11" fill="var(--card)" stroke-width="1.5"/>
+  <text x="352" y="116.6" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">OK</text>
+  <text x="40" y="340" font-size="14" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">OK 로 들어가 고른 기능을 쓰고, 뒤로 메뉴에 돌아와요</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="bms-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="bms-title">상태 기계 그림: 가운데 노란 MENU 상태(mode = &quot;MENU&quot;)에서 다음 버튼은 가리키는 칸만 옮긴다. OK 를 누르면 COUNTER · STOPWATCH · DICE 상태로 가고, 각 상태에서 뒤로(점선)를 누르면 MENU 로 돌아온다. COUNTER 는 A +1 · B 0, STOPWATCH 는 A 시작 · B 멈춤, DICE 는 A 굴리기. 버튼은 mode 만 바꾸고 화면은 mode 를 보고 그린다</title>
+  <defs><marker id="bms-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <text x="40" y="40" font-size="17" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">상태 기계 — 화면 하나가 상태 하나예요</text>
+  <rect x="40" y="134" width="170" height="104" rx="14" fill="#ffd43b" stroke-width="2.5"/>
+  <text x="125" y="172" font-size="20" font-weight="700" text-anchor="middle" fill="#1e1e1e" stroke="none" xml:space="preserve">MENU</text>
+  <text x="125" y="196" font-size="13" font-weight="700" text-anchor="middle" fill="#1e1e1e" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">mode = &quot;MENU&quot;</text>
+  <text x="125" y="222" font-size="13" font-weight="600" text-anchor="middle" fill="#1e1e1e" stroke="none" xml:space="preserve">다음: 칸 옮기기</text>
+  <path d="M92 134 C80 88 170 88 158 130" stroke-width="2" marker-end="url(#bms-arrow)"/>
+  <rect x="106.3" y="75" width="37.5" height="22" rx="11" fill="var(--card)" stroke-width="1.5"/>
+  <text x="125" y="90.6" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">다음</text>
+  <rect x="420" y="58" width="180" height="64" rx="12" fill="var(--card)" stroke-width="2.5"/>
+  <text x="510" y="85" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">COUNTER</text>
+  <text x="510" y="108" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">A +1 · B 0</text>
+  <path d="M214 170 C300 170 330 80 414 80" stroke-width="2" marker-end="url(#bms-arrow)"/>
+  <path d="M418 100 C330 100 300 204 216 204" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#bms-arrow)"/>
+  <rect x="420" y="140" width="180" height="64" rx="12" fill="var(--card)" stroke-width="2.5"/>
+  <text x="510" y="167" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">STOPWATCH</text>
+  <text x="510" y="190" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">A 시작 · B 멈춤</text>
+  <path d="M214 170 C300 170 330 162 414 162" stroke-width="2" marker-end="url(#bms-arrow)"/>
+  <path d="M418 182 C330 182 300 204 216 204" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#bms-arrow)"/>
+  <rect x="420" y="222" width="180" height="64" rx="12" fill="var(--card)" stroke-width="2.5"/>
+  <text x="510" y="249" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">DICE</text>
+  <text x="510" y="272" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">A 굴리기</text>
+  <path d="M214 170 C300 170 330 244 414 244" stroke-width="2" marker-end="url(#bms-arrow)"/>
+  <path d="M418 264 C330 264 300 204 216 204" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#bms-arrow)"/>
+  <rect x="299.4" y="97" width="25.1" height="22" rx="11" fill="var(--card)" stroke-width="1.5"/>
+  <text x="312" y="112.6" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">OK</text>
+  <rect x="293.3" y="251" width="37.5" height="22" rx="11" fill="var(--card)" stroke-width="1.5"/>
+  <text x="312" y="266.6" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">뒤로</text>
+  <rect x="40" y="306" width="560" height="40" rx="10" fill="var(--muted)" stroke="none"/>
+  <text x="320" y="331" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">버튼은 mode 만 바꾸고, 화면은 mode 를 보고 그려요</text>
+</svg>

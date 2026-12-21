@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="bmj-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="bmj-title">반복 한 바퀴의 두 가지 일: ① 버튼을 보고 상태(mode)만 바꾼다 (if mode == &quot;MENU&quot;: 안에서 OK 를 누르면 mode = items[cursor]). ② 상태를 보고 화면을 그린다 (oled.fill(0) 으로 지우고 mode 가 MENU 면 &gt; 와 메뉴를 적고 oled.show()). 0.1초 쉬고 다시 ① 로. 버튼은 화면을 직접 그리지 않는다</title>
+  <defs><marker id="bmj-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
+  <text x="40" y="40" font-size="17" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">반복 한 바퀴에 하는 일은 딱 두 가지</text>
+  <rect x="40" y="62" width="264" height="196" rx="12" fill="var(--card)"/>
+  <text x="58" y="92" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">① 버튼을 보고</text>
+  <text x="58" y="116" font-size="15" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">상태(mode)만 바꿔요</text>
+  <rect x="54" y="132" width="236" height="84" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="64" y="156" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">if mode == &quot;MENU&quot;:</text>
+  <text x="64" y="178" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">    if btn_ok.value() == 0:</text>
+  <text x="64" y="200" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">        mode = items[cursor]</text>
+  <rect x="336" y="62" width="264" height="196" rx="12" fill="var(--card)"/>
+  <text x="354" y="92" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">② 상태(mode)를 보고</text>
+  <text x="354" y="116" font-size="15" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">화면을 그려요</text>
+  <rect x="350" y="132" width="236" height="106" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="360" y="156" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">oled.fill(0)</text>
+  <text x="360" y="178" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">if mode == &quot;MENU&quot;:</text>
+  <text x="360" y="200" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">    oled.text(&quot;&gt;&quot;, 0, ...)</text>
+  <text x="360" y="222" font-size="13" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">oled.show()</text>
+  <path d="M308 160 H330" stroke-width="2.5" marker-end="url(#bmj-arrow)"/>
+  <path d="M468 262 V290 H172 V266" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#bmj-arrow)"/>
+  <rect x="167.5" y="279" width="305.0" height="22" rx="11" fill="var(--card)" stroke-width="1.5"/>
+  <text x="320" y="294.6" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">time.sleep(0.1) 쉬고 다시 ①</text>
+  <text x="320" y="338" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">버튼은 화면을 직접 그리지 않아요 — 그래서 기능을 더해도 엉키지 않아요</text>
+</svg>

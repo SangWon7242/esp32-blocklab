@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="bmw-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="bmw-title">상태마다 그리는 OLED 화면 네 개: mode 가 MENU 면 COUNTER · STOPWATCH · DICE 메뉴와 &gt; 표시(다음 · OK 를 씀), COUNTER 면 센 수 7 과 A +1 B 0(A · B · 뒤로), STOPWATCH 면 12 s 와 A START B STOP(A · B · 뒤로), DICE 면 주사위 눈 4 와 A = ROLL(A · 뒤로). 같은 A 버튼도 상태마다 하는 일이 다르다</title>
+  <text x="40" y="36" font-size="17" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">상태(mode)가 바뀌면 그리는 화면이 바뀌어요</text>
+  <rect x="50" y="50" width="150" height="93.0" rx="7.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="59.0" cy="59.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="191.0" cy="59.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="59.0" cy="133.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="191.0" cy="133.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="68.0" y="64.9" width="114.0" height="63.2" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="70.0" y="76.3" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve"></text>
+  <text x="70.0" y="92.1" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">&gt; COUNTER</text>
+  <text x="70.0" y="107.9" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">  STOPWATCH</text>
+  <text x="70.0" y="123.7" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">  DICE</text>
+  <text x="125" y="163" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">mode = &quot;MENU&quot;</text>
+  <text x="214" y="92" font-size="12" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.6" xml:space="preserve">쓰는 버튼</text>
+  <text x="214" y="112" font-size="13" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">다음 · OK</text>
+  <rect x="340" y="50" width="150" height="93.0" rx="7.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="349.0" cy="59.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="481.0" cy="59.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="349.0" cy="133.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="481.0" cy="133.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="358.0" y="64.9" width="114.0" height="63.2" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="360.0" y="76.3" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">COUNTER</text>
+  <text x="409.9" y="95.2" font-size="19.8" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">7</text>
+  <text x="360.0" y="123.7" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">A +1  B 0</text>
+  <text x="415" y="163" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">mode = &quot;COUNTER&quot;</text>
+  <text x="504" y="92" font-size="12" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.6" xml:space="preserve">쓰는 버튼</text>
+  <text x="504" y="112" font-size="13" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">A · B · 뒤로</text>
+  <rect x="50" y="192" width="150" height="93.0" rx="7.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="59.0" cy="201.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="191.0" cy="201.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="59.0" cy="275.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="191.0" cy="275.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="68.0" y="206.9" width="114.0" height="63.2" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="70.0" y="218.3" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">STOPWATCH</text>
+  <text x="105.6" y="237.2" font-size="19.8" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">12 s</text>
+  <text x="70.0" y="265.7" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">A START  B STOP</text>
+  <text x="125" y="305" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">mode = &quot;STOPWATCH&quot;</text>
+  <text x="214" y="234" font-size="12" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.6" xml:space="preserve">쓰는 버튼</text>
+  <text x="214" y="254" font-size="13" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">A · B · 뒤로</text>
+  <rect x="340" y="192" width="150" height="93.0" rx="7.5" fill="#1c5fc9" stroke="currentColor"/>
+  <circle cx="349.0" cy="201.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="481.0" cy="201.3" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="349.0" cy="275.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <circle cx="481.0" cy="275.7" r="4.5" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1"/>
+  <rect x="358.0" y="206.9" width="114.0" height="63.2" rx="3" fill="#0b0f14" stroke="none"/>
+  <text x="360.0" y="218.3" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">DICE</text>
+  <text x="409.9" y="237.2" font-size="19.8" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">4</text>
+  <text x="360.0" y="265.7" font-size="12.3" font-weight="700" fill="#e7f5ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">A = ROLL</text>
+  <text x="415" y="305" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">mode = &quot;DICE&quot;</text>
+  <text x="504" y="234" font-size="12" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.6" xml:space="preserve">쓰는 버튼</text>
+  <text x="504" y="254" font-size="13" font-weight="700" text-anchor="start" fill="currentColor" stroke="none" xml:space="preserve">A · 뒤로</text>
+  <text x="320" y="348" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">같은 A 버튼도 상태마다 하는 일이 달라요</text>
+</svg>
