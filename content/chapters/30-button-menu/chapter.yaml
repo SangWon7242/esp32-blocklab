@@ -1,0 +1,682 @@
+# 챕터 30 · 버튼 다섯 개 메뉴 (센서 S27) — 상태 기계: 화면 = 상태, 버튼 = 바뀜. 형식 설명은 src/track/README.md
+# 풀업 버튼 다섯 개: 다음 14 · OK 27 · 뒤로 26 · A 25 · B 33, OLED SCL 22 · SDA 21 (F-F 로 보드에 바로). 버튼 GND 는 브레드보드 − 줄로 모은다.
+# 1부: 메뉴와 상태 바꾸기(mode · cursor). 2부: 고른 기능 실행(카운터 → 미션 주사위 → 추가 미션 초시계), 설계는 퀴즈 기계.
+id: 30-button-menu
+order: 30
+track: sensor
+label: S27
+prerequisites: [11-button-touch, 21-oled]
+subjects: [정보, 수학]
+sessions: 2
+teacherNotes: |
+  **이 장의 핵심은 상태 기계예요.** 변수 `mode` 하나가 "지금 어느 화면인지(상태)"를 기억하고, 반복 한 바퀴는 늘 두 가지 일만 해요. ① 버튼을 보고 `mode` 를 바꾸기 ② `mode` 를 보고 화면을 그리기. 버튼이 화면을 직접 그리지 않게 나눠 두면 기능을 하나 더해도 코드가 엉키지 않아요. 원리 그림(상태 그림)을 칠판에 함께 그리며 시작하면 좋아요.
+
+  - **같은 버튼, 다른 일**: B 는 메뉴에서 "이전 칸"(1부 미션), 카운터에서는 "0 으로"예요. 상태마다 버튼의 뜻이 달라지는 것이 상태 기계의 힘이라는 점을 짚어 주세요.
+  - **손을 뗄 때까지 기다리기**: 다음 버튼과 카운터의 A 만 `while ... == 0:` 으로 기다려요(한 번 누름 = 한 번 바뀜, S8 토글과 같은 생각). 주사위는 일부러 기다리지 않아 누르고 있는 동안 숫자가 바뀌다 손을 떼면 멈춰요(굴리는 느낌).
+  - **반복 쉬는 시간 `time.sleep(0.1)` 은 예시예요.** 0.1초마다 버튼을 한 번씩 보므로 아주 짧게 톡 치면 놓칠 수 있어요. "꾹 눌렀다 떼기"로 안내하고, 반응이 느리면 0.05 로 줄여 봐도 됩니다.
+  - **배선**: 버튼이 다섯 개라 대각선 다리를 모두 위 − 줄에 모으고, 위 − 줄 ↔ 아래 − 줄을 점퍼로 이은 뒤 보드 GND 하나만 − 줄에 꽂아요(확장 보드도 G 핀 하나). Plus 보드의 io33 은 위 한 줄이 아니라 **ANALOG 묶음의 S 핀**이에요. 확장 보드는 JUMP 점퍼 평소 자리(3.3V) 그대로입니다.
+  - **핀 고르기**: OLED(21 · 22)와 겹치지 않고, 부팅에 영향을 주는 핀(0 · 2 · 5 · 12 · 15)을 피했어요. 다섯 버튼 모두 `Pin.PULL_UP` 이라 저항이 따로 필요 없어요.
+  - **2부 초시계(추가 미션)** 는 S20 버튼 왕의 `time.ticks_ms()` · `ticks_diff` 와 이어져요. 메뉴로 나가도 초시계가 계속 가는 까닭(`if running:` 이 상태 밖에 있음)을 물어보면 좋은 토론이 돼요.
+title: 버튼 다섯 개 메뉴
+subtitle: 상태 기계 — 화면이 곧 상태
+summary: |
+  버튼 다섯 개(다음 · OK · 뒤로 · A · B)와 **OLED** 로 게임기처럼 **메뉴**를 만들어요. 다음으로 칸을 고르고 OK 로 들어가고, 뒤로 나와요.
+  보드는 "지금 어느 화면인지"를 변수 `mode` 하나로 기억해요. 이것이 **상태 기계**예요. 메뉴 안에 카운터 · 주사위 · 초시계를 하나씩 넣어 봐요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 마이크로 USB 선으로 노트북과 연결 }
+  - { name: OLED 화면 (0.96인치 I2C), note: "핀 4개: GND · VCC · SCL · SDA (모듈에 적힌 글자를 읽기)" }
+  - { name: 브레드보드, note: "버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요. 위 − 줄과 아래 − 줄을 GND 로 함께 써요" }
+  - { name: 버튼(푸시 버튼) 5개, note: "다음(14번) · OK(27번) · 뒤로(26번) · A(25번) · B(33번). 다리 넷을 가운데 홈에 걸쳐 꽂고 대각선 다리를 써요" }
+  - { name: F-F 듀폰선 4가닥, board: plus, note: "OLED GND · VCC · SDA · SCL → 보드 I2C 묶음 첫 줄 GND · 5V · SDA · SCL 에 바로" }
+  - { name: M-F 듀폰선 6가닥, board: plus, note: "보드 io33(ANALOG 묶음 S) · io14 · io27 · io25 · io26 · GND → 브레드보드" }
+  - { name: 점퍼선(M-M) 6가닥, board: plus, note: "버튼 대각선 다리 줄 다섯 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
+  - { name: F-F 듀폰선 4가닥, board: devkit, note: "OLED VCC → 위 줄 3V3, GND → 아래 줄 GND, SDA → D21, SCL → D22 에 바로" }
+  - { name: M-F 듀폰선 6가닥, board: devkit, note: "보드의 D14 · D27 · D26 · D25 · D33 과 위 줄 GND → 브레드보드" }
+  - { name: 점퍼선(M-M) 6가닥, board: devkit, note: "버튼 대각선 다리 줄 다섯 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로 — OLED VCC 가 V 줄을 따라가요" }
+  - { name: F-F 듀폰선 4가닥, board: expansion, note: "OLED GND · VCC · SDA · SCL → 보드 왼쪽 아래 I2C 헤더 GND · VCC · D21 · D22 에 바로" }
+  - { name: M-F 듀폰선 6가닥, board: expansion, note: "P14 · P27 · P26 · P25 · P33 칸 S → 버튼 줄, P13 칸 G 핀 → 아래 − 줄 (검정 G 핀은 모두 GND)" }
+  - { name: 점퍼선(M-M) 6가닥, board: expansion, note: "버튼 대각선 다리 줄 다섯 → 위 − 줄, 위 − 줄 ↔ 아래 − 줄" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "OLED 는 F-F 듀폰선으로 보드 I2C 묶음 첫 줄에 바로(GND · 5V · SDA · SCL). 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 10번 줄 B ← io33(ANALOG 묶음 S 핀, 선은 위 한 줄 io12 · io14 사이 틈으로), 14번 줄 다음 ← io14, 18번 줄 OK ← io27, 22번 줄 A ← io25, 26번 줄 뒤로 ← io26. 버튼마다 대각선 다리 줄(12 · 16 · 20 · 24 · 28번) → 위 − 줄. 보드 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
+  captionDevkit: "OLED 는 F-F 듀폰선으로 보드에 바로: VCC → 위 줄 3V3, GND → 아래 줄 GND, SDA → D21, SCL → D22. 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 9번 줄 다음 ← D14, 13번 줄 OK ← D27, 17번 줄 뒤로 ← D26, 21번 줄 A ← D25, 25번 줄 B ← D33. 버튼마다 대각선 다리 줄(11 · 15 · 19 · 23 · 27번) → 위 − 줄. 위 줄 GND → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
+  captionExpansion: "JUMP 점퍼는 평소 자리(3.3V)예요. OLED 는 F-F 듀폰선으로 보드 왼쪽 아래 I2C 헤더(GND · VCC · D21 · D22)에 바로. 브레드보드는 보드 위에 두고 버튼 다섯 개를 가운데 홈에 걸쳐 꽂아요: 7번 줄 다음 ← P14 칸 S, 11번 줄 OK ← P27 칸 S, 15번 줄 뒤로 ← P26 칸 S, 19번 줄 A ← P25 칸 S, 23번 줄 B ← P33 칸 S. 버튼마다 대각선 다리 줄(9 · 13 · 17 · 21 · 25번) → 위 − 줄. 버튼이 다섯 개라 GND 는 − 줄로 모아요: 위 줄 P13 칸 G 핀 → 아래 − 줄, 위 − 줄과 아래 − 줄은 점퍼선으로 이어요"
+principle:
+  image: images/state-diagram.svg
+  body: |
+    게임기 메뉴는 버튼 몇 개로 여러 화면을 오가요. 보드는 "지금 어느 화면인지"를 변수 하나(`mode`)에 이름으로 적어 기억해요. 화면 하나가 **상태** 하나예요.
+
+    - 버튼은 **상태만 바꿔요**: 메뉴에서 OK → 고른 기능의 상태로, 기능 화면에서 뒤로 → `MENU`
+    - 화면은 **상태를 보고 그려요**: `mode` 가 `"MENU"` 면 메뉴, `"COUNTER"` 면 카운터 화면
+    - 그래서 **같은 버튼도 상태마다 하는 일이 달라요**. 이렇게 상태와 바뀜으로 움직이는 것을 **상태 기계**라고 해요
+why: [pull-up]
+goals:
+  content: 버튼 다섯 개와 OLED 로 메뉴 세 칸과 뒤로가 있는 화면을 만들고, 고른 기능(카운터 · 주사위 · 초시계)을 실행한다
+  thinking: 지금 상태를 변수 하나(mode)로 기억하고, "버튼은 상태를 바꾸고 화면은 상태를 보고 그린다"로 일을 나누는 상태 기계로 생각한다
+successCriteria:
+  - 상태 그림을 보고 어느 상태에서 어느 버튼을 누르면 어느 상태로 가는지 말할 수 있다
+  - cursor 가 3 이 되면 0 으로 돌아가는 까닭과 손을 뗄 때까지 기다리는 까닭을 설명할 수 있다
+  - 메뉴에 새 상태(주사위)를 더해 A 버튼으로 1~6 을 굴리게 고쳐 만들 수 있다
+parts:
+  - id: part1
+    title: 메뉴와 상태 바꾸기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 버튼 몇 개로 여러 화면을
+        minutes: 4
+        scene:
+          image: images/cover.svg
+          caption: 오늘의 목표 — 다음 · OK · 뒤로로 메뉴를 고르고, A · B 로 고른 기능을 쓰는 화면
+        body: |
+          게임기나 전자레인지는 버튼이 몇 개뿐인데도 화면이 여러 개예요. 같은 버튼이 어떤 화면에서는 "고르기", 다른 화면에서는 "시작"이 되기도 해요.
+
+          오늘은 버튼 다섯 개와 **OLED** 로 이런 **메뉴**를 만들어요. 코드를 보기 전에 내 생각부터 적어 봐요. 정답은 없고, 틀려도 괜찮아요.
+        todo:
+          - 준비물(OLED, 버튼 5개, 브레드보드, 듀폰선)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 버튼 몇 개로 여러 화면을 오가는 물건을 하나 떠올려 봐요. 같은 버튼이 화면마다 다른 일을 하는 예가 있나요?
+          - 메뉴 세 개(카운터 · 초시계 · 주사위)를 버튼 다섯 개로 고르고 쓰려면, 버튼마다 어떤 일을 맡기면 좋을까요?
+          - 보드는 지금 어느 화면을 보여 주고 있는지 어떻게 기억할 수 있을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 세 칸 보드
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 해야 할 것 순서로 나눠요
+        body: |
+          보드는 "메뉴"를 몰라요. 변수에 이름을 적어 기억하고, 버튼 값을 보고, 화면에 글자를 적는 일만 할 수 있어요.
+
+          활동 칸의 세 칸에 각각 한 가지 이상 적어 보세요. 세 칸을 다 쓰면 **예시 답 보기**가 열려요.
+        todo:
+          - "**알아야 할 것**: 보드가 시작 전에 알고 있어야 할 사실 적기"
+          - "**정해야 할 것**: 사람이 정해 줘야 하는 이름이나 규칙 적기"
+          - "**해야 할 것**: 보드가 되풀이하며 하는 일 적기"
+        answer:
+          know: ["버튼 다섯 개가 몇 번 핀에 이어져 있는지 (14 · 27 · 26 · 25 · 33)", "풀업 버튼은 누르면 0, 떼면 1", "OLED 는 SCL 22 · SDA 21"]
+          decide: ["화면(상태)의 이름: MENU · COUNTER · STOPWATCH · DICE", "지금 상태를 담을 변수 mode, 메뉴에서 가리키는 칸 cursor", "버튼마다 맡길 일 (다음 · OK · 뒤로 · A · B)"]
+          act: ["버튼을 보고 상태(mode)를 바꾸기", "상태를 보고 화면을 그리기", "이것을 0.1초마다 되풀이하기"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — > 는 어디로 갈까?
+        minutes: 5
+        scene:
+          image: images/two-jobs.svg
+          caption: "반복 한 바퀴에 하는 일은 두 가지: ① 버튼을 보고 상태만 바꾸기 ② 상태를 보고 화면 그리기"
+        body: |
+          아직 실행하지 않아요. `mode` 는 지금 상태, `cursor` 는 메뉴에서 가리키는 칸(0, 1, 2)이에요. `items[cursor]` 는 리스트 `items` 의 `cursor` 번째 이름이에요(0번이 COUNTER).
+
+          `while True:` 아래를 한 줄씩 따라가며 빈칸에 내 예측을 적어요.
+        todo:
+          - 처음 mode · cursor 가 무엇인지 찾기
+          - 다음 · OK · 뒤로를 누를 때 어느 변수가 바뀌는지 따라가기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_menu.py
+        blanks:
+          - q: 실행하자마자 > 표시는 어느 글자 앞에 있을까요?
+          - q: 다음 버튼을 세 번 누르면 > 는 어느 글자 앞에 있을까요? 이유도 함께 써요.
+          - q: "> 가 DICE 앞에 있을 때 OK 를 누르면 mode 는 무엇이 될까요?"
+
+      - id: run
+        type: run
+        title: 복사 · 실행 — 메뉴 화면
+        minutes: 10
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "OLED 는 보드에 바로. 버튼 다섯 개는 브레드보드에: B ← io33, 다음 ← io14, OK ← io27, A ← io25, 뒤로 ← io26, 대각선 다리는 모두 위 − 줄"
+          captionDevkit: "OLED 는 보드에 바로. 버튼 다섯 개는 브레드보드에: 다음 ← D14, OK ← D27, 뒤로 ← D26, A ← D25, B ← D33, 대각선 다리는 모두 위 − 줄"
+          captionExpansion: "OLED 는 I2C 헤더에 바로. 버튼 다섯 개는 브레드보드에: 다음 ← P14, OK ← P27, 뒤로 ← P26, A ← P25, B ← P33 칸 S, 대각선 다리는 위 − 줄, P13 칸 G → 아래 − 줄"
+        body: |
+          **USB 를 뺀 채로** 배선도와 연결표를 한 줄씩 짚으며 꽂아요. 버튼이 다섯 개라 대각선 다리 선이 모두 위 − 줄로 모여요. 버튼마다 이름표(다음 · OK · 뒤로 · A · B)를 붙여 두면 헷갈리지 않아요.
+
+          다 꽂았으면 실행해서 내 예측과 같은지 보세요. 버튼은 톡 치기보다 **꾹 눌렀다 떼요**. A · B 는 2부에서 써요.
+        todo:
+          - OLED 4가닥, 버튼 신호선 5가닥, GND 선을 체크하며 꽂기
+          - "**보드 연결** → **실행** 누르기"
+          - 다음 · OK · 뒤로를 눌러 화면이 어떻게 바뀌는지 보기
+        code: step1_menu.py
+        expected: OLED 에 COUNTER · STOPWATCH · DICE 세 줄이 보이고 COUNTER 앞에 > 가 있어요. 다음 버튼을 누를 때마다 > 가 다음 줄로 옮겨 가고, DICE 다음에는 다시 COUNTER 로 돌아와요. OK 를 누르면 고른 이름과 BACK = MENU 만 있는 화면이 되고, 뒤로를 누르면 메뉴로 돌아와요.
+        codeNotes:
+          - { line: 5, note: "`btn_next`: 14번 다음 버튼. 풀업이라 떼면 1, 누르면 0" }
+          - { line: 13, note: "`items`: 메뉴 세 칸의 이름을 담은 리스트. `items[0]` 은 COUNTER" }
+          - { line: 14, note: "`mode`: 지금 상태(= 지금 화면). 처음엔 MENU" }
+          - { line: 15, note: "`cursor`: 메뉴에서 가리키는 칸 번호 (0, 1, 2)" }
+          - { line: 18, note: "① 버튼 보기: 상태가 MENU 일 때만 다음 · OK 를 봐요" }
+          - { line: 21, note: "cursor 가 3 이 되면 0 으로 — 메뉴 끝에서 처음으로" }
+          - { line: 23, note: "손을 뗄 때까지 기다려서, 한 번 누르면 한 칸만 옮겨요" }
+          - { line: 26, note: "OK: 가리키는 칸의 이름이 새 상태가 돼요" }
+          - { line: 29, note: "MENU 가 아닌 상태에서 뒤로를 누르면 다시 MENU" }
+          - { line: 31, note: "② 화면 그리기: 먼저 모두 지우고 상태에 맞게 새로 적어요" }
+          - { line: 35, note: "가리키는 칸 앞에만 > 를 적어요" }
+          - { line: 41, note: "0.1초 쉬고 다시 ① 부터" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          `if mode == "MENU":` 아래에 들여 쓴 줄은 메뉴 상태일 때만, `else:` 아래 줄은 그 밖의 상태일 때만 실행돼요. 손가락으로 한 줄씩 짚으며 읽고, 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - 들여쓰기로 어떤 줄이 어느 상태 안인지 나눠 보기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_menu.py
+        codeNotes:
+          - { line: 18, note: "`==` 는 같은지 묻는 기호예요 (`=` 는 변수에 담는 기호)" }
+          - { line: 27, note: "`else:` 는 MENU 가 아닌 모든 상태(세 기능 화면)예요" }
+        questions:
+          - { kind: number, q: "처음 상태에서 다음 버튼을 4번 누르면 cursor 는 몇이 되나요?", answer: 1, hint: "cursor 가 3 이 되는 순간 무슨 일이 생기나요?" }
+          - { kind: choice, q: "메뉴에서 OK 버튼을 누르면 값이 바뀌는 변수는?", options: ["mode", "cursor", "items"], answer: 0, hint: "OK 를 보는 if 바로 아래 줄을 읽어 보세요" }
+          - { kind: line, q: "기능 화면에서 뒤로를 누르면 상태를 메뉴로 바꾸는 줄을 클릭하세요", answer: 29 }
+
+      - id: mission
+        type: mission
+        title: 미션 — B 로 이전 칸
+        minutes: 8
+        scene:
+          image: images/state-diagram.svg
+          caption: "MENU 상태에서 B 를 누르면 cursor 를 하나 줄여요. COUNTER 에서 누르면 DICE 로"
+        body: |
+          지금은 다음 버튼으로만 칸을 옮길 수 있어서 COUNTER 로 돌아가려면 끝까지 돌아야 해요. 메뉴에서 **B 버튼(33번)** 을 누르면 > 가 **이전 칸**으로 가게 해 봐요.
+
+          다음 버튼을 보는 `if` 를 본떠 쓰면 돼요. COUNTER(0) 에서 한 칸 앞으로 가면 cursor 는 -1 이 돼요. 그때는 맨 끝 칸(DICE) 으로 보내 주세요.
+        todo:
+          - "메뉴 상태(`if mode == \"MENU\":`) 안에 B 버튼을 보는 if 넣기"
+          - B 를 누르면 cursor 를 1 줄이고, -1 이 되면 2 로 보내기
+          - 실행해서 B 로 거꾸로 가는지 보고 **채점하기** 누르기
+        instructions: 메뉴에서 B 버튼(33번)을 누르면 > 가 이전 칸으로 가게 해 주세요. COUNTER 에서 누르면 DICE 로 가요
+        hint: "다음 버튼의 네 줄(누르면 +1, 3 이면 0, 손 뗄 때까지 기다리기)을 B 버튼용으로 고쳐 써요. +1 은 -1 로, 3 이면 0 은 -1 이면 2 로"
+        code: step1_menu.py
+        rules:
+          - codeMatches: 'if \w+\.value\(\) == 0:\n +cursor = cursor - 1'
+            fail: B 버튼을 누르면 cursor 를 하나 줄이는 줄이 있나요?
+          - codeMatches: 'if cursor (?:== -1|< 0|<= -1):\n +cursor = 2'
+            fail: COUNTER(0) 에서 한 칸 앞으로 가면 cursor 는 몇이 될까요? 그때 어느 칸으로 보내야 할까요?
+          - codeMatches: '^        if \w+\.value\(\) == 0:\n            cursor = cursor - 1'
+            fail: 'B 버튼 확인은 메뉴 상태(if mode == "MENU": 바로 안)에 있나요?'
+          - hasLine: { text: "cursor = cursor + 1" }
+            fail: 다음 버튼으로 칸을 옮기는 줄은 그대로 있나요?
+        answerCode: mission1_prev.py
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 이상한 메뉴 세 개
+        minutes: 8
+        scene:
+          image: images/read-code.svg
+          caption: 빨간 글씨(에러)가 뜨는 것도, 에러 없이 이상하게만 구는 것도 있어요
+        body: |
+          고장 난 메뉴 코드 세 개가 있어요. 바로 고치지 말고 **증상을 보고 어디부터 볼지** 먼저 정해요. 칸이 이상하게 움직이면 cursor 를 바꾸는 줄부터, 화면이 제멋대로 돌아오면 mode 를 바꾸는 줄부터 봐요.
+
+          최소 4분은 혼자 해 봐요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 다음을 한 번 눌렀는데 > 가 두세 칸씩 건너뛰어요
+            focus:
+              where: code
+              label: 손 떼기 기다리기
+              text: "다음 버튼을 보는 `if` 안 — 한 번 누르면 한 칸만 옮기도록 기다리는 줄이 있는지"
+            code: |
+              from machine import Pin, SoftI2C
+              import ssd1306
+              import time
+
+              btn_next = Pin(14, Pin.IN, Pin.PULL_UP)
+              btn_ok = Pin(27, Pin.IN, Pin.PULL_UP)
+              btn_back = Pin(26, Pin.IN, Pin.PULL_UP)
+              btn_a = Pin(25, Pin.IN, Pin.PULL_UP)
+              btn_b = Pin(33, Pin.IN, Pin.PULL_UP)
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+              items = ["COUNTER", "STOPWATCH", "DICE"]
+              mode = "MENU"
+              cursor = 0
+              while True:
+                  if mode == "MENU":
+                      if btn_next.value() == 0:
+                          cursor = cursor + 1
+                          if cursor == 3:
+                              cursor = 0
+                      if btn_ok.value() == 0:
+                          mode = items[cursor]
+                  else:
+                      if btn_back.value() == 0:
+                          mode = "MENU"
+                  oled.fill(0)
+                  if mode == "MENU":
+                      for i in range(3):
+                          if i == cursor:
+                              oled.text(">", 0, 16 + i * 16)
+                          oled.text(items[i], 12, 16 + i * 16)
+                  else:
+                      oled.text(mode, 0, 0)
+                      oled.text("BACK = MENU", 0, 48)
+                  oled.show()
+                  time.sleep(0.1)
+            question: 버튼을 0.3초 누르고 있는 동안 반복은 몇 바퀴 돌까요? 한 바퀴마다 cursor 는 어떻게 될까요?
+            rules:
+              - codeMatches: 'while btn_next\.value\(\) == 0:\n +time\.sleep\('
+                fail: 다음 버튼에서 손을 뗄 때까지 기다리는 반복이 있나요?
+            answer:
+              fix: "`cursor = 0` 아래(다음 버튼 if 안, `cursor = cursor + 1` 과 같은 들여쓰기)에 `while btn_next.value() == 0:` 과 `time.sleep(0.01)` 두 줄을 넣어 손을 뗄 때까지 기다려요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+                import time
+
+                btn_next = Pin(14, Pin.IN, Pin.PULL_UP)
+                btn_ok = Pin(27, Pin.IN, Pin.PULL_UP)
+                btn_back = Pin(26, Pin.IN, Pin.PULL_UP)
+                btn_a = Pin(25, Pin.IN, Pin.PULL_UP)
+                btn_b = Pin(33, Pin.IN, Pin.PULL_UP)
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                items = ["COUNTER", "STOPWATCH", "DICE"]
+                mode = "MENU"
+                cursor = 0
+                while True:
+                    if mode == "MENU":
+                        if btn_next.value() == 0:
+                            cursor = cursor + 1
+                            if cursor == 3:
+                                cursor = 0
+                            while btn_next.value() == 0:
+                                time.sleep(0.01)
+                        if btn_ok.value() == 0:
+                            mode = items[cursor]
+                    else:
+                        if btn_back.value() == 0:
+                            mode = "MENU"
+                    oled.fill(0)
+                    if mode == "MENU":
+                        for i in range(3):
+                            if i == cursor:
+                                oled.text(">", 0, 16 + i * 16)
+                            oled.text(items[i], 12, 16 + i * 16)
+                    else:
+                        oled.text(mode, 0, 0)
+                        oled.text("BACK = MENU", 0, 48)
+                    oled.show()
+                    time.sleep(0.1)
+          - title: OK 를 누르면 화면이 바뀌는 듯하다가 바로 메뉴로 돌아와요
+            focus:
+              where: code
+              label: 처음 상태 정하기
+              text: "`mode = \"MENU\"` 줄이 어디에 있는지 — 처음 한 번인지, 반복할 때마다인지"
+            code: |
+              from machine import Pin, SoftI2C
+              import ssd1306
+              import time
+
+              btn_next = Pin(14, Pin.IN, Pin.PULL_UP)
+              btn_ok = Pin(27, Pin.IN, Pin.PULL_UP)
+              btn_back = Pin(26, Pin.IN, Pin.PULL_UP)
+              btn_a = Pin(25, Pin.IN, Pin.PULL_UP)
+              btn_b = Pin(33, Pin.IN, Pin.PULL_UP)
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+              items = ["COUNTER", "STOPWATCH", "DICE"]
+              cursor = 0
+              while True:
+                  mode = "MENU"
+                  if mode == "MENU":
+                      if btn_next.value() == 0:
+                          cursor = cursor + 1
+                          if cursor == 3:
+                              cursor = 0
+                          while btn_next.value() == 0:
+                              time.sleep(0.01)
+                      if btn_ok.value() == 0:
+                          mode = items[cursor]
+                  else:
+                      if btn_back.value() == 0:
+                          mode = "MENU"
+                  oled.fill(0)
+                  if mode == "MENU":
+                      for i in range(3):
+                          if i == cursor:
+                              oled.text(">", 0, 16 + i * 16)
+                          oled.text(items[i], 12, 16 + i * 16)
+                  else:
+                      oled.text(mode, 0, 0)
+                      oled.text("BACK = MENU", 0, 48)
+                  oled.show()
+                  time.sleep(0.1)
+            question: 반복이 한 바퀴 돌 때마다 맨 먼저 무슨 일이 일어나나요? OK 로 바꾼 mode 는 다음 바퀴에 어떻게 될까요?
+            rules:
+              - hasLine: { text: 'mode = "MENU"', inside: top }
+                fail: 처음 상태를 MENU 로 정하는 줄은 반복 밖(처음 한 번)에 있나요?
+              - codeMatches: 'while True:\n(?! +mode = "MENU")'
+                fail: 반복이 한 바퀴 돌 때마다 상태를 MENU 로 되돌리고 있지 않나요?
+            answer:
+              fix: "`while True:` 바로 아래의 `mode = \"MENU\"` 줄을 반복 밖으로 꺼내 `cursor = 0` 위(처음 한 번)로 옮겨요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+                import time
+
+                btn_next = Pin(14, Pin.IN, Pin.PULL_UP)
+                btn_ok = Pin(27, Pin.IN, Pin.PULL_UP)
+                btn_back = Pin(26, Pin.IN, Pin.PULL_UP)
+                btn_a = Pin(25, Pin.IN, Pin.PULL_UP)
+                btn_b = Pin(33, Pin.IN, Pin.PULL_UP)
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                items = ["COUNTER", "STOPWATCH", "DICE"]
+                mode = "MENU"
+                cursor = 0
+                while True:
+                    if mode == "MENU":
+                        if btn_next.value() == 0:
+                            cursor = cursor + 1
+                            if cursor == 3:
+                                cursor = 0
+                            while btn_next.value() == 0:
+                                time.sleep(0.01)
+                        if btn_ok.value() == 0:
+                            mode = items[cursor]
+                    else:
+                        if btn_back.value() == 0:
+                            mode = "MENU"
+                    oled.fill(0)
+                    if mode == "MENU":
+                        for i in range(3):
+                            if i == cursor:
+                                oled.text(">", 0, 16 + i * 16)
+                            oled.text(items[i], 12, 16 + i * 16)
+                    else:
+                        oled.text(mode, 0, 0)
+                        oled.text("BACK = MENU", 0, 48)
+                    oled.show()
+                    time.sleep(0.1)
+          - title: "다음을 세 번 누르면 > 가 사라지고, OK 를 누르면 IndexError: list index out of range"
+            focus:
+              where: code
+              label: 처음으로 돌아가는 수
+              text: "`if cursor == ...:` 줄 — 메뉴 칸 수와 맞는지"
+            code: |
+              from machine import Pin, SoftI2C
+              import ssd1306
+              import time
+
+              btn_next = Pin(14, Pin.IN, Pin.PULL_UP)
+              btn_ok = Pin(27, Pin.IN, Pin.PULL_UP)
+              btn_back = Pin(26, Pin.IN, Pin.PULL_UP)
+              btn_a = Pin(25, Pin.IN, Pin.PULL_UP)
+              btn_b = Pin(33, Pin.IN, Pin.PULL_UP)
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+              items = ["COUNTER", "STOPWATCH", "DICE"]
+              mode = "MENU"
+              cursor = 0
+              while True:
+                  if mode == "MENU":
+                      if btn_next.value() == 0:
+                          cursor = cursor + 1
+                          if cursor == 4:
+                              cursor = 0
+                          while btn_next.value() == 0:
+                              time.sleep(0.01)
+                      if btn_ok.value() == 0:
+                          mode = items[cursor]
+                  else:
+                      if btn_back.value() == 0:
+                          mode = "MENU"
+                  oled.fill(0)
+                  if mode == "MENU":
+                      for i in range(3):
+                          if i == cursor:
+                              oled.text(">", 0, 16 + i * 16)
+                          oled.text(items[i], 12, 16 + i * 16)
+                  else:
+                      oled.text(mode, 0, 0)
+                      oled.text("BACK = MENU", 0, 48)
+                  oled.show()
+                  time.sleep(0.1)
+            question: 메뉴 칸은 몇 개이고 cursor 는 몇부터 시작하나요? cursor 가 3 일 때 items[cursor] 는 무엇일까요?
+            rules:
+              - codeMatches: 'if cursor (?:== 3|>= 3|> 2):\n +cursor = 0'
+                fail: 메뉴 칸은 몇 개인가요? cursor 가 몇이 되는 순간 처음(0)으로 돌아가야 할까요?
+            answer:
+              fix: "`if cursor == 4:` 를 `if cursor == 3:` 으로 고쳐요. 칸은 0 · 1 · 2 세 개라 3 이 되는 순간 0 으로 돌아가야 해요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+                import time
+
+                btn_next = Pin(14, Pin.IN, Pin.PULL_UP)
+                btn_ok = Pin(27, Pin.IN, Pin.PULL_UP)
+                btn_back = Pin(26, Pin.IN, Pin.PULL_UP)
+                btn_a = Pin(25, Pin.IN, Pin.PULL_UP)
+                btn_b = Pin(33, Pin.IN, Pin.PULL_UP)
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+                items = ["COUNTER", "STOPWATCH", "DICE"]
+                mode = "MENU"
+                cursor = 0
+                while True:
+                    if mode == "MENU":
+                        if btn_next.value() == 0:
+                            cursor = cursor + 1
+                            if cursor == 3:
+                                cursor = 0
+                            while btn_next.value() == 0:
+                                time.sleep(0.01)
+                        if btn_ok.value() == 0:
+                            mode = items[cursor]
+                    else:
+                        if btn_back.value() == 0:
+                            mode = "MENU"
+                    oled.fill(0)
+                    if mode == "MENU":
+                        for i in range(3):
+                            if i == cursor:
+                                oled.text(">", 0, 16 + i * 16)
+                            oled.text(items[i], 12, 16 + i * 16)
+                    else:
+                        oled.text(mode, 0, 0)
+                        oled.text("BACK = MENU", 0, 48)
+                    oled.show()
+                    time.sleep(0.1)
+        answerCode: step1_menu.py
+
+  - id: part2
+    title: 고른 기능 실행하기
+    steps:
+      - id: run2
+        type: run
+        title: 복사 · 실행 — 카운터 상태
+        minutes: 10
+        scene:
+          image: images/screens.svg
+          caption: "상태마다 그리는 화면이 달라요. COUNTER 에서는 A 가 +1, B 가 0"
+        body: |
+          메뉴에서 COUNTER 를 고르면 진짜 **카운터**가 되게 했어요. 새로 생긴 것은 두 덩어리예요.
+
+          - ① 버튼 보기에 `if mode == "COUNTER":` — 카운터 상태일 때만 A · B 를 봐요
+          - ② 화면 그리기에 `elif mode == "COUNTER":` — 카운터 화면을 그려요
+
+          코드를 실행해 A 로 세어 보고, 뒤로 나갔다가 다시 들어와 보세요. 센 수는 어떻게 될까요?
+        todo:
+          - 코드를 복사해 실행하기
+          - COUNTER 에서 A 를 세 번, B 를 한 번 눌러 보기
+          - 뒤로 나갔다가 다시 COUNTER 로 들어가 보기
+        code: step2_counter.py
+        expected: 메뉴에서 COUNTER 를 고르면 가운데에 0 이 보여요. A 를 누를 때마다 1씩 오르고, B 를 누르면 0 이 돼요. 뒤로 나갔다가 다시 들어와도 센 수는 그대로예요. STOPWATCH · DICE 는 아직 SOON 만 보여요.
+        codeNotes:
+          - { line: 16, note: "`count`: 카운터가 센 수. 반복 밖에서 한 번만 0 으로" }
+          - { line: 30, note: "카운터 상태일 때만 A · B 를 봐요 — 같은 A 버튼도 상태마다 하는 일이 달라요" }
+          - { line: 33, note: "손을 뗄 때까지 기다려서, 한 번 누르면 하나만 세요" }
+          - { line: 36, note: "B: 센 수를 0 으로" }
+          - { line: 43, note: "카운터 상태의 화면을 그려요" }
+          - { line: 45, note: "`str(count)`: 수를 글자로 바꿔야 OLED 에 적을 수 있어요" }
+          - { line: 47, note: "`else:` 아직 만들지 않은 상태(STOPWATCH · DICE)" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 — 상태마다 다른 버튼
+        minutes: 5
+        scene:
+          image: images/screens.svg
+          caption: 같은 A 버튼도 상태마다 하는 일이 달라요
+        body: |
+          A 버튼을 보는 줄이 어느 상태 안에 있는지 찾아보세요. 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - A · B 를 보는 if 가 어느 상태 안인지 찾기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_counter.py
+        questions:
+          - { kind: number, q: "COUNTER 에서 A 를 3번 누르고, 뒤로 나갔다가 다시 COUNTER 로 들어가면 화면의 수는?", answer: 3, hint: "뒤로를 눌러도 count 를 바꾸는 줄이 있나요?" }
+          - { kind: choice, q: "메뉴 화면(mode 가 MENU)에서 A 버튼을 누르면 어떻게 되나요?", options: ["아무 일도 없다", "count 가 1 오른다", "메뉴로 돌아간다"], answer: 0, hint: "A 를 보는 if 는 어떤 상태 안에 있나요?" }
+          - { kind: line, q: "센 수를 0 으로 되돌리는 줄을 클릭하세요", answer: 36 }
+
+      - id: mission2
+        type: mission
+        title: 미션 — 주사위 상태 만들기
+        minutes: 10
+        scene:
+          image: images/screens.svg
+          caption: "DICE 상태: A 를 누르면 1~6 가운데 하나, 화면 가운데에 주사위 눈"
+        body: |
+          이번엔 메뉴의 **DICE** 를 진짜 주사위로 만들어요. DICE 상태에서 A 를 누르면 1~6 가운데 하나가 무작위로 나오고, 화면 가운데에 그 수가 보여요.
+
+          카운터를 만든 두 덩어리를 본떠요. ① 버튼 보기에 `if mode == "DICE":`, ② 화면 그리기에 `elif mode == "DICE":`. 무작위 수는 `random.randint(1, 6)` 이고, 맨 위에 `import random` 이 필요해요.
+        todo:
+          - "`import random` 을 넣고 주사위 눈을 담을 변수 만들기"
+          - DICE 상태에서 A 를 누르면 1~6 을 고르는 if 넣기
+          - DICE 화면을 그리는 elif 넣고 **채점하기** 누르기
+        instructions: 메뉴에서 DICE 를 고르면 주사위가 되게 해 주세요. A 를 누르면 1~6 가운데 하나가 화면에 보이고, 뒤로를 누르면 메뉴로 돌아가요
+        hint: "dice = 1 을 반복 밖에 두고, if mode == \"DICE\": 안에서 A 를 누르면 dice = random.randint(1, 6). 화면은 oled.text(str(dice), 60, 28)"
+        code: step2_counter.py
+        rules:
+          - codeMatches: '^import random$'
+            fail: 무작위 수를 만드는 도구(random)를 불러왔나요?
+          - codeMatches: '(?:(?:el)?if mode == "DICE":\n +if \w+\.value\(\) == 0:|(?:el)?if mode == "DICE" and \w+\.value\(\) == 0:)\n +\w+ = random\.randint\(1, 6\)'
+            fail: DICE 상태에서 A 를 누르면 1~6 가운데 하나를 고르나요?
+          - codeMatches: '(?:el)?if mode == "DICE":\n(?: +oled\.text\(.*\n)*? +oled\.text\(str\(\w+\)'
+            fail: DICE 화면에 주사위 눈(수)을 글자로 바꿔 적나요?
+          - hasLine: { text: 'oled.text("COUNTER", 0, 0)' }
+            fail: 카운터 화면은 그대로 남아 있나요?
+        answerCode: mission2_dice.py
+
+      - id: extra
+        type: mission
+        title: 추가 미션 — 초시계 상태
+        optional: true
+        minutes: 8
+        scene:
+          image: images/screens.svg
+          caption: "STOPWATCH 상태: A 로 시작(처음부터), B 로 멈춤, 화면에 흐른 초"
+        body: |
+          먼저 끝낸 사람을 위한 미션이에요. 마지막 남은 **STOPWATCH** 를 초시계로 만들어요. A 를 누르면 0초부터 시작하고, B 를 누르면 멈춰요.
+
+          S20 에서 쓴 `time.ticks_ms()` 를 떠올려 보세요. 시작한 시각을 `start` 에 적어 두고, 지금 시각과의 차이(`time.ticks_diff`)를 1000 으로 나누면(`//`) 흐른 초예요. 가는 중인지는 `running`(True · False)으로 기억해요.
+        todo:
+          - "`running` · `start` · `sec` 변수를 반복 밖에 만들기"
+          - STOPWATCH 상태에서 A 는 시작, B 는 멈춤
+          - 가는 중이면 흐른 초를 계산하고, STOPWATCH 화면을 그려 **채점하기** 누르기
+        instructions: 메뉴에서 STOPWATCH 를 고르면 초시계가 되게 해 주세요. A 를 누르면 0초부터 시작하고 B 를 누르면 멈추며, 화면에 흐른 초가 보여요
+        hint: "if running: 안에서 sec = time.ticks_diff(time.ticks_ms(), start) // 1000. 화면은 oled.text(str(sec) + \" s\", 48, 28)"
+        code: mission2_dice.py
+        rules:
+          - codeMatches: '(?:el)?if mode == "STOPWATCH":\n(?: +.*\n)*? +\w+ = time\.ticks_ms\(\)'
+            fail: STOPWATCH 상태에서 A 를 누른 시각을 기억해 두나요?
+          - codeMatches: 'time\.ticks_diff\(time\.ticks_ms\(\), \w+\)'
+            fail: 지금 시각에서 시작한 시각까지 흐른 시간을 구하나요?
+          - codeMatches: 'if \w+\.value\(\) == 0:\n +\w+ = False'
+            fail: B 를 누르면 초시계가 멈추나요?
+          - codeMatches: '(?:el)?if mode == "STOPWATCH":\n(?: +oled\.text\(.*\n)*? +oled\.text\(str\(\w+\)'
+            fail: STOPWATCH 화면에 흐른 초를 글자로 바꿔 적나요?
+        answerCode: extra_stopwatch.py
+
+      - id: design
+        type: design
+        title: 설계 — 퀴즈 기계
+        minutes: 8
+        scene:
+          image: images/quiz-machine.svg
+          caption: "상태 세 개: QUIZ 에서 A 는 RIGHT, B 는 WRONG. RIGHT · WRONG 에서 OK 는 다시 QUIZ"
+        body: |
+          버튼 세 개(OK · A · B)로 **퀴즈 기계**를 설계해요. 문제 화면(QUIZ)에 "3 + 4 = ?" 가 나오고, A(7)를 누르면 RIGHT, B(8)를 누르면 WRONG 화면이 돼요. 거기서 OK 를 누르면 다시 문제로 돌아와요.
+
+          상태 그림을 보고 설계도의 빈칸을 채운 뒤, 섞인 블록을 그 순서대로 이어 붙여요.
+        todo:
+          - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
+          - 번역표에서 "그 밖의 상태에서" 가 어떤 코드인지 찾아보기
+          - 섞인 블록을 설계도 순서대로 이어 붙이고 **채점하기** 누르기
+        pseudocode:
+          - text: OK · A · B 버튼과 OLED 를 준비한다
+          - text: 처음 상태는 __ (문제 화면)
+            blank: { answer: QUIZ }
+          - text: 되풀이 — 상태가 QUIZ 이면, A 를 누르면 RIGHT 로, B 를 누르면 __ 로 바꾼다
+            blank: { answer: WRONG }
+          - text: 그 밖의 상태에서 __ 버튼을 누르면 QUIZ 로 돌아간다
+            blank: { answer: OK }
+          - text: 화면을 지우고, 상태마다 다른 글을 적어 보여 준다
+          - text: __ 초 쉬고 다시 되풀이한다
+            blank: { answer: 0.1 }
+        translation:
+          - ["처음 상태는 QUIZ", "mode = \"QUIZ\""]
+          - ["상태가 QUIZ 이면", "if mode == \"QUIZ\":"]
+          - ["A 를 누르면 RIGHT 로", "if btn_a.value() == 0: mode = \"RIGHT\""]
+          - ["그 밖의 상태에서", "else:"]
+          - ["상태가 RIGHT 이면 (그리기)", "elif mode == \"RIGHT\":"]
+        targetCode: design_quiz.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/state-diagram.svg
+          caption: 상태를 기억하고, 버튼은 상태를 바꾸고, 화면은 상태를 보고 그리기
+        body: |
+          오늘은 버튼 다섯 개로 메뉴를 만들며 **상태 기계**로 생각해 봤어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요.
+
+          먼저 코드 줄마다 알맞은 설명 조각을 맞추고, 아래 네 칸에 오늘 있었던 일을 솔직하게 적어요. 다 쓰면 짝에게 1분 동안 설명해 보세요.
+        todo:
+          - 코드 줄마다 알맞은 설명 조각을 맞추고 **확인** 누르기
+          - 네 칸을 모두 채우기
+          - 짝에게 1분 동안 설명하기
+        lineExplain: step2_counter.py
+        lineCards:
+          - { from: 1, text: "핀과 I2C(SoftI2C) 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 를 다루는 ssd1306 도구를 가져와요", given: true }
+          - { from: 3, text: "기다리기에 쓰는 시간 기능을 가져와요", given: true }
+          - { from: 5, to: 9, text: "버튼 다섯 개(14 · 27 · 26 · 25 · 33)를 풀업 입력으로 준비해요", given: true }
+          - { from: 10, to: 11, text: "OLED 를 SCL 22번, SDA 21번으로 준비해요", given: true }
+          - { from: 13, text: "메뉴 세 칸의 이름을 리스트에 담아요" }
+          - { from: 14, text: "처음 상태를 MENU 로 정해요" }
+          - { from: 15, to: 16, text: "가리키는 칸과 센 수를 0 으로 시작해요" }
+          - { from: 17, text: "아래 일을 끝없이 되풀이해요" }
+          - { from: 18, to: 26, text: "메뉴 상태에서 다음은 칸을 옮기고, OK 는 그 칸의 상태로 바꿔요" }
+          - { from: 27, to: 29, text: "다른 상태에서 뒤로를 누르면 MENU 로 돌아가요" }
+          - { from: 30, to: 36, text: "카운터 상태에서만 A 는 1 더하기, B 는 0 으로" }
+          - { from: 37, text: "화면을 모두 지워요" }
+          - { from: 38, to: 42, text: "메뉴 상태면 세 칸과 > 표시를 적어요" }
+          - { from: 43, to: 46, text: "카운터 상태면 센 수를 글자로 바꿔 적어요" }
+          - { from: 47, to: 49, text: "그 밖의 상태면 이름과 SOON 을 적어요" }
+          - { from: 50, to: 51, text: "화면에 내보내고 0.1초 쉬어요" }
+        prompts:
+          - 오늘 가장 오래 막혔던 곳(배선이나 코드)은 어디였고, 어떻게 풀었나요?
+          - "버튼이 화면을 직접 그리지 않고 mode 만 바꾸게 나누니 무엇이 편했나요? 주사위를 더할 때를 떠올려 보세요."
+          - 우리 주변의 물건 하나(신호등, 자판기 등)를 골라 상태 두세 개와 바뀌는 조건을 적어 보세요.
+          - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 선이 맞게 꽂혔는지, 핀 번호, 빨간 글씨가 알려 주는 줄)"

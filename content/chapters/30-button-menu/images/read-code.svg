@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="bmr-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="bmr-title">코드 읽기: 줄 번호가 붙은 코드 창에 메뉴 코드의 반복 부분(16~29번 줄)이 보이고, 돋보기로 들여쓰기를 보며 어느 줄이 어느 상태 안에 있는지 나눈다</title>
+  <rect x="40" y="28" width="400" height="306" rx="12" fill="var(--card)"/>
+  <path d="M40 58 H440"/>
+  <circle cx="62" cy="43" r="5" fill="var(--muted)"/>
+  <circle cx="80" cy="43" r="5" fill="var(--muted)"/>
+  <circle cx="98" cy="43" r="5" fill="var(--muted)"/>
+  <text x="74" y="80" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">16</text>
+  <text x="88" y="80" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">while True:</text>
+  <text x="74" y="98" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">17</text>
+  <text x="88" y="98" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">  </text>
+  <text x="74" y="116" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">18</text>
+  <text x="88" y="116" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">    if mode == &quot;MENU&quot;:</text>
+  <text x="74" y="134" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">19</text>
+  <text x="88" y="134" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">        if btn_next.value() == 0:</text>
+  <text x="74" y="152" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">20</text>
+  <text x="88" y="152" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">            cursor = cursor + 1</text>
+  <text x="74" y="170" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">21</text>
+  <text x="88" y="170" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">            if cursor == 3:</text>
+  <text x="74" y="188" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">22</text>
+  <text x="88" y="188" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">                cursor = 0</text>
+  <text x="74" y="206" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">23</text>
+  <text x="88" y="206" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">            while btn_next.value() == 0:</text>
+  <text x="74" y="224" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">24</text>
+  <text x="88" y="224" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">                time.sleep(0.01)</text>
+  <text x="74" y="242" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">25</text>
+  <text x="88" y="242" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">        if btn_ok.value() == 0:</text>
+  <text x="74" y="260" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">26</text>
+  <text x="88" y="260" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">            mode = items[cursor]</text>
+  <text x="74" y="278" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">27</text>
+  <text x="88" y="278" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">    else:</text>
+  <text x="74" y="296" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">28</text>
+  <text x="88" y="296" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">        if btn_back.value() == 0:</text>
+  <text x="74" y="314" font-size="12" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.55" xml:space="preserve">29</text>
+  <text x="88" y="314" font-size="12.5" text-anchor="start" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">            mode = &quot;MENU&quot;</text>
+  <circle cx="520" cy="150" r="56" fill="var(--muted)" fill-opacity="0.35" stroke-width="4"/>
+  <path d="M560 190 L606 236" stroke-width="10"/>
+  <text x="520" y="144" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">들여쓰기로</text>
+  <text x="520" y="164" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" xml:space="preserve">어느 상태 안?</text>
+  <text x="470" y="290" font-size="14" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">줄 번호를 짚으며</text>
+  <text x="470" y="312" font-size="14" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8" xml:space="preserve">손가락으로 따라가요</text>
+</svg>
