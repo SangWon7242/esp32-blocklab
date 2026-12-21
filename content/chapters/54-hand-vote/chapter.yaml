@@ -11,7 +11,7 @@ teacherNotes: |
 
   - 몸 인식 AI 는 52장과 같다: 머리 · 왼손 · 오른손 높이(0~100)를 `on_body(head, left, right)` 로 보낸다. 높이가 3 넘게 바뀔 때만 보내지만, 손을 든 채 조금만 흔들려도 여러 번 보낸다.
   - 이번 장의 핵심은 **상태 기억(변수)** 이다. 1부는 일부러 "보낼 때마다 세는" 코드로 시작해 숫자가 마구 올라가는 것을 보게 한다. 2부에서 `right_up` 으로 "아까 들고 있었는지" 를 기억해, 내려 있던 손을 **막 든 순간**에만 센다 (에지 검출).
-  - 숫자 화면은 `tm.numbers(찬성, 반대, True)` 로 "찬성:반대" 를 보인다. 99 를 넘으면 앞 네 자리만 보이니, 한 반 투표에는 충분하다.
+  - 숫자 화면은 `tm.numbers(찬성, 반대, True)` 로 "찬성:반대" 를 보인다. 두 수는 각각 99 에서 멈춘다(100 표가 넘어도 99 로 보인다). 한 반 투표에는 충분하다.
   - 두 손을 함께 들면 찬성 · 반대가 하나씩 오른다. 추가 미션에서 "두 손 = 다시 시작" 규칙을 토론할 때, 손을 드는 도중 한 손이 먼저 머리를 넘는 문제(52장 조건 순서와 이어짐)가 나온다.
   - 토론 거리: 기계 투표는 누가 손을 들었는지 기록하지 않는다(비밀 투표). 영상은 저장 · 전송하지 않는다.
 title: 손 들기 투표
@@ -230,9 +230,11 @@ parts:
         rules:
           - codeMatches: 'left_up = False'
             fail: 왼손을 들고 있는지 기억할 칸(left_up)을 처음에 만들었나요?
-          - codeMatches: 'global no\b'
+          - codeMatches: '^ +global [\w, ]*\bno\b'
             fail: 함수 안에서 반대 수를 바꾸려면 어떤 약속이 먼저 필요할까요?
-          - codeMatches: 'if left > head:\s*\n\s+if not left_up:\s*\n\s+no = no \+ 1\s*\n\s+left_up = True\s*\n\s+else:\s*\n\s+left_up = False'
+          - codeMatches: '^ +global [\w, ]*\bleft_up\b'
+            fail: 함수 안에서 왼손 기억 칸(left_up)을 바꾸려면 어떤 약속이 먼저 필요할까요? 오른손 기억 칸은 어떻게 했나요?
+          - codeMatches: '^( +)if left > head:\n\1( +)if not left_up:\n\1\2 +no (?:= no \+ 1|\+= 1)\n\1\2left_up = True\n\1else:\n\1\2left_up = False'
             fail: 왼손이 머리보다 높고 아까는 내려 있었을 때만 반대를 세나요? 왼손을 내리면 기억을 지우나요?
           - codeMatches: 'if not right_up:\s*\n\s+yes = yes \+ 1'
             fail: 오른손 찬성 규칙은 그대로 남아 있나요?

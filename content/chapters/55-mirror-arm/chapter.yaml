@@ -107,7 +107,7 @@ parts:
           - 「낮게」 「높게」 를 눌러 콘솔의 각도 보기
         code: step1_follow.py
         vision: { kind: hand, mode: buttons }
-        expected: '밀대를 20 에서 80 까지 올리면 로봇 팔이 0도에서 180도까지 들려요. 그런데 「낮게」(15)는 콘솔에 각도 -15, 「높게」(90)는 각도 210 이 찍혀요 — 서보가 갈 수 없는 각도예요.'
+        expected: '밀대를 20 에서 80 까지 올리면 로봇 팔이 0도에서 180도까지 들려요. 그런데 「낮게」(15)는 콘솔에 각도 -15, 「높게」(90)는 각도 210 이 찍혀요 — 서보가 갈 수 없는 각도예요. 손을 아주 낮추면(높이 4 아래) 빨간 오류가 나며 멈춰요. 미션 1 에서 막아요.'
         codeNotes:
           - { line: 3, note: "18장처럼 서보를 4번 핀에 PWM 으로 준비하고 처음엔 0도 (3~5번 줄)" }
           - { line: 8, note: "`set_angle(servo, angle)`: 각도(0~180)를 서보가 알아듣는 신호로 바꿔 보내는 함수예요" }
@@ -143,7 +143,7 @@ parts:
         body: |
           서보는 0도부터 180도까지만 돌 수 있어요. 범위를 넘는 각도를 보내면 서보가 끝에 부딪혀 "지잉" 하고 힘들어해요.
 
-          각도를 구한 다음, **서보로 보내기 전에** 0 보다 작으면 0 으로, 180 보다 크면 180 으로 바꿔 주세요. `if` 두 개로 해도 되고, 53장의 `min` 과 `max` 를 써도 돼요.
+          각도를 구한 다음, **서보로 보내기 전에** 0 보다 작으면 0 으로, 180 보다 크면 180 으로 바꿔 주세요. `if` 두 개로 해도 되고, 53장에서 쓴 `min`(큰 쪽 막기)과 그 짝 `max`(작은 쪽 막기)를 써도 돼요.
         todo:
           - 각도를 구한 줄 아래에 0 보다 작을 때를 막는 줄 더하기
           - 180 보다 클 때를 막는 줄 더하기
@@ -153,11 +153,11 @@ parts:
         code: step1_follow.py
         vision: { kind: hand, mode: buttons }
         rules:
-          - codeMatches: '(if angle < 0:\s*\n\s+angle = 0\b|max\(\s*0\s*,|max\(.*,\s*0\s*\))'
+          - codeMatches: '(if angle <=? 0:\s*\n\s+angle = 0\b|max\(\s*0\s*,|max\(.*,\s*0\s*\))'
             fail: 각도가 0 보다 작아지면 어떻게 하나요?
-          - codeMatches: '(if angle > 180:\s*\n\s+angle = 180\b|min\(\s*180\s*,|min\(.*,\s*180\s*\))'
+          - codeMatches: '(if angle >=? 180:\s*\n\s+angle = 180\b|min\(\s*180\s*,|min\(.*,\s*180\s*\))'
             fail: 각도가 180 보다 커지면 어떻게 하나요?
-          - codeMatches: '(angle = 0\b|max\()[\s\S]*set_angle\(servo, angle\)'
+          - codeMatches: '^(?=[\s\S]*(?:\bangle = 0\b|max\()[\s\S]*\n +set_angle\(servo, angle\))(?=[\s\S]*(?:\bangle = 180\b|min\()[\s\S]*\n +set_angle\(servo, angle\))'
             fail: 막는 줄은 서보로 보내기 전에 있나요, 뒤에 있나요?
         answerCode: mission1_clamp.py
         answerLabel: 쉬운 버전 (if 두 개)
@@ -234,7 +234,7 @@ parts:
             fail: 마지막으로 보낸 각도를 기억할 칸(last_angle)을 처음에 만들었나요?
           - codeMatches: 'global last_angle'
             fail: 함수 안에서 last_angle 을 바꾸려면 어떤 약속이 먼저 필요할까요?
-          - codeMatches: 'if abs\((angle - last_angle|last_angle - angle)\) >=? ?\d+:'
+          - codeMatches: 'if abs\((angle - last_angle|last_angle - angle)\) >=? ?(?:[5-9]|[1-9]\d+):'
             fail: 지금 각도와 마지막 각도의 차이가 얼마 이상일 때만 움직이나요?
           - codeMatches: 'if abs\(.*\) >=? ?\d+:\s*\n(\s+)(set_angle\(servo, angle\)\s*\n\1last_angle = angle|last_angle = angle\s*\n\1set_angle\(servo, angle\))'
             fail: 서보를 돌릴 때만 last_angle 을 새 각도로 바꾸나요? 두 줄이 같은 if 안에 있나요?
@@ -288,7 +288,7 @@ parts:
             rules:
               - codeMatches: 'if abs\(.*\) >=? ?\d+:\s*\n(\s+)(set_angle\(servo, angle\)\s*\n\1last_angle = angle|last_angle = angle\s*\n\1set_angle\(servo, angle\))'
                 fail: last_angle 은 서보를 실제로 돌렸을 때만 바뀌나요? 그 줄은 if 안에 있나요?
-              - codeMatches: 'if abs\((angle - last_angle|last_angle - angle)\) >=? ?\d+:'
+              - codeMatches: 'if abs\((angle - last_angle|last_angle - angle)\) >=? ?(?:[5-9]|[1-9]\d+):'
                 fail: 작은 떨림을 무시하는 조건은 그대로 남아 있나요?
             answer:
               fix: "`last_angle = angle` 을 if 안으로 들여 써서, 서보를 실제로 돌렸을 때만 마지막 각도를 바꿔요."
