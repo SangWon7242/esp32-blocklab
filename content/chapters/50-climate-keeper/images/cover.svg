@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>교실 쾌적 지킴이 2. 교실 벽에 단 OLED 화면에 지난 온도가 꺾은선 그래프로 그려지고, 맨 위에 T:29 MAX:29 가 보인다. 옆의 선풍기(팬)가 돌며 바람을 보내고, 책상 위 폰 화면에는 최근 온도가 막대 목록으로 보인다. 말풍선: 언제부터 더워졌을까요?</title>
+  <rect x="0" y="0" width="640" height="360" fill="var(--muted)" stroke="none"/>
+  <rect x="0" y="300" width="640" height="60" fill="currentColor" fill-opacity="0.07" stroke="none"/>
+  <path d="M0 300 H640"/>
+  <!-- 창문과 해 -->
+  <rect x="30" y="70" width="140" height="120" rx="6" fill="#4dabf7" fill-opacity="0.22" stroke-width="2.5"/>
+  <path d="M100 70 V190 M30 130 H170"/>
+  <circle cx="64" cy="100" r="16" fill="#f08c00" fill-opacity="0.75" stroke="none"/>
+  <path d="M64 76 V70 M64 124 V130 M40 100 H34 M88 100 H94" stroke="#f08c00"/>
+  <!-- 벽의 OLED 화면: 꺾은선 그래프 -->
+  <rect x="214" y="58" width="200" height="120" rx="8" fill="#1f2937" stroke-width="2.5"/>
+  <rect x="226" y="70" width="176" height="96" rx="3" fill="#0b1a2e" stroke="none"/>
+  <text x="234" y="88" font-size="14" font-weight="700" fill="#9fd8ff" stroke="none">T:29 MAX:29</text>
+  <path d="M234 150 L256 148 L278 146 L300 140 L322 134 L344 126 L366 118 L388 106" stroke="#9fd8ff" stroke-width="2.5"/>
+  <path d="M234 156 H394" stroke="#9fd8ff" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="314" y="46" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">OLED: 지난 온도 그래프</text>
+  <!-- 선풍기(팬) -->
+  <g transform="translate(500 120)">
+    <circle r="44" fill="var(--card)" stroke-width="2.5"/>
+    <path d="M0 0 C-8 -14 -6 -34 0 -38 C6 -34 8 -14 0 0 Z" fill="#74c0fc" stroke-width="1.5"/>
+    <path d="M0 0 C-8 -14 -6 -34 0 -38 C6 -34 8 -14 0 0 Z" fill="#74c0fc" stroke-width="1.5" transform="rotate(120)"/>
+    <path d="M0 0 C-8 -14 -6 -34 0 -38 C6 -34 8 -14 0 0 Z" fill="#74c0fc" stroke-width="1.5" transform="rotate(240)"/>
+    <circle r="6" fill="currentColor" stroke="none"/>
+    <path d="M0 44 V130 M-26 130 H26" stroke-width="4"/>
+  </g>
+  <path d="M440 96 q-14 8 0 16 M432 124 q-14 8 0 16 M440 152 q-14 8 0 16" stroke="#1c7ed6" stroke-width="2"/>
+  <text x="500" y="276" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">28도 넘으면 팬</text>
+  <!-- 책상과 폰 -->
+  <rect x="200" y="262" width="230" height="12" rx="3" fill="currentColor" fill-opacity="0.18"/>
+  <path d="M216 274 V300 M414 274 V300" stroke-width="3"/>
+  <rect x="276" y="192" width="80" height="68" rx="10" fill="var(--card)" stroke-width="2.5"/>
+  <g transform="translate(14 32)" font-size="12" fill="currentColor" stroke="none">
+    <rect x="272" y="168" width="20" height="6" rx="2" fill="#f08c00"/>
+    <rect x="272" y="179" width="32" height="6" rx="2" fill="#f08c00"/>
+    <rect x="272" y="190" width="44" height="6" rx="2" fill="#f08c00"/>
+    <rect x="272" y="201" width="52" height="6" rx="2" fill="#e03131"/>
+  </g>
+  <!-- 말풍선 -->
+  <rect x="24" y="214" width="160" height="56" rx="12" fill="var(--card)"/>
+  <path d="M150 270 L164 288 L162 270"/>
+  <text x="104" y="238" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">언제부터</text>
+  <text x="104" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">더워졌을까요?</text>
+  <text x="316" y="290" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">폰: 최근 기록</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>폰에 보이는 기록 막대. 폰 화면 제목은 교실 쾌적 지킴이, 그 아래 줄마다 온도와 # 막대가 있다: 24C 뒤에 # 14개, 25C 뒤에 # 15개, 27C 뒤에 # 17개, 29C 뒤에 # 19개. 옆의 설명: "#" * (value - 10) 은 # 을 온도에서 10 을 뺀 만큼 되풀이한 글이다. 줄은 쉼표로 나누고, 페이지는 2초마다 새로 고친다</title>
+  <!-- 폰 -->
+  <rect x="48" y="24" width="220" height="316" rx="26" fill="var(--card)" stroke-width="3"/>
+  <path d="M130 40 H186" stroke-width="4"/>
+  <text x="158" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">교실 쾌적 지킴이</text>
+  <g font-size="13" fill="currentColor" stroke="none" font-family="ui-monospace, monospace">
+    <text x="66" y="118">24C ##############</text>
+    <text x="66" y="146">25C ###############</text>
+    <text x="66" y="174">27C #################</text>
+    <text x="66" y="202">29C ###################</text>
+  </g>
+  <path d="M66 228 H250" stroke-opacity="0.3"/>
+  <text x="158" y="254" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" opacity="0.75">2초마다 새로 고침</text>
+  <!-- 설명 -->
+  <g fill="currentColor" stroke="none">
+    <text x="306" y="74" font-size="16" font-weight="700">한 줄 = 기록 하나</text>
+    <text x="306" y="100" font-size="15" font-family="ui-monospace, monospace">str(value) + "C "</text>
+    <text x="306" y="122" font-size="13">온도 숫자를 글자로 바꿔 C 를 붙여요</text>
+    <text x="306" y="160" font-size="15" font-family="ui-monospace, monospace">"#" * (value - 10)</text>
+    <text x="306" y="182" font-size="13"># 을 (온도 − 10) 번 되풀이한 막대예요</text>
+    <text x="306" y="202" font-size="13">24도면 # 14개, 29도면 # 19개</text>
+    <text x="306" y="240" font-size="15" font-family="ui-monospace, monospace">+ ","</text>
+    <text x="306" y="262" font-size="13">쉼표마다 폰에서 줄이 바뀌어요</text>
+  </g>
+  <path d="M286 110 H272 M286 170 H272 M286 250 H272" stroke-opacity="0.5"/>
+</svg>
