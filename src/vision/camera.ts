@@ -15,7 +15,7 @@ export type CameraErrorCode = "unsupported" | "denied" | "missing" | "busy";
 
 export const CAMERA_ERROR_MESSAGES: Record<CameraErrorCode, string> = {
   unsupported: "이 브라우저에서는 카메라를 쓸 수 없어요. 컴퓨터의 Chrome 이나 Edge 에서 열어 주세요",
-  denied: "카메라를 쓰도록 허락하지 않았어요. 주소창 왼쪽의 자물쇠를 눌러 카메라를 「허용」으로 바꿔 주세요",
+  denied: "카메라를 쓰도록 허락하지 않았어요. 주소창 앞의 사이트 정보 아이콘을 눌러 카메라를 「허용」으로 바꿔 주세요",
   missing: "카메라를 찾지 못했어요. 노트북 카메라가 있는지, 웹캠이 꽂혀 있는지 확인해 주세요",
   busy: "카메라를 열 수 없어요. 다른 프로그램(화상 수업 등)이 카메라를 쓰고 있으면 닫아 주세요",
 };

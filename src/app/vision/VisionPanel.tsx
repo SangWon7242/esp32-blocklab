@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Camera, CameraOff, Eye, RotateCcw, Send } from "lucide-react";
+import { Camera, CameraOff, RotateCcw, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -13,6 +13,7 @@ import { CAMERA_ERROR_MESSAGES, CARD_BOX, cameraErrorCode, grabRegion, openCamer
 import { extractFeatures, meanRgb, predict, Steady, type Prediction, type Rgb } from "@/vision/classifier";
 import { addExample, CARD_SWATCH, cardLabel, clearExamples, countOf, examplesOf, subscribeExamples, visionNoun } from "@/vision/store";
 import { changedEnough, handHeight, heightsOf, openPoseDetector, type BodyHeights, type BodyPoints, type PoseDetector } from "@/vision/pose";
+import { callErrorText } from "@/vision/boardCall";
 import { sharedDevices } from "../lab/sharedDevice";
 
 /*
@@ -78,10 +79,10 @@ function useLineSender(fake: boolean, fn: string) {
       pending.current = null;
       busy.current = true;
       try {
-        const r = await device.run(line);
+        // 조용히: 1~2초마다 보내도 위쪽 실행 단추 · 상태 글자가 깜빡이지 않게
+        const r = await device.run(line, { quiet: true });
         if (r.ok) push({ swatch, ok: true, text: `${line} 보냈어요` });
-        else if (/NameError/.test(r.error?.message ?? "")) push({ swatch, ok: false, text: `보드가 ${fn} 를 몰라요. 먼저 「실행」을 눌러 코드를 보드에 올려 주세요` });
-        else push({ swatch, ok: false, text: `보드 코드에서 오류가 났어요: ${r.error?.message ?? ""}` });
+        else push({ swatch, ok: false, text: callErrorText(fn, r.error?.message ?? "") });
       } catch (e) {
         push({ swatch, ok: false, text: e instanceof Error ? e.message : String(e) });
       } finally {
@@ -545,13 +546,9 @@ function BodyCamera({ kind, fake }: { kind: BodyKind; fake: boolean }) {
 export function VisionPanel({ chapterId, vision, fake }: { chapterId: string; vision: Vision; fake: boolean }) {
   const kind = vision.kind ?? "card";
   const cards = vision.cards ?? [];
-  const badge = vision.mode === "camera" ? (kind === "card" ? "카메라" : "카메라 · 몸 인식") : kind === "card" ? "단추로 보내기" : "밀대로 보내기";
   return (
     <section className="rounded-lg border bg-card p-3" aria-label="AI 눈" data-testid="vision-panel" data-mode={vision.mode} data-kind={kind}>
-      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
-        <Eye className="size-5 text-primary" aria-hidden />AI 눈
-        <Badge variant="secondary">{badge}</Badge>
-      </h3>
+      <h3 className="mb-2 text-base font-semibold">AI 눈</h3>
       {kind === "card"
         ? (vision.mode === "camera" ? <CameraMode chapterId={chapterId} cards={cards} fake={fake} /> : <ButtonsMode cards={cards} fake={fake} />)
         : (vision.mode === "camera" ? <BodyCamera kind={kind} fake={fake} /> : <BodyButtons kind={kind} fake={fake} />)}
