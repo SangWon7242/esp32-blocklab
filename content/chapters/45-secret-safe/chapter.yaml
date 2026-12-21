@@ -1,0 +1,847 @@
+# 교과 융합 트랙 F18 · 비밀 금고 — 카드 한 번, 비밀번호 한 번. RFID(I2C SCL 18 · SDA 19, OLED 와 따로) · 서보 잠금쇠(4) · 버튼 1 · 2 · 3(14 · 27 · 26) · 수동 부저(25) · OLED(SCL 22 · SDA 21).
+# 18-servo · 21-oled · 22-rfid · 30-button-menu 의 코드 꼴을 묶었다. 핵심은 상태 변수 step(1 카드 → 2 비밀번호)과 틀린 횟수 wrong(3 이면 10초 잠금). 형식 설명은 src/track/README.md
+id: 45-secret-safe
+order: 45
+track: fusion
+label: F18
+prerequisites: [18-servo, 21-oled, 22-rfid, 30-button-menu]
+subjects: [정보, 수학, 사회]
+sdg: [16]
+sessions: 2
+teacherNotes: |
+  **핀 번호** RFID SCL **18번** · SDA **19번**(`mfrc522(18, 19, 0x28)`), OLED SCL 22 · SDA 21, 서보 잠금쇠 **4번**, 버튼 1 · 2 · 3 은 **14 · 27 · 26번**(풀업, 누르면 0), 수동 부저 + 다리 **25번**. 세 보드(Plus · DevKit · 확장 보드) 모두 같은 번호예요.
+
+  **RFID 와 OLED 는 따로** 이 키트에서 RFID 와 OLED 를 같은 21 · 22번에 함께 꽂으면 OLED 가 잡히지 않는 일이 있었어요(스캔하면 RFID 주소만 보임). 그래서 RFID 는 18 · 19번에 따로 꽂고 코드도 `mfrc522(18, 19, 0x28)` 로 씁니다. 22장 · 9장 코드를 가져오는 학생은 21 · 22 를 18 · 19 로 바꿔야 해요. 카드 번호는 22장에서 적어 둔 번호를 `allowed` 에 넣고, 모르면 실행 1 의 출력 창에 찍히는 번호를 옮겨 적어요.
+
+  **안전(서보 잠금쇠)** 서보는 5V(Plus 는 ANALOG io4 줄 V, DevKit 은 VIN, 확장 보드는 JUMP 점퍼 5V 쪽)를 써요. 잠금쇠가 도는 자리에 **손가락을 넣지 않게** 하고, 잠금쇠가 상자 벽에 걸려 서보가 "윙" 소리를 내며 버티면 바로 USB 를 빼고 각도(0 · 90)나 잠금쇠 위치를 고칩니다 — 걸린 채로 두면 서보가 뜨거워지고 보드가 다시 켜질 수 있어요(「왜 그럴까」 모터 커패시터 카드). 배선을 바꿀 때와 상자 안에 넣을 때는 USB 를 빼 두고, 상자 안에서 핀끼리 닿지 않게 모듈 뒷면에 절연 테이프를 붙여요. 확장 보드는 수업이 끝나면 JUMP 점퍼를 3.3V 로 돌려 둡니다.
+
+  **값은 모두 예시예요** 비밀번호 `[1, 3, 2]`, 열림 각도 `90`, 열려 있는 시간 `3`초, 잠금 `10`초, 경고음 `880`Hz 는 반과 상자에 맞게 바꿔도 됩니다. 미션 판정은 "틀린 횟수를 3 과 비교" · "10초 세기" 처럼 꼴만 보고, 비밀번호 숫자와 각도 숫자는 보지 않아요. 서보에 따라 0도와 90도가 반대(열림 · 잠김)로 맞을 수 있으니 상자에 붙이기 전에 실행 1 로 확인합니다.
+
+  - **1부 끝 미션 1** 시작 코드(실행 1)에는 부저가 없어요. 모르는 카드에만 경고음 두 번을 넣는 미션이라 `else` 쪽 블록 안에 소리 줄이 들어가는지가 핵심입니다. 함수를 아는 학생은 `def warn():` 으로 묶어도 통과해요(교사 모드 정답 단추 둘).
+  - **2부 핵심 개념** 보드는 "카드를 이미 댔다"를 기억하지 못해요. 그래서 **상태 변수** `step` 에 1(카드 기다리기) · 2(비밀번호 기다리기)를 적어 두고 반복마다 그 값을 봅니다. 카드를 대면 금고를 열지 않고 `step = 2` 만 해 두는 것이 "두 번 확인"의 열쇠예요. 열리거나 잠금이 끝나면 꼭 `step = 1` 로 돌려야 다음 사람이 처음부터 시작합니다(디버깅 3).
+  - **버튼 손 떼기** 한 바퀴가 0.05초라 손을 떼기 전에 같은 버튼이 여러 번 읽혀요. `while ... == 0: time.sleep(0.01)` 로 손을 뗄 때까지 기다리는 줄을 꼭 짚어 주세요(디버깅 1). 30장(버튼 메뉴)에서 본 꼴과 같아요.
+  - **목록 비교** `entered.append(key)` 로 누른 번호를 모으고 `entered == secret` 으로 두 목록을 한 번에 비교해요. 비교한 뒤에는 `entered = []` 로 비웁니다. 별표는 `"*" * len(entered)` — 글자를 그 수만큼 되풀이해요.
+  - **메이킹(플라스틱 박스)** 키트의 플라스틱 박스를 금고로 써요. 뚜껑 안쪽에 서보를 양면테이프로 붙이고, 서보 날개(혼)에 아이스크림 막대를 붙여 잠금쇠로 씁니다. 0도일 때 막대가 박스 벽 안쪽 턱(막대 조각을 붙인 걸쇠)에 걸리고, 90도일 때 비켜나게 맞춰요. 뚜껑 겉면에 OLED 창 · 버튼 세 구멍 · RFID 를 붙일 자리를 칼 대신 송곳과 줄로 넓혀 내고(교사가 미리 뚫어 두기를 권함), 보드와 브레드보드는 박스 밖(옆)에 두고 선만 구멍으로 넣으면 배선을 고치기 쉬워요. 3D 프린터가 있으면 걸쇠와 버튼 덮개를 뽑아 써도 됩니다.
+  - **흔한 막힘** 카드를 대도 반응이 없으면 RFID 선이 18 · 19 인지(21 · 22 아님), SCL · SDA 가 바뀌지 않았는지 봅니다. OLED 가 안 켜지면 RFID 를 잠깐 빼고 OLED 만 실행해 봅니다. 서보가 떨리기만 하면 USB 선을 짧고 굵은 것으로 바꿔요.
+
+  **교과 연결**
+  - 정보: 상태 변수(`step`)로 단계 기억하기, 목록(`append` · `len` · `==`), 횟수 세기와 비교, 반복 안의 반복(10초 세기), 함수로 묶기(`read_key` · `lock_down`).
+  - 수학(경우의 수): 버튼 3개로 세 자리를 누르는 경우는 3 × 3 × 3 = **27가지**. 네 자리면 81가지, 버튼이 4개면 64가지. 세 번 틀릴 때마다 10초 잠그면 모두 눌러 보는 데 걸리는 시간이 얼마나 늘어나는지 성찰 코드로 계산해요.
+  - 사회(개인정보): 화면에 번호 대신 `*` 를 띄우는 까닭(어깨 너머 훔쳐보기), **가진 것(카드) + 아는 것(비밀번호)** 두 단계 인증(은행 · 학교 계정의 2단계 인증과 같은 생각), 비밀번호를 친구와 나누지 않기, 내 카드를 잃어버렸을 때 해야 할 일.
+  - SDG 16(평화 · 정의 · 강력한 제도): 내 것과 남의 정보를 지키는 약속, 공동 물건(학급 보관함)을 공정하게 쓰는 규칙.
+
+  **차시 나누기**
+  - 1차시: 문제 · 조건 분석 · 예측 · 실행 1(카드 → 잠금쇠) · 읽기 체크 1 · 미션 1(모르는 카드 경고음)
+  - 2차시: 실행 2(버튼 비밀번호) · 읽기 체크 2 · 미션 2(두 번 확인 + 10초 잠금) · 디버깅 · 설계 · 성찰
+  - 시간이 모자라면 디버깅 증상 3 과 설계를 다음 시간 메이킹(박스 금고 꾸미기) 앞에 둡니다
+title: 비밀 금고
+subtitle: 카드 한 번, 비밀번호 한 번 — RFID · 버튼 세 개 · 서보 잠금쇠 · OLED · 부저
+summary: |
+  소중한 물건을 넣어 둘 **금고**를 만들어요. 등록된 **카드**를 대야 하고, 그다음 버튼으로 **비밀번호 세 자리**까지 맞혀야 **서보 잠금쇠**가 열려요. 비밀번호를 세 번 틀리면 10초 동안 잠기고 경고음이 울려요.
+  1부에서는 카드로 잠금쇠를 열고, 모르는 카드에는 경고음을 내요. 2부에서는 버튼 비밀번호와 OLED 별표 화면을 더하고, **step** 이라는 이름으로 "지금 몇 단계인지"를 기억해 두 번 확인하는 금고를 완성해요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: RFID RC522 모듈 (I2C), note: "핀 4개: GND · VCC · SDA · SCL. OLED 와 따로 SCL 18번 · SDA 19번에 꽂아요" }
+  - { name: 파란 키 태그 (RFID 카드), note: 22장에서 적어 둔 내 카드 번호도 챙기기 }
+  - { name: "OLED(SSD1306 · I2C)", note: "핀 4개: GND · VCC · SCL · SDA. SCL 은 22번, SDA 는 21번" }
+  - { name: 서보 모터 (SG90), note: "잠금쇠. 갈색 G · 빨강 V(5V) · 주황 S(4번). 0도 = 잠김, 90도 = 열림" }
+  - { name: 버튼(푸시 버튼) 3개, note: "1번(14번) · 2번(27번) · 3번(26번). 가운데 홈에 걸쳐 꽂고 대각선 다리를 써요" }
+  - { name: 수동 부저, note: "초록 판이 보이는 쪽. + 다리 → 25번, − 다리 → GND" }
+  - { name: 브레드보드, note: "버튼 셋과 부저를 꽂아요. 위 − 줄과 아래 − 줄을 GND 로 함께 써요(확장 보드는 − 줄 없이 G 핀으로 바로)" }
+  - { name: 플라스틱 박스, note: "금고 몸통. 뚜껑 안쪽에 서보, 겉에 OLED · 버튼 · RFID 를 붙여요" }
+  - { name: (선택) 아이스크림 막대 · 양면테이프, note: 서보 날개에 붙여 잠금쇠로 써요 }
+  - { name: F-F 듀폰선 8가닥, board: plus, note: "RFID 4 → 위 한 줄 GND · 5V · io18 · io19 (보드 왼쪽 바깥 길로), OLED 4 → I2C 묶음 GND · 5V · SDA · SCL. 서보는 플러그째 ANALOG io4 줄에" }
+  - { name: M-F 듀폰선 5가닥, board: plus, note: "io14 · io27 · io26 → 버튼 신호 줄, io25 → 부저 + 다리 줄, DIGITAL io17 칸 G 핀 → 아래 − 줄" }
+  - { name: 점퍼선(M-M) 5가닥, board: plus, note: "버튼 대각선 다리 줄 3 → 위 − 줄, 부저 − 다리 줄 → 아래 − 줄, 위 − 줄 ↔ 아래 − 줄" }
+  - { name: 브레드보드 + − 줄 띠, board: devkit, note: "보드 아래. 3V3 · GND 를 RFID 와 OLED 가 나눠 쓰고, 서보 갈색(GND)도 여기에" }
+  - { name: F-F 듀폰선 4가닥, board: devkit, note: "RFID SCL · SDA → D18 · D19, OLED SDA · SCL → D21 · D22 (아래 줄에 바로)" }
+  - { name: M-F 듀폰선 14가닥, board: devkit, note: "3V3 · 아래 줄 GND → 띠, RFID · OLED VCC · GND 4 → 띠, 서보 3(D4 · VIN · 띠 − 줄), D14 · D27 · D26 · D25 · 위 줄 GND → 브레드보드" }
+  - { name: 점퍼선(M-M) 5가닥, board: devkit, note: "버튼 대각선 다리 줄 3 → 위 − 줄, 부저 − 다리 줄 → 아래 − 줄, 위 − 줄 ↔ 아래 − 줄" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. 이번 수업은 JUMP 점퍼를 5V 쪽으로 옮겨요 — 서보가 V 줄 5V 를 써요. 끝나면 3.3V 로" }
+  - { name: F-F 듀폰선 8가닥, board: expansion, note: "OLED 4 → I2C 헤더 GND · VCC · D21 · D22, RFID 4 → 아래 줄 P18 칸 G · S 와 P19 칸 V · S. 서보는 플러그째 아래 줄 P4 칸에" }
+  - { name: M-F 듀폰선 8가닥, board: expansion, note: "P14 · P27 · P26 칸 S → 버튼 신호 줄, P25 칸 S → 부저 + 다리 줄, 버튼 대각선 다리 줄 3 · 부저 − 다리 줄 → 가까운 G 핀(검정 G 핀은 모두 GND). 점퍼선(M-M)은 안 써요" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "RFID 는 보드 아래 왼쪽: GND · VCC · SCL · SDA → 보드 왼쪽 바깥 길로 위 한 줄 GND · 5V · io18 · io19 (OLED 와 따로). OLED GND · VCC · SDA · SCL → I2C 묶음 GND · 5V · SDA · SCL. 서보 플러그 → ANALOG io4 줄(갈색 G · 빨강 V · 주황 S). 브레드보드는 보드 위: 1번 버튼 13 · 15번 줄(io14 → 13번 줄), 2번 버튼 17 · 19번 줄(io27 → 17번 줄), 수동 부저 + 다리 21번 줄 ← io25 · − 다리 24번 줄 → 아래 − 줄, 3번 버튼 26 · 28번 줄(io26 → 26번 줄). 버튼 대각선 다리 15 · 19 · 28번 줄 → 위 − 줄, io17 칸 G 핀 → 아래 − 줄, 위 − 줄 ↔ 아래 − 줄"
+  captionDevkit: "보드 아래 + − 줄 띠: 3V3 → + 줄(보드 오른쪽 바깥 길), 아래 줄 GND → − 줄. RFID · OLED VCC · GND → 띠. RFID SCL · SDA → D18 · D19 (OLED 와 따로), OLED SDA · SCL → D21 · D22. 서보 주황 → D4, 갈색 → 띠 − 줄, 빨강 → VIN(보드 왼쪽 바깥 길). 브레드보드는 보드 위: 1번 버튼 7 · 9번 줄(D14 → 7번 줄), 2번 버튼 11 · 13번 줄(D27 → 11번 줄), 3번 버튼 15 · 17번 줄(D26 → 15번 줄), 수동 부저 + 다리 20번 줄 ← D25 · − 다리 23번 줄 → 아래 − 줄. 버튼 대각선 다리 9 · 13 · 17번 줄 → 위 − 줄, 위 줄 GND → 아래 − 줄, 위 − 줄 ↔ 아래 − 줄"
+  captionExpansion: "JUMP 점퍼는 5V 쪽 (서보가 V 줄 5V 를 써요). OLED 네 핀 → I2C 헤더 GND · VCC · D21 · D22. 서보 플러그 → 아래 줄 P4 칸 G · V · S. RFID GND · SCL → 아래 줄 P18 칸 G · S, VCC · SDA → P19 칸 V · S (OLED 와 따로). 브레드보드는 보드 위, + − 줄 없이 GND 선을 가까운 G 핀에(검정 G 핀은 모두 GND): 1번 버튼 10 · 12번 줄(P14 칸 S → 12번 줄), 2번 버튼 14 · 16번 줄(P27 칸 S → 14번 줄), 3번 버튼 19 · 21번 줄(P26 칸 S → 19번 줄), 대각선 다리 10 · 16 · 21번 줄 → 위 줄 G 핀. 수동 부저 + 다리 24번 줄 ← P25 칸 S, − 다리 26번 줄 → 위 줄 G 핀"
+principle:
+  image: images/two-factor.svg
+  body: |
+    **두 단계 확인(사회 · 정보)** 열쇠는 잃어버릴 수 있고, 비밀번호는 누가 훔쳐볼 수 있어요. 그래서 중요한 곳은 **가진 것**(카드)과 **아는 것**(비밀번호)을 **둘 다** 확인해요. 하나만 알아낸 사람은 열 수 없어요. 은행 앱이나 학교 계정의 "2단계 인증"도 같은 생각이에요. 화면에 번호 대신 `*` 를 띄우는 것도 옆 사람이 내 비밀번호를 보지 못하게 하려는 거예요.
+
+    **경우의 수(수학)** 버튼이 3개이고 비밀번호가 세 자리면, 자리마다 3가지씩 고를 수 있으니 3 × 3 × 3 = **27가지**예요. 아무렇게나 눌러 맞히려는 사람도 27번 안에는 맞혀요. 그래서 세 번 틀릴 때마다 **10초 잠금**을 걸면 모두 눌러 보는 데 걸리는 시간이 훨씬 늘어나요.
+
+    **상태 기억(정보)** 보드는 "방금 카드를 댔다"를 저절로 기억하지 못해요. `step` 이라는 이름에 1(카드 기다리기) · 2(비밀번호 기다리기)를 적어 두고 반복마다 그 값을 보면, 같은 버튼 누름도 단계에 따라 다르게 다룰 수 있어요.
+why: [pull-up, motor-capacitor]
+goals:
+  content: RFID 카드로 서보 잠금쇠를 열고, 버튼 세 개로 누른 번호를 목록에 모아 비밀번호와 비교하며, 상태 변수 step 과 틀린 횟수 wrong 으로 카드 → 비밀번호 두 단계와 10초 잠금을 만든다
+  thinking: 금고를 단계(카드 · 비밀번호 · 잠금)로 나눠 보드가 무엇을 기억해야 하는지 정하고, 경우의 수와 잠금 시간으로 두 단계 확인이 왜 더 안전한지 숫자로 설명한다
+successCriteria:
+  - 등록된 카드 번호 목록과 카드 번호를 비교해 서보 잠금쇠를 90도로 열고 3초 뒤 0도로 닫을 수 있다
+  - 버튼 번호를 목록에 모으고, 세 자리가 되면 비밀번호 목록과 비교한 뒤 목록을 비울 수 있다
+  - 상태 변수 step 으로 카드를 댄 다음에만 비밀번호를 받게 하고, 열리거나 잠금이 끝나면 1단계로 돌릴 수 있다
+  - 버튼 3개 · 세 자리 비밀번호의 경우의 수(27가지)를 구하고, 세 번 틀리면 10초 잠그는 까닭을 말할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 카드로 여는 잠금쇠
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 내 물건은 누가 지켜 줄까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 카드를 먼저 대고, 버튼으로 비밀번호 세 자리를 눌러야 잠금쇠가 열려요
+        body: |
+          학급 보관함, 사물함, 일기장처럼 **나만 열고 싶은 것**이 있어요. 열쇠는 잃어버릴 수 있고, 비밀번호는 누가 어깨 너머로 볼 수 있어요. 내 물건과 내 정보를 지키는 약속은 모두가 안전하게 사는 사회, 유엔 지속가능발전목표 **SDG 16**(평화 · 정의 · 강력한 제도)과도 이어져요.
+
+          오늘은 **카드**와 **비밀번호**를 둘 다 확인해야 열리는 금고를 만들어요. 카드만 주운 사람, 비밀번호만 엿본 사람은 열 수 없게요. 보드는 "방금 카드를 댔다"를 어떻게 기억할까요? 코드를 보기 전에 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(RFID · 키 태그, 서보, 버튼 3개, 부저, OLED, 브레드보드, 듀폰선, 박스)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+          - 우리 생활에서 "두 번 확인"하는 곳을 하나 떠올려 적기
+        questions:
+          - 카드만 대도 열리는 금고와, 카드를 댄 뒤 비밀번호까지 맞혀야 열리는 금고는 무엇이 다를까요?
+          - 버튼이 3개뿐이면 비밀번호 세 자리는 몇 가지나 만들 수 있을까요? 아무렇게나 눌러서 맞히려면 몇 번쯤 걸릴까요?
+          - 누군가 비밀번호를 계속 틀리면 금고는 어떻게 하는 게 좋을까요? 그때 주인은 어떻게 알 수 있을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 세 칸 보드
+        minutes: 7
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 움직여야 할 것 순서로 나눠요
+        body: |
+          금고를 부품마다 나눠 생각해 봐요. **RFID** 는 카드 번호를 읽고, **버튼 셋**은 비밀번호 숫자를 받고, **서보**는 잠금쇠를 돌리고, **OLED** 와 **부저**는 지금 상태를 알려요. **보드**는 이 모든 것을 비교하고 기억해요.
+
+          보드가 기억해야 할 것은 카드 번호만이 아니에요. "지금 몇 단계인지", "지금까지 누른 번호", "몇 번 틀렸는지"도 있어요. 사회 시간에 배운 개인정보처럼, 비밀번호는 화면에 그대로 보여 줘도 될까요? 세 칸을 다 쓰면 **예시 답 보기**가 열려요.
+        todo:
+          - "**알아야 할 것**: 카드 번호, 누른 버튼, 단계, 틀린 횟수처럼 보드가 읽거나 기억할 것 적기"
+          - "**정해야 할 것**: 비밀번호, 열림 각도, 몇 번 틀리면 몇 초 잠글지 적기"
+          - "**움직여야 할 것**: 서보 · OLED · 부저가 차례대로 하는 일 적기"
+        answer:
+          know: ["대어진 카드의 번호(RFID)와 등록된 카드 번호 목록", "어느 버튼(1 · 2 · 3)이 눌렸는지 — 누르면 0", "지금 단계: 카드를 기다리는지(1), 비밀번호를 기다리는지(2)", "지금까지 누른 번호 목록과 틀린 횟수"]
+          decide: ["비밀번호 세 자리 (예: 1 · 3 · 2)", "잠금쇠 각도: 0도 = 잠김, 90도 = 열림, 열려 있는 시간 3초", "세 번 틀리면 10초 잠금", "화면에는 번호 대신 * 만 보여 주기"]
+          act: ["등록 카드면 2단계로 바꾸고 CODE 를 띄우기 (아직 열지 않기)", "버튼 번호를 모아 세 자리가 되면 비밀번호와 비교하기", "맞으면 서보를 90도로 돌렸다가 3초 뒤 0도로", "틀리면 횟수를 세고, 세 번이면 LOCKED 와 경고음을 10초 동안"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 카드를 대면 무슨 일이?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 잠금쇠 서보는 0도에서 잠기고 90도에서 열려요
+        body: |
+          아직 실행하지 않아요. 1부 코드는 RFID 와 서보만 써요. `allowed` 는 등록된 카드 번호 **목록**이고, `uid in allowed` 는 "대어진 카드 번호가 그 목록 안에 있나요?" 를 물어요.
+
+          `set_angle(servo, 90)` 은 서보를 90도로 돌려요. 카드를 대면 몇 도가 되고, 몇 초 뒤에 어떻게 될까요? 코드를 따라가며 빈칸에 내 예측을 적어요.
+        todo:
+          - 등록 카드를 댔을 때 서보 각도가 어떻게 바뀌는지 0 → ? → ? 로 따라가기
+          - 모르는 카드를 댔을 때 출력 창에 무엇이 찍힐지 찾기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_card_latch.py
+        blanks:
+          - q: 등록된 카드를 대면 서보는 몇 도로 돌고, 몇 초 뒤에 몇 도로 돌아올까요?
+          - q: 모르는 카드를 대면 잠금쇠와 출력 창은 어떻게 될까요?
+          - q: 등록된 카드를 대고 떼지 않고 계속 두면 어떤 일이 되풀이될까요?
+
+      - id: run
+        type: run
+        title: 복사 · 실행 — 카드로 잠금쇠 열기
+        minutes: 10
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "RFID → 위 한 줄 GND · 5V · io18 · io19 (OLED 와 따로), 서보 플러그 → ANALOG io4 줄. 버튼 · 부저 · OLED 는 2부에서 써요 — 미리 꽂아 두어도 돼요"
+          captionDevkit: "RFID SCL · SDA → D18 · D19, VCC · GND → 띠(3V3 · GND). 서보 주황 → D4, 빨강 → VIN, 갈색 → 띠 − 줄. 버튼 · 부저 · OLED 는 2부에서 써요 — 미리 꽂아 두어도 돼요"
+          captionExpansion: "JUMP 점퍼는 5V 쪽. RFID GND · SCL → P18 칸 G · S, VCC · SDA → P19 칸 V · S. 서보 플러그 → 아래 줄 P4 칸. 버튼 · 부저 · OLED 는 2부에서 써요 — 미리 꽂아 두어도 돼요"
+        body: |
+          **USB 를 뺀 채로** 안내 칸의 **부품과 배선**을 보고 꽂아요. 이번에는 RFID 를 OLED 와 **따로** 18 · 19번에 꽂아요(코드도 `mfrc522(18, 19, 0x28)`). 버튼 · 부저 · OLED 까지 한 번에 꽂아 두면 2부에서 바로 써요. 잠금쇠가 도는 자리에 손가락을 두지 않아요.
+
+          실행하고 키 태그를 리더에 대 보세요. 출력 창에 찍힌 숫자 네 개가 내 카드 번호예요. 그 번호를 `allowed` 의 ★ 자리에 옮겨 적고 다시 실행해요. 이제 카드를 대면 잠금쇠가 열리나요?
+        todo:
+          - "**부품과 배선**대로 RFID 와 서보 잇기 (버튼 · 부저 · OLED 도 미리 꽂아도 돼요)"
+          - "**실행**하고 카드를 대서 출력 창의 카드 번호를 `allowed` 에 옮겨 적기"
+          - 다시 실행해서 내 카드 · 친구 카드를 각각 대 보고 서보가 어떻게 움직이는지 적기
+        code: step1_card_latch.py
+        expected: 코드를 실행하면 서보가 0도(잠김)로 돌아요. 카드를 대면 출력 창에 카드 번호 목록(예 [180, 180, 170, 219])이 찍혀요. 그 번호가 allowed 에 있으면 OPEN 이 찍히고 서보가 90도로 돌아 잠금쇠가 열렸다가 3초 뒤 0도로 돌아와 잠겨요. 목록에 없는 카드를 대면 WHO? 가 찍히고 잠금쇠는 그대로예요.
+        codeNotes:
+          - { line: 3, note: "RFID 리더를 쓰는 기능을 가져와요 (3~4번 줄). `card_present` · `card_uid` 가 여기서 와요" }
+          - { line: 6, note: "4번 핀을 서보 신호(PWM)로 준비해요. 1초에 50번 신호를 보내요 (6~8번 줄)" }
+          - { line: 9, note: "RFID 리더를 SCL 18번 · SDA 19번으로 준비해요. OLED(21 · 22번)와 따로예요" }
+          - { line: 13, note: "`set_angle` 함수: 각도를 서보가 알아듣는 신호 세기로 바꿔요" }
+          - { line: 17, note: "등록된 카드 번호 목록. ★ 자리에 내 카드 번호를 적어요" }
+          - { line: 18, note: "시작하면 잠금쇠를 0도(잠김)로 둬요" }
+          - { line: 20, note: "카드가 리더에 닿았을 때만 안쪽 줄을 해요" }
+          - { line: 23, note: "카드 번호가 목록 안에 있으면 열어요 (23~27번 줄)" }
+          - { line: 25, note: "90도로 돌려 잠금쇠를 열고, 3초 뒤 0도로 다시 잠가요 (25~27번 줄)" }
+          - { line: 28, note: "목록에 없는 카드면 WHO? 를 찍고 1초 쉬어요 (28~30번 줄)" }
+          - { line: 31, note: "0.1초마다 카드를 다시 살펴요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크 — 카드와 잠금쇠
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          카드를 **읽는** 줄, 목록과 **비교하는** 줄, 잠금쇠를 **돌리는** 줄로 나눠 읽어요. `set_angle` 괄호 안 두 번째 값이 각도예요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요. 틀린 문항은 그 줄을 다시 읽으면 돼요.
+        todo:
+          - 읽는 줄 · 비교하는 줄 · 돌리는 줄에 각각 표시하기
+          - 세 문제에 답하고 **확인** 누르기
+          - 틀린 문항은 그 줄을 다시 읽고 고치기
+        code: step1_card_latch.py
+        questions:
+          - { kind: number, q: "등록된 카드를 대면 서보는 몇 도로 돌아가나요?", answer: 90, hint: "목록 안에 있을 때 처음 부르는 set_angle 을 보세요" }
+          - { kind: choice, q: "목록에 없는 카드를 대면 어떻게 되나요?", options: ["WHO? 를 찍고 잠금쇠는 그대로다", "잠금쇠가 90도로 열린다", "보드가 멈춘다"], answer: 0, hint: "else 아래 줄들을 보세요" }
+          - { kind: line, q: "열린 잠금쇠를 다시 잠그는 줄의 번호를 클릭하세요", answer: 27 }
+        codeNotes:
+          - { line: 9, note: "RFID 리더를 준비해요" }
+          - { line: 19, note: "`while True:` 다음에 들여 쓴 줄들이 한 바퀴예요" }
+          - { line: 21, note: "카드 번호를 읽어 `uid` 에 담아요" }
+          - { line: 26, note: "3초 동안 기다려요" }
+
+      - id: mission
+        type: mission
+        title: 미션 1 — 모르는 카드에는 경고음
+        minutes: 12
+        scene:
+          image: images/two-factor.svg
+          caption: 모르는 카드가 닿으면 주인이 알 수 있게 낮은 소리를 두 번 내요
+        body: |
+          지금은 모르는 카드를 대도 출력 창에만 WHO? 가 찍혀서, 금고 앞에 있는 사람은 아무것도 몰라요. **수동 부저**(25번)로 모르는 카드에만 **낮은 경고음 두 번**을 내 봐요. 등록된 카드에는 소리가 나면 안 돼요.
+
+          부저는 25번 핀을 소리 내는 핀(PWM)으로 준비하고, 처음엔 소리를 꺼 둬요(`duty(0)`). 소리 한 번은 "높이 정하기 → 켜기 → 기다리기 → 끄기" 네 줄이에요. 판정 목록의 항목을 하나씩 채워 가요.
+        todo:
+          - "준비 줄에 `beeper = PWM(Pin(25))` · `beeper.freq(440)` · `beeper.duty(0)` 넣기"
+          - "`else:` 쪽에 `for i in range(2):` 를 두고 그 안에 220Hz 소리 0.2초 · 쉬기 0.2초 넣기"
+          - 내 카드 · 모르는 카드를 각각 대 보고 **채점하기** 누르기
+        instructions: "(1) 25번 핀을 부저(PWM)로 준비하고 처음엔 소리 끄기 (2) 목록에 없는 카드일 때만 부저를 울리기 (3) 소리를 켠 뒤 잠깐 기다렸다 끄기 (4) 경고음을 두 번 되풀이하기 (5) 등록된 카드에는 소리를 내지 않기"
+        hint: "준비: beeper = PWM(Pin(25)) → beeper.freq(440) → beeper.duty(0). else 안 print(\"WHO?\") 다음: for i in range(2): → beeper.freq(220) · beeper.duty(512) · time.sleep(0.2) · beeper.duty(0) · time.sleep(0.2)"
+        code: step1_card_latch.py
+        rules:
+          - codeMatches: '^\w+ = PWM\(Pin\(25\)\)'
+            fail: 경고음을 낼 부저는 몇 번 핀에 꽂았나요? 그 핀을 소리 내는 핀(PWM)으로 준비했나요?
+          - codeMatches: '^( *)else:\n(?:\1 {4}.*\n)*?\1 {4,}(?:\w+\.duty\(\d{2,}\)|\w+\(\)$)'
+            fail: 모르는 카드를 댔을 때 소리가 나나요? 소리를 켜는 줄이 모르는 카드 쪽에 들어 있나요?
+          - codeMatches: '\.duty\(\d{2,}\)\n(?:.*\n)*?\s*\w+\.duty\(0\)'
+            fail: 소리를 켠 다음 끄는 줄이 있나요? 끄지 않으면 부저는 언제까지 울릴까요?
+          - codeMatches: 'range\(2\)|(?:\.duty\(\d{2,}\)[\s\S]*){2}'
+            fail: 경고음이 몇 번 울려야 하나요? 두 번 울리게 되풀이하고 있나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*in allowed:\n( +)(?! )(?:.*\n\1)*?.*\.duty\(\d{2,}\))'
+            fail: 등록된 카드를 댔을 때도 경고음이 울리지 않나요? 소리 줄이 어느 쪽에 들어 있나요?
+        answerCode: mission_warn_beep.py
+        answerLabel: 쉬운 버전 (되풀이만)
+        answerVariants:
+          - { file: mission_warn_beep_func.py, label: "함수로 묶은 버전 (def warn)" }
+
+  - id: part2
+    title: 2부 · 비밀번호와 두 번 확인
+    steps:
+      - id: run2
+        type: run
+        title: 실행 2 — 버튼 세 개로 비밀번호
+        minutes: 9
+        scene:
+          image: images/two-factor.svg
+          caption: 버튼 번호를 목록에 모으고, 세 자리가 되면 비밀번호 목록과 한 번에 비교해요
+        body: |
+          이번에는 카드 없이 **버튼 비밀번호**만으로 열어 봐요. 누른 버튼 번호를 `entered` **목록**에 하나씩 붙이고(`append`), 세 개가 모이면(`len(entered) == 3`) 비밀번호 목록 `secret` 과 **한 번에 비교**해요. 화면에는 번호 대신 별표를 그 개수만큼 띄워요.
+
+          실행하고 1 → 3 → 2 를 눌러 보세요. 다른 순서로 누르면 어떻게 되나요? 버튼을 꾹 누른 채로 있어도 별표가 하나만 늘어나는지도 살펴요.
+        todo:
+          - "**실행**하고 1 → 3 → 2 순서로 눌러 잠금쇠가 열리는지 보기"
+          - 틀린 순서로 눌러 WRONG 이 뜨는지 보기
+          - 버튼을 꾹 누른 채 있을 때 별표가 몇 개 늘어나는지 세기
+        code: step2_button_code.py
+        expected: 코드를 실행하면 OLED 에 CODE 가 뜨고 서보는 0도(잠김)예요. 버튼을 누를 때마다 아래 줄 별표가 하나씩 늘어요. 1 → 3 → 2 를 누르면 OPEN 이 뜨고 서보가 90도로 열렸다가 3초 뒤 0도로 잠겨요. 다른 순서로 세 번 누르면 WRONG 이 1초 뜬 뒤 다시 CODE 로 돌아와요. 버튼을 꾹 누르고 있어도 별표는 하나만 늘어요.
+        codeNotes:
+          - { line: 5, note: "OLED 두 선(SCL 22번 · SDA 21번)을 준비해요 (5~6번 줄)" }
+          - { line: 10, note: "버튼 셋을 풀업 입력으로 준비해요. 누르면 0 (10~12번 줄)" }
+          - { line: 19, note: "`show(a, b)` 함수: 화면을 지우고 두 줄을 써서 내보내요" }
+          - { line: 26, note: "비밀번호 목록. ★ 숫자를 바꿔도 돼요" }
+          - { line: 27, note: "누른 번호를 모을 빈 목록" }
+          - { line: 31, note: "이번 바퀴에 눌린 버튼 번호를 `key` 에 적어요 (31~37번 줄). 아무것도 안 눌렸으면 0" }
+          - { line: 39, note: "누른 번호를 목록 끝에 붙여요" }
+          - { line: 40, note: "별표를 목록 길이만큼 되풀이해 화면에 띄워요" }
+          - { line: 41, note: "손을 뗄 때까지 기다려요. 한 번 누름이 한 번만 세어져요 (41~42번 줄)" }
+          - { line: 43, note: "세 자리가 모이면 비교해요" }
+          - { line: 44, note: "두 목록이 순서까지 같으면 열어요 (44~48번 줄)" }
+          - { line: 52, note: "비교가 끝나면 목록을 비워 처음부터 다시 받아요" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 — 목록과 별표
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 버튼을 누를 때마다 바뀌는 이름과, 두 목록을 비교하는 줄을 찾아요
+        body: |
+          `entered` 는 버튼을 누를 때마다 길어지고, 비교가 끝나면 다시 비워져요. 버튼을 누른 순간부터 비교까지 손가락으로 따라가 봐요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - 1 → 3 → 2 를 누를 때 `entered` 가 어떻게 바뀌는지 공책에 적기
+          - 손을 뗄 때까지 기다리는 줄 찾기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_button_code.py
+        questions:
+          - { kind: number, q: "처음부터 버튼을 두 번 눌렀을 때 화면 아래 줄의 별표는 몇 개인가요?", answer: 2, hint: "별표는 목록 길이만큼 되풀이해요" }
+          - { kind: choice, q: "버튼을 꾹 누른 채 있으면 보드는 무엇을 하나요?", options: ["손을 뗄 때까지 기다린다", "별표를 계속 늘린다", "바로 비밀번호를 비교한다"], answer: 0, hint: "별표를 띄운 다음 줄의 while 을 보세요" }
+          - { kind: line, q: "누른 번호 목록과 비밀번호 목록을 비교하는 줄의 번호를 클릭하세요", answer: 44 }
+        codeNotes:
+          - { line: 30, note: "`while True:` 다음에 들여 쓴 줄들이 한 바퀴예요" }
+          - { line: 38, note: "버튼이 하나라도 눌렸으면(0 보다 크면) 안쪽 줄을 해요" }
+          - { line: 54, note: "0.05초마다 버튼을 다시 살펴요" }
+
+      - id: mission2
+        type: mission
+        title: 미션 2 — 카드 다음에 비밀번호, 세 번 틀리면 10초 잠금
+        minutes: 15
+        scene:
+          image: images/safe-flow.svg
+          caption: "step 1(카드) → step 2(비밀번호) → 같으면 열고 step 1, 세 번 틀리면 10초 잠금 뒤 step 1"
+        body: |
+          시작 코드는 실행 1 과 실행 2 를 그냥 합친 것이라 **카드만 대도, 비밀번호만 눌러도** 열려요. 이것을 **두 번 확인하는 금고**로 바꿔요. `step` 이라는 이름에 1(카드 기다리기) · 2(비밀번호 기다리기)를 적어 두고, 카드가 맞으면 금고를 열지 말고 `step` 만 2 로 바꿔요.
+
+          비밀번호가 틀릴 때마다 `wrong` 을 1 올리고, 3 이 되면 10초 동안 `LOCKED` 와 남은 초를 띄우며 경고음을 내요. 잠금이 끝나거나 금고가 열리면 `wrong` 은 0, `step` 은 1 로 돌려 다음 사람이 처음부터 시작해요. 판정 목록의 항목을 하나씩 채워 가요.
+        todo:
+          - "`step = 1` · `wrong = 0` 을 반복 밖에 두고, 반복 안을 `if step == 1:`(카드) · `elif step == 2:`(버튼) 둘로 나누기"
+          - "비밀번호가 틀리면 `wrong = wrong + 1`, `if wrong == 3:` 안에 `for i in range(10):` 으로 LOCKED · 남은 초 · 880Hz 소리 넣기"
+          - 맞을 때 · 세 번 틀릴 때 모두 해 보고 **채점하기** 누르기
+        instructions: "(1) step 이라는 이름으로 1단계(카드)와 2단계(비밀번호)를 나눠 기억하기 (2) 등록 카드면 금고를 열지 말고 step 만 2 로 바꾸기 (3) 비밀번호 비교는 2단계에서만 하기 (4) 틀릴 때마다 wrong 을 1 올리기 (5) wrong 이 3 이 되면 10초 동안 LOCKED 와 남은 초를 띄우고 경고음 내기 (6) 잠금이 끝나면 wrong 을 0, step 을 1 로 (7) 맞으면 90도로 열고 3초 뒤 0도로 닫은 뒤 wrong 0 · step 1 로"
+        hint: "반복 안: if step == 1: → 카드가 allowed 안에 있으면 step = 2 · show(\"CODE\", \"\"). elif step == 2: → 버튼 번호 모으기(실행 2 와 같음) → 세 자리면 if entered == secret: 열고 닫기 · wrong = 0 · step = 1 / else: wrong = wrong + 1 → if wrong == 3: for i in range(10): show(\"LOCKED\", str(10 - i) + \" sec\") · 880Hz 0.5초 · 쉬기 0.5초 → wrong = 0 · step = 1"
+        code: mission_start.py
+        rules:
+          - codeMatches: '^( *)if (\w+) == 1:\n(?:\1 {4}.*\n)+\1(?:elif \2 == 2|else):'
+            fail: 카드를 이미 댔는지 아닌지, 보드는 무엇으로 기억하고 있나요? 1단계와 2단계를 나눠 보는 곳이 있나요?
+          - codeMatches: 'in allowed:\n( +)(?! )(?:.*\n\1)*?\w+ = 2$'
+            fail: 등록된 카드를 댔을 때 다음 단계로 넘어가나요? 카드가 맞으면 무엇을 바꾸기로 했나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*in allowed:\n( +)(?! )(?:.*\n\1)*?set_angle\(\w+, [1-9])'
+            fail: 카드만 대도 금고가 열리지 않나요? 카드가 맞았을 때 잠금쇠를 돌리는 줄이 남아 있지 않나요?
+          - codeMatches: '^( *)(?:elif \w+ == 2|else):\n(?:\1 {4}.*\n)*?\1 {4,}if (?:entered == secret|secret == entered):'
+            fail: 비밀번호를 비교하는 곳은 카드를 댄 다음(2단계)에만 일어나나요?
+          - codeMatches: '^\s+wrong (?:\+= 1|= wrong \+ 1)$'
+            fail: 비밀번호가 틀릴 때마다 몇 번 틀렸는지 wrong 으로 세고 있나요?
+          - codeMatches: 'if wrong (?:==|>=) 3:'
+            fail: 몇 번 틀리면 잠그기로 했나요? 틀린 횟수를 3 과 비교하는 곳이 있나요?
+          - codeMatches: 'if wrong (?:==|>=) 3:\n( +)(?! )(?:.*\n\1)*?.*(?:range\(10\)|\w+\(10\)|sleep\(10\))'
+            fail: 잠금은 몇 초 동안이어야 하나요? 잠그는 곳에서 10초를 세고 있나요?
+          - codeMatches: 'if wrong (?:==|>=) 3:\n( +)(?! )(?:.*\n\1)*?.*(?:\.duty\(\d{2,}\)|lock_down\(|beep\()'
+            fail: 잠겨 있는 동안 주변 사람이 알 수 있게 무엇을 하기로 했나요? 경고음이 울리나요?
+          - codeMatches: 'if wrong (?:==|>=) 3:\n( +)(?! )(?:.*\n\1)*?wrong = 0$'
+            fail: 10초 잠금이 끝나면 틀린 횟수는 몇에서 다시 시작해야 할까요? 그대로 3 이면 어떻게 될까요?
+          - codeMatches: '(?:entered == secret|secret == entered):\n( +)(?! )(?:.*\n\1)*?\w+ = 1$'
+            fail: 금고가 한 번 열린 다음, 다음 사람은 어느 단계부터 시작해야 할까요?
+          - codeMatches: 'set_angle\(\w+, [1-9]\d*\)\n\s+time\.sleep\([\d.]+\)\n\s+set_angle\(\w+, 0\)'
+            fail: 금고를 연 다음 저절로 다시 잠기나요?
+        answerCode: mission_two_step.py
+        answerLabel: 쉬운 버전 (반복과 조건만)
+        answerVariants:
+          - { file: mission_two_step_func.py, label: "함수로 묶은 버전 (read_key · lock_down)" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 엥? 한 번 눌렀는데 별이 셋?
+        minutes: 10
+        scene:
+          image: images/safe-flow.svg
+          caption: 버튼은 손을 뗄 때까지, 횟수와 단계는 언제 처음으로 돌아가는지부터 봐요
+        body: |
+          고장 난 코드 세 개가 있어요. 셋 다 빨간 글씨(에러)는 뜨지 않고 **움직임만 이상해요**. 바로 고치지 말고 증상을 보고 어디부터 볼지 먼저 정해요.
+
+          한 번 눌렀는데 여러 번 세어지면 **손 떼기 기다림**을, 잠금이 안 걸리면 **횟수를 0 으로 만드는 자리**를, 카드 없이 열리면 **단계를 되돌리는 자리**를 봐요. 최소 4분은 혼자 해 봐요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 버튼을 한 번 눌렀는데 별표가 세 개 한꺼번에 생기고 바로 WRONG 이 떠요
+            code: |
+              from machine import Pin, PWM, SoftI2C
+              import ssd1306
+              import time
+
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+              servo = PWM(Pin(4))
+              servo.freq(50)
+              servo.duty_u16(1638)
+              button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+              button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+              button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
+
+
+              def show(a, b):
+                  oled.fill(0)
+                  oled.text(a, 0, 20)
+                  oled.text(b, 0, 36)
+                  oled.show()
+
+
+              secret = [1, 3, 2]
+              entered = []
+              set_angle(servo, 0)
+              show("CODE", "")
+              while True:
+                  key = 0
+                  if button1.value() == 0:
+                      key = 1
+                  elif button2.value() == 0:
+                      key = 2
+                  elif button3.value() == 0:
+                      key = 3
+                  if key > 0:
+                      entered.append(key)
+                      show("CODE", "*" * len(entered))
+                  if len(entered) == 3:
+                      if entered == secret:
+                          show("OPEN", "")
+                          set_angle(servo, 90)
+                          time.sleep(3)
+                          set_angle(servo, 0)
+                      else:
+                          show("WRONG", "")
+                          time.sleep(1)
+                      entered = []
+                      show("CODE", "")
+                  time.sleep(0.05)
+            question: 한 바퀴는 0.05초예요. 버튼을 한 번 누르는 동안 반복은 몇 바퀴나 돌까요? 그동안 같은 버튼이 몇 번 세어질까요?
+            rules:
+              - codeMatches: 'while [^\n]*(?:\.value\(\) == 0|read_key\(\) (?:> 0|!= 0))[^\n]*:\n\s+time\.sleep'
+                fail: 버튼을 누른 다음, 손을 뗄 때까지 기다리는 곳이 있나요?
+            answer:
+              fix: "별표를 띄운 다음 줄에 `while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:` 과 그 안의 `time.sleep(0.01)` 을 넣어, 손을 뗄 때까지 기다리게 해요."
+              code: |
+                from machine import Pin, PWM, SoftI2C
+                import ssd1306
+                import time
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+                button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+                button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+                button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)
+
+
+                def show(a, b):
+                    oled.fill(0)
+                    oled.text(a, 0, 20)
+                    oled.text(b, 0, 36)
+                    oled.show()
+
+
+                secret = [1, 3, 2]
+                entered = []
+                set_angle(servo, 0)
+                show("CODE", "")
+                while True:
+                    key = 0
+                    if button1.value() == 0:
+                        key = 1
+                    elif button2.value() == 0:
+                        key = 2
+                    elif button3.value() == 0:
+                        key = 3
+                    if key > 0:
+                        entered.append(key)
+                        show("CODE", "*" * len(entered))
+                        while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:
+                            time.sleep(0.01)
+                    if len(entered) == 3:
+                        if entered == secret:
+                            show("OPEN", "")
+                            set_angle(servo, 90)
+                            time.sleep(3)
+                            set_angle(servo, 0)
+                        else:
+                            show("WRONG", "")
+                            time.sleep(1)
+                        entered = []
+                        show("CODE", "")
+                    time.sleep(0.05)
+          - title: 네 번, 다섯 번 틀려도 LOCKED 가 안 뜨고 화면에는 늘 WRONG 1 / 3 만 보여요
+            code: |
+              from machine import Pin, PWM, SoftI2C
+              import ssd1306
+              import time
+
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+              servo = PWM(Pin(4))
+              servo.freq(50)
+              servo.duty_u16(1638)
+              button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+              button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+              button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
+
+
+              def show(a, b):
+                  oled.fill(0)
+                  oled.text(a, 0, 20)
+                  oled.text(b, 0, 36)
+                  oled.show()
+
+
+              secret = [1, 3, 2]
+              entered = []
+              wrong = 0
+              set_angle(servo, 0)
+              show("CODE", "")
+              while True:
+                  key = 0
+                  if button1.value() == 0:
+                      key = 1
+                  elif button2.value() == 0:
+                      key = 2
+                  elif button3.value() == 0:
+                      key = 3
+                  if key > 0:
+                      entered.append(key)
+                      show("CODE", "*" * len(entered))
+                      while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:
+                          time.sleep(0.01)
+                  if len(entered) == 3:
+                      if entered == secret:
+                          show("OPEN", "")
+                          set_angle(servo, 90)
+                          time.sleep(3)
+                          set_angle(servo, 0)
+                          wrong = 0
+                      else:
+                          wrong = wrong + 1
+                          show("WRONG", str(wrong) + " / 3")
+                          time.sleep(1)
+                      if wrong == 3:
+                          for i in range(10):
+                              show("LOCKED", str(10 - i) + " sec")
+                              time.sleep(1)
+                          wrong = 0
+                      entered = []
+                      wrong = 0
+                      show("CODE", "")
+                  time.sleep(0.05)
+            question: 틀린 횟수 wrong 은 틀릴 때마다 1 올라가요. 그런데 비교가 끝날 때마다 어디서 다시 0 이 되고 있나요? wrong 을 0 으로 만들어야 하는 때는 언제일까요?
+            rules:
+              - codeMatches: '(?<![\s\S])(?![\s\S]*^( *)if len\(entered\) == 3:\n(?:\1 {4}.*\n)*\1 {4}wrong = 0$)'
+                fail: 비교가 끝날 때마다 틀린 횟수를 0 으로 만들고 있지 않나요? 그러면 wrong 은 몇까지 올라갈 수 있을까요?
+              - codeMatches: 'if wrong (?:==|>=) 3:\n( +)(?! )(?:.*\n\1)*?wrong = 0$'
+                fail: 10초 잠금이 끝나면 틀린 횟수는 몇에서 다시 시작해야 할까요?
+            answer:
+              fix: "`entered = []` 다음의 `wrong = 0` 을 지워요. 틀린 횟수는 맞았을 때와 10초 잠금이 끝났을 때만 0 으로 돌려요."
+              code: |
+                from machine import Pin, PWM, SoftI2C
+                import ssd1306
+                import time
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+                button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+                button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+                button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)
+
+
+                def show(a, b):
+                    oled.fill(0)
+                    oled.text(a, 0, 20)
+                    oled.text(b, 0, 36)
+                    oled.show()
+
+
+                secret = [1, 3, 2]
+                entered = []
+                wrong = 0
+                set_angle(servo, 0)
+                show("CODE", "")
+                while True:
+                    key = 0
+                    if button1.value() == 0:
+                        key = 1
+                    elif button2.value() == 0:
+                        key = 2
+                    elif button3.value() == 0:
+                        key = 3
+                    if key > 0:
+                        entered.append(key)
+                        show("CODE", "*" * len(entered))
+                        while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:
+                            time.sleep(0.01)
+                    if len(entered) == 3:
+                        if entered == secret:
+                            show("OPEN", "")
+                            set_angle(servo, 90)
+                            time.sleep(3)
+                            set_angle(servo, 0)
+                            wrong = 0
+                        else:
+                            wrong = wrong + 1
+                            show("WRONG", str(wrong) + " / 3")
+                            time.sleep(1)
+                        if wrong == 3:
+                            for i in range(10):
+                                show("LOCKED", str(10 - i) + " sec")
+                                time.sleep(1)
+                            wrong = 0
+                        entered = []
+                        show("CODE", "")
+                    time.sleep(0.05)
+          - title: 한 번 열고 나면, 그다음부터는 카드를 안 대도 비밀번호만 누르면 금고가 열려요
+            code: |
+              from machine import Pin, PWM, SoftI2C
+              import ssd1306
+              import time
+              from mfrc522_i2c import mfrc522
+              from blocklab_rfid import *
+
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+              servo = PWM(Pin(4))
+              servo.freq(50)
+              servo.duty_u16(1638)
+              rc522 = mfrc522(18, 19, 0x28)
+              rc522.PCD_Init()
+              button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+              button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+              button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)
+
+
+              def show(a, b):
+                  oled.fill(0)
+                  oled.text(a, 0, 20)
+                  oled.text(b, 0, 36)
+                  oled.show()
+
+
+              allowed = [[180, 180, 170, 219]]
+              secret = [1, 3, 2]
+              entered = []
+              step = 1
+              set_angle(servo, 0)
+              show("TAG CARD", "")
+              while True:
+                  if step == 1:
+                      if card_present(rc522):
+                          if card_uid(rc522) in allowed:
+                              step = 2
+                              show("CODE", "")
+                          else:
+                              show("WHO?", "")
+                              time.sleep(1)
+                              show("TAG CARD", "")
+                  elif step == 2:
+                      key = 0
+                      if button1.value() == 0:
+                          key = 1
+                      elif button2.value() == 0:
+                          key = 2
+                      elif button3.value() == 0:
+                          key = 3
+                      if key > 0:
+                          entered.append(key)
+                          show("CODE", "*" * len(entered))
+                          while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:
+                              time.sleep(0.01)
+                      if len(entered) == 3:
+                          if entered == secret:
+                              show("OPEN", "")
+                              set_angle(servo, 90)
+                              time.sleep(3)
+                              set_angle(servo, 0)
+                              show("CODE", "")
+                          else:
+                              show("WRONG", "")
+                              time.sleep(1)
+                              show("CODE", "")
+                          entered = []
+                  time.sleep(0.05)
+            question: 금고가 열린 뒤 step 은 몇으로 남아 있나요? 다음 사람이 오면 보드는 어느 단계부터 시작할까요?
+            rules:
+              - codeMatches: '(?:entered == secret|secret == entered):\n( +)(?! )(?:.*\n\1)*?step = 1$'
+                fail: 금고가 열린 뒤 단계를 처음(카드 기다리기)으로 돌려놓고 있나요?
+            answer:
+              fix: "비밀번호가 맞아 열고 닫은 다음에 `step = 1` 과 `show(\"TAG CARD\", \"\")` 를 넣어, 다음 사람은 카드부터 대게 해요."
+              code: |
+                from machine import Pin, PWM, SoftI2C
+                import ssd1306
+                import time
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+                servo = PWM(Pin(4))
+                servo.freq(50)
+                servo.duty_u16(1638)
+                rc522 = mfrc522(18, 19, 0x28)
+                rc522.PCD_Init()
+                button1 = Pin(14, Pin.IN, Pin.PULL_UP)
+                button2 = Pin(27, Pin.IN, Pin.PULL_UP)
+                button3 = Pin(26, Pin.IN, Pin.PULL_UP)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)
+
+
+                def show(a, b):
+                    oled.fill(0)
+                    oled.text(a, 0, 20)
+                    oled.text(b, 0, 36)
+                    oled.show()
+
+
+                allowed = [[180, 180, 170, 219]]
+                secret = [1, 3, 2]
+                entered = []
+                step = 1
+                set_angle(servo, 0)
+                show("TAG CARD", "")
+                while True:
+                    if step == 1:
+                        if card_present(rc522):
+                            if card_uid(rc522) in allowed:
+                                step = 2
+                                show("CODE", "")
+                            else:
+                                show("WHO?", "")
+                                time.sleep(1)
+                                show("TAG CARD", "")
+                    elif step == 2:
+                        key = 0
+                        if button1.value() == 0:
+                            key = 1
+                        elif button2.value() == 0:
+                            key = 2
+                        elif button3.value() == 0:
+                            key = 3
+                        if key > 0:
+                            entered.append(key)
+                            show("CODE", "*" * len(entered))
+                            while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:
+                                time.sleep(0.01)
+                        if len(entered) == 3:
+                            if entered == secret:
+                                show("OPEN", "")
+                                set_angle(servo, 90)
+                                time.sleep(3)
+                                set_angle(servo, 0)
+                                step = 1
+                                show("TAG CARD", "")
+                            else:
+                                show("WRONG", "")
+                                time.sleep(1)
+                                show("CODE", "")
+                            entered = []
+                    time.sleep(0.05)
+
+      - id: design
+        type: design
+        title: 설계 — 소리 나는 금고 전체 흐름
+        minutes: 8
+        scene:
+          image: images/safe-flow.svg
+          caption: 준비 → 반복 [step 1 카드 → step 2 비밀번호 → 열기 또는 잠그기]
+        body: |
+          금고 전체를 우리말 설계도로 써 봐요. 이번 설계에는 소리 함수 `beep(hz, sec)` 를 만들어 **열릴 때는 높은 소리**, 모르는 카드에는 **낮은 소리**, 잠금 때는 **경고음**을 내요. 버튼 읽기 `read_key()` 와 잠금 `lock_down(sec)` 도 함수로 묶어 두었어요.
+
+          설계도의 빈칸을 채우고, 번역표를 본 뒤, 섞인 블록을 설계도 순서대로 이어 붙여요.
+        todo:
+          - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
+          - 번역표에서 "카드가 맞으면 2단계로"가 어떤 코드인지 찾아보기
+          - 섞인 블록을 설계도 순서대로 이어 붙이고 **채점하기** 누르기
+        pseudocode:
+          - text: OLED · 서보 4번 · 부저 __번 · RFID(18 · 19번) · 버튼 셋을 준비한다
+            blank: { answer: 25 }
+          - text: "함수: 각도 맞추기 · 화면 두 줄 · 소리 beep · 눌린 버튼 번호 read_key · 잠금 lock_down 을 만들어 둔다"
+          - text: 등록 카드 목록과 비밀번호 __자리를 정한다
+            blank: { answer: 3 }
+          - text: 누른 번호 목록은 비우고, step 은 __, wrong 은 0 으로 시작한다
+            blank: { answer: 1 }
+          - text: 잠금쇠를 __도로 잠그고 TAG CARD 를 띄운다
+            blank: { answer: 0 }
+          - text: 계속 반복한다
+          - text: "  ↳ step 1: 등록 카드면 step 2 로 (모르는 카드면 WHO? 와 낮은 소리)"
+          - text: "  ↳ step 2: 누른 번호를 모으고, 세 자리가 되면 비밀번호와 비교한다"
+          - text: "  ↳ 같으면 높은 소리 · 잠금쇠 __도 · 3초 뒤 0도, wrong 0 · step 1"
+            blank: { answer: 90 }
+          - text: "  ↳ 다르면 wrong 을 1 올리고, __번째면 10초 잠금 뒤 wrong 0 · step 1"
+            blank: { answer: 3 }
+          - text: "  ↳ 0.05초 쉰다"
+        translation:
+          - ["카드가 맞으면 2단계로", "if card_uid(rc522) in allowed: → step = 2"]
+          - ["지금 2단계인가", "elif step == 2:"]
+          - ["누른 번호를 목록 끝에 붙인다", "entered.append(key)"]
+          - ["세 자리가 모였나", "if len(entered) == 3:"]
+          - ["두 목록이 같은가", "if entered == secret:"]
+          - ["틀린 횟수를 1 올린다", "wrong = wrong + 1"]
+          - ["1320Hz 소리를 0.2초", "beep(1320, 0.2)"]
+          - ["10초 잠금", "lock_down(10)"]
+        targetCode: design_safe_flow.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 6
+        scene:
+          image: images/two-factor.svg
+          caption: 가진 것 + 아는 것, 그리고 잠금 시간. 경우의 수로 따져 보면 왜 안전한지 보여요
+        body: |
+          오늘은 카드 번호 목록, 버튼 번호 목록, 단계 `step`, 틀린 횟수 `wrong` 으로 두 번 확인하는 금고를 만들었어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요.
+
+          먼저 활동 칸의 짧은 코드 빈칸에 보기를 보고 알맞은 코드를 직접 써요. 이 코드는 비밀번호 132 를 111 부터 차례로 눌러 맞힐 때 몇 번 만에, 몇 초 만에 맞히는지 계산해요(한 번 누르는 데 3초, 세 번 틀릴 때마다 10초 잠금). 그다음 네 칸에 오늘 있었던 일을 솔직하게 적어요. 수학 시간에는 버튼이 4개이거나 비밀번호가 네 자리일 때 경우의 수를 곱셈으로 구해 표로 비교해 보자. 사회 시간에는 우리 생활의 2단계 인증(카드 + 비밀번호, 비밀번호 + 문자 확인)을 찾아 왜 하나만으로는 모자란지 이야기해 보자.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 칸을 모두 채우기
+          - 짝에게 1분 동안 "step 이 하는 일"을 설명하기
+        lineExplain: reflect_lockout.py
+        lineCards:
+          - { from: 1, text: "맞혀야 할 비밀번호 132 를 secret 에 적어요", given: true }
+          - { from: 2, text: "몇 번 눌러 봤는지 셀 tries 를 0 으로 시작해요", given: true }
+          - { from: 3, text: "걸린 시간(초)을 셀 seconds 를 0 으로 시작해요" }
+          - { from: 4, text: "첫째 자리 a 를 1, 2, 3 으로 바꿔 가며 되풀이해요" }
+          - { from: 5, text: "둘째 자리 b 를 1, 2, 3 으로 바꿔 가며 되풀이해요" }
+          - { from: 6, text: "셋째 자리 c 를 1, 2, 3 으로 바꿔 가며 되풀이해요" }
+          - { from: 7, text: "한 번 눌러 봤으니 tries 를 1 올려요" }
+          - { from: 8, text: "세 자리를 누르는 데 3초가 걸렸다고 더해요" }
+          - { from: 9, text: "세 자리를 세 자리 수로 바꿔 비밀번호와 같은지 물어요" }
+          - { from: 10, text: "맞았으면 몇 번 만에, 몇 초 만에 맞혔는지 찍어요" }
+          - { from: 11, text: "틀렸고 틀린 횟수가 3 의 배수면" }
+          - { from: 12, text: "10초 잠금 시간을 더해요" }
+          - { from: 13, text: "끝나면 모두 몇 가지를 눌러 봤는지(경우의 수) 찍어요" }
+        prompts:
+          - "오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요? (예: RFID 선을 18 · 19 로 옮겼다, 손 떼기 기다림을 넣었다)"
+          - step 이라는 이름이 없으면 보드는 왜 카드와 비밀번호를 차례로 확인할 수 없을까요? 내 말로 설명해 보세요.
+          - 버튼 3개 · 세 자리면 27가지예요. 잠금이 없을 때와 세 번마다 10초 잠글 때, 27가지를 모두 눌러 보는 데 걸리는 시간은 얼마나 다를까요?
+          - "내 비밀번호를 지키려면 금고 밖에서 무엇을 조심해야 할까요? (예: 화면 가리기, 친구와 나누지 않기, 카드 잃어버리면 바로 알리기)"

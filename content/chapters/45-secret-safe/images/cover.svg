@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="ssc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="ssc-title">비밀 금고 표지: 상자 금고 문에 OLED 화면(CODE 와 별표 세 개), 버튼 1 · 2 · 3, RFID 리더가 붙어 있고, 문 안쪽 서보 모터가 잠금쇠를 밀어 잠근다. 파란 키 태그를 먼저 대고, 버튼으로 비밀번호 세 자리를 누르면 열리고, 세 번 틀리면 10초 동안 잠긴다</title>
+  <text x="32" y="38" text-anchor="start" font-size="16" font-weight="700" fill="currentColor" stroke="none">카드 한 번, 비밀번호 한 번 — 두 번 확인하는 금고</text>
+  <!-- 금고 몸통 -->
+  <rect x="48" y="64" width="312" height="262" rx="14" fill="#495057"/>
+  <rect x="66" y="80" width="250" height="230" rx="8" fill="#adb5bd"/>
+  <rect x="316" y="96" width="28" height="198" rx="4" fill="#343a40" stroke="none"/>
+  <!-- OLED -->
+  <rect x="92" y="100" width="168" height="64" rx="6" fill="#1d4ed8"/>
+  <rect x="102" y="108" width="148" height="48" rx="3" fill="#0b1b4d" stroke="none"/>
+  <text x="114" y="126" font-size="13" font-weight="700" fill="#7dd3fc" stroke="none">CODE</text>
+  <text x="114" y="146" font-size="15" font-weight="700" fill="#7dd3fc" stroke="none">* * *</text>
+  <!-- 버튼 1 2 3 -->
+  <g fill="#212529">
+    <circle cx="116" cy="204" r="18"/>
+    <circle cx="176" cy="204" r="18"/>
+    <circle cx="236" cy="204" r="18"/>
+  </g>
+  <g font-size="15" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">
+    <text x="116" y="209">1</text><text x="176" y="209">2</text><text x="236" y="209">3</text>
+  </g>
+  <!-- RFID 리더 -->
+  <rect x="92" y="246" width="168" height="44" rx="6" fill="#1971c2"/>
+  <path d="M154 258 a10 10 0 0 1 0 20 M160 253 a16 16 0 0 1 0 30" stroke="#ffffff" stroke-width="2"/>
+  <text x="200" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" stroke="none">RFID</text>
+  <!-- 서보 잠금쇠 -->
+  <rect x="270" y="186" width="40" height="28" rx="4" fill="#1971c2"/>
+  <circle cx="300" cy="200" r="6" fill="#f8f9fa" stroke="#495057"/>
+  <rect x="306" y="196" width="30" height="8" rx="2" fill="#fab005"/>
+  <text x="290" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#212529" stroke="none">서보</text>
+  <!-- 키 태그 -->
+  <path d="M440 92 h60 a14 14 0 0 1 14 14 v24 a14 14 0 0 1 -14 14 h-60 l-22 -26 z" fill="#1c7ed6"/>
+  <circle cx="432" cy="118" r="5" fill="var(--card)"/>
+  <text x="470" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">등록 카드</text>
+  <path d="M418 140 C380 170 330 230 274 262" stroke-dasharray="5 6" stroke-width="2"/>
+  <!-- 할 일 세 줄 -->
+  <g stroke="none">
+    <circle cx="406" cy="206" r="13" fill="#4562f5"/>
+    <circle cx="406" cy="250" r="13" fill="#4562f5"/>
+    <circle cx="406" cy="294" r="13" fill="#4562f5"/>
+  </g>
+  <g font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">
+    <text x="406" y="211">1</text><text x="406" y="255">2</text><text x="406" y="299">3</text>
+  </g>
+  <g fill="currentColor" stroke="none" font-size="15" font-weight="700">
+    <text x="428" y="211">카드부터 대기</text>
+    <text x="428" y="255">비밀번호 세 자리</text>
+    <text x="428" y="299">세 번 틀리면 10초 잠금</text>
+  </g>
+</svg>
