@@ -7,6 +7,28 @@ const numIn = (name: string, shadow: number): Part => ({ kind: "value", name, ch
 export const OLED_SHOW: HelperSpec = { name: "show", params: "a, b", body: ["oled.fill(0)", "oled.text(a, 0, 20)", "oled.text(b, 0, 36)", "oled.show()"] };
 
 /**
+ * 리스트 values 를 꺾은선 그래프로 그리는 plot(values, low, high) — 「OLED 에 그래프 그리기」 블록의 도우미.
+ * 화면을 지우고, 값마다 높이 y 를 구해(low 는 맨 아래 63, high 는 맨 위 0) 앞 점과 선으로 잇는다. 점 사이 간격은 128 // 값 개수.
+ * 소수(23.5 ℃)도 그릴 수 있게 int(...) 로 정수 자리로 바꾼다 (oled.line 은 정수만 받는다). 빈 리스트는 0 으로 나눠 오류.
+ */
+export const OLED_PLOT: HelperSpec = {
+  name: "plot", params: "values, low, high",
+  body: [
+    "oled.fill(0)",
+    "step = 128 // len(values)",
+    "x = 0",
+    "last = 0",
+    "for value in values:",
+    "  y = 63 - int((value - low) * 63 / (high - low))",
+    "  if x > 0:",
+    "    oled.line(x - step, last, x, y, 1)",
+    "  last = y",
+    "  x = x + step",
+    "oled.show()",
+  ],
+};
+
+/**
  * OLED (esp_oled_setup). 이름 i2c/oled 고정. 글·선·사각형은 oled 의 메서드를 그대로 부른다.
  * "두 줄 보여주기"(esp_oled_show) 블록이 show(a, b) 도우미를 부른다.
  */
@@ -77,6 +99,14 @@ export const oled: DeviceSpec = {
       code: (v) => `oled.fill_rect(${v.X}, ${v.Y}, ${v.W}, ${v.H}, 1)`,
       pattern: { kind: "method", name: "fill_rect", args: [null, null, null, null, ["1"]], objName: "oled" },
     },
+    {
+      blockType: "dev_oled_plot", message: "OLED 에 리스트 %1 그래프 그리기 (아래 %2, 위 %3)",
+      parts: [{ kind: "value", name: "LIST", listVar: "values" }, numIn("LOW", 0), numIn("HIGH", 50)],
+      tooltip: "plot(values, 0, 50) — 리스트의 값을 왼쪽부터 꺾은선으로 그려 화면에 내보냅니다. 아래 값은 화면 맨 아래, 위 값은 맨 위예요. 이 블록을 쓰면 plot 함수가 함께 만들어집니다 (같은 이름의 함수 블록이 있으면 그것을 써요).",
+      code: (v) => `plot(${v.LIST}, ${v.LOW}, ${v.HIGH})`,
+      helpers: [OLED_PLOT],
+      pattern: { kind: "call", name: "plot", args: [null, null, null] },
+    },
   ],
   values: [],
 };
@@ -129,7 +159,7 @@ export const lcd: DeviceSpec = {
  * 숫자 · 분:초 · 글자 · 지우기 · 밝기는 tm 의 메서드를 그대로 부른다.
  */
 export const tm1637: DeviceSpec = {
-  id: "tm1637", category: "display", label: "숫자 화면 (TM1637)", toolboxOrder: 72, colour: "#0832bc",
+  id: "tm1637", category: "display", label: "숫자 화면 (TM1637)", toolboxOrder: 72, colour: "#0071ce",
   setup: {
     blockType: "dev_tm_setup", message: "숫자 화면(TM1637) 준비하기 (CLK 핀 %1, DIO 핀 %2)",
     parts: [pinNo("CLK", 18, "out"), pinNo("DIO", 19, "out")],

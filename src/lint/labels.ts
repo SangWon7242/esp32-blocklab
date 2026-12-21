@@ -51,6 +51,7 @@ const BUILTIN_LABELS: Record<string, string> = {
   list_set: "… 의 … 번째 항목을 … 로 정하기 (0부터)",
   list_index: "… 에서 … 의 위치 (0부터)",
   list_reversed: "… 을(를) 거꾸로",
+  list_stat: "… 의 가장 큰 값/가장 작은 값/합계",
   procedures_defnoreturn: "함수 정의하기",
   procedures_defreturn: "함수 정의하기 (돌려주기 …)",
   procedures_callnoreturn: "함수 실행하기",
@@ -108,6 +109,7 @@ const BUILTIN_REQUIRED: Record<string, string[]> = {
   list_set: ["I", "V"],
   list_index: ["V"],
   list_reversed: ["X"],
+  list_stat: ["X"],
   procedures_defreturn: ["RETURN"],
 };
 

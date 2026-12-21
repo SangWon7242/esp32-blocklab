@@ -64,7 +64,9 @@ function entry(blockType: string, fields: Record<string, string> = {}): ToolboxI
   const parts = allParts.get(blockType) ?? [];
   const inputs: Record<string, unknown> = {};
   for (const p of parts) {
-    if (p.kind !== "value" || p.shadow === undefined) continue;
+    if (p.kind !== "value") continue;
+    if (p.listVar) { inputs[p.name] = { block: { type: "variables_get", fields: { VAR: { name: p.listVar } } } }; continue; }
+    if (p.shadow === undefined) continue;
     inputs[p.name] = typeof p.shadow === "number" ? { shadow: { type: "math_number", fields: { NUM: p.shadow } } } : { shadow: { type: "text", fields: { TEXT: p.shadow } } };
   }
   const fieldValues: Record<string, unknown> = {};

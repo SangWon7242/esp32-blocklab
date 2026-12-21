@@ -1,7 +1,7 @@
 import type { ActionSpec, DeviceCategory, DeviceSpec, HelperSpec, Part, SetupSpec, ValueSpec, Values } from "./types";
 import { adc, pinIn, pinOut, pwm } from "./specs/pin";
-import { flowLed, led, ledPwm, rgb } from "./specs/led";
-import { button, joystick, pir, tilt, touch } from "./specs/switch";
+import { flowLed, led, ledPwm, rgb, shift595 } from "./specs/led";
+import { button, joystick, obstacle, pir, tilt, touch } from "./specs/switch";
 import { dcMotor, relay, servo } from "./specs/motor";
 import { dht11, flame, knob, light, lm35, ntc, soil, sound, ultrasonic, water } from "./specs/sensor";
 import { buzzerActive, buzzerPassive } from "./specs/sound";
@@ -20,12 +20,13 @@ export const DEVICE_CATEGORIES: { id: DeviceCategory; label: string }[] = [
  * 순서가 곧 우선순위: 같은 줄에 맞는 선언이 여럿이면 앞의 것이 접힌다
  * (서보 3줄 > 밝기 LED(freq 1000) > 수동 부저(freq 440, duty 0) > DC 모터 > PWM 2줄, 초음파 > 핀,
  *  조이스틱 > 버튼 > 입력 핀 > 핀, 조이스틱 > 서미스터·LM35(이름 고정) > 아날로그 핀,
- *  틸트 > PIR (같은 `x.value() == 1`), RGB 색 > RGB 세 값). 같은 값·명령 꼴도 앞의 선언이 먼저 맞는다.
+ *  틸트 > PIR > 장애물 센서 (같은 `x = Pin(n, Pin.IN)` 을 이름 앞머리로 가른다), RGB 색 > RGB 세 값,
+ *  74HC595(ds·shcp·stcp 세 줄) > 출력 핀). 같은 값·명령 꼴도 앞의 선언이 먼저 맞는다.
  * 툴박스의 카테고리 안 순서는 이것과 따로 각 장치의 toolboxOrder 로 정한다.
  */
 export const DEVICES: DeviceSpec[] = [
-  servo, ultrasonic, oled, lcd, tm1637, rfid, keypad, ir,
-  joystick, button, tilt, pir, touch,
+  servo, ultrasonic, oled, lcd, tm1637, shift595, rfid, keypad, ir,
+  joystick, button, tilt, pir, obstacle, touch,
   pinIn, dht11, ntc, lm35, light, knob, sound, flame, soil, water, adc,
   pinOut, ledPwm, led, rgb, flowLed,
   buzzerActive, buzzerPassive, dcMotor, relay,
@@ -83,7 +84,7 @@ export function defaultValues(parts: Part[]): Values {
   const v: Values = {};
   for (const p of parts) {
     if (p.kind === "dropdown") v[p.name] = p.options[0][1];
-    else if (p.kind === "value") v[p.name] = typeof p.shadow === "string" ? JSON.stringify(p.shadow) : String(p.shadow ?? 0);
+    else if (p.kind === "value") v[p.name] = p.listVar ?? (typeof p.shadow === "string" ? JSON.stringify(p.shadow) : String(p.shadow ?? 0));
     else v[p.name] = String(p.default);
   }
   return v;

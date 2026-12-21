@@ -97,6 +97,18 @@ export const dataBlocks: Record<string, unknown>[] = [
     tooltip: "리스트.index(값). 값이 처음 나오는 번호입니다. 첫 항목은 0 번이고, 없으면 오류가 납니다.",
   },
   {
+    type: "list_stat",
+    message0: "%1 의 %2",
+    args0: [
+      { type: "input_value", name: "X" },
+      { type: "field_dropdown", name: "OP", options: [["가장 큰 값", "MAX"], ["가장 작은 값", "MIN"], ["합계", "SUM"]] },
+    ],
+    inputsInline: true,
+    output: "Number",
+    style: "list_blocks",
+    tooltip: "max(리스트) · min(리스트) · sum(리스트). 리스트 항목 가운데 가장 큰 값 · 가장 작은 값, 또는 모두 더한 값입니다. 평균은 합계 ÷ 길이예요. 빈 리스트는 오류가 나요.",
+  },
+  {
     type: "list_reversed",
     message0: "%1 을(를) 거꾸로",
     args0: [{ type: "input_value", name: "X" }],

@@ -157,7 +157,8 @@ describe("계산 블록 왕복", () => {
 describe("블록이 되지 않는 꼴은 code_expr 로 남는다", () => {
   const cases = [
     "max(a, b, 5)",
-    "min(a)",
+    // min(a) 하나는 리스트의 가장 작은 값(list_stat) 이 됐다 (kitParts.test.ts). 인자 없는 꼴은 코드로
+    "min()",
     "word[1:3]",
     "word[:]",
     "word[1:]",

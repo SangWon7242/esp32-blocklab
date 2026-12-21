@@ -1,8 +1,8 @@
 import type { DeviceSpec } from "../types";
 import { adcLines, adcPatternLines, NO_SETUP_PATTERN, ORDER, pinNo, RE_NAME, RE_PIN, validPins } from "./common";
 
-/** 핀 켜기/끄기·값 블록이 받는 변수 종류: 핀, 초음파(trig/echo), 틸트, PIR */
-const PIN_KINDS = ["pin", "ultrasonic", "tilt", "pir"];
+/** 핀 켜기/끄기·값 블록이 받는 변수 종류: 핀, 초음파(trig/echo), 틸트, PIR, 장애물 센서, 74HC595(ds·shcp·stcp) */
+const PIN_KINDS = ["pin", "ultrasonic", "tilt", "pir", "obstacle", "shift595"];
 
 /** 핀 출력·입력 (esp_pin_setup). 초음파 trig/echo 도 핀이므로 켜기·끄기·값 블록은 그 변수에도 맞는다 */
 export const pinOut: DeviceSpec = {
