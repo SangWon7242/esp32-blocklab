@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>최근 값만 남기는 리스트와 꺾은선 그래프. 위: 리스트 temps 에 23, 24, 24, 25, 26 다섯 칸이 있고, 새 값 27 이 append 로 맨 뒤에 붙고, 가장 오래된 23 이 pop(0) 으로 맨 앞에서 빠진다. 아래: 같은 값들을 잰 차례대로 점으로 찍어 선으로 이은 꺾은선 그래프. 가장 큰 값 max 는 27, 평균은 합계를 개수로 나눈 값</title>
+  <defs>
+    <marker id="ck-dw-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+  <text x="32" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">리스트 temps — 최근 값만 남겨요</text>
+  <!-- 빠지는 값 -->
+  <rect x="34" y="62" width="56" height="44" rx="6" fill="var(--muted)" stroke-dasharray="5 4"/>
+  <text x="62" y="90" text-anchor="middle" font-size="16" fill="currentColor" stroke="none" opacity="0.6">23</text>
+  <text x="62" y="128" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">pop(0)</text>
+  <text x="62" y="146" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">가장 오래된 값</text>
+  <path d="M120 84 H98" marker-end="url(#ck-dw-arrow)"/>
+  <!-- 남는 값들 -->
+  <g font-size="16" text-anchor="middle" fill="currentColor" stroke="none">
+    <rect x="130" y="62" width="56" height="44" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+    <rect x="192" y="62" width="56" height="44" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+    <rect x="254" y="62" width="56" height="44" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+    <rect x="316" y="62" width="56" height="44" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+    <text x="158" y="90">24</text><text x="220" y="90">24</text><text x="282" y="90">25</text><text x="344" y="90">26</text>
+  </g>
+  <!-- 새 값 -->
+  <path d="M432 84 H384" marker-end="url(#ck-dw-arrow)"/>
+  <rect x="442" y="62" width="56" height="44" rx="6" fill="#f08c00" fill-opacity="0.25" stroke="#f08c00" stroke-width="2.5"/>
+  <text x="470" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">27</text>
+  <text x="470" y="128" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">append(t)</text>
+  <text x="470" y="146" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" opacity="0.75">방금 잰 값</text>
+  <!-- 그래프 -->
+  <rect x="130" y="176" width="368" height="150" rx="8" fill="#0b1a2e" stroke-width="2"/>
+  <g stroke="#9fd8ff" stroke-opacity="0.25" stroke-width="1">
+    <path d="M140 296 H488 M140 256 H488 M140 216 H488"/>
+  </g>
+  <path d="M158 280 L220 280 L282 264 L344 248 L406 232" stroke="#9fd8ff" stroke-width="3"/>
+  <g fill="#9fd8ff" stroke="none">
+    <circle cx="158" cy="280" r="4"/><circle cx="220" cy="280" r="4"/><circle cx="282" cy="264" r="4"/><circle cx="344" cy="248" r="4"/><circle cx="406" cy="232" r="4"/>
+  </g>
+  <text x="140" y="200" font-size="13" fill="#9fd8ff" stroke="none">세로: 온도 (높을수록 더워요)</text>
+  <text x="488" y="318" text-anchor="end" font-size="13" fill="#9fd8ff" stroke="none">가로: 잰 차례</text>
+  <!-- 통계 -->
+  <g fill="currentColor" stroke="none">
+    <text x="514" y="214" font-size="15" font-weight="700">max(temps)</text>
+    <text x="514" y="234" font-size="13">가장 큰 값 = 27</text>
+    <text x="514" y="270" font-size="15" font-weight="700">평균</text>
+    <text x="514" y="290" font-size="13">합계 ÷ 개수</text>
+    <text x="514" y="308" font-size="13">126 ÷ 5 = 25.2</text>
+  </g>
+  <text x="32" y="250" font-size="14" fill="currentColor" stroke="none">꺾은선</text>
+  <text x="32" y="270" font-size="14" fill="currentColor" stroke="none">그래프</text>
+  <path d="M86 260 H122" marker-end="url(#ck-dw-arrow)"/>
+</svg>

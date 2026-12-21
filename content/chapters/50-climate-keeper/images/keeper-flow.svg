@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>쾌적 지킴이 한 바퀴: 1 재기(DHT11 온도 t) → 2 기록(temps 에 붙이고 오래된 값 빼기) → 3 그래프(OLED 꺾은선과 지금 온도) → 4 판단(28도 이상이면 팬 켜기, 아니면 멈추기) → 5 폰에 보여 주기(기록한 값을 # 막대 줄로) → 다시 1. 폰이 페이지를 2초마다 새로 고칠 때마다 한 바퀴가 돌아요</title>
+  <defs>
+    <marker id="ck-kf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+  <text x="32" y="34" font-size="16" font-weight="700" fill="currentColor" stroke="none">쾌적 지킴이 한 바퀴</text>
+  <g stroke-width="2">
+    <rect x="32" y="70" width="168" height="84" rx="10" fill="var(--card)"/>
+    <rect x="236" y="70" width="168" height="84" rx="10" fill="var(--card)"/>
+    <rect x="440" y="70" width="168" height="84" rx="10" fill="var(--card)"/>
+    <rect x="338" y="214" width="168" height="84" rx="10" fill="var(--card)"/>
+    <rect x="134" y="214" width="168" height="84" rx="10" fill="#f08c00" fill-opacity="0.15"/>
+  </g>
+  <g stroke="none">
+    <circle cx="54" cy="92" r="12" fill="#4562f5"/><circle cx="258" cy="92" r="12" fill="#4562f5"/><circle cx="462" cy="92" r="12" fill="#4562f5"/>
+    <circle cx="360" cy="236" r="12" fill="#4562f5"/><circle cx="156" cy="236" r="12" fill="#4562f5"/>
+  </g>
+  <g font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">
+    <text x="54" y="97">1</text><text x="258" y="97">2</text><text x="462" y="97">3</text><text x="360" y="241">4</text><text x="156" y="241">5</text>
+  </g>
+  <g fill="currentColor" stroke="none">
+    <text x="74" y="97" font-size="16" font-weight="700">재기</text>
+    <text x="48" y="124" font-size="13">dht11.measure()</text>
+    <text x="48" y="142" font-size="13">온도를 t 에</text>
+    <text x="278" y="97" font-size="16" font-weight="700">기록</text>
+    <text x="252" y="124" font-size="13">temps.append(t)</text>
+    <text x="252" y="142" font-size="13">넘치면 pop(0)</text>
+    <text x="482" y="97" font-size="16" font-weight="700">그래프</text>
+    <text x="456" y="124" font-size="13">plot(temps, 10, 40)</text>
+    <text x="456" y="142" font-size="13">지금 온도 · 최고 온도</text>
+    <text x="380" y="241" font-size="16" font-weight="700">판단</text>
+    <text x="354" y="268" font-size="13">28도 이상 → 팬 켜기</text>
+    <text x="354" y="286" font-size="13">아니면 → 팬 멈추기</text>
+    <text x="176" y="241" font-size="16" font-weight="700">폰에 보여 주기</text>
+    <text x="150" y="268" font-size="13">기록한 값을 한 줄씩</text>
+    <text x="150" y="286" font-size="13">24C ##############</text>
+  </g>
+  <path d="M200 112 H230" marker-end="url(#ck-kf-arrow)"/>
+  <path d="M404 112 H434" marker-end="url(#ck-kf-arrow)"/>
+  <path d="M524 154 V256 H512" marker-end="url(#ck-kf-arrow)"/>
+  <path d="M338 256 H308" marker-end="url(#ck-kf-arrow)"/>
+  <path d="M134 256 H116 V160" marker-end="url(#ck-kf-arrow)"/>
+  <text x="32" y="334" font-size="14" fill="currentColor" stroke="none">2초마다 한 바퀴. 웹 버전은 폰이 페이지를 새로 고칠 때마다 한 바퀴 돌아요</text>
+</svg>

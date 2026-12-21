@@ -1,0 +1,678 @@
+# 교과 융합 트랙 F23 · 교실 쾌적 지킴이 2 — F6(33-room-climate, 교실 온습도 알리미)에 기록 · 그래프 · 폰을 더한 장.
+# DHT11 S 4 · OLED SCL 22 · SDA 21 · 130 모터(팬) IN+ 13 · IN− 12 + 웹서버(폰). S26(29-sensor-diary, 리스트에 기록 · 그래프) · S23(26-web-sensors, 웹 페이지) 의 코드 꼴을 묶었다.
+# 설계표는 DHT11 13 이지만 팬이 13 · 12 를 쓰므로 33장처럼 DHT11 을 4번으로 옮겼다. 형식 설명은 src/track/README.md
+# 1부: 리스트에 온도 기록 → OLED 꺾은선 → 28도 넘으면 팬. 2부: 폰 페이지에 기록 막대, 통합 미션에서 한 기계로.
+id: 50-climate-keeper
+order: 50
+track: fusion
+label: F23
+prerequisites: [29-sensor-diary, 33-room-climate, 26-web-sensors]
+subjects: [과학, 수학(그래프)]
+sdg: [3, 13]
+sessions: 2
+teacherNotes: |
+  **핀 번호** DHT11 S **4번**, OLED SCL 22 · SDA 21, 130 모터(팬) 모듈 IN+ **13** · IN− **12**. 설계표에는 DHT11 이 13번이지만, 팬(7장 · 31장 · 33장)이 13 · 12번을 쓰므로 33장처럼 DHT11 을 **4번**으로 옮겼다. S26(센서 일기장)에서 13번에 꽂던 DHT11 S 선을 4번으로 옮겨 꽂게 한다. 세 보드 모두 같은 번호다.
+
+  **안전 (팬)**
+  - 배선은 USB · 배터리를 모두 뺀 채로 한다. 팬 날개는 배선과 첫 실행이 끝난 뒤에 끼운다. 코드를 올리는 순간 팬이 잠깐 돌 수 있다고 미리 알린다.
+  - 날개가 도는 동안 손가락 · 머리카락 · 종이를 가까이 대지 않는다. 팬 둘레에는 박스지 울타리를 친다.
+  - Plus 보드는 외부 전원 단자에 배터리 홀더(AA 6개)를 꽂아 모터 전기를 댄다(7장과 같다). 기본 보드는 USB 전원으로 돌리고, 보드가 저절로 다시 시작되면 `forward(1023)` 을 `forward(700)` 으로 낮춰 시험한다(판정은 숫자를 보지 않는다).
+  - **웹 버전(2부)의 반복은 폰 요청이 와야 한 바퀴 돈다** (`web_accept` 가 기다린다). 폰에서 페이지를 닫으면 기록 · 팬 판단도 멈추고, 팬이 켜져 있었다면 **켜진 채로 남는다**. 실험이 끝나면 USB 를 먼저 빼서 팬을 멈추게 한다. 성찰 2번 문항에서 이 점을 토의한다.
+
+  **기준값과 기록 간격은 예시** 팬 기준 28도, 그래프 범위 10~40도, 기록 개수 20개(1부) · 10개(2부)는 예시다. 봄 · 가을 교실은 대개 28도 아래라 팬이 돌지 않는다. 손으로 센서를 감싸거나 따뜻한 손난로 · 컵을 가까이 대면 1~2분 사이에 2~4도 오른다. 그래도 닿지 않으면 채점을 받은 뒤 기준을 "지금 온도 + 1" 로 낮춰 팬이 도는 것을 확인하게 한다(미션 판정은 기준 숫자를 보지 않는다).
+  수업에서는 변화가 바로 보이도록 2초마다 기록한다. 진짜 교실 기록은 `time.sleep(60)`(웹 버전은 `2000` → `60000`)으로 바꾸면 20개 = 20분이 된다. 하루를 기록하려면 개수를 늘리되, `plot` 은 128개를 넘으면 점 사이가 0 이 되어 뭉개지므로 100개 안쪽으로 둔다.
+
+  **값의 정밀도** DHT11 은 온도를 정수로만 주고 오차가 ±2℃ 쯤이다. 그래서 그래프가 계단처럼 보이는 것이 정상이다. `measure()` 를 1초보다 자주 부르면 `OSError: [Errno 116] ETIMEDOUT` 이 나므로 웹 버전은 `ticks_diff` 로 2초가 지났을 때만 잰다(폰은 페이지와 함께 아이콘 요청도 보내서 요청이 더 자주 온다). 보드에 `ssd1306.py` 가 있어야 화면이 켜진다.
+
+  **그래프 도우미** `plot(values, low, high)` 는 OLED 그래프 블록을 쓰면 함께 만들어진다. 화면을 지우고(fill) 점을 선으로 이은 뒤 내보낸다(show). 그래서 지금 온도 글은 `plot` **다음에** 적고 다시 `oled.show()` 해야 그래프 위에 보인다(미션 체크리스트 3). 리스트가 비어 있으면 0 으로 나누기 오류가 나므로 늘 `append` 뒤에 부른다.
+
+  **폰 막대** `"#" * (value - 10)` 은 `#` 을 (온도 − 10) 번 되풀이한 글이다. 10 을 빼는 까닭은 막대를 폰 폭에 맞추려는 것으로, 그래프의 아래 기준 10 과 같다. 폰과 보드는 같은 WiFi 에 있어야 하고, `wifi_connect` 의 이름 · 비밀번호를 교실 것으로 바꾼다(26장과 같다).
+
+  **교과 · 단원 연결**
+
+  - 과학: 날씨와 우리 생활(기온 재기, 하루 동안의 기온 변화), 열의 이동 — 해가 드는 오후에 교실 온도가 오르는 까닭
+  - 수학: 꺾은선그래프(4학년 자료의 정리 — 시간에 따라 변하는 양), 평균(5학년 — 들쭉날쭉한 값을 고르게), 최댓값 · 최솟값
+  - SDG 3(건강과 복지): 더운 교실은 집중력이 떨어지고 온열 질환 위험이 커진다. SDG 13(기후 변화 대응): 기록을 보고 꼭 필요할 때만 냉방을 켜면 에너지를 아낀다
+
+  **메이킹** 박스지로 "교실 기후 게시판"을 접어 OLED 창을 내고, 팬은 게시판 옆에 울타리와 함께 세운다. DHT11 은 상자 안에 가두지 말고 공기가 통하는 바깥에, 팬 바람이 바로 닿지 않는 곳에 둔다(바람이 닿으면 온도가 내려가 팬이 켜졌다 꺼졌다를 되풀이한다 — 설계 단계의 평균 판단과 이어서 토의).
+
+  - 1차시: 문제 만나기 ~ 읽기 체크 2 (기록 · 그래프 · 자동 팬, 배선은 이때 모두 끝낸다)
+  - 2차시: 실행 3 · 읽기 체크 3(폰 페이지) · 통합 미션 · 디버깅 · 설계 · 성찰
+  - 3D 현장 모형은 통합 미션 정답(mission_keeper.py)처럼 움직인다. 도구 줄의 온도 밀대를 올리면 그래프가 오르고 28도부터 벽 선풍기가 돈다. 폰 화면에는 기록 막대가 보인다
+title: 교실 쾌적 지킴이 2
+subtitle: 온도를 기록해 그래프로 보고, 더우면 저절로 도는 선풍기와 폰 기록판
+summary: |
+  지금 교실이 28도라는 것만으로는 **언제부터, 얼마나 빨리** 더워졌는지 알 수 없어요. 오늘은 **DHT11** 로 잰 온도를 **리스트**에 차례로 기록하고, **OLED** 에 꺾은선 그래프로 그려요. 28도가 넘으면 **팬**이 저절로 돌아요.
+  2부에서는 기록한 값을 **폰 페이지**에 막대 목록으로 보여 주고, 기록 · 그래프 · 팬 · 폰을 한 기계로 합쳐요. 기록을 보고 꼭 필요할 때만 냉방을 켜는 것도 기후를 지키는 방법이에요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결. 배선할 때는 USB 를 빼 두기 }
+  - { name: 온습도 센서(DHT11 모듈), note: "핀 3개: G · V · S. S 는 4번 핀으로 (팬이 13번을 써요)" }
+  - { name: OLED 화면 (128×64), note: "핀 4개: GND · VCC · SCL · SDA. 보드에 ssd1306.py 를 먼저 올려 두기" }
+  - { name: 130 모터 모듈과 팬 날개, note: "핀 4개: G · V · IN+ · IN−. 날개는 배선과 첫 실행을 마친 뒤에 끼워요" }
+  - { name: 폰 또는 태블릿, note: 보드와 같은 WiFi 에 연결해 둬요 (2부) }
+  - { name: F-F 듀폰선 11가닥, board: plus, note: "모듈 핀 → 보드 핀에 바로: 팬 4 (위 줄 GND · 5V · 13 · 12), OLED 4 (I2C 묶음), DHT11 3 (ANALOG io4 줄 G · V · S)" }
+  - { name: 배터리 홀더 (AA 6개), board: plus, note: 보드 외부 전원 단자에 꽂아 모터 전기를 대요 }
+  - { name: + − 줄 띠, board: devkit, note: "브레드보드에서 떼어 낸 + − 두 줄. 3V3 · GND 를 나눠 써요" }
+  - { name: F-F 듀폰선 7가닥, board: devkit, note: "팬 4 (위 줄 GND · VIN · D13 · D12), DHT11 S → D4, OLED SDA → D21 · SCL → D22" }
+  - { name: M-F 듀폰선 6가닥, board: devkit, note: "3V3 · GND → 띠, DHT11 G · V · OLED GND · VCC → 띠" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로 — 팬은 점퍼와 상관없이 늘 5V 인 위 줄 5V 칸을 써요" }
+  - { name: F-F 듀폰선 11가닥, board: expansion, note: "모듈 핀 → 보드 핀에 바로: 팬 4 (전원 헤더 GND · 위 줄 5V 칸 · P13 · P12 칸 S), OLED 4 (I2C 헤더), DHT11 3 (아래 줄 P4 칸 G · V · S)" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+  - { name: 박스지 · 테이프, note: 게시판과 팬 울타리 (2차시 메이킹) }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "모듈은 보드에 바로 꽂아요. 팬 G · V · IN+ · IN− → 위 줄 GND · 5V · 13 · 12. OLED GND · VCC · SDA · SCL → 보드 가운데 빈 틈으로 내려 I2C 묶음 첫 줄 GND · 5V · SDA · SCL. DHT11 G · V · S → ANALOG 묶음 io4 줄 G · V · S. 배터리 홀더는 외부 전원 단자에. 폰은 WiFi 로 이어져 선이 없어요"
+  captionDevkit: "팬 G · V · IN+ · IN− → 위 줄 GND · VIN · D13 · D12 에 바로. 보드 아래 + − 줄 띠: 3V3 → + 줄, GND(아래 줄) → − 줄. DHT11 G · V → 띠 − · + 줄, S → D4. OLED GND · VCC → 띠 − · + 줄, SDA → D21, SCL → D22. 폰은 WiFi 로 이어져 선이 없어요"
+  captionExpansion: "팬 G → 전원 헤더 GND, V → 위 줄 5V 칸 S(늘 5V), IN+ · IN− → P13 · P12 칸 S 에 바로. OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22, DHT11 G · V · S → 아래 줄 P4 칸 G · V · S. JUMP 점퍼는 3.3V 쪽 그대로. 폰은 WiFi 로 이어져 선이 없어요"
+principle:
+  image: images/data-window.svg
+  body: |
+    교실 온도는 해가 높이 뜨고 사람이 많아질수록 **천천히** 올라요. 숫자 하나만 보면 지금이 몇 도인지만 알지만, 같은 간격으로 재서 **차례대로 기록**하면 언제부터 얼마나 빨리 더워졌는지 보여요.
+
+    - **리스트**는 값을 차례로 담는 상자 줄이에요. `append` 로 맨 뒤에 새 값을 붙이고, 너무 길어지면 `pop(0)` 으로 맨 앞(가장 오래된 값)을 빼서 **최근 값만** 남겨요
+    - **꺾은선그래프**는 잰 차례대로 점을 찍고 선으로 이어 시간에 따라 변하는 모습을 한눈에 보여 줘요. 선이 가파를수록 빨리 더워지는 중이에요
+    - 최고 온도는 `max`, 평균은 합계를 개수로 나눠 구해요. DHT11 은 오차가 ±2도라서 한 번 튄 값보다 **평균**이 판단에 더 믿을 만해요
+why: [motor-capacitor]
+goals:
+  content: DHT11 로 잰 온도를 리스트에 기록해 OLED 꺾은선 그래프와 폰 페이지로 보여 주고, 기준을 넘으면 팬을 저절로 돌린다
+  thinking: 하나의 값이 아니라 기록(최근 값 여러 개)으로 변화를 읽고, 그래프 · 최댓값 · 평균을 판단의 근거로 쓴다
+successCriteria:
+  - append 와 pop(0) 으로 리스트에 최근 값 N개만 남기는 까닭을 설명할 수 있다
+  - 기록한 값을 OLED 꺾은선 그래프와 폰 막대 목록으로 보여 줄 수 있다
+  - 온도가 기준 이상이면 팬을 켜고 아니면 멈추는 판단을 기록 코드와 한 반복에 묶을 수 있다
+  - 한 번 잰 값과 평균으로 판단할 때의 차이를 그래프를 근거로 말할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 기록하고 그래프로 보기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 언제부터 더워졌을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 오늘의 목표 — 온도를 기록해 그래프로 보고, 더우면 저절로 도는 팬과 폰 기록판
+        body: |
+          5교시가 되면 교실이 후덥지근해요. 그런데 **언제부터, 얼마나 빨리** 더워졌는지는 아무도 몰라요. 지난 시간의 알리미는 "지금" 온도만 보여 줬거든요.
+
+          더운 교실은 집중이 안 되고 몸도 힘들어요(SDG 3). 그렇다고 에어컨을 하루 종일 켜면 전기를 많이 써요(SDG 13). 온도를 **기록**해 두면 언제 냉방이 필요한지 근거를 가지고 정할 수 있어요. 코드를 보기 전에 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(ESP32 보드, DHT11, OLED, 모터 모듈, 선, 폰)을 책상에 꺼내 놓기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 교실 온도를 하루 동안 기록한다면, 몇 분마다 재면 좋을까요? 너무 자주 · 너무 드물게 재면 어떤 문제가 있을까요?
+          - 기록한 숫자 스무 개를 표로 보는 것과 그래프로 보는 것은 무엇이 다를까요?
+          - 선풍기를 "지금 온도" 로 켤 때와 "최근 몇 번의 평균" 으로 켤 때, 어느 쪽이 더 좋을까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 장치마다 세 칸
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 알아야 할 것 → 정해야 할 것 → 해야 할 것 순서로 나눠요
+        body: |
+          지킴이에는 장치가 넷이에요. **DHT11** 이 알아내고, **리스트**가 기억하고, **OLED · 팬 · 폰**이 보여 주거나 움직여요. 장치마다 어느 칸에 들어갈지 생각하며 나눠 봐요.
+
+          세 칸을 다 쓰면 **예시 답 보기**가 열려요. 수학 시간처럼 5분마다 교실 온도를 재어 표로 적고, 가로에 시각 · 세로에 온도를 둔 꺾은선그래프로 그려 보세요. 선이 가장 가파른 곳은 언제였나요?
+        todo:
+          - "**알아야 할 것**: 센서가 알아내는 값과 기억해 둘 것 적기"
+          - "**정해야 할 것**: 사람이 골라 줘야 하는 숫자(간격 · 개수 · 기준) 적기"
+          - "**해야 할 것**: 화면 · 팬 · 폰이 할 일을 하나씩 적기"
+        answer:
+          know: ["DHT11 이 잰 지금 온도(℃)", "지금까지 잰 온도 기록 (리스트)", "기록 가운데 가장 높은 온도 (max)", "DHT11 은 한 번 잰 뒤 1초 넘게 쉬어야 한다는 것"]
+          decide: ["몇 초마다 기록할지 (예: 2초)", "최근 몇 개를 남길지 (예: 20개)", "그래프의 아래 · 위 온도 (예: 10 · 40)", "팬을 켤 온도 (예: 28도 이상)"]
+          act: ["새 온도를 리스트 맨 뒤에 붙이고, 넘치면 가장 오래된 값 빼기", "OLED 에 꺾은선 그래프와 지금 · 최고 온도 보이기", "기준 이상이면 팬 켜기, 아니면 멈추기", "폰 페이지에 기록을 한 줄씩 보여 주기"]
+
+      - id: predict
+        type: predict
+        title: 예측하기 — 리스트에는 몇 개가 남을까?
+        minutes: 5
+        scene:
+          image: images/data-window.svg
+          caption: 새 값은 append 로 맨 뒤에, 넘치면 pop(0) 으로 가장 오래된 값을 빼요
+        body: |
+          활동 칸의 코드는 2초마다 온도를 재서 리스트 `temps` 에 붙이고, OLED 에 꺾은선 그래프로 그려요. 아직 실행하지 않아요.
+
+          `temps = []` 는 빈 리스트로 시작한다는 뜻이에요. 한 바퀴마다 리스트가 어떻게 바뀌는지 공책에 상자를 그려 가며 따라가 봐요.
+        todo:
+          - "`while True:` 아래 줄을 한 줄씩 소리 내어 읽기"
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_log_graph.py
+        blanks:
+          - q: 실행하고 2초쯤 지나면 temps 에는 값이 몇 개 있을까요? 그때 그래프에 선이 보일까요?
+            unit: 개
+            hint: 선은 점이 몇 개 있어야 그릴 수 있을까요?
+          - q: 1분이 지나면 temps 에는 값이 몇 개 남아 있을까요?
+            unit: 개
+            hint: 2초마다 하나씩 붙고, 20개가 넘으면 하나를 빼요
+          - q: 온도가 24 → 26 → 25 차례로 재졌다면 화면 맨 위 글은 무엇일까요?
+
+      - id: run
+        type: run
+        title: 복사 · 실행 1 — 온도 기록과 그래프
+        minutes: 11
+        scene:
+          image: images/wiring-breadboard.svg
+          caption: "DHT11(ANALOG io4 줄 G · V · S), OLED(I2C 묶음), 팬(위 줄 GND · 5V · 13 · 12)을 모두 보드에 바로 꽂아요"
+          captionDevkit: "보드 아래 + − 줄 띠(3V3 · GND), DHT11(S → D4), OLED(SDA → D21 · SCL → D22), 팬(위 줄 GND · VIN · D13 · D12)을 꽂아요"
+          captionExpansion: "DHT11(아래 줄 P4 칸), OLED(I2C 헤더), 팬(전원 헤더 GND · 위 줄 5V 칸 · P13 · P12 칸 S)을 꽂아요. 점퍼는 3.3V 그대로"
+        body: |
+          **USB 를 뺀 채로** 안내 칸의 **부품과 배선**을 보고 DHT11 · OLED · 팬을 모두 꽂아요. 팬은 다음 실행에서 쓰지만 지금 꽂아 두면 편해요. 날개는 아직 끼우지 않아요. S26 에서 13번에 꽂던 DHT11 S 선은 **4번**으로 옮겨요. 13번은 팬이 써요.
+
+          실행되면 2초마다 그래프가 한 칸씩 자라요. 센서를 손으로 감싸 따뜻하게 했다가 떼어 보며 선이 어떻게 바뀌는지 봐요.
+        todo:
+          - "**부품과 배선**대로 꽂고, DHT11 S 선이 4번인지 확인하기"
+          - "**보드 연결** → **실행** 누르기"
+          - 손으로 센서를 1분 감쌌다 떼며 그래프 모양을 공책에 따라 그리기
+        code: step1_log_graph.py
+        expected: "코드를 실행하면 OLED 맨 위에 `T:24 MAX:24` 처럼 지금 온도와 최고 온도가 보이고, 그 아래 꺾은선이 2초마다 한 칸씩 길어져요. 손으로 센서를 감싸면 선이 올라가고, 20개가 차면 오래된 값이 빠지며 그래프가 옆으로 밀려요."
+        codeNotes:
+          - { line: 6, note: "4번 핀에 DHT11 을 준비하고 이름을 `dht11` 로 붙여요" }
+          - { line: 8, note: "128 × 64 점짜리 OLED 화면을 `oled` 로 준비해요 (선은 7번 줄의 SCL 22 · SDA 21)" }
+          - { line: 11, note: "`plot(값들, 아래, 위)`: 리스트를 꺾은선으로 그리는 도우미예요. **OLED 그래프 블록**을 쓰면 함께 만들어져요" }
+          - { line: 25, note: "빈 리스트 `temps` 를 반복 **밖**에서 한 번만 만들어요" }
+          - { line: 27, note: "센서에게 지금 온도를 새로 재 달라고 부탁해요" }
+          - { line: 29, note: "`append(t)`: 방금 잰 온도를 리스트 맨 뒤에 붙여요" }
+          - { line: 30, note: "`len(temps)`: 리스트에 든 값의 개수예요" }
+          - { line: 31, note: "`pop(0)`: 0번 자리, 즉 가장 먼저 들어온 값을 빼요" }
+          - { line: 32, note: "아래 10도 · 위 40도 사이로 꺾은선을 그려요" }
+          - { line: 33, note: "그래프 위 (0, 0) 자리에 지금 온도와 `max(temps)`(가장 큰 값)를 적어요" }
+          - { line: 34, note: "적어 둔 글을 화면에 내보내요" }
+          - { line: 35, note: "2초 기다려요. DHT11 은 한 번 잰 뒤 1초 넘게 쉬어야 해요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크 1
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 세 문제의 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          리스트에 값이 들어가고 빠지는 줄을 찾아 따라가요. 공책에 상자 몇 개를 그려 놓고 한 바퀴씩 값을 넣어 보면 쉬워요.
+
+          답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
+        todo:
+          - "`append` · `pop` 이 있는 줄 찾기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_log_graph.py
+        questions:
+          - { kind: number, q: "리스트 temps 에는 온도가 최대 몇 개까지 남나요?", answer: 20, hint: "len(temps) > 뒤의 숫자를 봐요. 넘으면 바로 하나를 빼요" }
+          - { kind: choice, q: "temps.pop(0) 은 어떤 값을 빼나요?", options: ["가장 먼저 잰(오래된) 값", "방금 잰 값", "가장 큰 값", "가장 작은 값"], answer: 0, hint: "0번 자리에는 어떤 값이 있을까요?" }
+          - { kind: line, q: "리스트를 꺾은선으로 그리라고 부르는 줄의 번호를 클릭하세요", answer: 32 }
+        codeNotes:
+          - { line: 25, note: "빈 리스트로 시작해요" }
+          - { line: 27, note: "새로 재요" }
+          - { line: 35, note: "다음 기록까지 기다려요" }
+
+      - id: run2
+        type: run
+        title: 복사 · 실행 2 — 28도 넘으면 팬
+        minutes: 8
+        scene:
+          image: images/keeper-flow.svg
+          caption: 재기 → 기록 → 그래프 → 판단. 이번에는 판단 칸의 팬을 더해요
+        body: |
+          이번 코드는 실행 1 에 **팬**을 더했어요. 온도가 28도 이상이면 `forward(1023)` 으로 팬을 켜고, 아니면 `stop()` 으로 멈춰요. 배선과 첫 실행이 끝났으니 **USB 를 뺀 뒤** 팬 날개를 끼워요.
+
+          교실이 28도보다 시원하면 팬은 돌지 않아요. 손으로 센서를 감싸 온도를 올려 보고, 그래도 안 되면 28 을 지금 온도 + 1 로 바꿔 시험해요. 날개가 도는 동안 손을 가까이 대지 않아요.
+        todo:
+          - USB 를 뺀 채로 팬 날개 끼우기
+          - "**실행** 누르고 손으로 센서를 감싸 팬이 도는지 보기"
+          - 팬이 켜지고 꺼질 때의 온도를 공책에 적기
+        code: step2_fan_auto.py
+        expected: "코드를 실행하면 실행 1 처럼 그래프가 그려지고, 맨 위 온도가 28 이상이 되면 팬이 돌아요. 손을 떼어 온도가 28 아래로 내려가면 팬이 멈춰요."
+        codeNotes:
+          - { line: 9, note: "모터 IN+ 를 13번 PWM 핀으로 준비해요 (10번 줄은 IN− 12번)" }
+          - { line: 29, note: "`forward(speed)`: 팬을 세기 0~1023 으로 돌리는 도우미예요. **DC 모터 블록**을 쓰면 함께 만들어져요" }
+          - { line: 39, note: "`stop()`: 두 선을 모두 0 으로 해 팬을 멈춰요" }
+          - { line: 54, note: "지금 온도가 28 이상인지 물어요" }
+          - { line: 55, note: "참이면 가장 센 세기 1023 으로 팬을 켜요" }
+          - { line: 57, note: "거짓이면(28 아래) 팬을 멈춰요" }
+          - { line: 58, note: "2초 쉬고 다음 기록으로 가요" }
+
+      - id: readcheck2
+        type: readcheck
+        title: 읽기 체크 2
+        minutes: 4
+        scene:
+          image: images/keeper-flow.svg
+          caption: 판단 칸은 if · else 둘 중 하나만 실행해요
+        body: |
+          `if` 는 조건이 참일 때, `else` 는 거짓일 때 실행해요. 온도 하나를 정해 54번 줄부터 넣어 보며 답해요.
+        todo:
+          - 팬을 켜는 줄과 멈추는 줄 찾기
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_fan_auto.py
+        questions:
+          - { kind: choice, q: "온도가 27 이면 팬은 어떻게 될까요?", options: ["돌아요", "멈춰 있어요"], answer: 1, hint: "27 >= 28 은 참일까요?" }
+          - { kind: number, q: "팬이 돌기 시작하는 가장 낮은 온도는 몇 도인가요?", answer: 28, hint: ">= 는 '같거나 크다' 예요" }
+          - { kind: line, q: "팬을 멈추는 줄의 번호를 클릭하세요", answer: 57 }
+        codeNotes:
+          - { line: 44, note: "기록은 반복 밖의 빈 리스트에서 시작해요" }
+          - { line: 54, note: "참 · 거짓 가운데 한 갈래만 실행해요" }
+
+  - id: part2
+    title: 2부 · 폰으로 보고 한 기계로
+    steps:
+      - id: run3
+        type: run
+        title: 복사 · 실행 3 — 폰에 기록 막대
+        minutes: 9
+        scene:
+          image: images/phone-bars.svg
+          caption: 기록 하나가 폰 한 줄이 돼요. 온도가 높을수록 # 막대가 길어요
+        body: |
+          이번에는 기록을 **폰**으로 봐요. 코드의 `"MyWiFi"` · `"12345678"` 을 교실 WiFi 이름과 비밀번호로 바꾸고 실행해요. 출력 칸에 찍힌 IP 를 폰 브라우저 주소 칸에 그대로 쳐요.
+
+          이 코드는 폰이 페이지를 달라고 할 때마다 한 바퀴 돌아요(`web_accept`). 페이지는 2초마다 저절로 새로 고쳐지고, 2초가 지났을 때만 새로 재서 기록해요. `for value in temps:` 가 기록을 하나씩 꺼내 `24C ##############` 같은 줄로 이어 붙여요. 이번 코드에는 OLED · 팬이 없어요. 미션에서 합쳐요.
+        todo:
+          - WiFi 이름 · 비밀번호를 바꾸고 **실행** 누르기
+          - 폰 브라우저에 출력 칸의 IP 를 쳐서 페이지 열기
+          - 센서를 손으로 감싸며 막대가 길어지는지 보기
+        code: step3_web_list.py
+        expected: "코드를 실행하면 출력 칸에 IP 가 찍혀요. 폰에서 그 주소를 열면 「교실 쾌적 지킴이」 페이지에 `24C ##############` 같은 줄이 2초마다 하나씩 늘어 최대 10줄이 돼요. 센서를 감싸면 새 줄의 막대가 길어져요."
+        codeNotes:
+          - { line: 4, note: "WiFi 와 웹서버 함수(`wifi_connect` · `web_start` …)를 가져와요" }
+          - { line: 8, note: "교실 WiFi 에 연결하고 보드의 IP 주소를 `ip` 에 담아요" }
+          - { line: 9, note: "80번 문으로 들어오는 요청을 기다리는 웹서버를 열어요" }
+          - { line: 13, note: "`saved`: 마지막으로 기록한 때를 적어 둬요 (밀리초)" }
+          - { line: 15, note: "폰이 요청할 때까지 기다렸다가 받아요" }
+          - { line: 16, note: "마지막 기록에서 2000ms(2초)가 지났을 때만 새로 재요. 너무 자주 재면 DHT11 이 오류를 내요" }
+          - { line: 21, note: "웹 버전은 최근 10개만 남겨요" }
+          - { line: 23, note: "`rows`: 폰에 보일 줄을 모을 빈 글. 한 바퀴마다 새로 비워요" }
+          - { line: 24, note: "`for value in temps:` 리스트의 값을 앞에서부터 하나씩 꺼내 `value` 에 담아요" }
+          - { line: 25, note: "온도 글 + `#` 을 (온도 − 10) 번 되풀이한 막대 + 쉼표(줄 바꿈)" }
+          - { line: 26, note: "제목 · 줄 목록이 든 페이지로 답하고, 폰이 2초마다 새로 고치게 해요" }
+
+      - id: readcheck3
+        type: readcheck
+        title: 읽기 체크 3
+        minutes: 4
+        scene:
+          image: images/phone-bars.svg
+          caption: 한 줄 = 온도 글 + # 막대 + 쉼표
+        body: |
+          폰에 보인 줄이 코드의 어디에서 나왔는지 따라가요. `for` 가 리스트를 한 바퀴 도는 동안 `rows` 가 어떻게 길어지는지 공책에 적어 봐요.
+        todo:
+          - "`for` 줄과 그 아래 줄 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step3_web_list.py
+        questions:
+          - { kind: number, q: "온도가 25 면 폰의 그 줄에 # 이 몇 개 보일까요?", answer: 15, hint: "# 을 몇 번 되풀이하는지 괄호 안을 계산해요" }
+          - { kind: number, q: "폰에는 기록이 최대 몇 줄까지 보일까요?", answer: 10, hint: "리스트에 남는 개수와 같아요" }
+          - { kind: line, q: "기록한 값을 하나씩 꺼내는 줄의 번호를 클릭하세요", answer: 24 }
+        codeNotes:
+          - { line: 15, note: "요청이 와야 한 바퀴가 돌아요" }
+          - { line: 23, note: "줄을 모으기 전에 비워요" }
+
+      - id: mission
+        type: mission
+        title: 통합 미션 — 기록 · 그래프 · 팬 · 폰을 한 기계로
+        minutes: 12
+        scene:
+          image: images/keeper-flow.svg
+          caption: 실행 3 의 기록 칸 안에 그래프와 판단을 넣으면 다섯 칸이 한 바퀴가 돼요
+        body: |
+          실행 3 코드에는 기록과 폰만 있어요. 여기에 1부의 **OLED 그래프**와 **팬 판단**을 더해 쾌적 지킴이를 완성해요. 새로 잰 때만 그래프와 팬을 바꾸면 되니, 2초 확인 `if` 안 기록 줄 아래에 넣으면 알맞아요.
+
+          미션은 기능 체크리스트로 판정해요. 걸린 항목은 되묻는 질문을 읽고 그 부분만 고쳐요. 다 되면 폰 페이지를 열어 둔 채 센서를 감싸 그래프 · 팬 · 폰이 함께 바뀌는지 시험해요.
+        todo:
+          - OLED · 모터 준비 블록 더하기
+          - 기록 줄 아래에 그래프 그리기 · 온도 글 · 팬 판단 넣기
+          - 폰 페이지를 열어 둔 채 시험하고 **채점하기** 누르기
+        instructions: "실행 3 코드에 OLED 그래프와 자동 팬을 더해 쾌적 지킴이를 완성하세요. 체크리스트: (1) 새로 잰 온도를 리스트에 붙이기 (2) 리스트가 길어지면 가장 오래된 값 빼기 (3) OLED 에 리스트 그래프를 그린 뒤 지금 온도를 글로 적어 내보내기 (4) 팬(모터 모듈) 준비하기 (5) 온도가 기준 이상이면 팬 켜기, 아니면 멈추기 (6) 폰 페이지에 기록한 값을 한 줄씩 보여 주기"
+        hint: "OLED 그래프 블록은 OLED 꾸러미에, 모터 준비 블록은 DC 모터 꾸러미에 있어요(IN+ 13, IN− 12). 실행 2 의 plot · oled.text · oled.show 세 줄과 if · else 묶음을 temps.pop(0) 이 든 if 아래, 같은 깊이로 옮겨 오면 돼요"
+        code: step3_web_list.py
+        rules:
+          - codeMatches: 'dht11\.measure\(\)\n\s+t\s*=\s*dht11\.temperature\(\)\n\s+\w+\.append\(t\)'
+            fail: (1) 새로 잰 온도를 리스트에 붙이나요? 재기 바로 다음에 무엇을 해야 기록이 쌓일까요?
+          - codeMatches: 'if len\((\w+)\) > \d+:\n\s+\1\.pop\(0\)'
+            fail: (2) 리스트가 길어지면 어느 값을 빼나요? 가장 오래된 값은 몇 번째 자리에 있을까요?
+          - codeMatches: '^\s+plot\(\w+, \d+, \d+\)\n\s+oled\.text\([^\n]*str\(t\)[^\n]*\)\n(?:\s+oled\.text\([^\n]*\)\n)*\s+oled\.show\(\)'
+            fail: (3) 그래프를 그린 다음에 지금 온도 글을 적고 내보내나요? 글을 그래프보다 먼저 적으면 그래프가 화면을 지울 때 어떻게 될까요?
+          - pinIs: { name: motor1a }
+            fail: (4) 팬(모터 모듈)을 준비했나요? IN+ 선은 몇 번 핀에 꽂았나요?
+          - codeMatches: '^\s+if\s+[\w()]+\s*>=?\s*\d+\s*:\n\s+forward\(\d+\)\n\s+else\s*:\n\s+stop\(\)'
+            fail: (5) 온도가 기준 이상일 때 팬이 켜지나요? 기준보다 시원해지면 팬은 어떻게 되어야 할까요?
+          - codeMatches: 'for (\w+) in \w+:\n\s+rows = rows \+ [^\n]*str\(\1\)'
+            fail: (6) 폰 페이지에 기록한 값이 한 줄씩 다 보이나요? 리스트의 값을 하나씩 꺼내 이어 붙였나요?
+          - hasLine: { text: 'rows = ""', inside: loop }
+            fail: (6) 줄을 모으기 전에 rows 를 빈 글로 비우나요? 비우지 않으면 새로 고칠 때마다 폰 화면이 어떻게 될까요?
+          - codeMatches: 'web_send\(conn, web_page\("[^"]*", "[^"]*", rows, \d+\)\)'
+            fail: (6) 모은 줄 rows 를 페이지 응답의 값 칸에 넣었나요? 몇 초마다 새로 고치게 했나요?
+        answerCode: mission_keeper.py
+        answerLabel: 기록 칸 안에 모두 넣기
+        answerVariants:
+          - { file: mission_functions.py, label: "그래프 · 팬을 함수로 묶기" }
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 지킴이가 이상해요
+        minutes: 7
+        scene:
+          image: images/data-window.svg
+          caption: 그래프가 이상하면 리스트에 넣고 빼는 줄을, 팬이 이상하면 판단 칸을, 폰이 이상하면 줄을 모으는 곳을 봐요
+        body: |
+          고장 난 지킴이 세 개가 있어요. 셋 다 빨간 오류 없이 실행되지만 움직임이 이상해요. 바로 고치지 말고 **증상을 보고 한 바퀴의 어느 칸부터 볼지** 먼저 정해요.
+
+          리스트가 이상하면 공책에 상자를 그려 한 바퀴씩 값을 넣고 빼 보세요. 어디서 어긋나는지 보여요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: 맨 위 T 숫자는 바뀌는데, 40초쯤 지나면 그래프 모양이 더 바뀌지 않아요
+            focus: { where: code, label: 리스트에서 빼기, text: 넘칠 때 리스트에서 값을 빼는 줄을 살펴봐요 }
+            code: |
+              from machine import Pin, SoftI2C
+              import ssd1306
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(4))
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+
+              def plot(values, low, high):
+                  oled.fill(0)
+                  step = 128 // len(values)
+                  x = 0
+                  last = 0
+                  for value in values:
+                      y = 63 - int((value - low) * 63 / (high - low))
+                      if x > 0:
+                          oled.line(x - step, last, x, y, 1)
+                      last = y
+                      x = x + step
+                  oled.show()
+
+
+              temps = []
+              while True:
+                  dht11.measure()
+                  t = dht11.temperature()
+                  temps.append(t)
+                  if len(temps) > 20:
+                      temps.pop()
+                  plot(temps, 10, 40)
+                  oled.text("T:" + str(t) + " MAX:" + str(max(temps)), 0, 0)
+                  oled.show()
+                  time.sleep(2)
+            question: 21번째 값을 붙인 다음 pop() 은 어느 자리의 값을 뺄까요? 방금 붙인 값이 바로 빠지면 리스트에는 어떤 값들만 남을까요?
+            rules:
+              - hasLine: { text: "temps.pop(0)" }
+                fail: 넘칠 때 빼는 값은 가장 오래된 값인가요? 그 값은 리스트의 몇 번째 자리에 있나요?
+              - notHas: temps.pop()
+                fail: 방금 붙인 값을 바로 빼는 줄이 아직 남아 있지 않나요?
+            answer:
+              fix: "`temps.pop()` 을 `temps.pop(0)` 으로 고쳐요. `pop()` 은 맨 뒤(방금 붙인 값)를 빼서 처음 20개만 남고, `pop(0)` 은 맨 앞(가장 오래된 값)을 빼서 최근 20개가 남아요."
+              code: |
+                from machine import Pin, SoftI2C
+                import ssd1306
+                import time
+                import dht
+
+                dht11 = dht.DHT11(Pin(4))
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+
+                def plot(values, low, high):
+                    oled.fill(0)
+                    step = 128 // len(values)
+                    x = 0
+                    last = 0
+                    for value in values:
+                        y = 63 - int((value - low) * 63 / (high - low))
+                        if x > 0:
+                            oled.line(x - step, last, x, y, 1)
+                        last = y
+                        x = x + step
+                    oled.show()
+
+
+                temps = []
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    temps.append(t)
+                    if len(temps) > 20:
+                        temps.pop(0)
+                    plot(temps, 10, 40)
+                    oled.text("T:" + str(t) + " MAX:" + str(max(temps)), 0, 0)
+                    oled.show()
+                    time.sleep(2)
+          - title: 더워서 돌기 시작한 팬이 손을 떼어 시원해져도 멈추지 않아요
+            focus: { where: code, label: 팬 판단, text: 온도를 물어보는 if 아래를 살펴봐요 }
+            code: |
+              from machine import Pin, PWM, SoftI2C
+              import ssd1306
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(4))
+              i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+              oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+              motor1a = PWM(Pin(13))
+              motor1b = PWM(Pin(12))
+              motor1a.freq(1000)
+              motor1b.freq(1000)
+
+
+              def forward(speed):
+                  motor1a.duty(speed)
+                  motor1b.duty(0)
+
+
+              def backward(speed):
+                  motor1a.duty(0)
+                  motor1b.duty(speed)
+
+
+              def stop():
+                  motor1a.duty(0)
+                  motor1b.duty(0)
+
+
+              while True:
+                  dht11.measure()
+                  t = dht11.temperature()
+                  oled.fill(0)
+                  oled.text("T:" + str(t), 0, 0)
+                  oled.show()
+                  if t >= 28:
+                      forward(1023)
+                  time.sleep(2)
+            question: 온도가 27 로 내려가면 if 아래 줄은 실행될까요? 그럼 팬을 멈추라는 명령은 어디에 있나요?
+            rules:
+              - codeMatches: 'if t >= 28:\n\s+forward\(1023\)\n\s+else:\n\s+stop\(\)'
+                fail: 온도가 기준보다 낮을 때 팬에게 무엇을 시키나요? 조건이 거짓일 때 실행할 갈래가 있나요?
+            answer:
+              fix: "`if t >= 28:` 묶음에 `else:` 갈래를 더하고 그 안에 `stop()` 을 넣어요. 켜는 명령만 있으면 한 번 켜진 팬은 계속 돌아요."
+              code: |
+                from machine import Pin, PWM, SoftI2C
+                import ssd1306
+                import time
+                import dht
+
+                dht11 = dht.DHT11(Pin(4))
+                i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+                oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+                motor1a = PWM(Pin(13))
+                motor1b = PWM(Pin(12))
+                motor1a.freq(1000)
+                motor1b.freq(1000)
+
+
+                def forward(speed):
+                    motor1a.duty(speed)
+                    motor1b.duty(0)
+
+
+                def backward(speed):
+                    motor1a.duty(0)
+                    motor1b.duty(speed)
+
+
+                def stop():
+                    motor1a.duty(0)
+                    motor1b.duty(0)
+
+
+                while True:
+                    dht11.measure()
+                    t = dht11.temperature()
+                    oled.fill(0)
+                    oled.text("T:" + str(t), 0, 0)
+                    oled.show()
+                    if t >= 28:
+                        forward(1023)
+                    else:
+                        stop()
+                    time.sleep(2)
+          - title: 폰 화면의 줄이 새로 고칠 때마다 점점 길어지고, 같은 온도가 몇 번씩 되풀이돼요
+            focus: { where: code, label: 줄 모으기, text: rows 를 빈 글로 비우는 줄이 어디 있는지 살펴봐요 }
+            code: |
+              from machine import Pin
+              import time
+              import dht
+              from blocklab_net import *
+
+              dht11 = dht.DHT11(Pin(4))
+
+              ip = wifi_connect("MyWiFi", "12345678")
+              server = web_start(80)
+
+              print(ip)
+              temps = []
+              saved = time.ticks_ms()
+              rows = ""
+              while True:
+                  conn, path, query = web_accept(server)
+                  if time.ticks_diff(time.ticks_ms(), saved) >= 2000:
+                      saved = time.ticks_ms()
+                      dht11.measure()
+                      t = dht11.temperature()
+                      temps.append(t)
+                      if len(temps) > 10:
+                          temps.pop(0)
+                  for value in temps:
+                      rows = rows + str(value) + "C " + "#" * (value - 10) + ","
+                  web_send(conn, web_page("교실 쾌적 지킴이", "", rows, 2))
+            question: 두 번째 요청이 왔을 때 rows 에는 무엇이 남아 있을까요? 그 뒤에 기록을 또 이어 붙이면 줄은 몇 개가 될까요?
+            rules:
+              - hasLine: { text: 'rows = ""', inside: loop }
+                fail: 한 바퀴를 시작할 때마다 rows 를 빈 글로 비우나요? 비우는 줄은 반복 안에 있나요?
+              - count: { text: 'rows = ""', max: 1 }
+                fail: 반복 밖에서 rows 를 비우던 줄이 아직 남아 있지 않나요?
+            answer:
+              fix: "`rows = \"\"` 줄을 `while True:` 위에서 빼서 반복 안, `for value in temps:` 바로 위로 옮겨요. 바퀴마다 비워야 그때의 기록만 보여요."
+              code: |
+                from machine import Pin
+                import time
+                import dht
+                from blocklab_net import *
+
+                dht11 = dht.DHT11(Pin(4))
+
+                ip = wifi_connect("MyWiFi", "12345678")
+                server = web_start(80)
+
+                print(ip)
+                temps = []
+                saved = time.ticks_ms()
+                while True:
+                    conn, path, query = web_accept(server)
+                    if time.ticks_diff(time.ticks_ms(), saved) >= 2000:
+                        saved = time.ticks_ms()
+                        dht11.measure()
+                        t = dht11.temperature()
+                        temps.append(t)
+                        if len(temps) > 10:
+                            temps.pop(0)
+                    rows = ""
+                    for value in temps:
+                        rows = rows + str(value) + "C " + "#" * (value - 10) + ","
+                    web_send(conn, web_page("교실 쾌적 지킴이", "", rows, 2))
+
+      - id: design
+        type: design
+        title: 설계 — 평균으로 켜는 팬
+        minutes: 5
+        scene:
+          image: images/data-window.svg
+          caption: 한 번 튄 값보다 최근 다섯 번의 평균이 더 믿을 만해요
+        body: |
+          지금 온도 하나로 팬을 켜면, 손이 잠깐 닿거나 센서가 1도 튀기만 해도 팬이 켜졌다 꺼졌다 해요. 이번에는 **최근 5개의 평균**으로 팬을 켜는 지킴이를 설계해요. 평균은 합계를 개수로 나눈 값이에요.
+
+          먼저 우리말 설계도의 빈칸을 채우고, 번역표를 보며 섞인 블록을 설계도 순서대로 이어 붙여요.
+        todo:
+          - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
+          - 번역표에서 우리말 한 줄이 어떤 코드가 되는지 짝지어 보기
+          - 섞인 블록을 설계도 순서대로 이어 붙이고 **채점하기** 누르기
+        pseudocode:
+          - text: 온습도 센서를 __번 핀에, OLED 화면과 팬을 준비한다
+            blank: { answer: 4 }
+          - text: 빈 리스트 temps 를 만든다
+          - text: 끝없이 되풀이한다
+          - text: "  ↳ 온도를 새로 재서 t 에 담고 temps 맨 뒤에 붙인다"
+          - text: "  ↳ temps 가 __ 개보다 많으면 가장 오래된 값을 뺀다"
+            blank: { answer: 5 }
+          - text: "  ↳ temps 의 합계를 개수로 나눠 __ 에 담는다"
+            blank: { answer: avg }
+          - text: "  ↳ 화면을 지우고 AVG: 와 정수로 바꾼 평균을 적어 내보낸다"
+          - text: "  ↳ 평균이 __ 이상이면 팬을 켜고, 아니면 멈춘다"
+            blank: { answer: 28 }
+          - text: "  ↳ 2초 기다린다"
+        translation:
+          - ["빈 리스트를 만든다", "temps = []"]
+          - ["맨 뒤에 붙인다", "temps.append(t)"]
+          - ["가장 오래된 값을 뺀다", "temps.pop(0)"]
+          - ["합계를 개수로 나눈다 (평균)", "avg = sum(temps) / len(temps)"]
+          - ["정수로 바꾼 평균을 적는다", "oled.text(\"AVG: \" + str(int(avg)), 0, 24)"]
+          - ["평균이 28 이상이면 팬을 켠다", "if avg >= 28: forward(1023)"]
+          - ["아니면 팬을 멈춘다", "else: stop()"]
+        targetCode: design_avg_fan.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 기록이 알려 준 것
+        minutes: 4
+        scene:
+          image: images/cover.svg
+          caption: 기록과 그래프는 "언제 · 얼마나" 를 알려 줘요. 우리 교실에서는 무엇을 알게 되었나요?
+        body: |
+          완성한 기록 코드의 줄마다 알맞은 설명 조각을 끼워 맞추고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+
+          수학 시간처럼 하루 동안 1교시 · 3교시 · 5교시에 기록한 온도로 꺾은선그래프를 그리고, 하루 평균 온도와 최고 온도를 구해 보세요. 평균이 28도를 넘은 날이 한 달에 며칠인지 세어 보면, 냉방을 켜야 하는 날을 근거로 말할 수 있어요.
+        todo:
+          - 설명 조각을 알맞은 줄에 끼워 맞추기
+          - 네 칸을 모두 채우기
+          - 짝에게 1분 동안 지킴이 한 바퀴를 설명하기
+        lineExplain: step1_log_graph.py
+        lineCards:
+          - { from: 1, text: "핀과 화면 선(SoftI2C) 기능을 가져와요", given: true }
+          - { from: 2, text: "OLED 화면을 다루는 ssd1306 기능을 가져와요", given: true }
+          - { from: 3, text: "기다리기 같은 시간 기능을 가져와요", given: true }
+          - { from: 4, text: "DHT 센서와 이야기하는 dht 기능을 가져와요", given: true }
+          - { from: 6, text: "4번 핀에 온습도 센서를 dht11 로 준비해요" }
+          - { from: 7, to: 8, text: "SCL 22번 · SDA 21번으로 OLED 화면을 oled 로 준비해요", given: true }
+          - { from: 11, to: 22, text: "리스트를 꺾은선으로 그리는 도우미 plot 을 만들어요", given: true }
+          - { from: 25, text: "온도를 모을 빈 리스트 temps 를 한 번만 만들어요" }
+          - { from: 26, text: "아래 일을 끝없이 되풀이해요", given: true }
+          - { from: 27, text: "센서에게 지금 온도를 새로 재 달라고 해요" }
+          - { from: 28, text: "방금 잰 온도를 t 에 담아요" }
+          - { from: 29, text: "t 를 리스트 맨 뒤에 붙여요" }
+          - { from: 30, to: 31, text: "20개가 넘으면 가장 오래된 값을 빼요" }
+          - { from: 32, text: "아래 10도 · 위 40도로 리스트를 꺾은선으로 그려요" }
+          - { from: 33, text: "지금 온도와 가장 높은 온도를 맨 위에 적어요" }
+          - { from: 34, text: "적어 둔 글을 화면에 내보내요" }
+          - { from: 35, text: "DHT11 이 쉴 수 있게 2초 기다려요", given: true }
+        prompts:
+          - 오늘 그래프에서 온도가 가장 빨리 오른 때는 언제였고, 그때 무슨 일이 있었나요?
+          - 폰 페이지를 닫으면 웹 버전 지킴이의 기록과 팬은 어떻게 될까요? 왜 그런지 web_accept 를 넣어 설명해 보세요
+          - 지금 온도와 최근 평균 가운데 무엇으로 팬을 켜는 게 좋을까요? 그래프를 근거로 써 보세요
+          - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 리스트에 넣고 빼는 줄, 반복 안 · 밖, 빨간 글씨가 알려 주는 줄)"
