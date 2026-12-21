@@ -10,6 +10,7 @@ import { SAFE_ROOM, SecretSafe } from "./safe";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
+import { REACTION_ROOM, ReactionBoard } from "./reaction";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -41,6 +42,7 @@ const SPECS: Record<string, Spec> = {
   "53": { room: STAGE_ROOM, name: "현장 모형 · 허공 악기 무대", text: "노트북 웹캠(AI 눈)이 손 높이를 재서 보드에 on_hand 로 보내요. 실행을 누르고 사람을 위아래로 끌어 보세요. 손이 높을수록 스피커에서 높은 음이 나요.", view: () => <AirStage /> },
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
   "45": { room: SAFE_ROOM, name: "현장 모형 · 비밀 금고", text: "책상 위 작은 금고예요. 파란 등록 카드를 리더기로 끌어다 댄 뒤 버튼 1 · 3 · 2 를 차례로 누르면 서보 모터가 노란 잠금쇠를 세워 문이 열려요. 세 번 틀리면 금고 위 부저가 깜빡이며 10초 동안 잠겨요.", view: () => <SecretSafe /> },
+  "47": { room: REACTION_ROOM, name: "현장 모형 · 반응속도 측정기", text: "상자에 담은 측정판이에요. 불이 켜지면 같은 번호 버튼을 눌러요. 먼저 누르면 반칙이고 부저가 울려요. 다섯 번 재면 평균과 가장 빠른 기록을 번갈아 보여 줘요. 실행을 누르고 불이 켜진 번호의 버튼을 눌러 보세요.", view: () => <ReactionBoard /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);
