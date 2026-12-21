@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Simulator } from "../engine";
+import { fileOf, gradeMission, missionAnswers } from "../kitMission.testutil";
 import { run, simFor } from "../testing";
 
 /** 그 GPIO 에 이어진 버튼의 부품 번호 (배선 장면에서 읽은 것) */
@@ -74,5 +75,30 @@ describe("30장(S27) 버튼 다섯 개 메뉴", () => {
     expect(sim.outputs.oled?.[2]).toBe("2 s");
     tap(sim, 33, 0.12, 1.5);
     expect(sim.outputs.oled?.[2]).toBe("2 s");
+  });
+});
+
+describe("30장 미션 채점 (교차 검토 1)", () => {
+  const ch = "30-button-menu";
+  it("미션 1: 정답 · cursor -= 1 은 통과", () => {
+    for (const code of missionAnswers(ch, "mission")) expect(gradeMission(ch, "mission", code).pass).toBe(true);
+    const answer = fileOf(ch, "mission1_prev.py");
+    expect(gradeMission(ch, "mission", answer.replace("cursor = cursor - 1", "cursor -= 1"))).toEqual({ pass: true, failures: [] });
+  });
+  it("미션 1: B 가 아닌 버튼으로 줄이거나, 손 뗄 때까지 기다리는 줄을 빼면 떨어진다", () => {
+    const answer = fileOf(ch, "mission1_prev.py");
+    const other = answer.replace("if btn_b.value() == 0:  # B: 한 칸 앞으로", "if btn_a.value() == 0:").replace("while btn_b.value() == 0:", "while btn_a.value() == 0:");
+    expect(other).not.toBe(answer);
+    expect(gradeMission(ch, "mission", other).pass).toBe(false);
+    const noWait = answer.replace("            while btn_b.value() == 0:\n                time.sleep(0.01)\n", "");
+    expect(noWait).not.toBe(answer);
+    expect(gradeMission(ch, "mission", noWait).pass).toBe(false);
+  });
+  it("미션 2: 주사위는 A 버튼으로 굴려야 통과", () => {
+    for (const code of missionAnswers(ch, "mission2")) expect(gradeMission(ch, "mission2", code).pass).toBe(true);
+    const answer = fileOf(ch, "mission2_dice.py");
+    const withB = answer.replace(/(if mode == "DICE":[^\n]*\n +if )btn_a/, "$1btn_b");
+    expect(withB).not.toBe(answer);
+    expect(gradeMission(ch, "mission2", withB).pass).toBe(false);
   });
 });

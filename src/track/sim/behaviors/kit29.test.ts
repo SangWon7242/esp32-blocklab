@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { gradeSymptom, symptomCodes } from "../kitMission.testutil";
 import { run, simFor } from "../testing";
 
 describe("29장(S26) 센서 일기장", () => {
@@ -31,5 +32,15 @@ describe("29장(S26) 센서 일기장", () => {
     sim.inputs.temp = 22;
     run(sim, 10 * 21);
     expect(sim.outputs.oled).toEqual(["MAX 22C", "NOW 22C", "REC 20"]);
+  });
+});
+
+describe("29장 디버깅 채점 (교차 검토 1)", () => {
+  it("증상 1: 강사 정답은 통과, temps = [] 를 반복 위로 복사만 하고 안에도 남기면 떨어진다", () => {
+    const { broken, answer } = symptomCodes("29-sensor-diary", "debug", 0);
+    expect(gradeSymptom("29-sensor-diary", "debug", 0, answer).pass).toBe(true);
+    const copied = broken.replace("while True:\n", "temps = []\nwhile True:\n");
+    expect(copied).not.toBe(broken);
+    expect(gradeSymptom("29-sensor-diary", "debug", 0, copied).pass).toBe(false);
   });
 });

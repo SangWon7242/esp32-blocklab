@@ -38,9 +38,9 @@ materials:
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "세 모듈 모두 F-F 듀폰선으로 보드에 바로 꽂아요. OLED 는 보드 위: GND · VCC · SCL · SDA → 위 한 줄 GND · 5V · SCL · SDA. DHT11 은 보드 오른쪽: G · V · S → io13 기둥 G · V · S (세 선은 보드 가운데 빈 띠를 지나요). 조도 센서 모듈은 보드 아래(핀이 위로): VCC → 아래 줄 3V3, GND → 아래 줄 GND, AO → 아래 줄 io34. DO 핀은 비워 둬요"
-  captionDevkit: "3V3 핀이 하나뿐이라 맨 위에 + − 줄 띠를 두고 나눠 써요: 3V3(위 줄 오른쪽 끝) → + 줄, 위 줄 GND → − 줄. DHT11 은 D13 위(핀이 아래로): S → D13 에 바로, G · V → − · + 줄. 조도 센서 모듈은 D34 위(핀이 아래로): AO → D34 에 바로, GND · VCC → − · + 줄(3.3V), DO 는 비워 둬요. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22 에 바로, VCC → 보드 왼쪽 바깥으로 돌아 + 줄"
-  captionExpansion: "JUMP 점퍼는 평소 자리(3.3V)라 V 줄이 3.3V 예요. 세 모듈 모두 F-F 듀폰선으로 보드에 바로: DHT11 G · V · S → 위 줄 P13 칸 G · V · S, 조도 센서 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V (DO 는 비워 둬요), OLED GND · VCC · SDA · SCL → 왼쪽 아래 I2C 헤더 GND · VCC · D21 · D22"
+  caption: "세 모듈 모두 F-F 듀폰선으로 보드에 바로 꽂아요. OLED 는 보드 위: GND · VCC · SCL · SDA → 위 한 줄 GND · 5V · SCL · SDA. DHT11 은 보드 USB 반대쪽 옆: G · V · S → io13 기둥 G · V · S (세 선은 보드 가운데 빈 띠를 지나요). 조도 센서 모듈은 보드 아래(핀이 위로): VCC → 아래 줄 3V3, GND → 아래 줄 GND, AO → 아래 줄 io34. DO 핀은 비워 둬요"
+  captionDevkit: "3V3 핀이 하나뿐이라 맨 위에 + − 줄 띠를 두고 나눠 써요: 3V3(위 줄, USB 반대쪽 끝) → + 줄, 위 줄 GND → − 줄. DHT11 은 D13 위(핀이 아래로): S → D13 에 바로, G · V → − · + 줄. 조도 센서 모듈은 D34 위(핀이 아래로): AO → D34 에 바로, GND · VCC → − · + 줄(3.3V), DO 는 비워 둬요. OLED 는 보드 아래: GND → 아래 줄 GND, SDA → D21, SCL → D22 에 바로, VCC → 보드 USB 쪽 바깥으로 돌아 + 줄"
+  captionExpansion: "JUMP 점퍼는 평소 자리(3.3V)라 V 줄이 3.3V 예요. 세 모듈 모두 F-F 듀폰선으로 보드에 바로: DHT11 G · V · S → 위 줄 P13 칸 G · V · S, 조도 센서 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V (DO 는 비워 둬요), OLED GND · VCC · SDA · SCL → I2C 헤더 GND · VCC · D21 · D22"
 principle:
   image: images/list-diary.svg
   body: |
@@ -250,6 +250,8 @@ parts:
             rules:
               - hasLine: { text: "temps = []", inside: top }
                 fail: 빈 리스트를 만드는 줄은 반복 밖(처음 한 번)에 있나요?
+              - count: { text: "temps = []", max: 1 }
+                fail: 빈 리스트를 만드는 줄이 반복 안에도 아직 남아 있지 않나요?
             answer:
               fix: "`temps = []` 줄을 `while True:` 안에서 빼서 반복 위(처음 한 번)로 옮겨요. 반복 안에 있으면 한 바퀴마다 일기장을 새로 펴서 전에 적은 것이 모두 사라져요."
               code: |
@@ -377,7 +379,7 @@ parts:
         minutes: 10
         scene:
           image: images/graph.svg
-          caption: "plot(temps, 0, 40): 0도는 맨 아래, 40도는 맨 위. 값마다 오른쪽으로 가며 앞 점과 선으로 이어요"
+          caption: "plot(temps, 0, 40): 0도는 맨 아래, 40도는 맨 위. 값마다 옆으로 한 칸씩 가며 앞 점과 선으로 이어요"
         body: |
           숫자 10개보다 **그래프** 하나가 한눈에 잘 보여요. 이번에는 적어 둔 온도를 OLED 에 꺾은선 그래프로 그려요.
 
@@ -426,7 +428,7 @@ parts:
         minutes: 9
         scene:
           image: images/cover.svg
-          caption: "그래프 위 왼쪽에 MAX 27C 처럼 가장 높은 온도를 함께"
+          caption: "그래프 위 첫 자리(0, 0)에 MAX 27C 처럼 가장 높은 온도를 함께"
         body: |
           진짜 일기장처럼 **10초마다** 기록하고, 그래프 위에 **가장 높은 온도**를 `MAX 27C` 처럼 함께 보여 줘요.
 
@@ -461,12 +463,12 @@ parts:
           image: images/stats.svg
           caption: 평균 = 모두 더한 값(sum) ÷ 개수(len)
         body: |
-          먼저 끝낸 사람을 위한 미션이에요. 그래프 위 오른쪽에 **평균 온도**도 `AVG 25C` 처럼 보여 줘요.
+          먼저 끝낸 사람을 위한 미션이에요. 그래프 위 가운데 자리(64, 0)부터 **평균 온도**도 `AVG 25C` 처럼 보여 줘요.
 
           평균은 24.5 처럼 소수가 나올 수 있어요. 화면이 좁으니 `int(...)` 로 소수점 아래를 버리고 적어 봐요.
         todo:
           - "평균을 `sum(temps) / len(temps)` 로 구해 변수에 담기"
-          - "`AVG` 와 함께 화면 오른쪽 위(64, 0)에 적기"
+          - "`AVG` 와 함께 화면 위 가운데 자리(64, 0)부터 적기"
           - 화면에 내보내고 **채점하기** 누르기
         instructions: 그래프 위에 가장 높은 온도와 함께 평균 온도를 "AVG 25C" 처럼 보여 주세요
         hint: "avg = sum(temps) / len(temps) 다음에 oled.text(\"AVG \" + str(int(avg)) + \"C\", 64, 0). 그다음 oled.show()"

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="lbm-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="lbm-title">다이얼 값을 막대 칸 수로: value * 9 // 4096. 0칸부터 8칸까지 9가지라 다이얼 값 0~4095 를 9 묶음으로 나눠요. 값 0 이면 0칸, 2048 이면 4칸, 4095 면 8칸이 켜져요. show_bar(bar) 는 왼쪽 Q0 부터 bar 칸을 켜요</title>
+  <title id="lbm-title">다이얼 값을 막대 칸 수로: value * 9 // 4096. 0칸부터 8칸까지 9가지라 다이얼 값 0~4095 를 9 묶음으로 나눠요. 값 0 이면 0칸, 2048 이면 4칸, 4095 면 8칸이 켜져요. show_bar(bar) 는 Q0 부터 bar 칸을 켜요</title>
   <text x="32" y="36" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">다이얼 값 0 ~ 4095 → 막대 0 ~ 8칸</text>
   <text x="32" y="58" font-size="14" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">bar = value * 9 // 4096   (0칸~8칸은 9가지 — 4096 을 9 묶음으로)</text>
   <path d="M60 110 H580" stroke-width="3"/>
@@ -67,5 +67,5 @@
   <circle cx="508" cy="290" r="18" fill="#1c7ed6" fill-opacity="0.22" stroke="none"/>
   <circle cx="508" cy="290" r="11" fill="#1c7ed6" stroke="#1c7ed6" stroke-width="2"/>
   <text x="608" y="295" font-size="15" font-weight="700" text-anchor="end" fill="currentColor" stroke="none">→ 8칸</text>
-  <text x="32" y="340" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">show_bar(bar) 는 왼쪽(Q0)부터 bar 칸을 켜요</text>
+  <text x="32" y="340" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">show_bar(bar) 는 Q0 부터 bar 칸을 켜요</text>
 </svg>

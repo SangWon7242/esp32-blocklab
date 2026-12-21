@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARDS, type Simulator } from "./engine";
+import { fileOf, gradeMission, gradeSymptom, missionAnswers, symptomCodes } from "./kitMission.testutil";
 import { run, simFor } from "./testing";
 
 /** 45장 비밀 금고 동작 (behaviors/ch45.ts) — behaviors 폴더 안에는 ch*.test.ts 를 두지 않는다 */
@@ -74,5 +75,39 @@ describe("45장 비밀 금고", () => {
     run(sim, 10);
     expect(sim.outputs.oled).toEqual(["TAG CARD", ""]);
     expect(sim.outputs.tone[25]).toBe(0);
+  });
+});
+
+describe("45장 미션 · 디버깅 채점 (교차 검토 1)", () => {
+  const ch = "45-secret-safe";
+  it("미션 1: 정답은 통과, 처음에 부저를 꺼 두지 않으면 떨어진다", () => {
+    for (const code of missionAnswers(ch, "mission")) expect(gradeMission(ch, "mission", code).pass).toBe(true);
+    const answer = fileOf(ch, "mission_warn_beep.py");
+    const noOff = answer.replace("beeper.freq(440)\nbeeper.duty(0)\n", "beeper.freq(440)\n");
+    expect(noOff).not.toBe(answer);
+    expect(gradeMission(ch, "mission", noOff).pass).toBe(false);
+  });
+  it("미션 2: 정답 둘은 통과", () => {
+    for (const code of missionAnswers(ch, "mission2")) expect(gradeMission(ch, "mission2", code)).toEqual({ pass: true, failures: [] });
+  });
+  it("미션 2: 잠금 뒤 step = 1 을 지우거나, LOCKED · 남은 초를 빼면 떨어진다", () => {
+    const answer = fileOf(ch, "mission_two_step.py");
+    const noStep = answer.replace("                    wrong = 0\n                    step = 1\n", "                    wrong = 0\n");
+    expect(noStep).not.toBe(answer);
+    expect(gradeMission(ch, "mission2", noStep).pass).toBe(false);
+    const noLocked = answer.replace('show("LOCKED", str(10 - i) + " sec")', 'show("WAIT", "")');
+    expect(noLocked).not.toBe(answer);
+    expect(gradeMission(ch, "mission2", noLocked).pass).toBe(false);
+    const noLeft = answer.replace('show("LOCKED", str(10 - i) + " sec")', 'show("LOCKED", "")');
+    expect(gradeMission(ch, "mission2", noLeft).pass).toBe(false);
+  });
+  it("디버깅 1: 강사 정답은 통과, 1번 버튼만 기다리면 떨어진다", () => {
+    const { broken, answer } = symptomCodes(ch, "debug", 0);
+    expect(gradeSymptom(ch, "debug", 0, answer).pass).toBe(true);
+    const oneOnly = broken.replace('        show("CODE", "*" * len(entered))\n', '        show("CODE", "*" * len(entered))\n        while button1.value() == 0:\n            time.sleep(0.01)\n');
+    expect(oneOnly).not.toBe(broken);
+    expect(gradeSymptom(ch, "debug", 0, oneOnly).pass).toBe(false);
+    const read = broken.replace('        show("CODE", "*" * len(entered))\n', '        show("CODE", "*" * len(entered))\n        while button1.value() == 0 or button2.value() == 0 or button3.value() == 0:\n            time.sleep(0.01)\n');
+    expect(gradeSymptom(ch, "debug", 0, read).pass).toBe(true);
   });
 });

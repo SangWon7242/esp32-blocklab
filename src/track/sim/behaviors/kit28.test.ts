@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fileOf, gradeMission, missionAnswers } from "../kitMission.testutil";
 import { device, run, simFor } from "../testing";
 
 /** 28장(S25 두 가지 부저) 동작 — 실제 배선 장면(세 보드)으로 */
@@ -24,4 +25,23 @@ describe("28장 두 가지 부저", () => {
       expect(sim.outputs.tone[32] ?? 0).toBe(0);
     });
   }
+});
+
+describe("28장 추가 미션 채점 (교차 검토 1)", () => {
+  const toggle = "        if siren_on == 0:\n            siren_on = 1\n            buzzer.value(1)  # 켜졌다는 표시로 짧게 삑\n            time.sleep(0.05)\n            buzzer.value(0)\n        else:\n            siren_on = 0\n";
+  it("정답은 통과", () => {
+    for (const code of missionAnswers("28-two-buzzers", "extra")) expect(gradeMission("28-two-buzzers", "extra", code).pass).toBe(true);
+  });
+  it("상태 바꾸기를 1 - siren_on 이나 not siren_on 으로 써도 통과", () => {
+    const answer = fileOf("28-two-buzzers", "extra_toggle.py");
+    expect(answer).toContain(toggle);
+    const minus = answer.replace(toggle, "        siren_on = 1 - siren_on\n");
+    expect(gradeMission("28-two-buzzers", "extra", minus)).toEqual({ pass: true, failures: [] });
+    const not = answer.replace(toggle, "        siren_on = not siren_on\n").replace("siren_on = 0  #", "siren_on = False  #").replace("if siren_on == 1:", "if siren_on:");
+    expect(gradeMission("28-two-buzzers", "extra", not)).toEqual({ pass: true, failures: [] });
+  });
+  it("상태를 바꾸지 않으면 떨어진다", () => {
+    const answer = fileOf("28-two-buzzers", "extra_toggle.py");
+    expect(gradeMission("28-two-buzzers", "extra", answer.replace(toggle, "        print(siren_on)\n")).pass).toBe(false);
+  });
 });
