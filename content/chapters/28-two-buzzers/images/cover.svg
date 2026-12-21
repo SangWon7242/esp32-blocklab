@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="tbc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="tbc-title">두 가지 부저: 스티커가 붙은 능동 부저는 켜기만 하면 같은 높이로 삑, 초록 판이 보이는 수동 부저는 진동수를 정해 낮은 소리와 높은 소리를 내요. 가운데에 버튼이 있어요</title>
+  <text x="40" y="52" font-size="26" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">두 가지 부저</text>
+  <text x="40" y="78" font-size="15" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">켜기만 하는 부저와 진동수를 정하는 부저</text>
+  <rect x="40" y="292" width="560" height="28" rx="8" fill="var(--muted)"/>
+  <path d="M132 262 V292 M156 262 V292" stroke-width="2.5"/>
+  <circle cx="144" cy="222" r="42" fill="#1e1e1e"/>
+  <circle cx="144" cy="222" r="26.0" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.5"/>
+  <circle cx="144" cy="222" r="6.7" fill="var(--card)" stroke="none"/>
+  <text x="120.9" y="211.5" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">+</text>
+  <path d="M191.5 188.7 A58 58 0 0 1 191.5 255.3" stroke="#f76707" stroke-width="3" stroke-opacity="0.90"/>
+  <path d="M206.3 178.4 A76 76 0 0 1 206.3 265.6" stroke="#f76707" stroke-width="3" stroke-opacity="0.65"/>
+  <path d="M221.0 168.1 A94 94 0 0 1 221.0 275.9" stroke="#f76707" stroke-width="3" stroke-opacity="0.40"/>
+  <rect x="56" y="118" width="176" height="24" rx="12" fill="var(--card)" stroke-width="1.5"/>
+  <text x="144.0" y="135" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">buzzer.value(1)</text>
+  <text x="144" y="342" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">능동 부저 · 켜기만</text>
+  <rect x="282" y="238" width="54" height="54" rx="6" fill="#343a40" stroke="#343a40"/>
+  <circle cx="309" cy="265" r="17" fill="#ced4da" stroke="#495057"/>
+  <text x="309" y="342" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">버튼</text>
+  <path d="M462 262 V292 M486 262 V292" stroke-width="2.5"/>
+  <rect x="440" y="252" width="68" height="12" rx="3" fill="#2f9e44" stroke="none"/>
+  <circle cx="474" cy="222" r="42" fill="#1e1e1e"/>
+  <circle cx="474" cy="222" r="26.0" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5"/>
+  <circle cx="474" cy="222" r="6.7" fill="var(--card)" stroke="none"/>
+  <text x="450.9" y="211.5" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">+</text>
+  <path d="M528.0 178.0 L529.8 175.4 L531.6 173.0 L533.4 170.9 L535.2 169.1 L537.0 167.8 L538.8 167.1 L540.6 167.0 L542.4 167.5 L544.2 168.6 L546.0 170.2 L547.8 172.3 L549.6 174.6 L551.4 177.1 L553.2 179.7 L555.0 182.2 L556.8 184.5 L558.6 186.4 L560.4 187.8 L562.2 188.7 L564.0 189.0 L565.8 188.7 L567.6 187.8 L569.4 186.4 L571.2 184.5 L573.0 182.2 L574.8 179.7 L576.6 177.1 L578.4 174.6 L580.2 172.3 L582.0 170.2 L583.8 168.6 L585.6 167.5 L587.4 167.0 L589.2 167.1 L591.0 167.8 L592.8 169.1 L594.6 170.9 L596.4 173.0 L598.2 175.4 L600.0 178.0" stroke="#4562f5" stroke-width="3"/>
+  <text x="564" y="206" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.8">낮게</text>
+  <path d="M528.0 234.0 L528.7 231.2 L529.3 228.5 L530.0 226.2 L530.7 224.5 L531.3 223.4 L532.0 223.0 L532.7 223.4 L533.3 224.5 L534.0 226.2 L534.7 228.5 L535.3 231.2 L536.0 234.0 L536.7 236.8 L537.3 239.5 L538.0 241.8 L538.7 243.5 L539.3 244.6 L540.0 245.0 L540.7 244.6 L541.3 243.5 L542.0 241.8 L542.7 239.5 L543.3 236.8 L544.0 234.0 L544.7 231.2 L545.3 228.5 L546.0 226.2 L546.7 224.5 L547.3 223.4 L548.0 223.0 L548.7 223.4 L549.3 224.5 L550.0 226.2 L550.7 228.5 L551.3 231.2 L552.0 234.0 L552.7 236.8 L553.3 239.5 L554.0 241.8 L554.7 243.5 L555.3 244.6 L556.0 245.0 L556.7 244.6 L557.3 243.5 L558.0 241.8 L558.7 239.5 L559.3 236.8 L560.0 234.0 L560.7 231.2 L561.3 228.5 L562.0 226.2 L562.7 224.5 L563.3 223.4 L564.0 223.0 L564.7 223.4 L565.3 224.5 L566.0 226.2 L566.7 228.5 L567.3 231.2 L568.0 234.0 L568.7 236.8 L569.3 239.5 L570.0 241.8 L570.7 243.5 L571.3 244.6 L572.0 245.0 L572.7 244.6 L573.3 243.5 L574.0 241.8 L574.7 239.5 L575.3 236.8 L576.0 234.0 L576.7 231.2 L577.3 228.5 L578.0 226.2 L578.7 224.5 L579.3 223.4 L580.0 223.0 L580.7 223.4 L581.3 224.5 L582.0 226.2 L582.7 228.5 L583.3 231.2 L584.0 234.0 L584.7 236.8 L585.3 239.5 L586.0 241.8 L586.7 243.5 L587.3 244.6 L588.0 245.0 L588.7 244.6 L589.3 243.5 L590.0 241.8 L590.7 239.5 L591.3 236.8 L592.0 234.0 L592.7 231.2 L593.3 228.5 L594.0 226.2 L594.7 224.5 L595.3 223.4 L596.0 223.0 L596.7 223.4 L597.3 224.5 L598.0 226.2 L598.7 228.5 L599.3 231.2 L600.0 234.0" stroke="#f76707" stroke-width="3"/>
+  <text x="564" y="264" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.8">높게</text>
+  <rect x="380" y="118" width="188" height="24" rx="12" fill="var(--card)" stroke-width="1.5"/>
+  <text x="474.0" y="135" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">beeper.freq(1047)</text>
+  <text x="474" y="342" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">수동 부저 · 진동수 정하기</text>
+</svg>

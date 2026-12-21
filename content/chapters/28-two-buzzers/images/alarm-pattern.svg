@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="tba-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="tba-title">경보음 패턴: 위는 삑 삑 삑— 으로 0.1초, 0.1초, 0.6초 동안 켠 뒤 1초 쉬는 시간 막대, 아래는 SOS 로 짧게 셋, 길게 셋, 짧게 셋 켜는 시간 막대예요. 막대 사이마다 0.15초 쉬어요</title>
+  <text x="32" y="40" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">경보음 패턴 = 켜 둘 시간의 목록</text>
+  <text x="32" y="62" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">목록에서 시간을 하나씩 꺼내 켜고, 0.15초 쉬고, 다음 시간</text>
+  <text x="32" y="96" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">삑 삑 삑—</text>
+  <text x="608" y="96" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">pattern = [0.1, 0.1, 0.6]</text>
+  <path d="M32 160 H608" stroke-opacity="0.35"/>
+  <rect x="32.0" y="126" width="15.0" height="30" rx="4" fill="#f76707" stroke="none"/>
+  <rect x="69.5" y="126" width="15.0" height="30" rx="4" fill="#f76707" stroke="none"/>
+  <rect x="107.0" y="126" width="90.0" height="30" rx="4" fill="#f76707" stroke="none"/>
+  <text x="152.0" y="146" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="none">0.6초</text>
+  <rect x="219.5" y="126" width="127.5" height="30" rx="4" fill="var(--muted)" stroke="none"/>
+  <text x="283.2" y="146" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">1초 쉼</text>
+  <text x="32" y="216" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">SOS — 짧게 셋, 길게 셋, 짧게 셋</text>
+  <text x="608" y="216" font-size="13" font-weight="600" text-anchor="end" fill="currentColor" stroke="none" fill-opacity="0.8">pattern 의 칸 9개</text>
+  <path d="M32 280 H608" stroke-opacity="0.35"/>
+  <rect x="32.0" y="246" width="14.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="67.0" y="246" width="14.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="102.0" y="246" width="14.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="137.0" y="246" width="56.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="214.0" y="246" width="56.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="291.0" y="246" width="56.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="368.0" y="246" width="14.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="403.0" y="246" width="14.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <rect x="438.0" y="246" width="14.0" height="30" rx="3" fill="#4562f5" stroke="none"/>
+  <text x="32" y="312" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">짧은 소리 0.1초 · 긴 소리 0.4초 · 소리 사이 0.15초</text>
+  <text x="32" y="334" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">시간 막대가 길수록 오래 울려요</text>
+</svg>
