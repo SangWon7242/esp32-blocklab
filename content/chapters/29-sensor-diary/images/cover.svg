@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="sdc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="sdc-title">센서 일기장: 온습도 센서(DHT11)와 조도 센서 모듈이 잰 값을 리스트에 차례로 적고, OLED 화면에 최근 값들을 꺾은선 그래프로 그리며 가장 높은 온도 MAX 27C 를 함께 보여 준다</title>
+
+<text x="40" y="52" font-size="26" text-anchor="start" font-weight="700" fill="currentColor" stroke="none">센서 일기장</text>
+<text x="40" y="78" font-size="15" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">10초마다 적어 두고, 그래프로 한눈에 봐요</text>
+<rect x="40" y="112" width="214" height="226" rx="12" fill="var(--card)"/>
+<path d="M40 142 H254"/>
+<text x="56" y="133" font-size="15" text-anchor="start" font-weight="700" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">temps</text>
+<text x="60" y="166" font-size="12" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.55" font-family="ui-monospace, monospace" xml:space="preserve">0</text>
+<rect x="80" y="151" width="70" height="20" rx="4" fill="var(--muted)" stroke="none"/>
+<text x="115" y="166" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">27</text>
+<text x="60" y="194" font-size="12" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.55" font-family="ui-monospace, monospace" xml:space="preserve">1</text>
+<rect x="80" y="179" width="70" height="20" rx="4" fill="var(--muted)" stroke="none"/>
+<text x="115" y="194" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">26</text>
+<text x="60" y="222" font-size="12" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.55" font-family="ui-monospace, monospace" xml:space="preserve">2</text>
+<rect x="80" y="207" width="70" height="20" rx="4" fill="var(--muted)" stroke="none"/>
+<text x="115" y="222" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">25</text>
+<text x="60" y="250" font-size="12" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.55" font-family="ui-monospace, monospace" xml:space="preserve">3</text>
+<rect x="80" y="235" width="70" height="20" rx="4" fill="var(--muted)" stroke="none"/>
+<text x="115" y="250" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">26</text>
+<text x="60" y="278" font-size="12" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.55" font-family="ui-monospace, monospace" xml:space="preserve">4</text>
+<rect x="80" y="263" width="70" height="20" rx="4" fill="var(--muted)" stroke="none"/>
+<text x="115" y="278" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">24</text>
+<text x="60" y="306" font-size="12" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.55" font-family="ui-monospace, monospace" xml:space="preserve">5</text>
+<rect x="80" y="291" width="70" height="20" rx="4" fill="var(--muted)" stroke="none"/>
+<text x="115" y="306" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">23</text>
+<text x="166" y="306" font-size="13" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.7" font-family="ui-monospace, monospace" xml:space="preserve">← append</text>
+<text x="166" y="166" font-size="13" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.7" font-family="ui-monospace, monospace" xml:space="preserve">← pop(0)</text>
+<path d="M270 222 H316 M306 212 L316 222 L306 232" stroke-width="3"/>
+<rect x="330" y="118" width="270" height="190" rx="9" fill="#1c5fc9" stroke="currentColor"/>
+<rect x="351.6" y="148.4" width="226.8" height="133.0" rx="4" fill="#0b1726" stroke="none"/>
+<circle cx="432.0" cy="133.2" r="3.5" fill="#f1c40f" stroke="none"/>
+<circle cx="454.0" cy="133.2" r="3.5" fill="#f1c40f" stroke="none"/>
+<circle cx="476.0" cy="133.2" r="3.5" fill="#f1c40f" stroke="none"/>
+<circle cx="498.0" cy="133.2" r="3.5" fill="#f1c40f" stroke="none"/>
+<path d="M359.6 228.8 L383.0 219.9 L406.4 219.9 L429.9 211.0 L453.3 193.1 L476.7 202.1 L500.1 211.0 L523.6 202.1 L547.0 219.9 L570.4 228.8" stroke="#7df9ff" stroke-width="2.5"/>
+<text x="359.6" y="164.4" font-size="13" text-anchor="start" fill="#7df9ff" stroke="none" font-family="ui-monospace, monospace" xml:space="preserve">MAX 27C</text>
+<text x="465" y="334" font-size="14" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.8">OLED: 그래프 + 가장 높은 온도</text>
+</svg>
