@@ -102,3 +102,25 @@ describe("55장 동작 (피지컬 AI P5 따라 하는 로봇 팔)", () => {
     }
   });
 });
+
+describe("56장 동작 (피지컬 AI P6 쓰레기 분류기)", () => {
+  it("캔 0도 빨강, 종이 90도 파랑, 플라스틱 180도 초록, 물건이 없으면 90도로 돌아가 등을 끈다", () => {
+    for (const board of ["plus", "devkit", "expansion"] as const) {
+      const sim = simFor("56-sorting-gate", board);
+      run(sim, 0.2);
+      const rgb = () => [sim.outputs.pins[27], sim.outputs.pins[25], sim.outputs.pins[26]];
+      const show = (card: string) => { sim.inputs.aiCard = card; run(sim, 0.2); return sim.outputs.servo[4]; };
+      expect(sim.outputs.servo[4]).toBe(90);
+      expect(rgb()).toEqual([0, 0, 0]);
+      expect(show("can")).toBe(0);
+      expect(rgb()).toEqual([pct(100), 0, 0]);
+      expect(sim.outputs.serial.at(-1)).toBe("AI 가 본 물건: can");
+      expect(show("plastic")).toBe(180);
+      expect(rgb()).toEqual([0, pct(100), 0]);
+      expect(show("paper")).toBe(90);
+      expect(rgb()).toEqual([0, 0, pct(100)]);
+      expect(show("none")).toBe(90);
+      expect(rgb()).toEqual([0, 0, 0]);
+    }
+  });
+});

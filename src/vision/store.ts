@@ -1,4 +1,4 @@
-import { AI_CARD_LABELS, isAiCardId, type AiCardId } from "@/aicard/cards";
+import { AI_CARD_LABELS, AI_OBJECT_LABELS, isAiCardId, isAiObjectId, type VisionLabelId } from "@/aicard/cards";
 import { FEATURE_SIZE, type Example } from "./classifier";
 
 /*
@@ -10,17 +10,25 @@ const KEY = "esp32-blocklab:vision:v1";
 /** 카드마다 기억할 예시 수 (오래된 것부터 지운다) */
 export const MAX_PER_CARD = 12;
 
-/** 카드 칩 색 (화면) — 인쇄 카드와 같은 색 */
-export const CARD_SWATCH: Record<AiCardId, string> = {
+/** 카드 칩 색 (화면) — 인쇄 카드와 같은 색. 물건(56장)은 분류 등(RGB) 색과 같게 */
+export const CARD_SWATCH: Record<VisionLabelId, string> = {
   red: "#e03131",
   yellow: "#fab005",
   green: "#2f9e44",
   blue: "#1c7ed6",
   purple: "#7048e8",
   none: "#adb5bd",
+  can: "#e03131",
+  paper: "#1c7ed6",
+  plastic: "#2f9e44",
 };
 
-export const cardLabel = (id: string) => (isAiCardId(id) ? AI_CARD_LABELS[id] : id);
+/** 가르치는 것들이 물건이면 「물건」, 아니면 「카드」 (화면 글에 쓴다) */
+export const visionNoun = (labels: readonly string[]) => (labels.some(isAiObjectId) ? "물건" : "카드");
+
+/** 이름 → 화면 글. 물건을 가르치는 장(objects)에서는 "none" 이 「물건 없음」 */
+export const cardLabel = (id: string, objects = false) =>
+  id === "none" && objects ? "물건 없음" : isAiObjectId(id) ? AI_OBJECT_LABELS[id] : isAiCardId(id) ? AI_CARD_LABELS[id] : id;
 
 type Saved = Record<string, Example[]>;
 

@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import type { AiCardId } from "@/aicard/cards";
+import type { VisionLabelId } from "@/aicard/cards";
 import { DEVICE_ERROR_MESSAGES, type DeviceStatus } from "@/device";
 import { cn } from "@/lib/utils";
 import type { Vision } from "@/track/schema";
 import { CAMERA_ERROR_MESSAGES, CARD_BOX, cameraErrorCode, grabRegion, openCamera, type CameraErrorCode } from "@/vision/camera";
 import { extractFeatures, meanRgb, predict, Steady, type Prediction, type Rgb } from "@/vision/classifier";
-import { addExample, CARD_SWATCH, cardLabel, clearExamples, countOf, examplesOf, subscribeExamples } from "@/vision/store";
+import { addExample, CARD_SWATCH, cardLabel, clearExamples, countOf, examplesOf, subscribeExamples, visionNoun } from "@/vision/store";
 import { changedEnough, handHeight, heightsOf, openPoseDetector, type BodyHeights, type BodyPoints, type PoseDetector } from "@/vision/pose";
 import { sharedDevices } from "../lab/sharedDevice";
 
@@ -20,6 +20,7 @@ import { sharedDevices } from "../lab/sharedDevice";
  * - buttons: 카메라 없이 카드 단추로 보드에 on_card("<카드>") 를 보낸다 (AI 대신 내 손으로 — 약속부터 익힌다)
  * - camera:  노트북 카메라로 카드를 보여 주며 「찰칵」으로 가르치고(kNN), AI 가 알아본 카드를 보드로 보낸다.
  *            카드 네모의 평균 색을 숫자 셋으로 보여 준다 (사진은 숫자다). 사진은 저장하지 않는다 — 기억하는 것은 숫자뿐.
+ * cards 가 물건(can · paper · plastic, 56장)이면 화면 글의 「카드」 를 「물건」 으로 바꾼다 (보드 약속은 같은 on_card).
  * 보드는 편집기와 같은 공유 장치다. 학생이 「실행」으로 def on_card 를 올려 두면, 보낼 때마다 on_card("…") 한 줄을 실행한다.
  */
 
@@ -106,7 +107,7 @@ function useLineSender(fake: boolean, fn: string) {
 
 function useCardSender(fake: boolean) {
   const { send, log } = useLineSender(fake, "on_card");
-  const sendCard = useCallback((card: string) => send(onCardLine(card), CARD_SWATCH[card as AiCardId] ?? "#adb5bd"), [send]);
+  const sendCard = useCallback((card: string) => send(onCardLine(card), CARD_SWATCH[card as VisionLabelId] ?? "#adb5bd"), [send]);
   return { send: sendCard, log };
 }
 
@@ -125,16 +126,18 @@ function SendLog({ log }: { log: LogRow[] }) {
 }
 
 /** 카메라 없이: 카드 단추를 눌러 보낸다 */
-function ButtonsMode({ cards, fake }: { cards: readonly AiCardId[]; fake: boolean }) {
+function ButtonsMode({ cards, fake }: { cards: readonly VisionLabelId[]; fake: boolean }) {
   const { send, log } = useCardSender(fake);
+  const noun = visionNoun(cards);
+  const objects = noun === "물건";
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-muted-foreground break-keep">AI 대신 내가 카드를 골라 보드에 알려 줘요. 단추를 누를 때마다 보드에서 <code>on_card("…")</code> 가 실행돼요.</p>
+      <p className="text-sm text-muted-foreground break-keep">AI 대신 내가 {objects ? "물건을" : "카드를"} 골라 보드에 알려 줘요. 단추를 누를 때마다 보드에서 <code>on_card("…")</code> 가 실행돼요.</p>
       <div className="flex flex-wrap gap-2">
         {cards.map((card) => (
           <Button key={card} variant="outline" className="h-11 gap-2 px-4 text-base" onClick={() => send(card)} data-testid={`vision-send-${card}`}>
             <span className="size-4 rounded-sm border" style={{ background: CARD_SWATCH[card] }} aria-hidden />
-            {cardLabel(card)}
+            {cardLabel(card, objects)}
             <Send className="size-4 opacity-60" />
           </Button>
         ))}
@@ -159,7 +162,9 @@ function RgbNumbers({ rgb }: { rgb: Rgb | null }) {
 }
 
 /** 카메라로 가르치고 알아보기 */
-function CameraMode({ chapterId, cards, fake }: { chapterId: string; cards: readonly AiCardId[]; fake: boolean }) {
+function CameraMode({ chapterId, cards, fake }: { chapterId: string; cards: readonly VisionLabelId[]; fake: boolean }) {
+  const noun = visionNoun(cards);
+  const objects = noun === "물건";
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -229,7 +234,7 @@ function CameraMode({ chapterId, cards, fake }: { chapterId: string; cards: read
     return () => window.clearInterval(id);
   }, [on, chapterId, cards]);
 
-  const teach = (card: AiCardId) => {
+  const teach = (card: VisionLabelId) => {
     const f = featuresRef.current;
     if (!f) return;
     addExample(chapterId, card, f);
@@ -252,7 +257,7 @@ function CameraMode({ chapterId, cards, fake }: { chapterId: string; cards: read
                 style={{ left: `${CARD_BOX.x * 100}%`, top: `${CARD_BOX.y * 100}%`, width: `${CARD_BOX.w * 100}%`, height: `${CARD_BOX.h * 100}%` }}
                 aria-hidden
               />
-              <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-black/60 px-2 py-0.5 text-xs whitespace-nowrap text-white">네모 안에 카드를 보여 줘요</span>
+              <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-black/60 px-2 py-0.5 text-xs whitespace-nowrap text-white">네모 안에 {objects ? "물건을" : "카드를"} 보여 줘요</span>
             </>
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-sm text-muted-foreground">
@@ -273,14 +278,14 @@ function CameraMode({ chapterId, cards, fake }: { chapterId: string; cards: read
             {!on ? (
               <p className="text-sm text-muted-foreground">카메라를 켜면 보여요</p>
             ) : taught === 0 ? (
-              <p className="text-sm text-muted-foreground break-keep">아직 배운 것이 없어요. 카드를 네모에 보여 주고 「찰칵」으로 가르쳐요</p>
+              <p className="text-sm text-muted-foreground break-keep">아직 배운 것이 없어요. {objects ? "물건을" : "카드를"} 네모에 보여 주고 「찰칵」으로 가르쳐요</p>
             ) : (
               <div className="grid gap-1">
                 <p className="flex items-center gap-2 text-base font-semibold">
                   {sure ? (
-                    <><span className="size-4 rounded-sm border" style={{ background: CARD_SWATCH[sure as AiCardId] }} aria-hidden />{cardLabel(sure)}{sure === "none" ? "" : "!"}</>
+                    <><span className="size-4 rounded-sm border" style={{ background: CARD_SWATCH[sure as VisionLabelId] }} aria-hidden />{cardLabel(sure, objects)}{sure === "none" ? "" : "!"}</>
                   ) : (
-                    <span className="text-muted-foreground">잘 모르겠어요{guess?.best ? ` (${cardLabel(guess.best)}일까?)` : ""}</span>
+                    <span className="text-muted-foreground">잘 모르겠어요{guess?.best ? ` (${cardLabel(guess.best, objects)}일까?)` : ""}</span>
                   )}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -296,14 +301,14 @@ function CameraMode({ chapterId, cards, fake }: { chapterId: string; cards: read
 
       <div className="grid gap-2" data-testid="vision-teach">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-medium">가르치기 <span className="font-normal text-muted-foreground">— 카드마다 3번 이상, 조금씩 기울여 가며 찰칵</span></p>
+          <p className="text-sm font-medium">가르치기 <span className="font-normal text-muted-foreground">— {noun}마다 3번 이상, 조금씩 {objects ? "돌려" : "기울여"} 가며 찰칵</span></p>
           <Button variant="ghost" size="sm" onClick={() => clearExamples(chapterId, cards)} disabled={taught === 0}><RotateCcw className="size-4" />처음부터</Button>
         </div>
         <div className="flex flex-wrap gap-2">
           {cards.map((card) => (
             <Button key={card} variant="outline" className="h-11 gap-2 px-3" disabled={!on} onClick={() => teach(card)} data-testid={`vision-teach-${card}`}>
               <span className="size-4 rounded-sm border" style={{ background: CARD_SWATCH[card] }} aria-hidden />
-              {cardLabel(card)}
+              {cardLabel(card, objects)}
               <Badge variant={countOf(chapterId, card) >= 3 ? "default" : "secondary"} className="tabular-nums">{countOf(chapterId, card)}</Badge>
             </Button>
           ))}

@@ -1,0 +1,440 @@
+# 피지컬 AI P6 · 쓰레기 분류기 — 형식 설명은 src/track/README.md
+id: 56-sorting-gate
+order: 56
+track: physical
+label: P6
+prerequisites: [51-color-card-light, 18-servo, 05-rgb-led]
+subjects: [과학, 사회, 정보]
+sdg: [12]
+sessions: 2
+teacherNotes: |
+  **준비** 18장 서보 배선(신호 4번, 5V) + 5장 RGB LED 모듈 배선(R 27 · G 25 · B 26, − GND). 갈림길 판(3D 프린트 또는 두꺼운 종이)을 서보 뿔에 붙이고, 0도 · 90도 · 180도 쪽에 작은 통(종이컵)을 하나씩 둔다.
+  가르칠 물건은 **색이 서로 다른 것**으로: 예) 빨간 음료 캔, 흰 종이 뭉치나 갈색 상자 조각, 초록 띠가 있는 페트병. 카메라 뒤 배경은 흰 종이로 — 「물건 없음」 을 가르칠 때 보여 준다.
+
+  - AI 눈은 51장과 같은 kNN 이다: 「찰칵」 한 사진을 숫자 56개(색 분포)로 바꿔 기억하고, 새 사진과 가장 가까운 세 장의 투표로 답한다. **모양은 보지 않고 색만 본다** — 빨간 종이컵을 캔이라고 하는 실수가 바로 이 때문이다. 이 실수를 일부러 찾게 하는 것이 2부 「AI 의 실수와 확신」 단계의 목표다.
+  - 확신이 기준(60%)보다 낮으면 화면에 「잘 모르겠어요」 가 나오고 보드로 **보내지 않는다**. 보드는 마지막 물건 그대로다. "모르면 아무것도 하지 않기" 도 기계가 정한 규칙이라는 것을 이야기한다.
+  - 보드 코드는 이름 글자로만 판단한다(on_card("can")). 디버깅 단계는 AI 는 맞혔는데 코드 글자가 틀린 경우 — "AI 의 잘못인가, 내 코드의 잘못인가" 를 가리는 연습이다.
+  - 각도(0 · 90 · 180)와 색은 예시다. 통을 놓는 자리에 맞춰 바꿔도 된다.
+  - **안전**: 서보는 5V 를 쓴다(확장 보드는 JUMP 점퍼 5V, 끝나면 3.3V 로). 갈림길 판이 도는 자리에 손가락을 넣지 않는다. 영상은 저장 · 전송하지 않는다.
+title: 쓰레기 분류기
+subtitle: AI 가 알아본 물건마다 갈림길이 돌아요
+summary: |
+  캔 · 종이 · 플라스틱을 카메라에 보여 주며 **AI 를 직접 가르쳐요**. AI 가 물건을 알아보면 ESP32 의 **서보 갈림길**이 그 물건의 통 쪽으로 돌고, **RGB 등**이 그 색으로 켜져요.
+  AI 가 틀리는 순간도 일부러 찾아봐요. AI 는 무엇을 보고 판단할까요? 얼마나 확신할 때 움직이게 해야 할까요?
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북 (카메라), note: "노트북 카메라나 USB 웹캠. Chrome 이나 Edge 로 열어요" }
+  - { name: 분리수거할 물건, note: "빨간 캔, 흰 종이 뭉치, 초록 띠 페트병처럼 색이 서로 다른 것 셋. 깨끗이 씻어 말린 것" }
+  - { name: 흰 종이, note: "카메라 뒤 배경. 「물건 없음」 을 가르칠 때 보여 줘요" }
+  - { name: 서보 모터 (SG90), note: "18장과 같은 서보예요. 뿔에 갈림길 판을 붙여요" }
+  - { name: 갈림길 판 · 작은 통 셋, note: "3D 프린트 판이나 두꺼운 종이. 통은 0도 · 90도 · 180도 쪽에 하나씩" }
+  - { name: RGB LED 모듈, note: "5장과 같은 모듈 · 같은 배선이에요. 저항이 기판에 있어 브레드보드가 필요 없어요" }
+  - { name: F-F 듀폰선 4가닥, note: "RGB 모듈 R · G · B · − 핀 → 보드의 27 · 25 · 26번 핀과 GND 핀" }
+  - { name: M-F 듀폰선 3가닥, board: devkit, note: "서보 플러그 주황 → D4, 빨강 → VIN(5V), 갈색 → GND" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. 서보가 5V 를 쓰니 이번 수업은 JUMP 점퍼를 5V 쪽으로 (끝나면 3.3V 로). 검정 G 핀은 모두 GND" }
+  - { name: USB 선, note: 데이터가 되는 선 }
+wiring:
+  image: images/wiring-gate.svg
+  caption: "5장 RGB LED 모듈 + 18장 서보 배선이에요. 모듈은 보드 위쪽에 핀이 보드 쪽을 보게(왼쪽부터 − · B · G · R): R → io27 기둥 S, G → io25 기둥 S, B → io26 기둥 S, − → 위 줄 GND. 서보 플러그는 ANALOG io4 줄에 그대로"
+  captionDevkit: "5장 RGB LED 모듈 + 18장 서보 배선이에요. 모듈 R → D27, G → D25, B → D26, − → 위 줄 GND (F-F). 서보 플러그 주황 → D4, 빨강 → VIN(5V), 갈색 → 아래 줄 GND (M-F)"
+  captionExpansion: "5장 RGB LED 모듈 + 18장 서보 배선이에요. JUMP 점퍼를 5V 쪽으로 옮기고, 모듈 R → 위 줄 P27 칸 S, G → P25 칸 S, B → P26 칸 S, − → 위 줄 P13 칸 G 핀. 서보 플러그는 아래 줄 P4 칸에 그대로"
+principle:
+  image: images/confidence.svg
+  body: |
+    51장처럼 내가 **사진으로 AI 를 가르쳐요**. 「찰칵」 한 사진마다 AI 는 색의 숫자들을 기억해요. 새 물건을 보면 기억한 사진 가운데 **가장 가까운 세 장**에게 물어보고, 표가 많은 쪽으로 답해요.
+
+    세 장이 모두 같고 아주 가까우면 **확신**이 높아요. 표가 갈리거나 모두 멀면 확신이 낮아서 "잘 모르겠어요" 라고 하고, 보드에는 아무것도 보내지 않아요.
+
+    AI 가 알아보면 보드에서 `on_card("can")` 처럼 **물건 이름 한 줄**이 실행돼요. 보드는 그 이름을 보고 **서보로 갈림길을 돌리고**(캔 0도 · 종이 90도 · 플라스틱 180도), **RGB 등**을 그 색으로 켜요.
+goals:
+  content: 아이가 사진으로 가르친 AI 가 물건을 알아보면 on_card 로 받아, 서보 갈림길 각도와 RGB 색으로 분류한다
+  thinking: AI 가 틀리는 까닭을 데이터(가르친 사진)와 확신에서 찾고, AI 의 잘못과 내 코드의 잘못을 가려낸다
+successCriteria:
+  - AI 가 플라스틱을 알아보면 보드에서 어떤 한 줄이 실행되고 갈림길이 몇 도가 되는지 말할 수 있다
+  - AI 가 다른 물건과 헷갈린 까닭을 "색" 과 "가르친 사진" 으로 설명할 수 있다
+  - AI 가 맞혔는데 보드가 안 움직일 때 코드의 어디를 볼지 안다
+parts:
+  - id: part1
+    title: 1부 · 이름으로 갈림길 돌리기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 기계가 분리수거를 할 수 있을까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 캔을 웹캠 아래에 놓자 갈림길이 캔 통 쪽으로 돌고 등이 빨갛게 켜져요
+        body: |
+          재활용 공장에서는 기계가 캔 · 종이 · 플라스틱을 골라 나눠요. 오늘은 **카메라로 보고, AI 가 판단하고, 서보가 갈림길을 돌리는** 작은 쓰레기 분류기를 만들어요.
+
+          AI 는 처음에 캔이 무엇인지 몰라요. 내가 가르쳐야 해요. 무엇을, 어떻게 가르치면 좋을지 생각해 봐요.
+        todo:
+          - 준비물(보드, 서보 · RGB 배선, 갈림길 판과 통, 물건 셋)을 꺼내 놓기
+          - 물건 셋을 카메라 앞에 하나씩 놓아 보기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 사람은 캔과 페트병을 무엇을 보고 구별하나요? 색, 모양, 반짝임 가운데 무엇일까요?
+          - AI 가 51장처럼 색의 숫자만 본다면, 어떤 물건끼리 헷갈릴까요?
+          - AI 가 헷갈려서 캔을 종이 통에 넣으면 어떤 문제가 생길까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 보고 · 판단하고 · 움직이기
+        minutes: 5
+        scene:
+          image: images/sort-map.svg
+          caption: 이름 하나마다 갈림길 각도와 등 색이 정해져요
+        body: |
+          "물건을 보면 알맞은 통으로" 를 세 칸으로 나눠요. 이번에도 **노트북**이 보고 판단하고, **보드**가 움직여요. 둘 사이에 오가는 것은 물건 이름 한 줄이에요.
+        todo:
+          - "**알아야 할 것**: AI 가 판단하기 전에 알고 있어야 할 것 적기"
+          - "**정해야 할 것**: AI 와 보드가 각각 정하는 것 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["카메라 네모 안의 색 숫자", "내가 가르친 물건별 사진들", "통이 있는 각도 (캔 0 · 종이 90 · 플라스틱 180)"]
+          decide: ["AI: 가장 가까운 사진들이 어떤 물건인지, 얼마나 확신하는지", "보드: 그 이름이면 몇 도, 무슨 색"]
+          act: ["서보를 그 각도로 돌리기", "RGB 등을 그 색으로 켜기"]
+
+      - id: run-buttons
+        type: run
+        title: 복사 · 실행 — 내가 AI 대신 이름 보내기
+        minutes: 8
+        scene:
+          image: images/sort-map.svg
+          caption: on_card("can") 이 오면 0도 · 빨강, on_card("paper") 가 오면 90도 · 파랑
+        body: |
+          AI 를 가르치기 전에 **보드와 약속**부터 해요. 보드에 `on_card(card)` 를 올려 두면, 노트북이 `on_card("can")` 처럼 물건 이름을 넣어 불러요.
+
+          **실행**으로 코드를 보드에 올리고, **AI 눈** 칸의 단추를 눌러 보세요. 지금은 내 손가락이 AI 예요. 플라스틱 단추를 누르면 어떻게 되나요?
+        todo:
+          - "**부품과 배선**대로 서보와 RGB LED 모듈 꽂기"
+          - 보드 연결 → **실행** 으로 on_card 올리기
+          - 캔 · 종이 · 플라스틱 단추를 눌러 갈림길과 등 보기
+        code: step1_on_card.py
+        vision: { mode: buttons, cards: [can, paper, plastic] }
+        expected: '실행하면 갈림길이 90도에 서고 등은 꺼져 있어요. 캔 단추를 누르면 갈림길이 0도로 돌고 등이 빨강, 종이는 90도 · 파랑이에요. 플라스틱을 누르면 콘솔에 "AI 가 본 물건: plastic" 만 찍히고 아무것도 안 움직여요.'
+        codeNotes:
+          - { line: 3, note: "18장처럼 갈림길 서보를 4번 핀에 준비해요 (3~5번 줄)" }
+          - { line: 6, note: "5장처럼 RGB LED 를 빨강 27 · 초록 25 · 파랑 26 핀에 PWM 으로 준비해요 (6~11번 줄)" }
+          - { line: 14, note: "`set_angle(servo, angle)`: 각도(0~180)로 서보를 돌리는 함수예요" }
+          - { line: 18, note: "`set_color(r, g, b)`: 밝기 세 숫자(0~100)로 RGB 색을 정하는 함수예요" }
+          - { line: 24, note: "`on_card(card)`: AI 가 물건을 알아볼 때마다 불리는 함수예요. card 에 물건 이름이 들어와요" }
+          - { line: 26, note: "캔이면 갈림길을 0도로, 등은 빨강 (26~28번 줄)" }
+          - { line: 34, note: "처음에는 갈림길을 90도에 세워 둬요" }
+
+      - id: predict
+        type: predict
+        title: 예측하기 — AI 는 물건을 어떻게 볼까?
+        minutes: 4
+        scene:
+          image: images/confidence.svg
+          caption: AI 는 가장 가까운 사진 세 장에게 물어봐요
+        body: |
+          이제 진짜 AI 를 가르칠 차례예요. AI 는 사진의 **색 숫자**만 봐요. 가르치기 전에 예측부터 해요.
+        todo:
+          - 그림에서 확신이 높을 때와 낮을 때 비교하기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_on_card.py
+        blanks:
+          - q: 캔을 한 번만 「찰칵」 가르치고 다른 각도로 돌려 보여 주면 AI 가 알아볼까요?
+          - q: 빨간 캔을 가르친 뒤 빨간 필통을 보여 주면 AI 는 뭐라고 할까요?
+          - q: 아무것도 가르치지 않은 물건(예 연필)을 보여 주면 확신은 높을까요, 낮을까요?
+
+  - id: part2
+    title: 2부 · AI 에게 물건 가르치기
+    steps:
+      - id: run-camera
+        type: run
+        title: 실행 — 사진으로 물건 가르치기
+        minutes: 15
+        scene:
+          image: images/confidence.svg
+          caption: 물건마다 3번 이상, 돌려 가며 찰칵
+        body: |
+          보드 코드는 1부와 **똑같아요**. 이번에는 내 손가락 대신 **AI 가** 물건 이름을 보내요.
+
+          **AI 눈** 칸에서 카메라를 켜고, 점선 네모에 물건을 보여 주며 「찰칵」으로 가르쳐요. 물건마다 **3번 이상**, 조금씩 돌리거나 거리를 바꿔 가며 찍어요. 물건을 치운 빈 배경은 **「물건 없음」**으로 가르쳐요.
+
+          "AI 의 생각" 아래 **확신** 막대도 꼭 보세요. 언제 높고, 언제 낮아지나요?
+        todo:
+          - 보드 연결 → **실행** 으로 on_card 올리기
+          - "**카메라 켜기** 를 누르고 카메라를 허락하기"
+          - 캔 · 종이 · 플라스틱 · 물건 없음을 3번씩 「찰칵」으로 가르치기
+          - 캔과 종이를 보여 주며 갈림길과 등 보기
+        code: step1_on_card.py
+        vision: { mode: camera, cards: [can, paper, plastic, none] }
+        expected: '캔을 네모에 보이면 "AI 의 생각" 에 「캔!」 과 확신이 나오고, 잠시 뒤 갈림길이 0도로 돌고 등이 빨갛게 켜져요. 플라스틱은 AI 가 알아봐도 아직 보드가 몰라요.'
+        codeNotes:
+          - { line: 24, note: "AI 가 물건을 알아볼 때마다 블록랩이 보드에서 이 함수를 불러요" }
+          - { line: 25, note: "AI 가 보낸 이름을 콘솔에 찍어요. AI 가 무엇이라고 했는지 여기서 확인해요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          AI 가 보낸 이름 한 줄이 보드에서 어떻게 갈림길 각도와 색이 되는지 따라가 봐요.
+        todo:
+          - "`def on_card(card):` 아래 줄들을 손가락으로 짚으며 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_on_card.py
+        questions:
+          - { kind: choice, q: "AI 가 종이를 알아보면 보드에서 어떤 한 줄이 실행될까요?", options: ["on_card(\"paper\")", "set_angle(\"paper\")", "print(\"종이\")"], answer: 0, hint: "24번 줄의 함수 이름과 29번 줄의 글자를 보세요" }
+          - { kind: number, q: "캔이 오면 갈림길은 몇 도로 돌까요?", answer: 0 }
+          - { kind: line, q: "종이가 왔을 때 등 색을 정하는 줄의 줄 번호를 클릭하세요", answer: 31 }
+
+      - id: mission-plastic
+        type: mission
+        title: 미션 1 — 플라스틱은 180도
+        minutes: 10
+        scene:
+          image: images/sort-map.svg
+          caption: 플라스틱 통은 180도, 등은 초록
+        body: |
+          AI 는 플라스틱을 알아봐도, 보드가 "plastic" 을 모르면 아무 일도 일어나지 않아요. 보드 코드에 플라스틱일 때를 더해요.
+
+          플라스틱이면 갈림길을 **180도**로 돌리고 등을 **초록**으로 켜요. 다시 **실행**해 보드에 올린 뒤 AI 눈으로 확인해요.
+        todo:
+          - "`elif card == \"plastic\":` 더하기"
+          - 그 안에 갈림길 180도 · 초록 두 줄 넣기
+          - 다시 실행하고 페트병을 보여 확인하기
+          - "**채점하기** 누르기"
+        instructions: AI 가 플라스틱을 알아보면 갈림길이 180도로 돌고 등이 초록으로 켜지게 on_card 를 고치세요
+        hint: "`elif card == \"plastic\":` 아래에 `set_angle(servo, 180)` 과 `set_color(0, 100, 0)`"
+        code: step1_on_card.py
+        vision: { mode: camera, cards: [can, paper, plastic, none] }
+        rules:
+          - codeMatches: 'card\s*==\s*["'']plastic["'']'
+            fail: AI 가 플라스틱을 알아보면 어떤 이름을 보내나요? on_card 안에 그 글자를 견주는 줄이 있나요?
+          - codeMatches: 'card\s*==\s*["'']plastic["'']\s*:\s*\n(\s+)(set_color\(.*\)\s*\n\1)?set_angle\(servo, 180\)'
+            fail: 플라스틱 통은 몇 도 쪽에 있나요? 그 elif 안에서 갈림길을 돌리나요?
+          - codeMatches: 'card\s*==\s*["'']plastic["'']\s*:\s*\n(\s+)(set_angle\(.*\)\s*\n\1)?set_color\(\s*0\s*,\s*([4-9]\d|100)\s*,\s*0\s*\)'
+            fail: 플라스틱일 때 등은 어떤 색인가요? 세 숫자 가운데 어느 것을 켜야 할까요?
+        answerCode: mission1_plastic.py
+
+      - id: ai-mistakes
+        type: problem
+        title: 생각하기 — AI 의 실수와 확신
+        minutes: 10
+        scene:
+          image: images/confidence.svg
+          caption: AI 는 색만 봐요. 그래서 틀릴 수 있어요
+        body: |
+          AI 가 언제 틀리는지 **일부러** 찾아봐요. 아래 실험을 하면서 "AI 의 생각" 과 **확신** 막대가 어떻게 바뀌는지 보세요.
+
+          - 빨간 필통이나 빨간 종이컵 보여 주기 (캔과 색이 같아요)
+          - 캔을 손으로 반쯤 가리거나, 불을 끄거나 창가로 가져가기
+          - 가르치지 않은 물건(연필, 지우개) 보여 주기
+
+          확신이 낮으면 화면에 "잘 모르겠어요" 가 나오고 **보드에 보내지 않아요**. 갈림길은 마지막 자리 그대로예요. 왜 이렇게 만들었을까요?
+        todo:
+          - 세 가지 실험 해 보기
+          - 틀린 물건이 있으면 그 물건 사진을 더 가르쳐 보기
+          - 질문마다 본 것과 내 생각 쓰기
+        questions:
+          - AI 가 다른 물건과 헷갈린 적이 있었나요? AI 는 무엇이 비슷해서 헷갈렸을까요?
+          - 틀린 물건의 사진을 더 가르쳤더니 어떻게 되었나요? 가르친 사진이 AI 에게 어떤 일을 하나요?
+          - 확신이 낮을 때 보드에 보내지 않는 것과, 그래도 가장 비슷한 통에 넣는 것 가운데 무엇이 더 좋을까요? 진짜 재활용 공장이라면요?
+
+      - id: mission-none
+        type: mission
+        title: 미션 2 — 물건이 없으면 제자리로
+        minutes: 8
+        scene:
+          image: images/sort-map.svg
+          caption: 물건이 없으면 90도로 돌아가고 등을 꺼요
+        body: |
+          물건을 치워도 갈림길과 등이 마지막 물건 그대로예요. AI 는 빈 배경을 보면 **"none"**(물건 없음)을 보내요.
+
+          물건이 없을 때는 갈림길을 **90도**로 되돌리고 등을 **꺼서**, 다음 물건을 기다리게 해요.
+        todo:
+          - "`on_card` 에 물건이 없을 때(\"none\")를 더하기"
+          - 그때 갈림길 90도, 등 끄기 (0, 0, 0)
+          - 다시 실행하고 물건을 치워 확인하기
+          - "**채점하기** 누르기"
+        instructions: AI 가 물건 없음("none")을 보내면 갈림길이 90도로 돌아가고 등이 꺼지게 고치세요
+        hint: "`elif card == \"none\":` 아래에 `set_angle(servo, 90)` 과 세 숫자가 모두 0 인 색. `else:` 로 써도 돼요"
+        code: mission1_plastic.py
+        vision: { mode: camera, cards: [can, paper, plastic, none] }
+        rules:
+          - codeMatches: '(card\s*==\s*["'']none["'']\s*:|else\s*:)\s*\n(\s+)(set_angle\(.*\)\s*\n\2)?set_color\(\s*0\s*,\s*0\s*,\s*0\s*\)'
+            fail: 물건이 없을 때 등을 끄나요? 끈다는 것은 세 숫자가 모두 얼마인 색일까요?
+          - codeMatches: '(card\s*==\s*["'']none["'']\s*:|else\s*:)\s*\n(\s+)(set_color\(.*\)\s*\n\2)?set_angle\(servo, 90\)'
+            fail: 물건이 없을 때 갈림길은 몇 도로 돌아가나요?
+          - codeMatches: 'card\s*==\s*["'']plastic["'']'
+            fail: 미션 1 에서 더한 플라스틱은 그대로 남아 있나요?
+        answerCode: mission2_none.py
+
+      - id: debug-name
+        type: debug
+        title: 디버깅 — AI 는 캔이라는데 갈림길이 그대로예요
+        minutes: 8
+        scene:
+          image: images/sort-map.svg
+          caption: AI 가 보낸 이름과 코드의 글자가 똑같아야 해요
+        body: |
+          친구의 분류기는 종이와 플라스틱은 잘 나눠요. 그런데 캔을 보여 주면 "AI 의 생각" 에 **「캔!」** 이 나오고 콘솔에도 `AI 가 본 물건: can` 이 찍히는데, 갈림길도 등도 그대로래요. 에러도 없어요.
+
+          AI 가 틀렸을까요, 코드가 틀렸을까요? 콘솔에 찍힌 이름과 코드의 글자를 한 글자씩 견줘 보세요.
+        todo:
+          - 증상의 "왜 이런 증상일까?" 에 내 생각 적기
+          - 고장 난 곳을 찾아 고치기
+          - 다시 실행해 캔을 보여 갈림길이 0도로 도는지 보고 **채점하기**
+        symptoms:
+          - title: AI 는 캔을 알아보는데 갈림길과 등이 그대로예요
+            code: |
+              from machine import Pin, PWM
+
+              servo = PWM(Pin(4))  # 갈림길 서보를 4번 핀에
+              servo.freq(50)
+              servo.duty_u16(1638)
+              red = PWM(Pin(27))  # RGB LED 세 핀을 PWM으로 (빨강 27, 초록 25, 파랑 26)
+              green = PWM(Pin(25))
+              blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
+
+
+              def set_angle(servo, angle):
+                  servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+              def set_color(r, g, b):
+                  red.duty(r * 10)
+                  green.duty(g * 10)
+                  blue.duty(b * 10)
+
+
+              def on_card(card):
+                  print("AI 가 본 물건:", card)
+                  if card == "Can":
+                      set_angle(servo, 0)
+                      set_color(100, 0, 0)
+                  elif card == "paper":
+                      set_angle(servo, 90)
+                      set_color(0, 0, 100)
+                  elif card == "plastic":
+                      set_angle(servo, 180)
+                      set_color(0, 100, 0)
+                  elif card == "none":
+                      set_angle(servo, 90)
+                      set_color(0, 0, 0)
+
+
+              set_angle(servo, 90)
+              set_color(0, 0, 0)
+              print("AI 눈을 기다려요")
+            question: 콘솔에는 "can" 이 찍히는데, 코드는 어떤 글자와 견주고 있나요? 큰 글자와 작은 글자도 같은 글자일까요?
+            rules:
+              - codeMatches: 'card\s*==\s*["'']can["'']\s*:'
+                fail: AI 가 보내는 이름과 코드의 글자가 한 글자도 빠짐없이 같나요? 큰 글자 · 작은 글자까지요?
+              - codeMatches: 'card\s*==\s*["'']plastic["'']'
+                fail: 플라스틱 규칙은 그대로 남아 있나요?
+            answer:
+              fix: "`if card == \"Can\":` 의 큰 글자 C 를 작은 글자로 바꿔 `if card == \"can\":` 으로 고쳐요. AI 는 늘 작은 글자 \"can\" 을 보내요."
+              code: |
+                from machine import Pin, PWM
+
+                servo = PWM(Pin(4))  # 갈림길 서보를 4번 핀에
+                servo.freq(50)
+                servo.duty_u16(1638)
+                red = PWM(Pin(27))  # RGB LED 세 핀을 PWM으로 (빨강 27, 초록 25, 파랑 26)
+                green = PWM(Pin(25))
+                blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
+
+
+                def set_angle(servo, angle):
+                    servo.duty_u16(1638 + angle * 36)  # 각도(0~180)를 서보가 알아듣는 신호로 바꿔요
+
+
+                def set_color(r, g, b):
+                    red.duty(r * 10)
+                    green.duty(g * 10)
+                    blue.duty(b * 10)
+
+
+                def on_card(card):
+                    print("AI 가 본 물건:", card)
+                    if card == "can":
+                        set_angle(servo, 0)
+                        set_color(100, 0, 0)
+                    elif card == "paper":
+                        set_angle(servo, 90)
+                        set_color(0, 0, 100)
+                    elif card == "plastic":
+                        set_angle(servo, 180)
+                        set_color(0, 100, 0)
+                    elif card == "none":
+                        set_angle(servo, 90)
+                        set_color(0, 0, 0)
+
+
+                set_angle(servo, 90)
+                set_color(0, 0, 0)
+                print("AI 눈을 기다려요")
+        answerCode: mission2_none.py
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/confidence.svg
+          caption: 고장은 데이터(가르친 사진)에서도, 코드에서도 날 수 있어요
+        body: |
+          오늘 분류기가 틀렸을 때, AI 를 더 가르쳤나요 아니면 코드를 고쳤나요? 피지컬 AI 는 **AI(데이터)** 와 **코드** 두 곳 모두에서 고장 날 수 있어요. 어디가 문제인지 가려내는 것이 첫걸음이에요.
+
+          먼저 코드 빈칸에 알맞은 코드를 보기를 보고 직접 쓰고, 네 칸에 오늘 있었던 일을 적어요.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 질문에 모두 답하기
+        lineExplain: mission2_none.py
+        lineCards:
+          - { from: 1, text: "핀 기능과 PWM 기능을 가져와요", given: true }
+          - { from: 3, to: 5, text: "4번 핀을 갈림길 서보로 준비해요", given: true }
+          - { from: 6, to: 11, text: "빨강 27 · 초록 25 · 파랑 26번 핀을 RGB LED 로 준비해요", given: true }
+          - { from: 14, to: 15, text: "각도로 서보를 돌리는 함수 set_angle 을 만들어요", given: true }
+          - { from: 18, to: 21, text: "밝기 세 숫자로 RGB 색을 정하는 함수 set_color 를 만들어요", given: true }
+          - { from: 24, text: "AI 가 물건을 알아볼 때마다 불리는 함수 on_card 를 만들어요" }
+          - { from: 25, text: "AI 가 본 물건 이름을 콘솔에 찍어요" }
+          - { from: 26, to: 28, text: "캔이면 갈림길을 0도로 돌리고 등을 빨강으로 켜요" }
+          - { from: 29, to: 31, text: "종이면 갈림길을 90도로 돌리고 등을 파랑으로 켜요" }
+          - { from: 32, to: 34, text: "플라스틱이면 갈림길을 180도로 돌리고 등을 초록으로 켜요" }
+          - { from: 35, to: 37, text: "물건이 없으면 갈림길을 90도로 되돌리고 등을 꺼요" }
+          - { from: 40, text: "처음에는 갈림길을 90도에 세워 둬요" }
+          - { from: 41, text: "처음에는 등을 꺼 둬요" }
+          - { from: 42, text: "AI 눈을 기다린다고 콘솔에 알려요" }
+        prompts:
+          - "오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 선 꽂기, 핀 번호, 코드 한 줄)"
+          - "막혔을 때 무엇을 해 봤나요? (예: 선을 다시 꽂았다, 숫자를 바꿔 봤다, 짝에게 물어봤다)"
+          - "알고 보니 무엇 때문에 안 됐나요? 고친 곳을 적어요"
+          - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 선이 맞게 꽂혔는지, 핀 번호, 빨간 글씨가 알려 주는 줄)"
+
+      - id: extra-fair
+        type: problem
+        title: 추가 미션 — 공정한 분류기 만들기
+        optional: true
+        minutes: 8
+        scene:
+          image: images/confidence.svg
+          caption: 가르친 사진이 한쪽으로 치우치면 AI 도 치우쳐요
+        body: |
+          캔 사진은 10장, 종이 사진은 1장만 가르치면 어떻게 될까요? 실험해 봐요. AI 는 **많이 본 것**을 더 잘 알아보고, 조금 본 것은 자주 틀려요.
+
+          반 친구들이 가져온 여러 물건(다른 색 캔, 구겨진 종이, 투명한 병)으로 시험해 보고, 모든 물건을 고르게 잘 알아보는 분류기를 만들어 봐요.
+        todo:
+          - 한 물건만 사진을 많이 가르쳐 보고 결과 비교하기
+          - 친구들의 물건으로 시험하기
+          - 질문에 답하기
+        questions:
+          - 한 물건만 사진을 많이 가르쳤더니 어떻게 되었나요?
+          - 투명한 병이나 은색 캔처럼 AI 가 특히 어려워한 물건은 무엇이었나요? 왜 그랬을까요?
+          - 색만 보는 AI 의 약점을 줄이려면 무엇을 더 볼 수 있으면 좋을까요?

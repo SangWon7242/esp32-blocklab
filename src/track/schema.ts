@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_CARD_IDS } from "../aicard/cards";
+import { VISION_LABEL_IDS } from "../aicard/cards";
 import { BOARD_IDS } from "./board";
 
 /*
@@ -144,7 +144,7 @@ const codeNotes = z.array(CodeNoteSchema).min(1).optional();
 
 /**
  * 피지컬 AI 「AI 눈」 패널 (실행 · 미션 단계, lib-v1.14.0~): 노트북 카메라 속 AI 가 본 것을 보드의 함수로 알린다.
- * kind: card(기본) = 가르친 색깔 카드 → `on_card("<카드>")` (cards 필요)
+ * kind: card(기본) = 가르친 색깔 카드 → `on_card("<카드>")` (cards 필요). cards 에는 물건(can · paper · plastic, 56장)도 쓸 수 있다
  *       body = 몸 인식, 머리 · 왼손 · 오른손 높이(0~100) → `on_body(head, left, right)` (lib-v1.15.0)
  *       hand = 몸 인식, 더 높이 든 손의 높이(0~100) → `on_hand(height)` (lib-v1.15.0)
  * mode: camera = 카메라로 · buttons = 카메라 없이 단추(카드) · 밀대(높이)로 보내기 (AI 대신 내 손으로)
@@ -152,7 +152,7 @@ const codeNotes = z.array(CodeNoteSchema).min(1).optional();
 export const VISION_KINDS = ["card", "body", "hand"] as const;
 export const VisionSchema = z.object({
   kind: z.enum(VISION_KINDS).optional(),
-  cards: z.array(z.enum(AI_CARD_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다").optional(),
+  cards: z.array(z.enum(VISION_LABEL_IDS)).min(1).refine((c) => new Set(c).size === c.length, "카드가 겹칩니다").optional(),
   mode: z.enum(["camera", "buttons"]),
 }).strict().superRefine((v, ctx) => {
   const kind = v.kind ?? "card";
