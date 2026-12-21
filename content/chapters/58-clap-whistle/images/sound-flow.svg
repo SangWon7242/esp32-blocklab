@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>소리가 불빛이 되는 길: 노트북 마이크가 소리를 듣고, 숫자로 가르치기 칸이 소리 모양(숫자 다섯 개)을 보고 휘파람이라고 고른 뒤 on_label("휘파람") 한 줄을 USB 선으로 보내면, ESP32 보드가 받아 LED 막대를 켜고 부저를 울린다</title>
+  <text x="320" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">소리 → 이름 → 불빛과 소리</text>
+  <!-- 네 칸 -->
+  <rect x="20" y="66" width="120" height="164" rx="14" fill="var(--card)"/>
+  <rect x="180" y="66" width="120" height="164" rx="14" fill="var(--card)"/>
+  <rect x="340" y="66" width="120" height="164" rx="14" fill="var(--card)"/>
+  <rect x="500" y="66" width="120" height="164" rx="14" fill="var(--card)"/>
+  <!-- 화살표 -->
+  <path d="M146 140 H174 M166 132 L174 140 L166 148" stroke-width="3"/>
+  <path d="M306 140 H334 M326 132 L334 140 L326 148" stroke-width="3"/>
+  <path d="M466 140 H494 M486 132 L494 140 L486 148" stroke-width="3"/>
+  <!-- 1 마이크 -->
+  <rect x="68" y="88" width="24" height="42" rx="12" fill="#7048e8" fill-opacity="0.15" stroke="#7048e8"/>
+  <path d="M60 116 a20 20 0 0 0 40 0 M80 136 V150 M68 150 H92" stroke="#7048e8"/>
+  <text x="80" y="190" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">마이크</text>
+  <text x="80" y="212" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">소리를 들어요</text>
+  <!-- 2 숫자로 가르치기 -->
+  <rect x="200" y="86" width="80" height="56" rx="6" fill="var(--card)"/>
+  <rect x="206" y="92" width="68" height="44" rx="3" fill="var(--muted)" stroke-width="1.2"/>
+  <path d="M212 130 H268" stroke-width="1.2"/>
+  <g stroke="none">
+    <rect x="214" y="116" width="8" height="14" rx="1.5" fill="currentColor" fill-opacity="0.55"/>
+    <rect x="225" y="127" width="8" height="3" rx="1" fill="#1c7ed6"/>
+    <rect x="236" y="126" width="8" height="4" rx="1" fill="#2f9e44"/>
+    <rect x="247" y="100" width="8" height="30" rx="1.5" fill="#f08c00"/>
+    <rect x="258" y="124" width="8" height="6" rx="1" fill="#e03131"/>
+  </g>
+  <path d="M190 158 L198 142 H282 L290 158 Z" fill="var(--muted)"/>
+  <text x="240" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">숫자로 가르치기</text>
+  <text x="240" y="212" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">이름을 골라요</text>
+  <!-- 3 보드 -->
+  <rect x="364" y="102" width="72" height="40" rx="6" fill="#00b6b1" fill-opacity="0.25"/>
+  <rect x="384" y="110" width="32" height="24" rx="3" fill="var(--card)"/>
+  <text x="400" y="190" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">ESP32 보드</text>
+  <text x="400" y="212" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">이름을 받아요</text>
+  <!-- 4 LED 막대 · 부저 -->
+  <g stroke="none" fill="#ff2d2d" fill-opacity="0.22">
+    <circle cx="518" cy="100" r="8"/><circle cx="530" cy="100" r="8"/><circle cx="542" cy="100" r="8"/>
+  </g>
+  <g stroke-width="1.2">
+    <circle cx="518" cy="100" r="4.5" fill="#e03131"/><circle cx="530" cy="100" r="4.5" fill="#e03131"/><circle cx="542" cy="100" r="4.5" fill="#e03131"/>
+    <circle cx="554" cy="100" r="4.5" fill="var(--card)"/><circle cx="566" cy="100" r="4.5" fill="var(--card)"/><circle cx="578" cy="100" r="4.5" fill="var(--card)"/>
+    <circle cx="590" cy="100" r="4.5" fill="var(--card)"/><circle cx="602" cy="100" r="4.5" fill="var(--card)"/>
+  </g>
+  <circle cx="560" cy="144" r="16" fill="#212529"/>
+  <circle cx="560" cy="144" r="3.5" fill="#868e96" stroke="none"/>
+  <path d="M584 136 q6 8 0 16 M592 130 q11 14 0 28" stroke="#7048e8" stroke-width="2" opacity="0.8"/>
+  <text x="560" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">LED 막대 · 부저</text>
+  <text x="560" y="212" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">켜고 울려요</text>
+  <!-- 오가는 것 -->
+  <path d="M160 150 V246 M320 150 V246" stroke-dasharray="4 4" stroke-width="1.5" opacity="0.6"/>
+  <rect x="108" y="246" width="104" height="30" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="160" y="266" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">숫자 다섯 개</text>
+  <rect x="240" y="246" width="160" height="30" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="320" y="266" text-anchor="middle" font-size="14" font-family="monospace" fill="currentColor" stroke="none">on_label("휘파람")</text>
+  <text x="320" y="322" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">노트북은 듣고 고르고, 보드는 켜고 울려요</text>
+</svg>

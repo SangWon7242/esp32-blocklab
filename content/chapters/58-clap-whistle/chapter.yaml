@@ -1,0 +1,396 @@
+# 피지컬 AI P8 · 박수 · 휘파람 구별 — 형식 설명은 src/track/README.md
+id: 58-clap-whistle
+order: 58
+track: physical
+label: P8
+prerequisites: [57-comfort-ai, 27-led-bar, 12-melody-buzzer]
+subjects: [과학, 음악, 정보]
+sessions: 2
+teacherNotes: |
+  **준비** S24 LED 막대(74HC595 DS 23 · SHCP 5 · STCP 2, LED 8개 · 220Ω 8개) 배선에 12장 수동 부저(25번)를 같은 브레드보드에 더한다.
+
+  - 노트북 **마이크**가 귀예요. 「숫자로 가르치기」 패널이 0.1초마다 소리를 숫자 다섯 개(소리 크기 + 낮은 · 가운데 · 높은 · 아주 높은 소리 칸의 세기, 0~100점)로 바꾸고, 짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 본다. 녹음 · 저장은 하지 않는다 — 기억하는 것은 예시마다 숫자 다섯 개뿐이다.
+  - 가르치기 단추를 누르면 1.5초 동안 듣고 그 사이 가장 큰 소리를 예시로 삼는다. 단추를 누르고 바로 손뼉 · 휘파람을 하게 한다. 「조용」 도 꼭 가르친다 (교실 소음 수준).
+  - 교실이 시끄러우면 옆 모둠 손뼉에도 반응한다. 모둠마다 돌아가며 하거나, 노트북을 가까이 둔다. 휘파람을 못 부는 학생은 「삐 — 」 같은 높은 목소리 · 리코더 높은 음으로 대신해도 된다 (소리 모양이 비슷하다).
+  - 마이크를 쓸 수 없는 컴퓨터(허락 안 함 · 마이크 없음)는 패널의 **견본 소리**로 같은 흐름을 할 수 있다. 1부는 마이크 없이 이름 단추로 한다.
+  - 허브 수업 화면에 넣을 때 그 페이지가 마이크를 허락해야 한다 (Permissions-Policy `microphone=(self)`).
+  - 소리가 크면 `beeper.duty(512)` 를 100 쯤으로 낮춘다.
+title: 박수 · 휘파람 구별
+subtitle: 소리 모양을 가르치면 AI 가 알아듣고 LED 막대가 움직여요
+summary: |
+  노트북 마이크가 **AI 의 귀**가 돼요. 소리를 **숫자 다섯 개(소리 모양)** 로 바꿔 「박수」 · 「휘파람」 · 「조용」 을 가르치면, AI 가 알아듣고 보드의 **LED 막대**와 **부저**가 대답해요.
+  57장의 「숫자로 가르치기」 를 이번에는 센서 대신 소리로 해요. 마지막에는 박수를 칠 때마다 막대가 한 칸씩 올라가는 **박수 점수판**을 만들어요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북 (마이크), note: "노트북 마이크나 이어폰 마이크. Chrome 이나 Edge 로 열어요" }
+  - { name: 74HC595 칩, note: "S24 LED 막대와 같은 배선이에요 (DS 23 · SHCP 5 · STCP 2)" }
+  - { name: LED 8개 · 220Ω 저항 8개, note: "칩의 Q0~Q7 에 하나씩. 긴 다리가 저항 쪽이에요" }
+  - { name: 수동 부저, note: "초록 판이 보이는 쪽. 12장과 같이 + 를 25번에" }
+  - { name: 브레드보드 (400칸), note: 칩 · LED · 부저를 한 판에 꽂아요 }
+  - { name: M-F 듀폰선 6가닥, note: "보드의 DS · SHCP · STCP · 3V3 · GND · 25번 핀 → 브레드보드" }
+  - { name: 점퍼선(M-M) 14가닥, note: "Q1~Q7 → LED 7, Q0 LED − 1, 칩 VCC · MR · OE · GND 4, 위아래 − 줄 잇기 1, 부저 − 1" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로. 검정 G 핀은 모두 GND 예요" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "브레드보드는 보드 위에 놓아요. io23 → 칩 DS(7번 줄), io5 → SHCP(4번 줄), io2(ANALOG S) → STCP(5번 줄, 보드 왼쪽 바깥으로 돌아). 3V3(아래 줄) → 아래 + 줄, 위 줄 GND → − 줄. 칩 VCC · MR → + 줄, OE · GND → − 줄. Q0~Q7 → LED 마다 220Ω 저항 하나씩. 수동 부저 + 다리 26번 줄 → io25, − 다리 29번 줄 → 점퍼선 → 아래 − 줄"
+  captionDevkit: "브레드보드는 보드 위에 놓아요. D23 → 칩 DS(7번 줄), D5 → SHCP(4번 줄), D2 → STCP(5번 줄) — 셋 다 아래 줄이라 보드 왼쪽 바깥으로 돌아 올라가요. 3V3 → 아래 + 줄, 위 줄 GND → − 줄. 칩 VCC · MR → + 줄, OE · GND → − 줄. Q0~Q7 → LED 마다 220Ω 저항 하나씩. 수동 부저 + 다리 22번 줄 → D25, − 다리 25번 줄 → 점퍼선 → 아래 − 줄"
+  captionExpansion: "브레드보드는 보드 위에 놓아요. P23 · P5 · P2 칸 S 핀 → 칩 DS(7번 줄) · SHCP(4번 줄) · STCP(5번 줄) — 칸 사이 틈으로 보드를 건너 올라가요. SVN(39) 칸 V 핀(3.3V) → 아래 + 줄, SVP(36) 칸 G 핀 → − 줄. 칩 VCC · MR → + 줄, OE · GND → − 줄. Q0~Q7 → LED 마다 220Ω 저항 하나씩. 수동 부저 + 다리 23번 줄 → 위 줄 P25 칸 S 핀, − 다리 26번 줄 → 점퍼선 → 아래 − 줄. JUMP 점퍼는 3.3V 쪽 그대로"
+principle:
+  image: images/sound-shape.svg
+  body: |
+    AI 에게 소리는 **숫자**예요. 노트북은 소리를 0.1초마다 **숫자 다섯 개**로 바꿔요. 하나는 **소리 크기**, 나머지 넷은 **낮은 소리부터 아주 높은 소리까지 네 칸**에 소리가 얼마나 센지예요. 이것을 **소리 모양**이라고 불러요.
+
+    손뼉은 짧고 크며 네 칸이 고루 세요. 휘파람은 **높은 소리 칸 하나만** 우뚝해요. 조용하면 모두 낮아요. 내가 소리마다 이름을 붙여 가르치면, AI 는 57장처럼 **가장 가까운 예시 3개**의 투표로 답해요.
+
+    AI 가 알아들으면 노트북이 보드에 `on_label("박수")` 한 줄을 보내요. 보드는 그 이름을 보고 LED 막대와 부저로 대답해요.
+goals:
+  content: 마이크 소리를 소리 모양(숫자 다섯 개)으로 바꿔 가르치고, AI 가 정한 이름을 on_label 로 받아 LED 막대와 부저를 움직인다
+  thinking: 같은 kNN 이 센서 숫자에도 소리 숫자에도 쓰인다는 것을 알고, AI 는 이름만 정하고 기억(박수 수)은 보드가 맡는다는 역할 나누기를 설명한다
+successCriteria:
+  - 손뼉 · 휘파람 · 조용의 소리 모양이 어떻게 다른지 말할 수 있다
+  - AI 가 이름을 정하면 보드에서 어떤 한 줄이 실행되는지 말할 수 있다
+  - 박수 수를 세는 일은 노트북과 보드 가운데 어디서 하는지, 왜 그런지 말할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 보드와 약속하기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 기계가 박수와 휘파람을 구별할까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 손뼉을 치면 노트북 AI 가 「박수」 라고 알아듣고, 보드의 LED 막대가 켜져요
+        body: |
+          손뼉 소리와 휘파람 소리는 우리 귀에는 아주 달라요. 그런데 마이크로 들은 소리는 컴퓨터에게 그냥 **숫자**예요. 숫자만 보고 어떻게 둘을 구별할 수 있을까요?
+
+          57장에서는 센서 숫자로 AI 를 가르쳤어요. 이번에는 **소리**를 숫자로 바꿔 가르쳐요. 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(보드, LED 막대 배선, 부저, 노트북)을 꺼내 놓기
+          - 손뼉 · 휘파람 · 조용을 한 번씩 해 보며 소리가 어떻게 다른지 느껴 보기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 손뼉 소리와 휘파람 소리는 무엇이 다를까요? (크기, 길이, 높낮이)
+          - 「소리가 크면 박수」 라고만 정하면 어떤 때 틀릴까요?
+          - 숫자로 소리를 배우는 AI 는 소리마다 무엇을 기억하고 있어야 할까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 귀는 노트북, 대답은 보드
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 듣고 고르는 것은 노트북, 켜고 울리는 것은 보드가 맡아요
+        body: |
+          "소리를 알아듣고 대답하기" 를 세 칸으로 나눠요. 보드에는 마이크가 없고, 노트북에는 LED 막대가 없어요. 둘이 무엇을 주고받아야 할까요?
+        todo:
+          - "**알아야 할 것**: AI 가 판단하기 전에 알고 있어야 할 것 적기"
+          - "**정해야 할 것**: AI 가 골라야 하는 것 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["지금 소리 모양 (소리 크기 + 높낮이 네 칸, 숫자 다섯 개)", "내가 「박수 · 휘파람 · 조용」 으로 이름 붙인 예시들"]
+          decide: ["지금 소리가 어느 예시와 가장 가까운지 (어떤 이름인지)", "그 대답에 얼마나 확신하는지"]
+          act: ["보드에게 on_label(\"이름\") 보내기", "보드가 LED 막대 칸 수를 바꾸고 부저로 삑 소리 내기"]
+
+      - id: run-buttons
+        type: run
+        title: 복사 · 실행 — 내가 AI 대신 이름 보내기
+        minutes: 10
+        scene:
+          image: images/led-bar.svg
+          caption: show_bar(k) 는 LED 를 첫째부터 k 개 켜요
+        body: |
+          AI 를 쓰기 전에 **보드와 약속**부터 해요. 57장처럼 보드에 `on_label(label)` 을 올려 두면 노트북이 `on_label("박수")` 처럼 이름을 넣어 불러요.
+
+          배선대로 꽂고 **실행**을 눌러 코드를 보드에 올리세요. 그다음 아래 **숫자로 가르치기** 칸의 이름 단추를 눌러요. 「휘파람」 은 아직 보드가 몰라요.
+        todo:
+          - "**부품과 배선**대로 LED 막대와 부저 꽂기"
+          - 위쪽 **보드 연결** → **실행** 을 눌러 on_label 을 보드에 올리기
+          - 「박수」 · 「조용」 · 「휘파람」 단추를 눌러 LED 와 부저 보기
+        code: step1_on_label.py
+        teach: { input: sound, mode: buttons, labels: [박수, 휘파람, 조용] }
+        expected: '실행하면 콘솔에 "AI 를 기다려요" 가 나오고 LED 는 모두 꺼져 있어요. 「박수」 를 누르면 LED 8개가 모두 켜지고 낮게 삑, 「조용」 을 누르면 모두 꺼져요. 「휘파람」 은 아무 일도 없어요.'
+        codeNotes:
+          - { line: 4, note: "74HC595 칩의 세 핀(DS 23 · SHCP 5 · STCP 2)을 준비해요 (S24 와 같아요)" }
+          - { line: 7, note: "수동 부저를 25번 핀에 PWM 으로 준비하고 처음에는 조용히 (7~9번 줄)" }
+          - { line: 12, note: "`show_bits(n)`: 숫자 하나로 LED 8개를 켜고 꺼요 (S24 도우미)" }
+          - { line: 22, note: "`show_bar(k)`: LED 를 첫째부터 k 개 켜는 막대예요" }
+          - { line: 26, note: "`on_label(label)`: 노트북 AI 가 소리 이름을 정할 때마다 부르는 함수예요" }
+          - { line: 28, note: "이름이 \"박수\" 이면 막대를 모두 켜고 낮은 도(262Hz)로 0.2초 삑 (28~33번 줄)" }
+          - { line: 34, note: "이름이 \"조용\" 이면 막대를 모두 꺼요" }
+
+  - id: part2
+    title: 2부 · 소리로 가르치기
+    steps:
+      - id: predict
+        type: predict
+        title: 예측하기 — 소리 모양은 어떻게 다를까?
+        minutes: 5
+        scene:
+          image: images/sound-shape.svg
+          caption: 소리 크기 하나와 높낮이 네 칸, 숫자 다섯 개가 소리 모양이에요
+        body: |
+          이제 마이크를 켤 차례예요. AI 는 소리를 **숫자 다섯 개**로 봐요: 소리 크기, 낮은 소리 칸, 가운데 칸, 높은 소리 칸, 아주 높은 소리 칸 (모두 0~100점).
+
+          소리마다 다섯 숫자가 어떻게 될지 먼저 예측해 봐요.
+        todo:
+          - 그림의 세 소리 모양 견주어 보기
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step1_on_label.py
+        blanks:
+          - q: 휘파람을 불면 다섯 숫자 가운데 어느 칸이 가장 클까요?
+          - q: 손뼉을 치면 높낮이 네 칸은 어떻게 될까요? 고루 클까요, 한 칸만 클까요?
+          - q: 손뼉은 아주 짧아요. AI 가 0.1초마다 한 번만 들으면 어떤 문제가 생길까요?
+
+      - id: run-teach
+        type: run
+        title: 실행 — 마이크로 AI 가르치기
+        minutes: 15
+        scene:
+          image: images/sound-flow.svg
+          caption: 마이크 → 소리 모양 → AI 가 고른 이름 → on_label → LED 막대 · 부저
+        body: |
+          보드 코드는 1부와 같아요. **숫자로 가르치기** 칸에서 **마이크 켜기**를 누르고 마이크를 허락해요. 소리를 내면 숫자 다섯 개와 그래프의 고리가 움직여요.
+
+          「박수」 단추를 누르고 **1.5초 안에** 손뼉을 쳐요. 「휘파람」 도, 「조용」 도 같은 방법으로 이름마다 **3번 이상** 가르쳐요. 마이크를 쓸 수 없으면 **견본 소리**를 골라 견본 단추로 해요.
+
+          AI 가 이름을 정하면 저절로 보드로 가요. 그래프의 가로 · 세로를 바꿔 가며 세 소리의 점 무리가 어디에 모이는지 살펴봐요.
+        todo:
+          - 보드 연결 → **실행** → **마이크 켜기**
+          - 박수 · 휘파람 · 조용을 3번씩 가르치기
+          - 손뼉을 쳐서 LED 막대가 켜지는지 보기
+          - 그래프 가로 · 세로를 바꿔 점 무리 보기
+        code: step1_on_label.py
+        teach: { input: sound, mode: teach, labels: [박수, 휘파람, 조용] }
+        expected: '마이크를 켜고 소리를 내면 "AI 가 보는 숫자" 다섯 개가 바뀌어요. 가르친 뒤 손뼉을 치면 "AI 의 생각" 이 박수가 되고, 보드 LED 8개가 켜지며 삑 소리가 나요. 콘솔에는 "AI 가 들은 소리: 박수" 가 찍혀요.'
+        codeNotes:
+          - { line: 26, note: "AI 가 이름을 정할 때마다 노트북이 이 함수를 불러요" }
+          - { line: 28, note: "이름에 따라 할 일을 고르는 if · elif 예요" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          AI 가 보낸 이름 한 줄이 보드에서 LED 막대와 부저가 되는 길을 코드로 따라가 봐요.
+        todo:
+          - "`def on_label(label):` 아래 줄들을 짚으며 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step1_on_label.py
+        questions:
+          - { kind: choice, q: "AI 가 손뼉 소리를 알아들으면 보드에서 어떤 한 줄이 실행될까요?", options: ["on_label(\"박수\")", "show_bar(\"박수\")", "print(\"박수\")"], answer: 0, hint: "노트북은 이름을 함수에 넣어 불러요. 26번 줄의 함수 이름을 보세요" }
+          - { kind: number, q: "「박수」 일 때 LED 는 몇 개 켜질까요?", answer: 8 }
+          - { kind: line, q: "부저를 0.2초 울린 뒤 끄는 줄의 줄 번호를 클릭하세요", answer: 33 }
+        codeNotes:
+          - { line: 29, note: "show_bar 안의 숫자가 켜질 LED 수예요" }
+          - { line: 32, note: "0.2초 기다리는 동안 부저가 울려요" }
+
+      - id: mission-whistle
+        type: mission
+        title: 미션 1 — 휘파람에 대답하기
+        minutes: 8
+        scene:
+          image: images/sound-shape.svg
+          caption: 휘파람은 높은 소리 칸 하나만 우뚝해요
+        body: |
+          AI 는 「휘파람」 을 배웠는데 보드는 아직 몰라요. `on_label` 에 휘파람일 때를 더하세요. 휘파람이면 LED 를 **4개** 켜고, 부저로 **높은 도(1047Hz)** 를 0.2초 울려요.
+
+          다시 **실행**하고 휘파람을 불어 확인해요.
+        todo:
+          - "`on_label` 에 `elif label == \"휘파람\":` 더하기"
+          - 막대 4칸, 높은 음 0.2초 울리기
+          - 다시 **실행** 하고 휘파람으로 확인하기
+          - "**채점하기** 누르기"
+        instructions: AI 가 「휘파람」 을 보내면 LED 4개를 켜고 높은 음으로 짧게 울리게 on_label 을 고치세요
+        hint: 「박수」 일 때의 다섯 줄을 본떠요. 막대 칸 수와 부저 진동수만 바꾸면 돼요
+        code: step1_on_label.py
+        teach: { input: sound, mode: teach, labels: [박수, 휘파람, 조용] }
+        rules:
+          - codeMatches: 'label\s*==\s*["'']휘파람["'']'
+            fail: AI 가 휘파람을 들으면 보내는 이름은 "휘파람" 이에요. on_label 안에 그 글자를 견주는 줄이 있나요?
+          - codeMatches: 'label\s*==\s*["'']휘파람["'']\s*:\s*\n\s+show_bar\(\s*4\s*\)'
+            fail: 휘파람일 때 바로 아래 줄에서 LED 를 몇 개 켜나요?
+          - codeMatches: 'label\s*==\s*["'']휘파람["'']\s*:\s*\n(\s+.*\n)*?\s+beeper\.freq\(\s*(9\d\d|1\d\d\d|2\d\d\d)\s*\)'
+            fail: 휘파람일 때 부저 진동수가 박수(262)보다 높은 음인가요?
+        answerCode: mission1_whistle.py
+
+      - id: mission-count
+        type: mission
+        title: 미션 2 — 박수 점수판
+        minutes: 12
+        scene:
+          image: images/led-bar.svg
+          caption: 박수를 칠 때마다 막대가 한 칸씩 올라가요
+        body: |
+          박수를 칠 때마다 LED 막대가 **한 칸씩** 올라가는 점수판을 만들어요. 8칸을 넘으면 0 으로 돌아가고, 휘파람을 불면 0 으로 되돌려요.
+
+          AI 는 이름만 알려 줄 뿐, 지금까지 몇 번 쳤는지는 몰라요. 그래서 **보드가** 변수 `claps` 에 박수 수를 기억해요. 함수 안에서 바깥 변수를 바꾸려면 `global claps` 를 함수 첫 줄에 적어요.
+
+          그리고 손뼉 뒤에는 AI 가 곧 「조용」 을 보내요. 「조용」 마다 막대를 0 으로 지우면 점수가 보일까요? 「조용」 일 때 하던 일도 다시 생각해 봐요.
+        todo:
+          - "`claps = 0` 을 프로그램 아래쪽(처음 시작할 때)에 두기"
+          - "`on_label` 첫 줄에 `global claps`, 박수면 1 더하고 8 넘으면 0, `show_bar(claps)`"
+          - 휘파람이면 claps 를 0 으로, 「조용」 일 때 막대를 지우지 않게
+          - "**채점하기** 누르기"
+        instructions: 박수를 칠 때마다 막대가 한 칸씩 올라가고(8 넘으면 0), 휘파람이면 0 으로 돌아가게 고치세요
+        hint: 박수일 때 `claps = claps + 1` → `if claps > 8:` → `claps = 0` → `show_bar(claps)` 차례예요
+        code: mission1_whistle.py
+        teach: { input: sound, mode: teach, labels: [박수, 휘파람, 조용] }
+        rules:
+          - hasLine: { text: "global claps", inside: def }
+            fail: 함수 안에서 바깥 변수 claps 를 바꾸려면 첫 줄에 무엇을 적어야 할까요?
+          - codeMatches: 'claps\s*=\s*claps\s*\+\s*1'
+            fail: 박수를 칠 때마다 claps 가 1 씩 늘어나나요?
+          - codeMatches: 'if\s+claps\s*>\s*8\s*:\s*\n\s+claps\s*=\s*0'
+            fail: 8 칸을 넘으면 claps 가 다시 0 이 되나요?
+          - codeMatches: 'show_bar\(\s*claps\s*\)'
+            fail: 막대 칸 수에 지금까지 친 박수 수를 넣었나요?
+          - codeMatches: 'label\s*==\s*["'']휘파람["'']\s*:\s*\n\s+claps\s*=\s*0'
+            fail: 휘파람을 불면 박수 수도 0 으로 돌아가나요?
+          - codeMatches: '(?<![\s\S])(?![\s\S]*조용["'']\s*:\s*\n\s+show_bar\(\s*0\s*\))'
+            fail: 손뼉 뒤에 AI 가 「조용」 을 보낼 때마다 막대가 지워지면 점수가 남아 있을까요?
+          - codeMatches: '^claps\s*=\s*0'
+            fail: 처음 시작할 때 claps 가 0 이라고 정해 두었나요?
+        answerCode: mission2_count.py
+
+      - id: debug
+        type: debug
+        title: 디버깅 — 점수판이 이상해요
+        minutes: 8
+        scene:
+          image: images/led-bar.svg
+          caption: AI 가 보낸 이름은 맞는데 보드가 엉뚱하게 움직이면 on_label 안을 봐요
+        body: |
+          고장 난 점수판 세 개가 있어요. 콘솔의 "AI 가 들은 소리:" 줄로 AI 가 맞게 들었는지 먼저 보고, 맞다면 `on_label` 안에서 어디가 틀렸는지 찾아요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: "박수를 칠 때마다 막대가 잠깐 켜졌다가 바로 모두 꺼져요"
+            focus: { where: code, label: 조용일 때, text: "손뼉 바로 뒤에 AI 가 무엇을 보내는지 콘솔에서 봐요" }
+            code: |
+              def on_label(label):
+                  global claps
+                  print("AI 가 들은 소리:", label)
+                  if label == "박수":
+                      claps = claps + 1
+                      show_bar(claps)
+                  elif label == "조용":
+                      show_bar(0)
+            question: 콘솔을 보면 "박수" 바로 다음에 어떤 이름이 찍히나요? 그 이름일 때 이 코드는 막대를 어떻게 하나요?
+            rules:
+              - codeMatches: '(?<![\s\S])(?![\s\S]*조용["'']\s*:\s*\n\s+show_bar\(\s*0\s*\))'
+                fail: AI 가 「조용」 을 보낼 때마다 막대를 지우고 있지 않나요?
+            answer:
+              fix: "`elif label == \"조용\":` 과 `show_bar(0)` 두 줄을 지워요. 조용할 때는 막대를 그대로 둬요."
+              code: |
+                def on_label(label):
+                    global claps
+                    print("AI 가 들은 소리:", label)
+                    if label == "박수":
+                        claps = claps + 1
+                        show_bar(claps)
+          - title: "첫 박수를 치자마자 콘솔에 빨간 오류가 나요: local variable referenced before assignment"
+            focus: { where: code, label: global, text: "함수 안에서 바깥 변수를 바꾸려면 무엇이 필요한지 봐요" }
+            code: |
+              def on_label(label):
+                  print("AI 가 들은 소리:", label)
+                  if label == "박수":
+                      claps = claps + 1
+                      show_bar(claps)
+            question: claps 는 함수 바깥에서 만든 변수예요. 함수 안에서 그 변수를 바꾸려면 함수 첫 줄에 무엇을 적어야 할까요?
+            rules:
+              - hasLine: { text: "global claps", inside: def }
+                fail: 함수 첫 줄에 바깥 변수 claps 를 쓰겠다고 알려 주었나요?
+            answer:
+              fix: "`def on_label(label):` 바로 아래에 `global claps` 를 더해요."
+              code: |
+                def on_label(label):
+                    global claps
+                    print("AI 가 들은 소리:", label)
+                    if label == "박수":
+                        claps = claps + 1
+                        show_bar(claps)
+          - title: "박수를 아홉 번째 치면 막대가 0 으로 돌아가지 않고 이상하게 켜져요"
+            focus: { where: code, label: 8 넘으면, text: "LED 는 8개뿐이에요. claps 가 9 가 되면 어떻게 되는지 봐요" }
+            code: |
+              def on_label(label):
+                  global claps
+                  print("AI 가 들은 소리:", label)
+                  if label == "박수":
+                      claps = claps + 1
+                      show_bar(claps)
+            question: LED 는 8개뿐인데 claps 가 9, 10 이 되면 show_bar 는 어떻게 될까요? 8 을 넘으면 claps 를 몇으로 되돌려야 할까요?
+            rules:
+              - codeMatches: 'if\s+claps\s*>\s*8\s*:\s*\n\s+claps\s*=\s*0'
+                fail: claps 가 8 을 넘으면 0 으로 되돌리는 if 가 있나요?
+            answer:
+              fix: "`claps = claps + 1` 아래에 `if claps > 8:` 과 `claps = 0` 을 더해요."
+              code: |
+                def on_label(label):
+                    global claps
+                    print("AI 가 들은 소리:", label)
+                    if label == "박수":
+                        claps = claps + 1
+                        if claps > 8:
+                            claps = 0
+                        show_bar(claps)
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/sound-flow.svg
+          caption: 노트북은 듣고 고르고, 보드는 기억하고 대답해요
+        body: |
+          AI 가 잘못 알아들은 순간이 있었나요? 그때 예시를 더 가르쳤나요, 코드를 고쳤나요? 오늘은 **박수 수를 보드가 기억**했어요. AI 와 보드가 일을 어떻게 나눴는지도 떠올려 봐요.
+
+          먼저 코드 빈칸에 알맞은 코드를 보기를 보고 직접 쓰고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 질문에 모두 답하기
+        lineExplain: mission2_count.py
+        lineCards:
+          - { from: 1, to: 2, text: "핀 · PWM 기능과 시간 기능을 가져와요", given: true }
+          - { from: 4, to: 6, text: "74HC595 칩의 DS · SHCP · STCP 핀을 준비해요", given: true }
+          - { from: 7, to: 9, text: "수동 부저를 25번 핀에 준비하고 처음에는 조용히 해요", given: true }
+          - { from: 12, to: 23, text: "숫자로 LED 8개를 켜는 show_bits 와 막대 show_bar 를 만들어요", given: true }
+          - { from: 26, to: 28, text: "AI 가 이름을 정하면 불리는 함수를 만들고, 바깥 변수 claps 를 쓰겠다고 알리고, 이름을 찍어요" }
+          - { from: 29, to: 33, text: "박수면 claps 를 1 늘리고, 8 을 넘으면 0 으로 되돌린 뒤 그만큼 막대를 켜요" }
+          - { from: 34, to: 37, text: "낮은 도 소리로 0.2초 삑 울려요" }
+          - { from: 38, to: 40, text: "휘파람이면 claps 와 막대를 0 으로 되돌려요" }
+          - { from: 41, to: 44, text: "높은 도 소리로 0.2초 삑 울려요" }
+          - { from: 47, to: 49, text: "처음에는 박수 수 0, 막대를 끄고 AI 를 기다려요" }
+        prompts:
+          - "오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 마이크 켜기, 가르치는 때 맞추기, global)"
+          - "막혔을 때 무엇을 해 봤나요? (예: 예시를 더 가르쳤다, 조용을 가르쳤다, 콘솔을 읽었다)"
+          - "알고 보니 무엇 때문에 안 됐나요? 고친 곳을 적어요"
+          - "다음에 AI 가 잘못 알아들으면 맨 먼저 무엇을 해 볼 건가요? (예: 숫자 다섯 개 보기, 점 그래프 보기, 예시 더 가르치기)"
+
+      - id: extra-noise
+        type: problem
+        title: 추가 미션 — AI 귀 헷갈리게 하기
+        optional: true
+        minutes: 8
+        scene:
+          image: images/sound-shape.svg
+          caption: 소리 모양이 비슷하면 AI 도 헷갈려요
+        body: |
+          AI 가 언제 잘못 알아듣는지 일부러 찾아봐요. 아래 소리를 들려주고 AI 의 생각과 확신, 숫자 다섯 개를 살펴봐요.
+
+          - 책상 두드리기, 「쉿」 소리, 박수를 멀리서 치기
+          - 「삐 — 」 하는 높은 목소리, 리코더 높은 음
+        todo:
+          - 여러 소리를 들려주기
+          - 질문마다 본 것과 내 생각 쓰기
+        questions:
+          - 책상을 두드렸더니 AI 가 뭐라고 했나요? 그 소리 모양은 박수와 어디가 닮았나요?
+          - 높은 목소리를 휘파람이라고 했나요? AI 는 무엇을 보고 판단하는 걸까요?
+          - 「책상 소리」 를 따로 알아듣게 하려면 AI 와 보드 코드를 어떻게 바꿔야 할까요?

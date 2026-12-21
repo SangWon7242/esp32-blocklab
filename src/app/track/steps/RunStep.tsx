@@ -11,6 +11,7 @@ import type { StepProps } from "./types";
 import { useStepInput } from "./useStepInput";
 import { useSettings } from "../../settings/settings";
 import { VisionPanel } from "../../vision/VisionPanel";
+import { TeachPanel } from "../../teach/TeachPanel";
 
 /**
  * 복사·실행: 지정 코드가 실린 편집기에서 보드(가짜 포함)로 한 번 오류 없이 실행하면 완료.
@@ -71,6 +72,7 @@ export function RunStep({ step, chapter, input, onInput, onComplete, pinMap, rea
         />
       )}
       {step.vision && <VisionPanel chapterId={chapter.id} vision={step.vision} fake={fake} />}
+      {step.teach && <TeachPanel chapterId={chapter.id} teach={step.teach} fake={fake} />}
       <TrackEditor
         fill
         track={chapter.track}

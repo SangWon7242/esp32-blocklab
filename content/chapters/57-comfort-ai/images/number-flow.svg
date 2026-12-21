@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>보드와 노트북이 주고받는 두 줄: 보드가 센서를 읽어 data 27 60 900 한 줄을 USB 선으로 보내면(보드에서 노트북으로 숫자 한 줄), 노트북의 숫자로 가르치기 칸이 점 지도에서 덥다를 골라 on_label("덥다") 한 줄을 돌려보낸다(노트북에서 보드로 이름 한 줄). 보드는 팬을 켜고 LED 를 빨갛게 켠다</title>
+  <text x="320" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">숫자 한 줄이 가고, 이름 한 줄이 와요</text>
+  <!-- 보드 칸 -->
+  <rect x="24" y="64" width="168" height="220" rx="14" fill="var(--card)"/>
+  <text x="108" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">ESP32 보드</text>
+  <rect x="56" y="106" width="104" height="38" rx="6" fill="#00b6b1" fill-opacity="0.25"/>
+  <rect x="88" y="113" width="40" height="24" rx="3" fill="var(--card)"/>
+  <!-- 팬 -->
+  <path d="M76 246 V204"/>
+  <g fill="var(--muted)" stroke-width="1.5">
+    <ellipse cx="76" cy="186" rx="6" ry="12"/>
+    <ellipse cx="76" cy="186" rx="6" ry="12" transform="rotate(120 76 198)"/>
+    <ellipse cx="76" cy="186" rx="6" ry="12" transform="rotate(240 76 198)"/>
+  </g>
+  <circle cx="76" cy="198" r="3.5" fill="currentColor" stroke="none"/>
+  <path d="M64 246 H88" stroke-width="3"/>
+  <path d="M100 184 q6 8 0 16" stroke-width="1.5" opacity="0.6"/>
+  <!-- 빨강 LED -->
+  <circle cx="140" cy="206" r="24" fill="#ff2d2d" fill-opacity="0.22" stroke="none"/>
+  <path d="M135 246 V232 M145 246 V232"/>
+  <path d="M129 232 H151 V227 H129 Z" fill="var(--card)" stroke-width="1.5"/>
+  <path d="M131 227 V212 A9 9 0 0 1 149 212 V227 Z" fill="#ff6b6b" stroke-width="1.5"/>
+  <text x="108" y="272" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">팬 켜기 + 빨강</text>
+  <!-- 노트북 칸 -->
+  <rect x="448" y="64" width="168" height="220" rx="14" fill="var(--card)"/>
+  <rect x="468" y="88" width="128" height="88" rx="8" fill="var(--card)"/>
+  <rect x="476" y="96" width="112" height="72" rx="4" fill="var(--muted)" stroke-width="1.2"/>
+  <path d="M486 160 H580 M486 160 V102" stroke-width="1.2"/>
+  <g stroke="none">
+    <circle cx="500" cy="116" r="4" fill="#6741d9"/><circle cx="510" cy="110" r="4" fill="#6741d9"/><circle cx="512" cy="122" r="4" fill="#6741d9"/>
+    <circle cx="502" cy="148" r="4" fill="#2f9e44"/><circle cx="514" cy="142" r="4" fill="#2f9e44"/><circle cx="516" cy="152" r="4" fill="#2f9e44"/>
+    <circle cx="560" cy="146" r="4" fill="#e03131"/><circle cx="572" cy="140" r="4" fill="#e03131"/><circle cx="570" cy="152" r="4" fill="#e03131"/>
+  </g>
+  <circle cx="550" cy="140" r="5" fill="var(--card)" stroke-width="2"/>
+  <path d="M456 198 L466 176 H598 L608 198 Z" fill="var(--muted)"/>
+  <text x="532" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">숫자로 가르치기</text>
+  <rect x="492" y="238" width="80" height="28" rx="8" fill="#e03131" fill-opacity="0.15" stroke="#e03131" stroke-width="1.5"/>
+  <text x="532" y="257" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">덥다</text>
+  <!-- 보드 → 노트북 -->
+  <rect x="246" y="86" width="148" height="30" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="320" y="106" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor" stroke="none">data 27 60 900</text>
+  <path d="M204 130 H436 M428 122 L436 130 L428 138" stroke-width="3"/>
+  <text x="320" y="156" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">보드 → 노트북: 숫자 한 줄</text>
+  <!-- 노트북 → 보드 -->
+  <text x="320" y="206" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">노트북 → 보드: 이름 한 줄</text>
+  <path d="M436 222 H204 M212 214 L204 222 L212 230" stroke-width="3" stroke="#e03131"/>
+  <rect x="246" y="236" width="148" height="30" rx="8" fill="var(--muted)" stroke="none"/>
+  <text x="320" y="256" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor" stroke="none">on_label("덥다")</text>
+  <text x="320" y="182" text-anchor="middle" font-size="13" fill="#868e96" stroke="none">USB 선 하나로 오가요</text>
+  <text x="320" y="326" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">data 27 60 900 = 온도 27 · 습도 60 · 빛 900</text>
+</svg>

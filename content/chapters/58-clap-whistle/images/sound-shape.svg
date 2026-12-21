@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>소리 모양 = 숫자 다섯 개: 소리 크기와 네 가지 높이 칸(낮은 소리, 가운데, 높은 소리, 아주 높은 소리)을 막대로 그린 세 그림. 박수는 크고 짧으며 네 칸이 고루 높고, 휘파람은 높은 소리 한 칸만 우뚝 솟고, 조용은 다섯 칸 모두 낮다</title>
+  <text x="320" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" stroke="none">소리 모양 = 숫자 다섯 개</text>
+  <!-- 박수 -->
+  <rect x="24" y="56" width="188" height="244" rx="14" fill="var(--card)"/>
+  <rect x="88" y="68" width="60" height="28" rx="8" fill="#e8590c" fill-opacity="0.15" stroke="#e8590c" stroke-width="1.5"/>
+  <text x="118" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">박수</text>
+  <path d="M36 236 H200" stroke-width="1.5"/>
+  <g stroke="none">
+    <rect x="43" y="132" width="22" height="104" rx="3" fill="currentColor" fill-opacity="0.55"/>
+    <rect x="75" y="172" width="22" height="64" rx="3" fill="#1c7ed6"/>
+    <rect x="107" y="161" width="22" height="75" rx="3" fill="#2f9e44"/>
+    <rect x="139" y="155" width="22" height="81" rx="3" fill="#f08c00"/>
+    <rect x="171" y="166" width="22" height="70" rx="3" fill="#e03131"/>
+  </g>
+  <text x="118" y="264" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">크고 짧아요</text>
+  <text x="118" y="286" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">칸이 고루 높아요</text>
+  <!-- 휘파람 -->
+  <rect x="226" y="56" width="188" height="244" rx="14" fill="var(--card)"/>
+  <rect x="290" y="68" width="60" height="28" rx="8" fill="#1c7ed6" fill-opacity="0.15" stroke="#1c7ed6" stroke-width="1.5"/>
+  <text x="320" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">휘파람</text>
+  <path d="M238 236 H402" stroke-width="1.5"/>
+  <g stroke="none">
+    <rect x="245" y="178" width="22" height="58" rx="3" fill="currentColor" fill-opacity="0.55"/>
+    <rect x="277" y="227" width="22" height="9" rx="3" fill="#1c7ed6"/>
+    <rect x="309" y="222" width="22" height="14" rx="3" fill="#2f9e44"/>
+    <rect x="341" y="134" width="22" height="102" rx="3" fill="#f08c00"/>
+    <rect x="373" y="213" width="22" height="23" rx="3" fill="#e03131"/>
+  </g>
+  <text x="320" y="264" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">높은 소리 한 칸만</text>
+  <text x="320" y="286" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">우뚝 솟아요</text>
+  <!-- 조용 -->
+  <rect x="428" y="56" width="188" height="244" rx="14" fill="var(--card)"/>
+  <rect x="492" y="68" width="60" height="28" rx="8" fill="#868e96" fill-opacity="0.15" stroke="#868e96" stroke-width="1.5"/>
+  <text x="522" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">조용</text>
+  <path d="M440 236 H604" stroke-width="1.5"/>
+  <g stroke="none">
+    <rect x="447" y="229" width="22" height="7" rx="3" fill="currentColor" fill-opacity="0.55"/>
+    <rect x="479" y="230" width="22" height="6" rx="3" fill="#1c7ed6"/>
+    <rect x="511" y="230" width="22" height="6" rx="3" fill="#2f9e44"/>
+    <rect x="543" y="231" width="22" height="5" rx="3" fill="#f08c00"/>
+    <rect x="575" y="232" width="22" height="4" rx="3" fill="#e03131"/>
+  </g>
+  <text x="522" y="264" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">다섯 칸 모두</text>
+  <text x="522" y="286" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">낮아요</text>
+  <!-- 범례: 막대 순서 -->
+  <rect x="45" y="322" width="14" height="14" rx="3" fill="currentColor" fill-opacity="0.55" stroke="none"/>
+  <text x="65" y="334" font-size="14" fill="currentColor" stroke="none">소리 크기</text>
+  <rect x="155" y="322" width="14" height="14" rx="3" fill="#1c7ed6" stroke="none"/>
+  <text x="175" y="334" font-size="14" fill="currentColor" stroke="none">낮은 소리</text>
+  <rect x="265" y="322" width="14" height="14" rx="3" fill="#2f9e44" stroke="none"/>
+  <text x="285" y="334" font-size="14" fill="currentColor" stroke="none">가운데</text>
+  <rect x="347" y="322" width="14" height="14" rx="3" fill="#f08c00" stroke="none"/>
+  <text x="367" y="334" font-size="14" fill="currentColor" stroke="none">높은 소리</text>
+  <rect x="457" y="322" width="14" height="14" rx="3" fill="#e03131" stroke="none"/>
+  <text x="477" y="334" font-size="14" fill="currentColor" stroke="none">아주 높은 소리</text>
+</svg>

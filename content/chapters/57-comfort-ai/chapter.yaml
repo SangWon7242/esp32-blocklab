@@ -1,0 +1,401 @@
+# 피지컬 AI P7 · 쾌적한 교실 AI — 형식 설명은 src/track/README.md
+id: 57-comfort-ai
+order: 57
+track: physical
+label: P7
+prerequisites: [51-color-card-light, 15-temp-humidity, 14-light-sensor, 07-fan]
+subjects: [과학, 수학, 정보]
+sessions: 2
+teacherNotes: |
+  **준비** 15장 DHT11 · 14장 조도 센서 모듈 · 7장 팬 모듈 · 5장 RGB LED 모듈을 한 보드에 꽂는다. 핀이 앞 장과 다르다: **DHT11 13번, 빛 센서 AO 34번, 팬 IN+ 32 · IN− 33번**, RGB 27 · 25 · 26 그대로.
+
+  - 카메라 없이 **센서 숫자만으로** 배우는 첫 장이다. 노트북의 「숫자로 가르치기」 패널이 1.5초마다 보드에서 `send_data()` 를 부르고, 보드 코드가 `print("data", numbers)` 로 찍은 「data [24, 45, 600]」 한 줄을 읽어 점 하나로 그린다. AI 가 이름을 정하면 `on_label("덥다")` 처럼 한 줄을 보드에 보낸다 (P1 의 on_card 와 같은 약속).
+  - 블록의 「출력하기」 는 값 둘까지라 숫자 셋을 리스트 하나(`numbers = [t, h, value]`)에 담아 찍는다. 순서(온도 · 습도 · 빛)가 바뀌면 AI 가 엉뚱한 칸에서 견준다 — 디버깅 증상 하나가 이것이다.
+  - 「덥다」 를 만들려면 DHT11 을 손바닥으로 감싸거나 입김을 분다(1~2분 걸린다, 습도가 먼저 오른다). 「어둡다」 는 빛 센서를 손으로 가린다. 수업 시간이 짧으면 패널의 **밀대로 연습** 으로 숫자를 정해 가르쳐도 된다 (보드 없이도 된다).
+  - 눈금 맞추기: 패널의 「눈금 맞추기」 를 끄면 그대로의 숫자로 거리를 재서 빛 숫자만 보게 된다. 더운 순간을 쾌적이라고 착각하는 것을 꼭 한 번 보여 준다 (2차시 예측 · 읽기 체크와 이어짐). 0~100점의 범위는 온도 0~40°C, 습도 0~100%, 빛 0~4095 이다.
+  - 가르친 예시의 숫자는 예시일 뿐이다. 교실마다 빛 숫자가 크게 다르니(창가 · 형광등) 그 교실에서 다시 가르치게 한다.
+  - **안전** 팬 날개에 손가락 · 머리카락이 닿지 않게 한다. 팬은 보드 5V 를 쓰므로 선을 바꿀 때는 USB 를 뺀다.
+title: 쾌적한 교실 AI
+subtitle: 센서 숫자로 가르치면 AI 가 교실을 알아봐요
+summary: |
+  이번 AI 는 카메라가 없어요. 보드의 **온습도 센서와 빛 센서 숫자**만 보고 지금 교실이 「쾌적」 한지, 「덥다」 인지, 「어둡다」 인지 알아봐요.
+  내가 순간마다 이름을 붙여 가르치면 AI 가 **점 그래프에서 가장 가까운 예시**를 찾아 답하고, 보드가 팬과 RGB 조명을 알맞게 켜요.
+cover: images/cover.svg
+materials:
+  - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
+  - { name: 노트북, note: "Chrome 이나 Edge 로 열어요. 카메라는 쓰지 않아요" }
+  - { name: DHT11 온습도 센서, note: "15장과 같은 모듈. 이번에는 13번 핀에 꽂아요" }
+  - { name: 조도 센서 모듈, note: "14장과 같은 모듈. AO 를 34번에, DO 는 쓰지 않아요" }
+  - { name: 팬(130 모터) 모듈, note: "7장과 같은 모듈. 이번에는 IN+ 32번 · IN− 33번" }
+  - { name: RGB LED 모듈, note: "5장과 같은 모듈 · 같은 배선 (R 27 · G 25 · B 26)" }
+  - { name: F-F 듀폰선 14가닥, board: plus, note: "모듈은 모두 보드에 바로 꽂아요 (RGB 4 · DHT11 3 · 팬 4 · 빛 센서 3)" }
+  - { name: 배터리 홀더 (AA 6개), board: plus, note: "보드 USB 아래 외부 전원 단자에. 팬을 돌리는 전기예요" }
+  - { name: F-F 듀폰선 9가닥 · M-F 듀폰선 7가닥, board: devkit, note: "신호선은 F-F 로 보드에 바로, 전원은 + − 줄 띠로 나눠 써요" }
+  - { name: + − 줄 띠, board: devkit, note: "브레드보드에서 떼어 낸 + − 줄. 3V3 · GND 를 센서들이 나눠 써요" }
+  - { name: F-F 듀폰선 14가닥, board: expansion, note: "모듈은 모두 칸의 S · V · G 핀에 바로 (RGB 4 · DHT11 3 · 팬 4 · 빛 센서 3)" }
+  - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. JUMP 점퍼는 평소 자리(V–3.3V) 그대로. 검정 G 핀은 모두 GND 예요" }
+  - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
+wiring:
+  image: images/wiring-breadboard.svg
+  caption: "모듈은 모두 보드에 바로 꽂아요. RGB LED 모듈은 보드 위 오른쪽에 핀이 보드 쪽(왼쪽부터 − · B · G · R): R · G · B → io27 · io25 · io26, − → io14 기둥 G. DHT11 G · V · S → io13 기둥 G · V · S. 팬은 보드 아래에 핀이 위로: G · V → 아래 줄 GND · 5V, IN+ · IN− → 아래 줄 io32 · io33. 조도 센서 모듈은 팬 아래: VCC → 아래 줄 3V3, AO → 아래 줄 io34, GND → 보드 왼쪽 바깥으로 돌아 위 줄 GND. DO 핀은 비워 둬요. 배터리 홀더는 외부 전원 단자에"
+  captionDevkit: "팬 V · IN+ · IN− → VIN · D32 · D33 에 바로, 팬 G → 보드 왼쪽 바깥으로 돌아 띠 − 줄. RGB LED 모듈은 보드 위에 핀이 보드 쪽(왼쪽부터 − · B · G · R): R · G · B → D27 · D25 · D26, − → 위 줄 GND. 보드 아래 + − 줄 띠: 3V3 → + 줄, GND(아래 줄) → − 줄. DHT11 V · G → 띠 + · − 줄, S → D13. 조도 센서 모듈 VCC · GND → 띠 + · − 줄, AO → D34. DO 핀은 비워 둬요"
+  captionExpansion: "모듈은 모두 보드에 바로 꽂아요. 팬 G → 전원 헤더 GND, V → 위 줄 5V 칸 S(늘 5V), IN+ · IN− → P32 · P33 칸 S. DHT11 G · V · S → 위 줄 P13 칸 G · V · S. 조도 센서 모듈 AO · GND · VCC → 위 줄 P34 칸 S · G · V(DO 는 비워 둬요). RGB LED 모듈 R · G · B → P27 · P25 · P26 칸 S, − → 위 줄 P14 칸 G 핀(검정 G 핀은 모두 GND). JUMP 점퍼는 3.3V 쪽 그대로"
+principle:
+  image: images/number-flow.svg
+  body: |
+    AI 에게는 사진이 아니어도 돼요. **숫자 몇 개**만 있으면 배울 수 있어요. 오늘은 보드가 온도 · 습도 · 빛 센서 숫자 세 개를 노트북에 보내요.
+
+    노트북은 숫자 세 개를 **점 하나**로 그려요. 내가 "지금은 덥다" 하고 가르치면 그 점에 빨간 이름표가 붙어요. 새 숫자가 오면 AI 는 **가장 가까운 점 3개**를 찾아 많이 나온 이름으로 답해요 (kNN).
+
+    그런데 온도는 0~40, 빛 센서는 0~4095 까지 움직여요. 그대로 견주면 빛 숫자만 커 보여서 AI 가 빛만 봐요. 그래서 숫자마다 **0~100점으로 바꿔 같은 자로 재요** (눈금 맞추기).
+goals:
+  content: 보드 센서 숫자를 노트북에 보내고, 이름을 붙여 가르친 예시로 AI 가 교실 상태를 고르게 한 뒤, 그 결과를 on_label 로 받아 팬과 RGB 조명을 움직인다
+  thinking: 데이터(숫자 묶음)를 점으로 보고 가까움으로 판단하는 방법을 이해하고, 범위가 다른 숫자를 같은 자로 맞춰야 하는 까닭을 설명한다
+successCriteria:
+  - 보드가 노트북에 보내는 숫자 한 줄과 노트북이 보드에 보내는 한 줄이 무엇인지 말할 수 있다
+  - AI 가 가장 가까운 예시로 이름을 고르는 방법을 점 그래프로 설명할 수 있다
+  - 온도와 빛 숫자를 0~100점으로 바꿔 재야 하는 까닭을 말할 수 있다
+parts:
+  - id: part1
+    title: 1부 · 보드와 약속하기
+    steps:
+      - id: problem
+        type: problem
+        title: 문제 만나기 — 교실이 덥다는 걸 기계가 알까?
+        minutes: 5
+        scene:
+          image: images/cover.svg
+          caption: 센서 숫자만 보고 AI 가 「덥다」 를 알아보면, 보드가 팬을 돌리고 빨간 불을 켜요
+        body: |
+          체육 시간이 끝나고 들어온 교실은 덥고 답답해요. 해가 지면 어두워지고요. 사람은 바로 느끼지만 기계는 **숫자**만 알아요.
+
+          온도 26도는 더운 걸까요, 쾌적한 걸까요? 사람마다, 교실마다 달라요. 그래서 오늘은 규칙을 코드에 적는 대신 **내가 순간마다 이름을 붙여 AI 에게 가르쳐요**. 어떻게 하면 될지 내 생각부터 적어 봐요.
+        todo:
+          - 준비물(보드, 온습도 · 빛 센서, 팬, RGB LED 모듈)을 책상에 꺼내 놓기
+          - 지금 교실이 쾌적한지, 더운지, 어두운지 느낌 말해 보기
+          - 질문마다 내 생각을 한두 문장으로 쓰기
+        questions:
+          - 우리 교실이 「덥다」 는 것을 숫자로 말한다면 어떤 숫자를 보면 될까요?
+          - "「온도가 28도 넘으면 덥다」 처럼 규칙 하나로 정하면 어떤 때 틀릴까요?"
+          - 카메라 없이 숫자만 보고 배우는 AI 는 무엇을 기억하고 있어야 할까요?
+
+      - id: analysis
+        type: analysis
+        title: 조건 분석 — 보드와 노트북이 주고받는 것
+        minutes: 5
+        scene:
+          image: images/three-boxes.svg
+          caption: 보드는 재고 움직이고, 노트북은 배우고 골라요
+        body: |
+          "교실 상태를 알아보고 알맞게 켜기" 를 세 칸으로 나눠요. 이번에는 **보드가 노트북에 보내는 것**과 **노트북이 보드에 보내는 것**이 둘 다 있어요.
+
+          보드는 센서가 있지만 배운 예시가 없어요. 노트북은 예시를 기억하지만 센서가 없어요. 둘이 무엇을 주고받아야 할까요?
+        todo:
+          - "**알아야 할 것**: AI 가 판단하기 전에 알고 있어야 할 것 적기"
+          - "**정해야 할 것**: AI 가 골라야 하는 것 적기"
+          - "**해야 할 것**: 보드가 실제로 바꾸는 일 적기"
+        answer:
+          know: ["지금 온도 · 습도 · 빛 센서 숫자 세 개", "내가 「쾌적 · 덥다 · 어둡다」 로 이름 붙인 예시들"]
+          decide: ["지금 숫자가 어느 예시와 가장 가까운지 (어떤 이름인지)", "그 대답에 얼마나 확신하는지"]
+          act: ["보드에게 on_label(\"이름\") 보내기", "보드가 이름에 따라 팬을 돌리거나 멈추고 RGB 색 바꾸기"]
+
+      - id: run-buttons
+        type: run
+        title: 복사 · 실행 — 내가 AI 대신 이름 보내기
+        minutes: 10
+        scene:
+          image: images/number-flow.svg
+          caption: 노트북이 on_label("덥다") 한 줄을 보내면, 보드의 if 가 "덥다" 를 보고 팬과 빨간 불을 켜요
+        body: |
+          AI 를 쓰기 전에 **보드와 약속**부터 해요. P1 색깔 카드의 `on_card` 처럼, 이번에는 `on_label(label)` 함수를 보드에 올려 두면 노트북이 `on_label("덥다")` 처럼 이름을 넣어 불러요.
+
+          배선대로 꽂고 **실행**을 눌러 코드를 보드에 올리세요. 그다음 아래 **숫자로 가르치기** 칸의 이름 단추를 눌러요. 지금은 내 손가락이 AI 예요. 「어둡다」 는 아직 보드가 몰라요.
+        todo:
+          - "**부품과 배선**대로 센서 · 팬 · RGB LED 모듈 꽂기"
+          - 위쪽 **보드 연결** → **실행** 을 눌러 on_label 을 보드에 올리기
+          - 「쾌적」 · 「덥다」 · 「어둡다」 단추를 차례로 눌러 팬과 불 보기
+        code: step1_on_label.py
+        teach: { input: sensor, mode: buttons, labels: [쾌적, 덥다, 어둡다] }
+        expected: '실행하면 콘솔에 "AI 를 기다려요" 가 나오고 팬과 불은 꺼져 있어요. 「덥다」 를 누르면 "AI 가 정한 이름: 덥다" 가 찍히고 팬이 돌며 빨간 불이, 「쾌적」 을 누르면 팬이 멈추고 초록 불이 켜져요. 「어둡다」 는 아무 일도 없어요.'
+        codeNotes:
+          - { line: 3, note: "5장처럼 빨강 27 · 초록 25 · 파랑 26 핀을 PWM 으로 준비해요 (3~8번 줄)" }
+          - { line: 9, note: "7장 팬 모듈을 32 · 33번 핀에 준비해요 (9~12번 줄)" }
+          - { line: 15, note: "`set_color(r, g, b)`: 밝기 세 숫자(0~100%)로 RGB 색을 정해요" }
+          - { line: 21, note: "`forward(speed)` 는 팬 돌리기, `stop()` 은 멈추기예요 (7장과 같아요)" }
+          - { line: 36, note: "`on_label(label)`: 노트북 AI 가 이름을 정할 때마다 부르는 함수예요. `label` 에 이름 글자가 들어와요" }
+          - { line: 38, note: "이름이 \"쾌적\" 이면 초록 불을 켜고 팬을 멈춰요. 보내는 글자와 한 글자도 달라서는 안 돼요" }
+          - { line: 41, note: "이름이 \"덥다\" 이면 빨간 불을 켜고 팬을 돌려요" }
+
+  - id: part2
+    title: 2부 · 숫자로 가르치기
+    steps:
+      - id: predict
+        type: predict
+        title: 예측하기 — AI 는 어떤 숫자를 볼까?
+        minutes: 5
+        scene:
+          image: images/scaling.svg
+          caption: 온도 5 차이와 빛 5 차이는 숫자는 같지만 크기가 아주 달라요
+        body: |
+          이제 보드가 센서 숫자를 노트북에 보내요. 코드에 `send_data()` 함수가 새로 생겼어요. 노트북이 이 함수를 부르면 보드는 `data [24, 45, 600]` 처럼 **온도 · 습도 · 빛** 세 숫자를 한 줄로 찍어요.
+
+          빛 센서는 14장처럼 **어두울수록 숫자가 커요**. 손으로 가리면 숫자가 어떻게 될지, 숫자를 그대로 견주면 무엇이 문제일지 예측해 봐요.
+        todo:
+          - "`send_data` 함수(41~47번 줄)를 읽어 보기"
+          - 빈칸 세 개에 내 예측 쓰기
+        code: step2_send_data.py
+        blanks:
+          - q: 빛 센서를 손으로 가리면 data 줄의 세 번째 숫자는 커질까요, 작아질까요?
+          - q: 온도가 24도에서 29도로 오르면 첫 번째 숫자는 얼마나 바뀔까요? 빛 숫자가 600 에서 605 로 바뀐 것과 견주면 어느 쪽이 더 큰 변화일까요?
+          - q: 센서를 손바닥으로 감싸 따뜻하게 하면 세 숫자 가운데 어느 것들이 바뀔까요?
+
+      - id: run-teach
+        type: run
+        title: 실행 — 숫자를 받아 AI 가르치기
+        minutes: 15
+        scene:
+          image: images/dot-chart.svg
+          caption: 내가 가르친 순간은 이름 색 점, 지금 숫자는 고리. 가장 가까운 점 3개가 투표해요
+        body: |
+          **실행**으로 새 코드를 올리고, **숫자로 가르치기** 칸에서 **숫자 받기 시작**을 눌러요. 1.5초마다 보드가 보낸 숫자가 고리 하나로 그래프에 나타나요.
+
+          지금 교실 그대로일 때 「쾌적」 을, 센서를 손바닥으로 감싸 따뜻해지면 「덥다」 를, 빛 센서를 손으로 가리면 「어둡다」 를 눌러 가르쳐요. 이름마다 **3번 이상**, 조금씩 다른 순간에 가르쳐요. 보드 없이 해 볼 때는 **밀대로 연습**을 골라 밀대로 숫자를 정해요.
+
+          AI 가 이름을 정하면 저절로 보드로 가서 팬과 불이 바뀌어요. **눈금 맞추기**를 껐다 켜 보며 AI 의 생각이 어떻게 바뀌는지도 살펴봐요.
+        todo:
+          - 보드 연결 → **실행** → **숫자 받기 시작**
+          - 「쾌적」 · 「덥다」 · 「어둡다」 를 3번씩 가르치기
+          - 손으로 가리거나 감싸며 AI 의 생각과 팬 · 불이 따라 바뀌는지 보기
+          - "**눈금 맞추기** 를 끄고 덥게 했을 때 AI 가 뭐라고 하는지 보기"
+        code: step2_send_data.py
+        teach: { input: sensor, mode: teach, labels: [쾌적, 덥다, 어둡다] }
+        expected: '「숫자 받기 시작」 을 누르면 콘솔에 "data [24, 45, 600]" 같은 줄이 1.5초마다 찍히고 그래프에 고리가 움직여요. 가르친 뒤에는 "AI 의 생각" 에 이름과 확신이 나오고, 덥게 하면 잠시 뒤 팬이 돌며 빨간 불이 켜져요.'
+        codeNotes:
+          - { line: 14, note: "DHT11 온습도 센서를 13번 핀에 준비해요" }
+          - { line: 15, note: "빛 센서 AO 를 34번 핀에서 0~4095 로 읽게 준비해요 (15~17번 줄)" }
+          - { line: 41, note: "`send_data()`: 노트북이 1.5초마다 부르는 함수예요. 센서를 재서 숫자 한 줄을 찍어요" }
+          - { line: 46, note: "온도 · 습도 · 빛 세 숫자를 **이 차례로** 리스트 하나에 담아요. 노트북도 이 차례로 읽어요" }
+          - { line: 47, note: "맨 앞의 \"data\" 를 보고 노트북이 숫자 줄인 것을 알아봐요" }
+          - { line: 50, note: "AI 가 이름을 정하면 노트북이 이 함수를 불러요 (1부와 같아요)" }
+
+      - id: readcheck
+        type: readcheck
+        title: 읽기 체크
+        minutes: 5
+        scene:
+          image: images/read-code.svg
+          caption: 답은 모두 활동 칸의 코드 안에 있어요
+        body: |
+          숫자가 보드에서 노트북으로, 이름이 노트북에서 보드로 가는 길을 코드로 따라가 봐요. `send_data` 는 **보내는 쪽**, `on_label` 은 **받는 쪽**이에요.
+        todo:
+          - "`def send_data():` 와 `def on_label(label):` 아래 줄들을 짚으며 읽기"
+          - 세 문제에 답하고 **확인** 누르기
+        code: step2_send_data.py
+        questions:
+          - { kind: choice, q: "보드가 노트북에 보내는 줄은 어떤 모양일까요?", options: ["data [24, 45, 600]", "on_label(\"덥다\")", "AI 를 기다려요"], answer: 0, hint: "send_data 함수의 print 줄을 보세요" }
+          - { kind: number, q: "send_data 가 한 번에 보내는 센서 숫자는 몇 개인가요?", answer: 3 }
+          - { kind: line, q: "AI 가 「덥다」 라고 정했을 때 팬을 돌리는 줄의 줄 번호를 클릭하세요", answer: 57 }
+        codeNotes:
+          - { line: 46, note: "세 숫자를 담는 차례: 온도 · 습도 · 빛" }
+          - { line: 55, note: "이름이 \"덥다\" 인지 견줘요" }
+
+      - id: mission-dark
+        type: mission
+        title: 미션 1 — 어두우면 조명 켜기
+        minutes: 8
+        scene:
+          image: images/dot-chart.svg
+          caption: 「어둡다」 점 무리는 빛 숫자가 큰 쪽(그래프 위쪽)에 모여요
+        body: |
+          AI 는 「어둡다」 를 배웠는데, 보드가 "어둡다" 를 모르면 아무 일도 일어나지 않아요. AI 쪽과 보드 쪽 **둘 다** 알아야 해요.
+
+          `on_label` 에 어두울 때를 더하세요. 어두우면 RGB LED 를 **하얀 조명**(세 빛을 모두)으로 켜고 팬은 멈춰요. 다시 **실행**한 뒤 빛 센서를 가려 확인해요.
+        todo:
+          - "`on_label` 에 `elif label == \"어둡다\":` 더하기"
+          - 그 아래에 하얀 조명 한 줄과 팬 멈추기 한 줄
+          - 다시 **실행** 하고 빛 센서를 가려 보기
+          - "**채점하기** 누르기"
+        instructions: AI 가 「어둡다」 를 보내면 RGB LED 가 하얀 조명으로 켜지고 팬이 멈추게 on_label 을 고치세요
+        hint: 하얀 빛은 빨강 · 초록 · 파랑을 모두 켜서 만들어요 (5장). 이름 글자는 단추에 쓰인 그대로 "어둡다" 예요
+        code: step2_send_data.py
+        teach: { input: sensor, mode: teach, labels: [쾌적, 덥다, 어둡다] }
+        rules:
+          - codeMatches: 'label\s*==\s*["'']어둡다["'']'
+            fail: AI 가 어두울 때 보내는 이름은 "어둡다" 예요. on_label 안에 그 글자를 견주는 줄이 있나요?
+          - codeMatches: 'label\s*==\s*["'']어둡다["'']\s*:(\n\s+(set_color\(\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*\)|stop\(\))){2}'
+            fail: 어두울 때 바로 아래 두 줄에서 무엇을 하나요? 하얀 빛은 어떤 세 빛을 섞을까요, 팬은 멈췄나요?
+        answerCode: mission1_dark.py
+
+      - id: mission-hot-dark
+        type: mission
+        title: 미션 2 — 새 이름 「덥고 어둡다」
+        minutes: 10
+        scene:
+          image: images/dot-chart.svg
+          caption: 새 이름은 그래프의 새 자리(덥고 빛 숫자가 큰 곳)에 점 무리를 만들어요
+        body: |
+          해가 진 뒤 창문을 닫은 교실은 **덥고 어두워요**. 이럴 때는 조명도 켜고 팬도 돌려야 해요. 새 이름 「덥고 어둡다」 를 만들어 봐요.
+
+          새 이름을 쓰려면 두 곳을 바꿔요. **보드 코드**의 `on_label` 에 「덥고 어둡다」 일 때를 더하고, **숫자로 가르치기** 칸에서 센서를 감싸 따뜻하게 하면서 빛도 가린 순간을 「덥고 어둡다」 로 3번 가르쳐요.
+        todo:
+          - "`on_label` 에 `elif label == \"덥고 어둡다\":` 와 할 일 두 줄 더하기"
+          - 다시 **실행** 하기
+          - 센서를 감싸고 가린 채 「덥고 어둡다」 를 3번 가르치기
+          - "**채점하기** 누르기"
+        instructions: AI 가 「덥고 어둡다」 를 보내면 하얀 조명을 켜고 팬도 돌리게 on_label 을 고치세요
+        hint: 미션 1 의 「어둡다」 와 1부의 「덥다」 를 합친다고 생각해요. 이름 글자 가운데 빈칸도 그대로 써요
+        code: mission1_dark.py
+        teach: { input: sensor, mode: teach, labels: [쾌적, 덥다, 어둡다, 덥고 어둡다] }
+        rules:
+          - codeMatches: 'label\s*==\s*["'']덥고 어둡다["'']'
+            fail: 새 이름 "덥고 어둡다" 를 견주는 줄이 있나요? 단추에 쓰인 글자와 빈칸까지 같나요?
+          - codeMatches: 'label\s*==\s*["'']덥고 어둡다["'']\s*:(\n\s+(set_color\(\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*,\s*([4-9]\d|100)\s*\)|forward\(\s*([3-9]\d\d|10[0-2]\d)\s*\))){2}'
+            fail: 덥고 어두울 때 바로 아래 두 줄이 조명도 켜고 팬도 돌리나요?
+          - codeMatches: 'label\s*==\s*["'']어둡다["'']'
+            fail: 미션 1 에서 더한 「어둡다」 는 그대로 남아 있나요?
+        answerCode: mission2_hot_dark.py
+
+      - id: debug
+        type: debug
+        title: 디버깅 — AI 와 보드가 엇갈려요
+        minutes: 8
+        scene:
+          image: images/number-flow.svg
+          caption: 숫자 줄과 이름 줄, 두 길 가운데 어디가 막혔는지 먼저 찾아요
+        body: |
+          고장 난 코드 세 개가 있어요. 바로 고치지 말고 **어느 길이 막혔는지** 먼저 정해요. 노트북 그래프에 고리가 안 나오면 **보드 → 노트북** 숫자 줄을, AI 는 맞게 답하는데 보드가 가만있으면 **노트북 → 보드** 이름 줄을 봐요.
+        todo:
+          - 증상마다 "왜 이런 증상일까?" 에 내 생각 적고 저장
+          - 편집기에서 고장 난 곳을 고치고 **채점하기**
+          - 세 증상을 모두 고치기
+        symptoms:
+          - title: "AI 는 「덥다」 라고 하고 콘솔에도 찍히는데, 팬이 돌지 않고 빨간 불도 안 켜져요"
+            focus: { where: code, label: 이름 글자, text: "AI 가 보낸 이름과 if 가 견주는 글자가 같은지 봐요" }
+            code: |
+              def on_label(label):
+                  print("AI 가 정한 이름:", label)
+                  if label == "쾌적":
+                      set_color(0, 100, 0)
+                      stop()
+                  elif label == "더워":
+                      set_color(100, 0, 0)
+                      forward(800)
+            question: 콘솔에 찍힌 이름은 "덥다" 예요. elif 가 견주는 글자는 무엇인가요? 한 글자라도 다르면 어떻게 될까요?
+            rules:
+              - codeMatches: 'elif\s+label\s*==\s*["'']덥다["'']\s*:'
+                fail: AI 가 보내는 이름 "덥다" 와 elif 가 견주는 글자가 똑같나요?
+            answer:
+              fix: "`elif label == \"더워\":` 를 AI 가 보내는 이름 그대로 `elif label == \"덥다\":` 로 바꿔요."
+              code: |
+                def on_label(label):
+                    print("AI 가 정한 이름:", label)
+                    if label == "쾌적":
+                        set_color(0, 100, 0)
+                        stop()
+                    elif label == "덥다":
+                        set_color(100, 0, 0)
+                        forward(800)
+          - title: "「숫자 받기 시작」 을 눌렀는데 그래프에 고리가 나오지 않아요. 콘솔에는 [24, 45, 600] 만 찍혀요"
+            focus: { where: code, label: 숫자 줄, text: "노트북은 맨 앞 낱말을 보고 숫자 줄을 알아봐요" }
+            code: |
+              def send_data():
+                  dht11.measure()
+                  t = dht11.temperature()
+                  h = dht11.humidity()
+                  value = light.read()
+                  numbers = [t, h, value]
+                  print(numbers)
+            question: 노트북은 맨 앞에 어떤 낱말이 있는 줄만 숫자 줄로 읽나요? 지금 찍히는 줄에는 그 낱말이 있나요?
+            rules:
+              - codeMatches: 'print\(\s*["'']data["'']\s*,\s*numbers\s*\)'
+                fail: 찍는 줄 맨 앞에 노트북이 알아보는 낱말이 있나요?
+            answer:
+              fix: "`print(numbers)` 를 `print(\"data\", numbers)` 로 바꿔 맨 앞에 data 를 붙여요."
+              code: |
+                def send_data():
+                    dht11.measure()
+                    t = dht11.temperature()
+                    h = dht11.humidity()
+                    value = light.read()
+                    numbers = [t, h, value]
+                    print("data", numbers)
+          - title: "숫자 칸의 「온도」 에 45 가, 「습도」 에 24 가 보여요. 따뜻하게 해도 AI 가 「덥다」 를 잘 못 알아봐요"
+            focus: { where: code, label: 숫자 차례, text: "리스트에 담는 차례가 노트북이 읽는 차례와 같은지 봐요" }
+            code: |
+              def send_data():
+                  dht11.measure()
+                  t = dht11.temperature()
+                  h = dht11.humidity()
+                  value = light.read()
+                  numbers = [h, t, value]
+                  print("data", numbers)
+            question: 노트북은 숫자를 온도 · 습도 · 빛 차례로 읽어요. 리스트에는 어떤 차례로 담겨 있나요?
+            rules:
+              - codeMatches: 'numbers\s*=\s*\[\s*t\s*,\s*h\s*,\s*value\s*\]'
+                fail: 리스트의 첫 칸에는 온도(t)가, 둘째 칸에는 습도(h)가 들어 있나요?
+            answer:
+              fix: "`numbers = [h, t, value]` 를 `numbers = [t, h, value]` 로 바꿔 온도 · 습도 · 빛 차례로 담아요."
+              code: |
+                def send_data():
+                    dht11.measure()
+                    t = dht11.temperature()
+                    h = dht11.humidity()
+                    value = light.read()
+                    numbers = [t, h, value]
+                    print("data", numbers)
+
+      - id: reflect
+        type: reflect
+        title: 성찰 — 오늘 한 생각 쓰기
+        minutes: 5
+        scene:
+          image: images/dot-chart.svg
+          caption: AI 가 틀렸을 때 코드를 고쳤나요, 예시를 더 가르쳤나요?
+        body: |
+          AI 가 틀린 순간이 있었나요? 그때 코드를 고쳤나요, 아니면 예시를 더 가르쳤나요, 눈금을 맞췄나요? 숫자로 배우는 AI 는 **코드 · 예시 · 숫자의 크기** 세 곳에서 고장 날 수 있어요.
+
+          먼저 코드 빈칸에 알맞은 코드를 보기를 보고 직접 쓰고, 네 칸에 오늘 있었던 일을 솔직하게 적어요.
+        todo:
+          - 보기를 보고 빈칸에 알맞은 코드를 직접 쓰고 **확인** 누르기
+          - 네 질문에 모두 답하기
+        lineExplain: mission2_hot_dark.py
+        lineCards:
+          - { from: 1, to: 2, text: "핀 · PWM · ADC 기능과 온습도 센서 기능을 가져와요", given: true }
+          - { from: 4, to: 9, text: "빨강 27 · 초록 25 · 파랑 26번 핀을 RGB LED 로 준비해요", given: true }
+          - { from: 10, to: 13, text: "팬 모듈을 32 · 33번 핀에 준비해요", given: true }
+          - { from: 14, text: "온습도 센서를 13번 핀에 준비해요" }
+          - { from: 15, to: 17, text: "빛 센서를 34번 핀에서 0~4095 로 읽게 준비해요" }
+          - { from: 20, to: 38, text: "색 정하기 · 팬 돌리기 · 팬 멈추기 함수를 만들어요", given: true }
+          - { from: 41, to: 45, text: "온도 · 습도 · 빛을 재요" }
+          - { from: 46, to: 47, text: "세 숫자를 리스트에 담아 data 와 함께 노트북에 보내요" }
+          - { from: 50, to: 51, text: "AI 가 이름을 정하면 불리는 함수를 만들고 그 이름을 찍어요" }
+          - { from: 52, to: 57, text: "쾌적이면 초록 불 · 팬 멈춤, 덥다면 빨간 불 · 팬 돌리기" }
+          - { from: 58, to: 60, text: "어둡다면 하얀 조명을 켜고 팬을 멈춰요" }
+          - { from: 61, to: 63, text: "덥고 어둡다면 하얀 조명을 켜고 팬도 돌려요" }
+          - { from: 66, to: 68, text: "처음에는 불과 팬을 끄고 AI 를 기다려요" }
+        prompts:
+          - "오늘 어디에서 막혔나요? 막힌 곳이 없었다면 가장 헷갈렸던 곳을 적어요 (예: 숫자 받기, 이름 글자, 가르치기)"
+          - "막혔을 때 무엇을 해 봤나요? (예: 예시를 더 가르쳤다, 눈금 맞추기를 바꿨다, 콘솔을 읽었다)"
+          - "알고 보니 무엇 때문에 안 됐나요? 고친 곳을 적어요"
+          - "다음에 AI 가 틀리면 맨 먼저 어디를 볼 건가요? (예: 콘솔의 data 줄, 점 그래프, 이름 글자)"
+
+      - id: extra-scale
+        type: problem
+        title: 추가 미션 — 눈금을 안 맞추면?
+        optional: true
+        minutes: 8
+        scene:
+          image: images/scaling.svg
+          caption: 0~100점으로 바꾸면 온도와 빛을 같은 자로 잴 수 있어요
+        body: |
+          **숫자로 가르치기** 칸의 **눈금 맞추기**를 끄고 실험해 봐요. 그대로의 숫자로 거리를 재면 AI 의 생각이 어떻게 바뀌는지, 언제 틀리는지 찾아요.
+
+          - 「쾌적」 과 「덥다」 를 빛은 그대로 둔 채 가르치고, 따뜻하게만 해 보기
+          - 그래프의 가로 · 세로를 온도 · 습도로 바꿔 점 무리 보기
+        todo:
+          - 눈금 맞추기를 끄고 두 실험 해 보기
+          - 질문마다 본 것과 내 생각 쓰기
+        questions:
+          - 눈금 맞추기를 껐더니 더운 순간에 AI 가 뭐라고 했나요? 왜 그럴까요?
+          - 온도 1도와 빛 숫자 1 가운데 어느 것이 더 큰 변화일까요? 어떻게 같은 자로 맞출 수 있을까요?
+          - 습도 숫자도 가르치는 데 도움이 되었나요? 빼면 어떻게 될까요?

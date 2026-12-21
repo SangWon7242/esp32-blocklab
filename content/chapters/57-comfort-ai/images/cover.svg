@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
+  <title>교실 창가 책상 위: ESP32 보드에 온도·습도 센서와 빛 센서가 꽂혀 있고, 노트북 화면의 점 지도에는 쾌적·덥다·어둡다 세 무리가 모여 있다. 지금 잰 숫자가 덥다 무리 곁에 있어 보드가 팬을 돌리고 RGB 조명을 빨갛게 켠 장면</title>
+  <!-- 창문 -->
+  <rect x="420" y="28" width="176" height="104" rx="6" fill="var(--muted)" fill-opacity="0.5"/>
+  <path d="M508 28 V132 M420 80 H596"/>
+  <circle cx="560" cy="56" r="12" fill="#f08c00" fill-opacity="0.2" stroke="#f08c00"/>
+  <!-- 책상 -->
+  <path d="M24 290 H616" stroke-width="3"/>
+  <path d="M56 290 V346 M584 290 V346"/>
+  <!-- 노트북 -->
+  <rect x="40" y="100" width="224" height="148" rx="10" fill="var(--card)"/>
+  <circle cx="152" cy="110" r="4" fill="currentColor" stroke="none"/>
+  <path d="M18 288 L38 248 H266 L286 288 Z" fill="var(--muted)"/>
+  <rect x="56" y="118" width="192" height="116" rx="6" fill="var(--muted)" stroke-width="1.5"/>
+  <!-- 화면: 점 지도 -->
+  <path d="M72 222 H236 M72 222 V130" stroke-width="1.5"/>
+  <g stroke="none">
+    <circle cx="104" cy="150" r="5" fill="#6741d9"/><circle cx="118" cy="140" r="5" fill="#6741d9"/><circle cx="126" cy="154" r="5" fill="#6741d9"/><circle cx="110" cy="136" r="5" fill="#6741d9"/>
+    <circle cx="110" cy="202" r="5" fill="#2f9e44"/><circle cx="124" cy="190" r="5" fill="#2f9e44"/><circle cx="134" cy="204" r="5" fill="#2f9e44"/><circle cx="118" cy="184" r="5" fill="#2f9e44"/>
+    <circle cx="198" cy="200" r="5" fill="#e03131"/><circle cx="212" cy="188" r="5" fill="#e03131"/><circle cx="220" cy="202" r="5" fill="#e03131"/><circle cx="204" cy="184" r="5" fill="#e03131"/>
+  </g>
+  <circle cx="186" cy="190" r="7" fill="var(--card)" stroke-width="2.5"/>
+  <rect x="178" y="126" width="62" height="24" rx="6" fill="#e03131" fill-opacity="0.15" stroke="#e03131" stroke-width="1.5"/>
+  <text x="209" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">덥다</text>
+  <!-- USB 선 -->
+  <path d="M286 276 C 292 270, 294 268, 300 268" stroke-width="3"/>
+  <text x="340" y="238" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor" stroke="none">on_label("덥다")</text>
+  <!-- ESP32 보드 -->
+  <rect x="300" y="250" width="100" height="38" rx="6" fill="#00b6b1" fill-opacity="0.25"/>
+  <rect x="330" y="257" width="40" height="24" rx="3" fill="var(--card)"/>
+  <path d="M400 262 C 408 262, 410 276, 418 276" stroke="#e03131" stroke-width="2.5"/>
+  <!-- 브레드보드 -->
+  <rect x="410" y="268" width="204" height="20" rx="4" fill="var(--muted)"/>
+  <!-- 온도·습도 센서 (DHT11) -->
+  <rect x="418" y="200" width="34" height="46" rx="4" fill="#1c7ed6" fill-opacity="0.25" stroke="#1c7ed6"/>
+  <path d="M424 210 H446 M424 218 H446 M424 226 H446 M424 234 H446" stroke="#1c7ed6" stroke-width="1.5"/>
+  <path d="M428 246 V268 M435 246 V268 M442 246 V268"/>
+  <text x="435" y="190" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">온도·습도</text>
+  <!-- 빛 센서 모듈 -->
+  <rect x="464" y="226" width="32" height="20" rx="3" fill="#1c7ed6" fill-opacity="0.15"/>
+  <circle cx="480" cy="216" r="8" fill="#fab005" fill-opacity="0.35"/>
+  <path d="M475 216 l2 -3 l2 6 l2 -6 l2 6 l2 -3" stroke-width="1.2"/>
+  <path d="M472 246 V268 M488 246 V268"/>
+  <text x="480" y="198" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">빛</text>
+  <!-- 팬 -->
+  <path d="M532 268 V214"/>
+  <rect x="524" y="212" width="16" height="12" rx="3" fill="var(--card)"/>
+  <g fill="var(--muted)" stroke-width="1.5">
+    <ellipse cx="532" cy="190" rx="7" ry="15"/>
+    <ellipse cx="532" cy="190" rx="7" ry="15" transform="rotate(120 532 206)"/>
+    <ellipse cx="532" cy="190" rx="7" ry="15" transform="rotate(240 532 206)"/>
+  </g>
+  <circle cx="532" cy="206" r="4" fill="currentColor" stroke="none"/>
+  <path d="M556 180 q8 9 0 18 M564 174 q12 14 0 30" stroke-width="1.5" opacity="0.6"/>
+  <text x="532" y="164" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">팬</text>
+  <!-- RGB 조명 -->
+  <circle cx="594" cy="214" r="28" fill="#ff2d2d" fill-opacity="0.22" stroke="none"/>
+  <path d="M586 268 V246 M594 268 V246 M602 268 V246"/>
+  <path d="M582 246 H606 V240 H582 Z" fill="var(--card)" stroke-width="1.5"/>
+  <path d="M584 240 V222 A10 10 0 0 1 604 222 V240 Z" fill="#ff6b6b" stroke-width="1.5"/>
+  <text x="594" y="176" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">조명</text>
+</svg>

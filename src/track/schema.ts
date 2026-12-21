@@ -161,6 +161,22 @@ export const VisionSchema = z.object({
 });
 export type Vision = z.infer<typeof VisionSchema>;
 
+/**
+ * 피지컬 AI 「숫자로 가르치기」 (실행 · 미션 단계의 teach, P7 · P8): 카메라 대신 숫자 몇 개로 배우는 kNN 패널 (src/app/teach/TeachPanel.tsx).
+ * input: sensor = 보드 센서 숫자 — 패널이 보드에서 `send_data()` 를 불러 `print("data", numbers)` 한 줄(「data [24, 45, 1800]」)을 받는다
+ *        sound  = 노트북 마이크 — 소리 크기 + 높낮이 네 칸 (src/teach/sound.ts)
+ * labels: 아이가 붙이는 이름 2~5개 (보드에는 `on_label("<이름>")` 으로 간다)
+ * mode: teach = 모으기 → 이름 붙이기 → 가르치기 → 맞혀 보기 → 보드로 / buttons = AI 없이 이름 단추로 on_label 을 보낸다 (약속부터 익힌다)
+ */
+export const TEACH_INPUTS = ["sensor", "sound"] as const;
+export const TeachSchema = z.object({
+  input: z.enum(TEACH_INPUTS),
+  labels: z.array(z.string().min(1).max(8).refine((l) => !/["\\\n]/.test(l), "이름에 따옴표 · 역슬래시 · 줄바꿈은 쓰지 않습니다"))
+    .min(2).max(5).refine((l) => new Set(l).size === l.length, "이름이 겹칩니다"),
+  mode: z.enum(["teach", "buttons"]),
+}).strict();
+export type Teach = z.infer<typeof TeachSchema>;
+
 export const RunStep = z.object({
   ...base,
   type: z.literal("run"),
@@ -169,6 +185,7 @@ export const RunStep = z.object({
   expected: z.string().min(1).optional(),
   codeNotes,
   vision: VisionSchema.optional(),
+  teach: TeachSchema.optional(),
 }).strict();
 
 const hint = z.string().optional();
@@ -206,6 +223,7 @@ export const MissionStep = z.object({
   /** 시작 코드(code)가 이미 규칙을 모두 통과하는 미션임을 밝힌다 (content 테스트의 "시작 코드는 한 규칙은 실패" 보호에서 예외) */
   startPasses: z.boolean().optional(),
   vision: VisionSchema.optional(),
+  teach: TeachSchema.optional(),
   /** 화면 · 서버가 붙이는 「코드로 다시 쓰기」 단계(rewrite.ts withRewrite)의 단계. 있으면 편집기는 코드만 (YAML 에는 적지 않는다) */
   rewrite: z.enum(["blank", "direct"]).optional(),
 }).strict();

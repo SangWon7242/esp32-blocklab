@@ -64,7 +64,7 @@ export type ScreenPaint = (g: CanvasRenderingContext2D, w: number, h: number, s:
  * 웹캠 노트북. 화면에 paint 가 그린 것을 띄운다. signature 가 바뀔 때만 다시 그린다(입력 · 출력이 바뀔 때).
  * 화면 가운데(모델 mm): 앞면 y ≈ 125, z ≈ 117, 18° 뒤로 젖힘. 화면 크기 276 × 184 mm
  */
-export function AiLaptop({ at, rotY = 0, s, signature, paint }: { at: V3; rotY?: number; s: number; signature: (st: ViewerState) => string; paint: ScreenPaint }) {
+export function AiLaptop({ at, rotY = 0, s, signature, paint, title = "AI 눈" }: { at: V3; rotY?: number; s: number; signature: (st: ViewerState) => string; paint: ScreenPaint; title?: string }) {
   const parts = useModelParts(LAPTOP_URL);
   const api = useViewerApi();
   const canvas = useMemo(() => {
@@ -93,7 +93,7 @@ export function AiLaptop({ at, rotY = 0, s, signature, paint }: { at: V3; rotY?:
     g.fillStyle = "#e9ecef";
     g.font = "bold 26px sans-serif";
     g.textAlign = "left";
-    g.fillText("AI 눈", 20, 38);
+    g.fillText(title, 20, 38);
     paint(g, canvas.width, canvas.height, st);
     tex.needsUpdate = true;
     st.invalidate();
