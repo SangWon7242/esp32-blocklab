@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="lbs-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="lbs-title">74HC595 원리: DS 23번은 보낼 0 또는 1, SHCP 5번은 한 칸 밀기, STCP 2번은 한꺼번에 내보내기. 0 과 1 여덟 개를 밀어 넣는 칸에 차례로 넣은 뒤 STCP 로 Q0 부터 Q7 까지 LED 8개를 한 번에 켜요. 그림은 Q0 과 Q2 가 켜진 5 예요</title>
+  <text x="32" y="36" font-size="16" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">74HC595: 한 줄씩 받아서, 한꺼번에 내보내기</text>
+  <text x="32" y="58" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">핀 3개로 0 · 1 여덟 개를 차례로 보내면, 칩이 LED 8개를 한 번에 켜요</text>
+  <rect x="32" y="84" width="58" height="26" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="61" y="102" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">23번</text>
+  <path d="M90 97 H160" stroke="#fab005" stroke-width="4"/>
+  <text x="166" y="102" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">DS</text>
+  <text x="222" y="102" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">보낼 0 또는 1</text>
+  <rect x="32" y="124" width="58" height="26" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="61" y="142" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5번</text>
+  <path d="M90 137 H160" stroke="#2f9e44" stroke-width="4"/>
+  <text x="166" y="142" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">SHCP</text>
+  <text x="222" y="142" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">한 칸 밀기 (0→1 마다)</text>
+  <rect x="32" y="164" width="58" height="26" rx="6" fill="var(--muted)" stroke="none"/>
+  <text x="61" y="182" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">2번</text>
+  <path d="M90 177 H160" stroke="#4562f5" stroke-width="4"/>
+  <text x="166" y="182" font-size="14" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">STCP</text>
+  <text x="222" y="182" font-size="13" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.8">한꺼번에 내보내기</text>
+  <text x="32" y="232" font-size="13" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">① 밀어 넣는 칸 (8칸)</text>
+  <rect x="190" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="209" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">1</text>
+  <rect x="234" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="253" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <rect x="278" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="297" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">1</text>
+  <rect x="322" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="341" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <rect x="366" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="385" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <rect x="410" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="429" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <rect x="454" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="473" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <rect x="498" y="214" width="38" height="30" rx="5" fill="var(--card)" stroke-width="1.5"/>
+  <text x="517" y="235" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">0</text>
+  <path d="M166 229 H184" stroke="#2f9e44" stroke-width="3"/>
+  <path d="M178 223 L185 229 L178 235" stroke="#2f9e44" stroke-width="3"/>
+  <text x="546" y="235" font-size="12" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">SHCP 로 밀기</text>
+  <path d="M364 250 V268" stroke="#4562f5" stroke-width="3"/>
+  <path d="M358 262 L364 269 L370 262" stroke="#4562f5" stroke-width="3"/>
+  <text x="376" y="264" font-size="12" font-weight="600" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">STCP 로 한꺼번에</text>
+  <text x="32" y="300" font-size="13" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">② 내보내는 칸 Q0 ~ Q7</text>
+  <circle cx="209" cy="296" r="19" fill="#e03131" fill-opacity="0.22" stroke="none"/>
+  <circle cx="209" cy="296" r="12" fill="#e03131" stroke="#e03131" stroke-width="2"/>
+  <text x="209" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q0</text>
+  <circle cx="253" cy="296" r="12" fill="var(--muted)" stroke="#e03131" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="253" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q1</text>
+  <circle cx="297" cy="296" r="19" fill="#fab005" fill-opacity="0.22" stroke="none"/>
+  <circle cx="297" cy="296" r="12" fill="#fab005" stroke="#fab005" stroke-width="2"/>
+  <text x="297" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q2</text>
+  <circle cx="341" cy="296" r="12" fill="var(--muted)" stroke="#fab005" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="341" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q3</text>
+  <circle cx="385" cy="296" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="385" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q4</text>
+  <circle cx="429" cy="296" r="12" fill="var(--muted)" stroke="#2f9e44" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="429" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q5</text>
+  <circle cx="473" cy="296" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="473" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q6</text>
+  <circle cx="517" cy="296" r="12" fill="var(--muted)" stroke="#1c7ed6" stroke-width="2" stroke-opacity="0.55"/>
+  <text x="517" y="334" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" fill-opacity="0.7">Q7</text>
+</svg>
