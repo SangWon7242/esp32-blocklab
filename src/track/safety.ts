@@ -72,6 +72,7 @@ export const CHAPTER_HAZARDS: Readonly<Record<string, readonly HazardId[]>> = {
   "45-secret-safe": ["five-volt"],
   "49-auto-blind": ["five-volt"],
   "50-climate-keeper": ["power", "blade"],
+  "46-parking-spots": ["five-volt"],
 };
 
 export interface ChapterSafety {

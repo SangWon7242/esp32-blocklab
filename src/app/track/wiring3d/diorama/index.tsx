@@ -7,6 +7,7 @@ import { ALARM_ROOM, AlarmRoom, BOARD_ROOM, CHICK_ROOM, ChickPen, CLIMATE_ROOM, 
 import { CANE_ROOM, SmartCane } from "./cane";
 import { PLANT_ROOM, SmartPlant } from "./garden";
 import { SAFE_ROOM, SecretSafe } from "./safe";
+import { PARKING_ROOM, ParkingLot } from "./parking";
 import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
@@ -47,6 +48,7 @@ const SPECS: Record<string, Spec> = {
   "45": { room: SAFE_ROOM, name: "현장 모형 · 비밀 금고", text: "책상 위 작은 금고예요. 파란 등록 카드를 리더기로 끌어다 댄 뒤 버튼 1 · 3 · 2 를 차례로 누르면 서보 모터가 노란 잠금쇠를 세워 문이 열려요. 세 번 틀리면 금고 위 부저가 깜빡이며 10초 동안 잠겨요.", view: () => <SecretSafe /> },
   "47": { room: REACTION_ROOM, name: "현장 모형 · 반응속도 측정기", text: "상자에 담은 측정판이에요. 불이 켜지면 같은 번호 버튼을 눌러요. 먼저 누르면 반칙이고 부저가 울려요. 다섯 번 재면 평균과 가장 빠른 기록을 번갈아 보여 줘요. 실행을 누르고 불이 켜진 번호의 버튼을 눌러 보세요.", view: () => <ReactionBoard /> },
   "49": { room: BLIND_ROOM, name: "현장 모형 · 자동 블라인드", text: "창가에 단 자동 블라인드예요. 창틀 바깥의 빛 센서가 밝기를 재면 블라인드 통 끝의 서보가 블라인드를 닫거나(밝음) 반만 열거나(중간) 활짝 열어요(어두움). 도구 줄의 빛 밀대를 내리면(어두워지면) 반 열림 → 열림이 되고, 빛 센서를 눌러 손으로 가려도 열려요. 버튼을 누르면 수동 모드가 되어 손잡이를 돌린 만큼 움직여요.", view: () => <AutoBlind /> },
+  "46": { room: PARKING_ROOM, name: "현장 모형 · 두 칸 주차장", text: "두 칸짜리 장난감 주차장이에요. 빨간 차를 1번 칸 벽(초음파 센서) 쪽으로 끌고, 파란 차를 눌러 2번 칸(장애물 감지 센서)에 넣어 보세요. 입구 안내판에 빈자리 수가 뜨고, 빈자리가 있으면 초록 · 꽉 차면 빨강이 켜져요.", view: () => <ParkingLot /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);
