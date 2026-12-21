@@ -11,6 +11,7 @@ import { CROSSWALK_ROOM, Crosswalk, LAMP_ROOM, StreetLamp } from "./street";
 import { AI_DESK_ROOM, AiDesk } from "./aidesk";
 import { AirStage, ArmSignal, SIGNAL_ROOM, STAGE_ROOM } from "./bodylab";
 import { REACTION_ROOM, ReactionBoard } from "./reaction";
+import { AutoBlind, BLIND_ROOM } from "./blind";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -43,6 +44,7 @@ const SPECS: Record<string, Spec> = {
   "44": { room: PLANT_ROOM, name: "현장 모형 · 스마트 화분", text: "베란다 화분대예요. 흙에 꽂은 센서가 흙이 마른 걸 알아채면 릴레이가 붙고, 물통 안 펌프가 호스로 물을 줘요. 해를 누르고 있으면 흙이 마르고, 물통을 누르면 물을 비우거나 채워요.", view: () => <SmartPlant /> },
   "45": { room: SAFE_ROOM, name: "현장 모형 · 비밀 금고", text: "책상 위 작은 금고예요. 파란 등록 카드를 리더기로 끌어다 댄 뒤 버튼 1 · 3 · 2 를 차례로 누르면 서보 모터가 노란 잠금쇠를 세워 문이 열려요. 세 번 틀리면 금고 위 부저가 깜빡이며 10초 동안 잠겨요.", view: () => <SecretSafe /> },
   "47": { room: REACTION_ROOM, name: "현장 모형 · 반응속도 측정기", text: "상자에 담은 측정판이에요. 불이 켜지면 같은 번호 버튼을 눌러요. 먼저 누르면 반칙이고 부저가 울려요. 다섯 번 재면 평균과 가장 빠른 기록을 번갈아 보여 줘요. 실행을 누르고 불이 켜진 번호의 버튼을 눌러 보세요.", view: () => <ReactionBoard /> },
+  "49": { room: BLIND_ROOM, name: "현장 모형 · 자동 블라인드", text: "창가에 단 자동 블라인드예요. 창틀 바깥의 빛 센서가 밝기를 재면 블라인드 통 끝의 서보가 블라인드를 닫거나(밝음) 반만 열거나(중간) 활짝 열어요(어두움). 도구 줄의 빛 밀대를 내리면(어두워지면) 반 열림 → 열림이 되고, 빛 센서를 눌러 손으로 가려도 열려요. 버튼을 누르면 수동 모드가 되어 손잡이를 돌린 만큼 움직여요.", view: () => <AutoBlind /> },
 };
 
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);
