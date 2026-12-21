@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>폰과 보드의 약속: 폰이 2초마다 주소를 다시 열면(새로고침 2) 보드가 그때마다 센서를 확인해 택배 도착 또는 비어 있음 페이지로 답한다. 열기 버튼을 누르면 /cmd?open=yes 가 가고, 보드는 새로고침 0 페이지로 답한 뒤 잠금을 풀었다가 3초 뒤 다시 잠근다</title>
+  <defs>
+    <marker id="pb-flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+  <text x="320" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" stroke="none">폰이 물어볼 때마다 보드가 확인하고 답해요</text>
+
+  <!-- 폰 -->
+  <rect x="26" y="56" width="120" height="250" rx="16" fill="#212529" stroke="none"/>
+  <rect x="36" y="76" width="100" height="210" rx="4" fill="#ffffff" stroke="none"/>
+  <text x="86" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#212529" stroke="none">Parcel Box</text>
+  <text x="86" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1971c2" stroke="none">택배 도착</text>
+  <rect x="50" y="150" width="72" height="26" rx="6" fill="#2f9e44" stroke="none"/>
+  <text x="86" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" stroke="none">open=yes</text>
+  <text x="86" y="214" text-anchor="middle" font-size="12" fill="#495057" stroke="none">새로고침 2</text>
+  <text x="86" y="232" text-anchor="middle" font-size="12" fill="#495057" stroke="none">= 2초마다</text>
+  <text x="86" y="250" text-anchor="middle" font-size="12" fill="#495057" stroke="none">다시 물어봐요</text>
+  <text x="86" y="326" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">폰</text>
+
+  <!-- 보드 -->
+  <rect x="470" y="96" width="140" height="170" rx="10" fill="#141619" stroke="currentColor"/>
+  <text x="540" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#facc15" stroke="none">ESP32</text>
+  <g font-size="12" fill="#f8f9fa" stroke="none">
+    <text x="484" y="148">1 요청 기다리기</text>
+    <text x="484" y="174">2 센서 확인 → 색</text>
+    <text x="484" y="200">3 open 이면</text>
+    <text x="496" y="218">잠금 풀기 → 3초</text>
+    <text x="496" y="236">→ 다시 잠금</text>
+    <text x="484" y="256">4 페이지로 답하기</text>
+  </g>
+  <text x="540" y="326" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="none">보드 (웹서버)</text>
+
+  <!-- 화살표: 보통 요청 -->
+  <path d="M154 104 H462" stroke="#1971c2" stroke-width="3" marker-end="url(#pb-flow-arrow)"/>
+  <text x="308" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1971c2" stroke="none">요청: 주소 열기 (2초마다)</text>
+  <path d="M462 140 H154" stroke="#1971c2" stroke-width="3" marker-end="url(#pb-flow-arrow)"/>
+  <text x="308" y="160" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">응답: 「택배 도착」 또는 「비어 있음」</text>
+
+  <!-- 화살표: 열기 -->
+  <path d="M154 212 H462" stroke="#2f9e44" stroke-width="3" marker-end="url(#pb-flow-arrow)"/>
+  <text x="308" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="#2f9e44" stroke="none">요청: /cmd?open=yes (버튼)</text>
+  <path d="M462 250 H154" stroke="#2f9e44" stroke-width="3" marker-end="url(#pb-flow-arrow)"/>
+  <text x="308" y="272" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">응답: OPEN (새로고침 0 — 다시 열지 않게)</text>
+</svg>
