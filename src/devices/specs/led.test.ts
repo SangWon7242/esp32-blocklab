@@ -68,7 +68,7 @@ describe("LED (dev_led_blink)", () => {
     expect(r.unparsed).toEqual([]);
     expect(r.code).toBe(code);
   });
-  it("툴박스: LED 준비·켜기·끄기는 LED 카테고리에만, 핀 카테고리에는 LED 이름·켜기·끄기가 없다 (pinOut.toolboxIn)", () => {
+  it("툴박스: LED 준비·켜기·끄기는 LED 카테고리에만, 핀 카테고리에는 출력 준비·켜기·끄기·LED 이름이 없다 (pinOut.toolboxIn)", () => {
     const cats = deviceToolboxCategories();
     const blocks = (name: string) => cats.find((c) => c.name === name)!.contents.flatMap((i) => (i.kind === "block" ? [i] : []));
     const types = (name: string) => blocks(name).map((b) => b.type);
@@ -77,7 +77,8 @@ describe("LED (dev_led_blink)", () => {
       { VAR: { name: "led" }, MODE: "OUT" }, { VAR: { name: "led" }, VALUE: "1" }, { VAR: { name: "led" }, VALUE: "0" },
     ]);
     expect(types("LED")).toEqual(expect.arrayContaining(["dev_led_pwm_setup", "dev_led_brightness", "dev_pwm_duty10", "dev_led_blink", "dev_rgb_setup", "dev_flow_setup"]));
-    expect(types("핀")).toContain("esp_pin_setup");
+    expect(types("핀")).not.toContain("esp_pin_setup");
+    expect(types("핀")).not.toContain("dev_pwm_duty10");
     expect(types("핀")).not.toContain("esp_pin_write");
     expect(JSON.stringify(blocks("핀"))).not.toContain('"led"');
   });

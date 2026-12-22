@@ -679,7 +679,7 @@
   <text x="54" y="1260.6" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">P12 칸 G</tspan> → 아래 − 줄 (위 − 줄과는 판 끝 점퍼)</text>
   <rect x="16" y="1278.6" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1284.6 h24" stroke="#f76707" stroke-width="5"/>
-  <text x="54" y="1284.6" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">칩 Q0~Q7 → LED 8개</tspan> → LED 마다 220Ω, 짧은 다리 쪽 − 줄 (27장과 같은 자리)</text>
+  <text x="54" y="1284.6" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">칩 Q0~Q7 → LED 8개</tspan> → LED 마다 220Ω, 짧은 다리 쪽 − 줄 (S24 와 같은 자리)</text>
   <rect x="16" y="1299.6" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1305.6 h24" stroke="#1971c2" stroke-width="4"/>
   <path d="M20 1311.6 h24" stroke="#7048e8" stroke-width="4"/>

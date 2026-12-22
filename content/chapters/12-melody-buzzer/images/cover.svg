@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="mbc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="mbc-title">멜로디 버저: 브레드보드 위 부저에서 소리 물결이 퍼지고, 도 레 미 파 솔 라 시 도 음표가 계단처럼 높아지는 그림</title>
-  <text x="40" y="52" font-size="26" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">멜로디 버저</text>
+  <title id="mbc-title">멜로디 부저: 브레드보드 위 부저에서 소리 물결이 퍼지고, 도 레 미 파 솔 라 시 도 음표가 계단처럼 높아지는 그림</title>
+  <text x="40" y="52" font-size="26" font-weight="700" text-anchor="start" fill="currentColor" stroke="none">멜로디 부저</text>
   <text x="40" y="78" font-size="15" font-weight="400" text-anchor="start" fill="currentColor" stroke="none" fill-opacity="0.75">떨림의 빠르기를 바꿔 도레미를 연주해요</text>
   <rect x="60" y="290" width="200" height="30" rx="8" fill="var(--muted)"/>
   <path d="M138 266 V290 M162 266 V290" stroke-width="2.5"/>

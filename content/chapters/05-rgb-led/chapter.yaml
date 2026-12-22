@@ -25,11 +25,11 @@ principle:
   body: |
     RGB LED 모듈 가운데의 LED 안에는 **빨강 · 초록 · 파랑** 작은 LED 세 개가 들어 있어요. 세 LED가 **− 핀(GND)** 하나를 함께 쓰고, **R · G · B** 세 핀으로 색마다 따로 전기를 받아요.
 
-    1장에서는 LED에 220Ω 저항을 꼭 달았어요. 이 모듈은 기판에 색마다 **작은 저항이 하나씩** 붙어 있어서, 저항과 브레드보드 없이 선 네 가닥으로 보드에 바로 꽂아요.
+    S1 에서는 LED에 220Ω 저항을 꼭 달았어요. 이 모듈은 기판에 색마다 **작은 저항이 하나씩** 붙어 있어서, 저항과 브레드보드 없이 선 네 가닥으로 보드에 바로 꽂아요.
 
     세 빛은 아주 가까이 붙어 있어서 눈에는 **섞인 한 가지 색**으로 보여요. 빨강 + 초록 = 노랑, 초록 + 파랑 = 하늘색, 셋 다 켜면 흰색이에요.
 
-    색마다 얼마나 세게 켤지는 2장에서 배운 **PWM** 으로 정해요. 코드에서는 밝기를 0~100(%) 숫자로 쓰고, `set_color` 가 그 숫자에 10을 곱해 보드가 쓰는 세기(0~1000)로 세 핀에 보내요.
+    색마다 얼마나 세게 켤지는 S2 에서 배운 **PWM** 으로 정해요. 코드에서는 밝기를 0~100(%) 숫자로 쓰고, `set_color` 가 그 숫자에 10을 곱해 보드가 쓰는 세기(0~1000)로 세 핀에 보내요.
 why: [led-resistor]
 goals:
   content: 빨강·초록·파랑 세 빛의 밝기(0~100%)를 PWM 세기로 바꿔 보내 RGB LED 하나로 여러 색을 만든다
@@ -59,7 +59,7 @@ parts:
           - 모듈 기판에 적힌 핀 이름 4개(R · G · B · −)와 작은 저항 세 개를 찾아 보기
           - 질문마다 내 생각을 한두 문장으로 쓰기
         questions:
-          - RGB LED 모듈은 핀이 4개예요. − 핀 하나가 GND라면, 나머지 R · G · B 세 핀은 각각 무엇을 맡을까요? 1장처럼 220Ω 저항을 따로 달지 않아도 되는 까닭도 짐작해 봐요.
+          - RGB LED 모듈은 핀이 4개예요. − 핀 하나가 GND라면, 나머지 R · G · B 세 핀은 각각 무엇을 맡을까요? S1 처럼 220Ω 저항을 따로 달지 않아도 되는 까닭도 짐작해 봐요.
           - 빨강·초록·파랑 세 가지 빛만으로 노랑이나 흰색 같은 다른 색을 어떻게 만들 수 있을까요?
           - 색마다 "얼마나 세게" 켤지 정해야 한다면, 그 세기를 무엇으로 나타내면 좋을까요?
 
@@ -215,28 +215,38 @@ parts:
               red = PWM(Pin(27))
               green = PWM(Pin(25))
               blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
 
               def set_color(r, g, b)
                   red.duty(r * 10)
                   green.duty(g * 10)
                   blue.duty(b * 10)
-            question: "실행하면 `SyntaxError: invalid syntax` 오류가 7번째 줄(`def set_color(r, g, b)`)에서 떠요. 오류 글에 적힌 줄 번호와 그 줄의 맨 끝을 읽어 봐요. `def` 로 함수를 만들 때 줄 끝에 어떤 기호가 빠졌나요?"
+
+              set_color(100, 0, 0)
+            question: "실행하면 `SyntaxError: invalid syntax` 오류가 10번째 줄(`def set_color(r, g, b)`)에서 떠요. 오류 글에 적힌 줄 번호와 그 줄의 맨 끝을 읽어 봐요. `def` 로 함수를 만들 때 줄 끝에 어떤 기호가 빠졌나요?"
             rules:
               - codeMatches: '^def\s+set_color\(\s*r\s*,\s*g\s*,\s*b\s*\)\s*:\s*$'
-                fail: "7번째 줄 def set_color(r, g, b) 맨 끝에 빠진 기호가 있지 않나요?"
+                fail: "10번째 줄 def set_color(r, g, b) 맨 끝에 빠진 기호가 있지 않나요?"
             answer:
-              fix: "7번째 줄 `def set_color(r, g, b)` 끝에 쌍점 `:` 을 붙여요."
+              fix: "10번째 줄 `def set_color(r, g, b)` 끝에 쌍점 `:` 을 붙여요."
               code: |
                 from machine import Pin, PWM
 
                 red = PWM(Pin(27))
                 green = PWM(Pin(25))
                 blue = PWM(Pin(26))
+                red.freq(1000)
+                green.freq(1000)
+                blue.freq(1000)
 
                 def set_color(r, g, b):
                     red.duty(r * 10)
                     green.duty(g * 10)
                     blue.duty(b * 10)
+
+                set_color(100, 0, 0)
           - title: "초록색을 켰는데 불이 안 들어오고, 노란색을 켰는데 빨간색만 나와요"
             focus:
               where: code
@@ -281,6 +291,9 @@ parts:
               red = PWM(Pin(27))
               green = PWM(Pin(25))
               blue = PWM(Pin(26))
+              red.freq(1000)
+              green.freq(1000)
+              blue.freq(1000)
               red.duty(1000)
               green.duty(1000)
             question: "이번에는 코드가 맞아요. R · G · B 세 빛은 **− 핀(GND)** 하나를 함께 써요. 그래서 − 핀 선이 빠져 있거나 GND 가 아닌 곳에 꽂혀 있으면 세 색 모두 켜지지 않아요. 모듈 기판에 적힌 `-` 핀이 보드 **GND** 로 갔는지 확인해 고친 뒤, 코드는 그대로 둔 채 **채점하기**를 눌러요."
@@ -330,7 +343,7 @@ parts:
         minutes: 5
         scene:
           image: images/cover.svg
-          caption: 이 RGB LED는 8장 출입통제에서 다시 만나요. 문이 열릴 때 어떤 색이 좋을까요?
+          caption: 이 RGB LED 모듈은 나중에 무드등을 만들 때 다시 만나요. 내 방 무드등은 어떤 색이 좋을까요?
         body: |
           오늘 빛 세 가지로 여러 색을 만들었어요. 잘 된 순간보다 **막혔던 순간**이 더 중요해요. 색이 생각과 다르게 나왔다면, 배선과 숫자 중 어디부터 봤는지 떠올려 보세요.
 

@@ -1,5 +1,5 @@
 # 챕터 6 · 초시계와 타이머 — 숫자 화면 TM1637(4자리 7세그먼트 + 가운데 점). 형식 설명은 src/track/README.md
-# 숫자 화면 CLK 18 · DIO 19 · VCC 3.3V · GND (F-F 로 보드에 바로), 풀업 버튼 a(14) · b(27), 수동 부저 + → 25번 (41장 · 12장과 같은 핀).
+# 숫자 화면 CLK 18 · DIO 19 · VCC 3.3V · GND (F-F 로 보드에 바로), 풀업 버튼 a(14) · b(27), 수동 부저 + → 25번 (F14 · S9 와 같은 핀).
 # 1부: 초시계(분:초, 60초 → 분 올리기). 2부: 타이머(a = +10초, b = 시작, 0 이 되면 부저). 드라이버는 tm1637.py(mcauser, MIT).
 id: 06-seven-segment
 order: 6
@@ -69,7 +69,7 @@ parts:
         minutes: 4
         scene:
           image: images/cover.svg
-          caption: 오늘의 목표 — 숫자 화면에 0:00 부터 올라가는 초시계, 그리고 0 이 되면 울리는 타이머
+          caption: 오늘의 목표 — 숫자 화면에 00:00 부터 올라가는 초시계, 그리고 0 이 되면 울리는 타이머
         body: |
           달리기 기록을 재는 초시계를 떠올려 봐요. **00:00** 에서 시작해 1초마다 오른쪽 숫자가 하나씩 올라가요. 그런데 **00:59** 다음에는 00:60 이 아니라 **01:00** 이 되지요.
 
@@ -137,7 +137,7 @@ parts:
         body: |
           **USB 를 뺀 채로** 배선도와 연결표를 한 줄씩 짚으며 꽂아요. 숫자 화면의 핀은 옆으로 누워 있어요. 모듈에 적힌 **CLK · DIO · VCC · GND** 글자를 읽고 듀폰선 머리를 핀 끝에 끼워요.
 
-          버튼과 부저도 지금 꽂아 두면 2부가 편해요. 다 꽂았으면 실행해서 내 예측과 같은지 보세요. 1분까지 기다리기 어려우면 `time.sleep(1)` 을 `0.1` 로 바꿔 빨리 돌려 봐도 좋아요.
+          버튼과 부저도 지금 꽂아 두면 2부가 편해요. 다 꽂았으면 실행해서 내 예측과 같은지 보세요. 1분까지 기다리기 어려우면 `time.sleep(1)` 의 `1` 을 `0.1` 로 바꿔 빨리 돌려 봐도 좋아요.
         todo:
           - 숫자 화면 4가닥(CLK · DIO · VCC · GND)을 체크하며 꽂기
           - "**보드 연결** → **실행** 누르기"
@@ -327,9 +327,10 @@ parts:
                     if second == 60:
                         second = 0
                         minute = minute + 1
-          - title: "NameError: name 'tm1637' isn't defined"
+          - title: "NameError: name 'secnod' isn't defined"
             code: |
               from machine import Pin
+              import tm1637
               import time
 
               tm = tm1637.TM1637(clk=Pin(18), dio=Pin(19))
@@ -337,18 +338,18 @@ parts:
               minute = 0
               second = 0
               while True:
-                  tm.numbers(minute, second, True)
+                  tm.numbers(minute, secnod, True)
                   time.sleep(1)
                   second = second + 1
                   if second == 60:
                       second = 0
                       minute = minute + 1
-            question: tm1637 이라는 이름은 어디서 온 걸까요? 맨 위 줄들에 빠진 것은 없나요?
+            question: secnod 라는 이름을 코드에서 찾아보세요. 위에서 0 으로 정해 둔 변수 이름과 철자가 똑같은가요?
             rules:
-              - hasLine: { text: "import tm1637" }
-                fail: 숫자 화면 도구(tm1637)를 불러오는 줄이 있나요?
+              - hasLine: { text: "tm.numbers(minute, second, True)", inside: loop }
+                fail: 화면에 보여 주는 줄에 적은 이름이 위에서 만든 변수 이름과 똑같나요?
             answer:
-              fix: "맨 위 `from machine import Pin` 아래에 `import tm1637` 줄을 넣어 숫자 화면 도구를 불러와요."
+              fix: "10번째 줄 `tm.numbers(minute, secnod, True)` 의 `secnod` 를 위에서 만든 변수 이름 `second` 로 고쳐 써요."
               code: |
                 from machine import Pin
                 import tm1637
@@ -378,7 +379,7 @@ parts:
           image: images/timer-flow.svg
           caption: "① a 로 10초씩 더하고 b 로 시작 → ② 1초마다 하나씩 줄이기 → ③ 0 이 되는 순간 부저"
         body: |
-          이번에는 거꾸로 세는 **타이머**예요. 전체 시간을 **초 하나(`total`)** 로 기억하고, 화면에 보여 줄 때만 분과 초로 나눠요.
+          이번에는 거꾸로 세는 **타이머**예요. 전체 시간을 **초 하나**(`total`)로 기억하고, 화면에 보여 줄 때만 분과 초로 나눠요.
 
           - `total // 60` 은 60 으로 나눈 **몫** = 분 (75 // 60 = 1)
           - `total % 60` 은 60 으로 나눈 **나머지** = 초 (75 % 60 = 15)
@@ -410,12 +411,12 @@ parts:
         body: |
           `//` 와 `%` 를 손으로 계산해 봐요. 130초는 2분 10초예요. 130 // 60 = 2, 130 % 60 = 10 이지요. 답을 공책에 먼저 적은 뒤 **확인**을 눌러요.
         todo:
-          - 75초, 130초를 분 · 초로 바꿔 보기
+          - 70초, 125초를 분 · 초로 바꿔 보기
           - 세 문제에 답하고 **확인** 누르기
         code: step2_timer.py
         questions:
           - { kind: number, q: "처음 상태에서 a 버튼을 4번 누르면 total 은 몇이 되나요?", answer: 40, hint: "한 번 누를 때마다 몇 초씩 더하나요?" }
-          - { kind: choice, q: "total 이 75 일 때 화면에는 무엇이 보이나요?", options: ["01:15", "00:75", "07:05"], answer: 0, hint: "75 // 60 과 75 % 60 을 계산해 보세요" }
+          - { kind: choice, q: "total 이 95 일 때 화면에는 무엇이 보이나요?", options: ["01:35", "00:95", "35:01"], answer: 0, hint: "95 // 60 과 95 % 60 을 계산해 보세요" }
           - { kind: line, q: "부저 소리가 나기 시작하는 줄을 클릭하세요", answer: 28, hint: "duty 가 0 이면 조용, 0 보다 크면 소리가 나요" }
 
       - id: mission2
@@ -468,8 +469,8 @@ parts:
             fail: 두 버튼이 모두 눌렸는지(둘 다 0) 함께 묻는 조건이 있나요?
           - codeMatches: 'and \w+\.value\(\) == 0:\n +total = 0'
             fail: 두 버튼을 함께 눌렀을 때 남은 시간은 몇이 되어야 할까요?
-          - codeMatches: '^        if \w+\.value\(\) == 0 and'
-            fail: "두 버튼 확인은 ② 줄어드는 반복 안(if total == 0: 과 같은 들여쓰기)에 있나요?"
+          - codeMatches: '^        if total == 0:[\s\S]*^        if \w+\.value\(\) == 0 and'
+            fail: "두 버튼 확인은 ② 줄어드는 반복 안의 맨 끝(부저를 울리는 if total == 0: 묶음 아래, 같은 들여쓰기)에 있나요? 그 묶음보다 위에 두면 소리가 나요"
         answerCode: mission2_reset.py
 
       - id: design

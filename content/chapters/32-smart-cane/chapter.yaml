@@ -114,13 +114,13 @@ parts:
         type: analysis
         title: 조건 분석 — 센서별 세 칸 보드
         minutes: 7
-        scene: { image: images/three-boxes.svg, caption: "알아야 할 것 · 정해야 할 것 · 움직여야 할 것" }
+        scene: { image: images/three-boxes.svg, caption: "알아야 할 것 · 정해야 할 것 · 해야 할 것" }
         body: |
           지팡이가 하는 일을 **센서별로** 나눠 봐요. 앞의 물체, 주변의 밝기, 지팡이의 자세를 각각 무엇으로 알고, 어떤 기준으로 판단하고, 어떻게 알려 줄지 세 칸에 적어요.
 
           - **알아야 할 것**: 지팡이가 바깥에서 알아내야 하는 것 (센서마다 하나)
           - **정해야 할 것**: 사람이 미리 정해 줘야 하는 기준
-          - **움직여야 할 것**: 지팡이가 실제로 하는 행동
+          - **해야 할 것**: 지팡이가 실제로 하는 행동
 
           안대 체험에서 적은 "필요했던 정보"를 알아야 할 칸으로 옮겨 보세요. 사용자가 귀로 듣는 정보와 다른 사람이 눈으로 보는 정보는 누구를 위한 것인지도 나눠 생각해 봐요.
         todo:
@@ -163,9 +163,9 @@ parts:
         todo:
           - USB 를 뺀 채 배선도대로 부품 꽂기
           - "**보드 연결** → **실행** 누르기"
-          - 손을 움직이며 출력 칸의 거리와 소리를 비교하기
+          - 손을 움직이며 콘솔의 거리와 소리를 비교하기
         code: step1_near_beep.py
-        expected: 코드를 실행하면 2초 뒤부터 출력 칸에 `45 cm` 처럼 거리가 계속 찍혀요. 손을 30cm 보다 가까이 대면 부저가 "삐 · 삐 · 삐" 하고 일정한 간격으로 울리고, 손을 치우면 조용해져요.
+        expected: 코드를 실행하면 2초 뒤부터 콘솔에 `45 cm` 처럼 거리가 계속 찍혀요. 손을 30cm 보다 가까이 대면 부저가 "삐 · 삐 · 삐" 하고 일정한 간격으로 울리고, 손을 치우면 조용해져요.
         codeNotes:
           - { line: 4, note: "13번 핀(Trig)은 소리를 쏘고, 5번 줄의 12번 핀(Echo)은 메아리를 들어요" }
           - { line: 6, note: "25번 핀의 수동 부저를 준비해요. 처음에는 조용히(`duty(0)`)" }
@@ -218,14 +218,14 @@ parts:
           - "**실행** 누르고 거리 · 빛 · 기울기를 하나씩 시험하기"
           - 가렸을 때 · 폈을 때 빛 값을 공책에 적기
         code: step2_cane_functions.py
-        expected: 코드를 실행하면 1부처럼 가까운 물체에 삐 소리가 나요. 조도 센서를 손으로 가리면 LED 가 켜지고, 손을 떼면 꺼져요. 브레드보드를 옆으로 눕히면 출력 칸에 `지팡이가 누웠어요` 가 찍혀요.
+        expected: 코드를 실행하면 1부처럼 가까운 물체에 삐 소리가 나요. 조도 센서를 손으로 가리면 LED 가 켜지고, 손을 떼면 꺼져요. 브레드보드를 옆으로 눕히면 콘솔에 `지팡이가 누웠어요` 가 찍혀요.
         codeNotes:
           - { line: 9, note: "26번 핀에 LED 를 준비해요. 밤에 다른 사람이 지팡이를 볼 수 있게 해요" }
           - { line: 10, note: "36번 핀에 조도 센서를 준비해요 (10~12번 줄, 값은 0~4095)" }
           - { line: 13, note: "14번 핀에 틸트 스위치를 준비해요. 누우면 1" }
           - { line: 28, note: "`def check_distance():` 1부의 거리 판단을 함수 하나로 옮겼어요" }
           - { line: 39, note: "`def check_light():` 빛 값이 기준 2500 보다 크면(어두우면) LED 를 켜요" }
-          - { line: 46, note: "`def check_tilt():` 지팡이가 누우면 출력 칸에 알려요" }
+          - { line: 46, note: "`def check_tilt():` 지팡이가 누우면 콘솔에 알려요" }
           - { line: 52, note: "반복에서는 세 함수를 차례로 부르고(53~55번 줄) 0.1초 쉬어요" }
 
       - id: readcheck2
@@ -249,7 +249,7 @@ parts:
           - { line: 46, note: "기울기를 판단하는 함수를 만들어요" }
           - { line: 51, note: "센서가 깨어날 시간 2초를 기다려요" }
         questions:
-          - { kind: number, q: "while True: 안에서 함수를 부르는 줄은 몇 줄인가요?", answer: 3 }
+          - { kind: number, q: "while True: 안에서 우리가 def 로 만든 함수를 부르는 줄은 몇 줄인가요?", answer: 3 }
           - { kind: choice, q: "check_light 함수가 LED 를 켜는 때는 언제인가요?", options: ["빛 값이 2500 보다 클 때", "빛 값이 2500 보다 작을 때", "지팡이가 누웠을 때"], answer: 0, hint: "if 줄의 부등호 방향을 봐요" }
           - { kind: line, q: "지팡이가 누웠는지 묻는 줄을 클릭하세요", answer: 47 }
 
@@ -296,41 +296,79 @@ parts:
         symptoms:
           - title: 멀리 있을 때 삐 소리가 나고, 가까이 가면 조용해져요
             code: |
-              from machine import Pin, PWM
+              from machine import Pin, PWM, time_pulse_us
               import time
 
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
               beeper = PWM(Pin(25))
               beeper.freq(440)
               beeper.duty(0)
 
-              d = 10
-              if d > 30:
-                  beeper.freq(880)
-                  beeper.duty(512)
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              time.sleep(2)
+              while True:
+                  d = get_distance()
+                  print(d, "cm")
+                  if d > 30:
+                      beeper.freq(880)
+                      beeper.duty(512)
+                      time.sleep(0.1)
+                      beeper.duty(0)
+                      time.sleep(0.3)
                   time.sleep(0.1)
-                  beeper.duty(0)
-                  time.sleep(0.3)
-            question: 기둥 바로 앞 10cm 에 섰다고 해 봐요(d = 10). 이때 d 는 30 보다 클까요, 작을까요? 가까울 때 참이 되어야 하는 비교는 무엇일까요?
+            question: 기둥 바로 앞 10cm 에 섰다고 해 봐요. 그러면 d 는 10 이에요. 이때 d 는 30 보다 클까요, 작을까요? 가까울 때 참이 되어야 하는 비교는 무엇일까요?
             rules:
               - codeMatches: 'if d < 30:'
                 fail: 가까울 때 d 는 30 보다 큰가요, 작은가요? 그때 참이 되는 부등호는 무엇일까요?
             answer:
               fix: "부등호를 거꾸로 바꿔 `if d < 30:` 으로 고쳐요. 가까울수록 d 가 작아요."
               code: |
-                from machine import Pin, PWM
+                from machine import Pin, PWM, time_pulse_us
                 import time
 
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
                 beeper = PWM(Pin(25))
                 beeper.freq(440)
                 beeper.duty(0)
 
-                d = 10
-                if d < 30:
-                    beeper.freq(880)
-                    beeper.duty(512)
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+                while True:
+                    d = get_distance()
+                    print(d, "cm")
+                    if d < 30:
+                        beeper.freq(880)
+                        beeper.duty(512)
+                        time.sleep(0.1)
+                        beeper.duty(0)
+                        time.sleep(0.3)
                     time.sleep(0.1)
-                    beeper.duty(0)
-                    time.sleep(0.3)
           - title: 지팡이를 눕혀도 아무 일도 일어나지 않아요
             code: |
               from machine import Pin
@@ -388,7 +426,7 @@ parts:
               while True:
                   check_light()
                   time.sleep(0.1)
-            question: 밝을 때와 가렸을 때 출력 칸의 빛 값은 얼마였나요? 10 은 그 두 값 사이에 있나요? 이 숫자는 0~255 로 재는 다른 기계에서 쓰던 값이에요
+            question: 실행 2에서 공책에 적은 빛 값은 밝을 때와 가렸을 때 얼마였나요? 10 은 그 두 값 사이에 있나요? 이 숫자는 0~255 로 재는 다른 기계에서 쓰던 값이에요.
             rules:
               - codeMatches: 'light\.read\(\) > ([1-9]\d{2}|[1-3]\d{3}):'
                 fail: 밝을 때 값과 가렸을 때 값을 재 봤나요? 기준은 그 두 숫자 사이 어디쯤이어야 할까요?

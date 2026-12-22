@@ -8,6 +8,7 @@ import { chapterImage, sanitizeSvg } from "@/track/images";
 import { canShow3D, hasScene3D } from "@/track/wiring3d";
 import { useBoardChoice } from "../board/boardChoice";
 import { useScene3D } from "./useScene3D";
+import { GuideInline } from "./GuideBody";
 
 // three.js 는 크게 보기 창에서 3D 를 처음 열 때만 불러온다
 const Wiring3DView = lazy(() => import("./wiring3d/Wiring3DView").then((m) => ({ default: m.Wiring3DView })));
@@ -134,7 +135,7 @@ export function Illustration({ chapterId, image, caption, className, captionClas
       ) : (
         picture
       )}
-      {caption && <figcaption className={cn("mt-2 text-sm text-muted-foreground", captionClassName)}>{caption}</figcaption>}
+      {caption && <figcaption className={cn("mt-2 text-sm text-muted-foreground", captionClassName)}><GuideInline text={caption} /></figcaption>}
     </figure>
   );
 }

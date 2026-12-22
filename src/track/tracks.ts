@@ -25,7 +25,7 @@ export function isTrackId(v: unknown): v is TrackId {
  */
 export const PLANNED_CHAPTERS: Readonly<Record<string, { label: string; title: string }>> = {
   "11-button-touch": { label: "S8", title: "버튼과 터치" },
-  "12-melody-buzzer": { label: "S9", title: "멜로디 버저" },
+  "12-melody-buzzer": { label: "S9", title: "멜로디 부저" },
   "13-clap-dial": { label: "S10", title: "박수 스위치와 다이얼" },
   "14-light-sensor": { label: "S11", title: "밝기 센서" },
   "15-temp-humidity": { label: "S12", title: "온습도 센서" },

@@ -22,6 +22,14 @@ describe("입력 핀 (dev_pin_in_setup)", () => {
     expect(r.unparsed).toEqual([]);
     expect(r.code).toBe(code);
   });
+  it("풀다운: 버튼 블록이 아니라 자기 블록으로 돌아온다 (버튼 블록은 풀업만 뜻한다)", () => {
+    const code = toCode([{ type: "dev_pin_in_setup", fields: { PIN: 14, PULL: "PULL_DOWN", VAR: v("button") } }], ["button"]);
+    expect(code).toBe("from machine import Pin\n\nbutton = Pin(14, Pin.IN, Pin.PULL_DOWN)\n");
+    const r = fromCode(code);
+    expect(r.body).toEqual([{ type: "dev_pin_in_setup", fields: { PIN: 14, PULL: "PULL_DOWN", VAR: v("button") } }]);
+    expect(r.unparsed).toEqual([]);
+    expect(r.code).toBe(code);
+  });
   it("그대로: 코드 → 핀 준비 블록(입력)으로 돌아온다", () => {
     const code = toCode([{ type: "dev_pin_in_setup", fields: { PIN: 4, PULL: "NONE", VAR: v("sw") } }], ["sw"]);
     expect(code).toBe("from machine import Pin\n\nsw = Pin(4, Pin.IN)\n");
@@ -63,7 +71,7 @@ describe("PWM 핀 주파수 (dev_pwm_freq)", () => {
     const pin = fromCode("from machine import Pin\n\nled = Pin(2, Pin.OUT)\n\nled.freq(5)\n");
     expect(pin.types).not.toContain("dev_pwm_freq");
   });
-  it("툴박스: PWM 핀 밑에 준비·세기·주파수, 그리고 0~1023 세기 블록 (이름 pwm)", () => {
+  it("툴박스: PWM 핀 밑에 준비·세기·주파수만 (0~1023 세기 블록은 LED 의 밝기 LED 밑)", () => {
     const pin = deviceToolboxCategories().find((c) => c.name === "핀")!.contents;
     const at = pin.findIndex((i) => i.kind === "label" && i.text === "PWM 핀");
     expect(pin.slice(at, at + 5)).toEqual([
@@ -71,7 +79,7 @@ describe("PWM 핀 주파수 (dev_pwm_freq)", () => {
       { kind: "block", type: "esp_pwm_setup" },
       { kind: "block", type: "esp_pwm_duty", inputs: { DUTY: { shadow: { type: "math_number", fields: { NUM: 32768 } } } } },
       { kind: "block", type: "dev_pwm_freq", inputs: { FREQ: { shadow: { type: "math_number", fields: { NUM: 1000 } } } } },
-      { kind: "block", type: "dev_pwm_duty10", fields: { VAR: { name: "pwm" } }, inputs: { DUTY: { shadow: { type: "math_number", fields: { NUM: 512 } } } } },
+      { kind: "label", text: "아날로그 핀" },
     ]);
   });
 });

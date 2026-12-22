@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 683" role="img" aria-labelledby="whv-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="whv-title">손 들기 투표 배선도(ESP32 Plus 확장 보드): 6장과 같은 숫자 화면(TM1637)이 보드 아래 왼쪽에, 핀이 오른쪽으로 누워 있어요. F-F 듀폰선으로 VCC → 아래 줄 3V3, GND → 아래 줄 GND, CLK → 위 줄 io18, DIO → 위 줄 io19 (CLK · DIO 선은 보드 왼쪽을 돌아 올라가요)</title>
+  <title id="whv-title">손 들기 투표 배선도(ESP32 Plus 확장 보드): S6 과 같은 숫자 화면(TM1637)이 보드 아래 왼쪽에, 핀이 오른쪽으로 누워 있어요. F-F 듀폰선으로 VCC → 아래 줄 3V3, GND → 아래 줄 GND, CLK → 위 줄 io18, DIO → 위 줄 io19 (CLK · DIO 선은 보드 왼쪽을 돌아 올라가요)</title>
   <polygon points="110,65 514.9,65 526.4,76.6 526.4,130.4 538,141.9 538,298.1 520.6,315.4 110,315.4" fill="#141619" stroke="currentColor" stroke-width="1"/>
   <circle cx="202.5" cy="78.9" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
   <circle cx="196.8" cy="303.3" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>

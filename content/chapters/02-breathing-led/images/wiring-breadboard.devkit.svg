@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 717" role="img" aria-labelledby="wb2k-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wb2k-title">기본 보드(ESP32 DevKit 38핀) 숨쉬는 LED 배선도(1장과 같은 배선): D26 핀 → 브레드보드 11번 줄 → 220Ω 저항 → 6번 줄의 LED 긴 다리(+). 짧은 다리(−)는 5번 줄 → 점퍼선 → 브레드보드 − 줄 → 보드 GND. D26 으로 PWM 신호가 나가요</title>
+  <title id="wb2k-title">기본 보드(ESP32 DevKit 38핀) 숨쉬는 LED 배선도(S1 과 같은 배선): D26 핀 → 브레드보드 11번 줄 → 220Ω 저항 → 6번 줄의 LED 긴 다리(+). 짧은 다리(−)는 5번 줄 → 점퍼선 → 브레드보드 − 줄 → 보드 GND. D26 으로 PWM 신호가 나가요</title>
   <rect x="112" y="408.2" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
   <rect x="96" y="461.2" width="34" height="36" rx="6" stroke="#868e96" fill="#cfd4da"/>
   <rect x="98" y="472.2" width="6" height="14" rx="3" fill="#1b1b1f"/>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="wma-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wma-title">따라 하는 로봇 팔 배선도(ESP32 Plus 확장 보드): 18장과 같은 서보 배선이에요. 서보 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로 꽂아요</title>
+  <title id="wma-title">따라 하는 로봇 팔 배선도(ESP32 Plus 확장 보드): S15 와 같은 서보 배선이에요. 서보 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로 꽂아요</title>
   <polygon points="96,55 500.9,55 512.4,66.6 512.4,120.4 524,131.9 524,288.1 506.6,305.4 96,305.4" fill="#141619" stroke="currentColor" stroke-width="1"/>
   <circle cx="188.5" cy="68.9" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
   <circle cx="182.8" cy="293.3" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>

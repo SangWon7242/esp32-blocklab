@@ -273,7 +273,7 @@ function AppReadCheck({ questions, input, update, teacherMode, readOnly }: ReadC
               className={cn("space-y-2 rounded-xl border bg-card p-4", result === true && "border-primary/50", result === false && "border-destructive/50")}
               data-testid={`app-readcheck-q-${i}`}
             >
-              <Label htmlFor={q.kind === "text" ? id : undefined} className="text-base leading-snug break-keep md:text-md">{i + 1}. {q.q}</Label>
+              <Label htmlFor={q.kind === "text" ? id : undefined} className="text-base leading-snug break-keep md:text-md">{i + 1}. <GuideInline text={q.q} /></Label>
               {q.kind === "choice" ? (
                 <RadioGroup value={answers[i] ?? ""} onValueChange={(v) => setAnswer(i, v)} aria-label={q.q}>
                   {q.options.map((opt, k) => (
@@ -294,7 +294,7 @@ function AppReadCheck({ questions, input, update, teacherMode, readOnly }: ReadC
               {result === false && (
                 <div className="text-sm text-destructive" role="status">
                   <p className="flex items-center gap-1"><XCircle className="size-4" />다시 생각해 보세요</p>
-                  {q.hint && <p className="mt-1 text-muted-foreground">힌트: {q.hint}</p>}
+                  {q.hint && <p className="mt-1 text-muted-foreground">힌트: <GuideInline text={q.hint} /></p>}
                 </div>
               )}
               {teacherMode && q.kind === "choice" && <p className="text-sm text-muted-foreground">정답(교사 모드): {q.options[q.answer]}</p>}

@@ -11,6 +11,7 @@ import type { LineHighlight } from "@/components/editor/CodePanel";
 import { CodeNotesPanel, noteHighlight } from "./CodeNotes";
 import { CODE_SPLIT, CODE_SPLIT_CODE, CODE_SPLIT_PANEL, ReadOnlyCode } from "./ReadOnlyCode";
 import type { StepProps } from "./types";
+import { GuideInline } from "../GuideBody";
 
 function answerText(q: ReadQuestion): string {
   if (q.kind === "choice") return q.options[q.answer];
@@ -82,7 +83,7 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
                 )}
                 data-testid={`readcheck-q-${i}`}
               >
-                <Label htmlFor={q.kind === "number" ? id : undefined} className="text-base leading-snug break-keep md:text-md">{i + 1}. {q.q}</Label>
+                <Label htmlFor={q.kind === "number" ? id : undefined} className="text-base leading-snug break-keep md:text-md">{i + 1}. <GuideInline text={q.q} /></Label>
                 {q.kind === "number" && (
                   <Input id={id} inputMode="decimal" className="max-w-40" value={answers[i] ?? ""} onChange={(e) => setAnswer(i, e.target.value)} placeholder="숫자"
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && !readOnly && allAnswered && !allRight) { e.preventDefault(); check(); } }} />
@@ -115,7 +116,7 @@ export function ReadCheck({ step, chapter, input, onInput, teacherMode, attempts
                 {result === false && (
                   <div className="text-sm text-destructive" role="status">
                     <p className="flex items-center gap-1"><XCircle className="size-4" />다시 생각해 보세요</p>
-                    {q.hint && <p className="mt-1 text-muted-foreground">힌트: {q.hint}</p>}
+                    {q.hint && <p className="mt-1 text-muted-foreground">힌트: <GuideInline text={q.hint} /></p>}
                   </div>
                 )}
                 {teacherMode && <p className="text-sm text-muted-foreground">정답(교사 모드): {answerText(q)}</p>}

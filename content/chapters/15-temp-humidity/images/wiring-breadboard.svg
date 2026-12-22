@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 869" role="img" aria-labelledby="wth-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wth-title">온습도 센서 배선도(ESP32 Plus 확장 보드): DHT11 모듈의 G · V · S 를 보드 위쪽 io13 기둥의 G · V · S 에 F-F 듀폰선 세 가닥으로 바로. LED 는 1장과 같은 자리: 보드 위쪽 io26 → 브레드보드 22번 줄 → 220Ω 저항 → 17번 줄 긴 다리(+), 짧은 다리(−) 16번 줄 → − 줄 → 보드 GND</title>
+  <title id="wth-title">온습도 센서 배선도(ESP32 Plus 확장 보드): DHT11 모듈의 G · V · S 를 보드 위쪽 io13 기둥의 G · V · S 에 F-F 듀폰선 세 가닥으로 바로. LED 는 S1 과 같은 자리: 보드 위쪽 io26 → 브레드보드 22번 줄 → 220Ω 저항 → 17번 줄 긴 다리(+), 짧은 다리(−) 16번 줄 → − 줄 → 보드 GND</title>
   <polygon points="96,407.2 500.9,407.2 512.4,418.8 512.4,472.6 524,484.1 524,640.3 506.6,657.6 96,657.6" fill="#141619" stroke="currentColor" stroke-width="1"/>
   <circle cx="188.5" cy="421.1" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
   <circle cx="182.8" cy="645.5" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>

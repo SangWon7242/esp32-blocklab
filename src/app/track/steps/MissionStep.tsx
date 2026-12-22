@@ -8,7 +8,7 @@ import { onEditedProgram, type MissionInput } from "@/track/completion";
 import { judge } from "@/track/judge";
 import { applyPinMap, judgeCodeOf, missionJudgeMap } from "@/track/pinCarry";
 import { useSettings } from "../../settings/settings";
-import { GuideBody } from "../GuideBody";
+import { GuideBody, GuideInline } from "../GuideBody";
 import { judgeNotes } from "../judgeNotes";
 import { TrackEditor, type TrackEditorHandle } from "../TrackEditor";
 import { VisionPanel } from "../../vision/VisionPanel";
@@ -43,7 +43,7 @@ export function MissionBrief({ step, chapterId, failedOnce, teacherMode, classNa
       <GuideBody text={step.instructions} className="mt-1" />
       {step.hint && failedOnce && (
         <p className="mt-2 flex items-start gap-1 text-sm text-muted-foreground" data-testid="mission-hint">
-          <Lightbulb className="mt-0.5 size-4 shrink-0" />힌트: {step.hint}
+          <Lightbulb className="mt-0.5 size-4 shrink-0" /><span>힌트: <GuideInline text={step.hint} /></span>
         </p>
       )}
       {teacherMode && step.answerCode && (

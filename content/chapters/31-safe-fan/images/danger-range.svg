@@ -30,7 +30,7 @@
   <path d="M64 268 V236"/>
   <rect x="24" y="270" width="210" height="44" rx="10" fill="var(--card)" stroke-width="1.5"/>
   <text x="129" y="288" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">센서가 잘못 읽은 0</text>
-  <text x="129" y="305" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.8" stroke="none">메아리를 놓치면 0 이 찍혀요</text>
+  <text x="129" y="305" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.8" stroke="none">0 이 섞여도 멈추지 않아요</text>
   <rect x="300" y="270" width="300" height="44" rx="10" fill="var(--card)" stroke-width="1.5"/>
   <text x="450" y="288" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">빈 동그라미 = 그 수는 넣지 않아요</text>
   <text x="450" y="305" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.8" stroke="none">2 초과(2보다 큼) · 8 미만(8보다 작음)</text>

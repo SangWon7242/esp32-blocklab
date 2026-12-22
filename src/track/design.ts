@@ -24,6 +24,7 @@ const squash = (s: string) => s.replace(/\s+/g, "").replace(/[.。!?]+$/, "").to
  * - answer 가 없으면 비어 있지 않은 글이면 맞다.
  * - answer 가 숫자이거나 숫자로 시작하는 글("15 cm", "0.3")이면 학생 글의 첫 숫자를 tolerance(기본 0) 범위로 비교한다.
  * - 그 밖에는 공백을 무시하고 같으면 맞다. "문(서보)" 처럼 괄호가 있으면 "문", "서보" 도 맞다.
+ *   괄호 안에 " / " 로 여럿을 적을 수 있다: "잰다(측정한다 / 재요)" — 말끝만 다른 답에 갇히지 않게.
  */
 export function gradeBlank(blank: Partial<Blank> | undefined, text: string | undefined): boolean {
   const given = (text ?? "").trim();
@@ -40,7 +41,7 @@ export function gradeBlank(blank: Partial<Blank> | undefined, text: string | und
   const paren = /^(.*?)\((.*)\)\s*$/.exec(s);
   if (paren) {
     if (paren[1].trim()) accepted.add(squash(paren[1]));
-    if (paren[2].trim()) accepted.add(squash(paren[2]));
+    for (const other of [paren[2], ...paren[2].split(" / ")]) if (other.trim()) accepted.add(squash(other));
   }
   return accepted.has(squash(given));
 }

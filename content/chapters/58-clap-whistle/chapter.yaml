@@ -7,7 +7,7 @@ prerequisites: [57-comfort-ai, 27-led-bar, 12-melody-buzzer]
 subjects: [과학, 음악, 정보]
 sessions: 2
 teacherNotes: |
-  **준비** S24 LED 막대(74HC595 DS 23 · SHCP 5 · STCP 2, LED 8개 · 220Ω 8개) 배선에 12장 수동 부저(25번)를 같은 브레드보드에 더한다.
+  **준비** S24 LED 막대(74HC595 DS 23 · SHCP 5 · STCP 2, LED 8개 · 220Ω 8개) 배선에 S9 수동 부저(25번)를 같은 브레드보드에 더한다.
 
   - 노트북 **마이크**가 귀예요. 「숫자로 가르치기」 패널이 1초에 40번(25ms 마다) 소리를 숫자 다섯 개(소리 크기 + 낮은 · 가운데 · 높은 · 아주 높은 소리 칸의 세기, 0~100점)로 바꾸고, 짧은 손뼉을 놓치지 않게 최근 0.8초 가운데 가장 큰 소리를 본다. 녹음 · 저장은 하지 않는다 — 기억하는 것은 예시마다 숫자 다섯 개뿐이다.
   - 가르치기 단추를 누르면 1.5초 동안 듣고 그 사이 가장 큰 소리를 예시로 삼는다. 단추를 누르고 바로 손뼉 · 휘파람을 하게 한다. 「조용」 도 꼭 가르친다 (교실 소음 수준).
@@ -19,14 +19,14 @@ title: 박수 · 휘파람 구별
 subtitle: 소리 모양을 가르치면 AI 가 알아듣고 LED 막대가 움직여요
 summary: |
   노트북 마이크가 **AI 의 귀**가 돼요. 소리를 **숫자 다섯 개(소리 모양)** 로 바꿔 「박수」 · 「휘파람」 · 「조용」 을 가르치면, AI 가 알아듣고 보드의 **LED 막대**와 **부저**가 대답해요.
-  57장의 「숫자로 가르치기」 를 이번에는 센서 대신 소리로 해요. 마지막에는 박수를 칠 때마다 막대가 한 칸씩 올라가는 **박수 점수판**을 만들어요.
+  P7 의 「숫자로 가르치기」 를 이번에는 센서 대신 소리로 해요. 마지막에는 박수를 칠 때마다 막대가 한 칸씩 올라가는 **박수 점수판**을 만들어요.
 cover: images/cover.svg
 materials:
   - { name: ESP32 보드, note: 노트북과 USB 선으로 연결 }
   - { name: 노트북 (마이크), note: "노트북 마이크나 이어폰 마이크. Chrome 이나 Edge 로 열어요" }
   - { name: 74HC595 칩, note: "S24 LED 막대와 같은 배선이에요 (DS 23 · SHCP 5 · STCP 2)" }
   - { name: LED 8개 · 220Ω 저항 8개, note: "칩의 Q0~Q7 에 하나씩. 긴 다리가 저항 쪽이에요" }
-  - { name: 수동 부저, note: "초록 판이 보이는 쪽. 12장과 같이 + 를 25번에" }
+  - { name: 수동 부저, note: "초록 판이 보이는 쪽. S9 와 같이 + 를 25번에" }
   - { name: 브레드보드 (400칸), note: 칩 · LED · 부저를 한 판에 꽂아요 }
   - { name: M-F 듀폰선 6가닥, note: "보드의 DS · SHCP · STCP · 3V3 · GND · 25번 핀 → 브레드보드" }
   - { name: 점퍼선(M-M) 14가닥, note: "Q1~Q7 → LED 7, Q0 LED − 1, 칩 VCC · MR · OE · GND 4, 위아래 − 줄 잇기 1, 부저 − 1" }
@@ -42,7 +42,7 @@ principle:
   body: |
     AI 에게 소리는 **숫자**예요. 노트북은 소리를 1초에 40번씩 **숫자 다섯 개**로 바꿔요. 하나는 **소리 크기**, 나머지 넷은 **낮은 소리부터 아주 높은 소리까지 네 칸**에 소리가 얼마나 센지예요. 이것을 **소리 모양**이라고 불러요.
 
-    손뼉은 짧고 크며 네 칸이 고루 세요. 휘파람은 **높은 소리 칸 하나만** 우뚝해요. 조용하면 모두 낮아요. 내가 소리마다 이름을 붙여 가르치면, AI 는 57장처럼 **가장 가까운 예시 3개**의 투표로 답해요.
+    손뼉은 짧고 크며 네 칸이 고루 세요. 휘파람은 **높은 소리 칸 하나만** 우뚝해요. 조용하면 모두 낮아요. 내가 소리마다 이름을 붙여 가르치면, AI 는 P7 처럼 **가장 가까운 예시 3개**의 투표로 답해요.
 
     AI 가 알아들으면 노트북이 보드에 `on_label("박수")` 한 줄을 보내요. 보드는 그 이름을 보고 LED 막대와 부저로 대답해요.
 goals:
@@ -66,7 +66,7 @@ parts:
         body: |
           손뼉 소리와 휘파람 소리는 우리 귀에는 아주 달라요. 그런데 마이크로 들은 소리는 컴퓨터에게 그냥 **숫자**예요. 숫자만 보고 어떻게 둘을 구별할 수 있을까요?
 
-          57장에서는 센서 숫자로 AI 를 가르쳤어요. 이번에는 **소리**를 숫자로 바꿔 가르쳐요. 내 생각부터 적어 봐요.
+          P7 에서는 센서 숫자로 AI 를 가르쳤어요. 이번에는 **소리**를 숫자로 바꿔 가르쳐요. 내 생각부터 적어 봐요.
         todo:
           - 준비물(보드, LED 막대 배선, 부저, 노트북)을 꺼내 놓기
           - 손뼉 · 휘파람 · 조용을 한 번씩 해 보며 소리가 어떻게 다른지 느껴 보기
@@ -102,7 +102,7 @@ parts:
           image: images/led-bar.svg
           caption: show_bar(k) 는 LED 를 첫째부터 k 개 켜요
         body: |
-          AI 를 쓰기 전에 **보드와 약속**부터 해요. 57장처럼 보드에 `on_label(label)` 을 올려 두면 노트북이 `on_label("박수")` 처럼 이름을 넣어 불러요.
+          AI 를 쓰기 전에 **보드와 약속**부터 해요. P7 처럼 보드에 `on_label(label)` 을 올려 두면 노트북이 `on_label("박수")` 처럼 이름을 넣어 불러요.
 
           배선대로 꽂고 **실행**을 눌러 코드를 보드에 올리세요. 그다음 아래 **숫자로 가르치기** 칸의 이름 단추를 눌러요. 「휘파람」 은 아직 보드가 몰라요.
         todo:
@@ -111,7 +111,7 @@ parts:
           - 「박수」 · 「조용」 · 「휘파람」 단추를 눌러 LED 와 부저 보기
         code: step1_on_label.py
         teach: { input: sound, mode: buttons, labels: [박수, 휘파람, 조용] }
-        expected: '실행하면 콘솔에 "AI 를 기다려요" 가 나오고 LED 는 모두 꺼져 있어요. 「박수」 를 누르면 LED 8개가 모두 켜지고 낮게 삑, 「조용」 을 누르면 모두 꺼져요. 「휘파람」 은 아무 일도 없어요.'
+        expected: '실행하면 콘솔에 "AI 를 기다려요" 가 나오고 LED 는 모두 꺼져 있어요. 「박수」 를 누르면 LED 8개가 모두 켜지고 낮게 삑, 「조용」 을 누르면 모두 꺼져요. 「휘파람」 은 콘솔에 이름만 찍히고 LED 와 부저는 그대로예요.'
         codeNotes:
           - { line: 4, note: "74HC595 칩의 세 핀(DS 23 · SHCP 5 · STCP 2)을 준비해요 (S24 와 같아요)" }
           - { line: 7, note: "수동 부저를 25번 핀에 PWM 으로 준비하고 처음에는 조용히 (7~9번 줄)" }
@@ -206,7 +206,7 @@ parts:
           - 막대 4칸, 높은 음 0.2초 울리기
           - 다시 **실행** 하고 휘파람으로 확인하기
           - "**채점하기** 누르기"
-        instructions: AI 가 「휘파람」 을 보내면 LED 4개를 켜고 높은 음으로 짧게 울리게 on_label 을 고치세요
+        instructions: AI 가 「휘파람」 을 보내면 LED 4개를 켜고 높은 도(1047Hz)로 짧게 울리게 on_label 을 고치세요
         hint: 「박수」 일 때의 다섯 줄을 본떠요. 막대 칸 수와 부저 진동수만 바꾸면 돼요
         code: step1_on_label.py
         teach: { input: sound, mode: teach, labels: [박수, 휘파람, 조용] }
@@ -275,14 +275,42 @@ parts:
           - title: "박수를 칠 때마다 막대가 잠깐 켜졌다가 바로 모두 꺼져요"
             focus: { where: code, label: 조용일 때, text: "손뼉 바로 뒤에 AI 가 무엇을 보내는지 콘솔에서 봐요" }
             code: |
+              from machine import Pin
+
+              ds = Pin(23, Pin.OUT)  # 74HC595: DS 23, SHCP 5, STCP 2
+              shcp = Pin(5, Pin.OUT)
+              stcp = Pin(2, Pin.OUT)
+
+
+              def show_bits(n):
+                  stcp.value(0)
+                  for k in range(7, -1, -1):
+                      bit = (n >> k) & 1
+                      shcp.value(0)
+                      ds.value(bit)
+                      shcp.value(1)
+                  stcp.value(1)
+
+
+              def show_bar(k):
+                  show_bits(2 ** k - 1)
+
+
               def on_label(label):
                   global claps
                   print("AI 가 들은 소리:", label)
                   if label == "박수":
                       claps = claps + 1
+                      if claps > 8:
+                          claps = 0
                       show_bar(claps)
                   elif label == "조용":
                       show_bar(0)
+
+
+              claps = 0  # 지금까지 친 박수 수 (막대 칸 수)
+              show_bar(0)
+              print("AI 를 기다려요")
             question: 콘솔을 보면 "박수" 바로 다음에 어떤 이름이 찍히나요? 그 이름일 때 이 코드는 막대를 어떻게 하나요?
             rules:
               - codeMatches: '(?<![\s\S])(?![\s\S]*^([ \t]*)(?:el)?if\s+label\s*==\s*["'']조용["'']\s*:[ \t]*\n(?:\1[ \t]+.*\n)*?\1[ \t]+show_(bar|bits)\(\s*0\s*\))'
@@ -290,49 +318,27 @@ parts:
             answer:
               fix: "`elif label == \"조용\":` 과 `show_bar(0)` 두 줄을 지워요. 조용할 때는 막대를 그대로 둬요."
               code: |
-                def on_label(label):
-                    global claps
-                    print("AI 가 들은 소리:", label)
-                    if label == "박수":
-                        claps = claps + 1
-                        show_bar(claps)
-          - title: "첫 박수를 치자마자 숫자로 가르치기 칸 아래에 빨간 글씨가 나와요: local variable referenced before assignment"
-            focus: { where: code, label: global, text: "함수 안에서 바깥 변수를 바꾸려면 무엇이 필요한지 봐요" }
-            code: |
-              def on_label(label):
-                  print("AI 가 들은 소리:", label)
-                  if label == "박수":
-                      claps = claps + 1
-                      show_bar(claps)
-            question: claps 는 함수 바깥에서 만든 변수예요. 함수 안에서 그 변수를 바꾸려면 함수 첫 줄에 무엇을 적어야 할까요?
-            rules:
-              - hasLine: { text: "global claps", inside: def }
-                fail: 함수 첫 줄에 바깥 변수 claps 를 쓰겠다고 알려 주었나요?
-            answer:
-              fix: "`def on_label(label):` 바로 아래에 `global claps` 를 더해요."
-              code: |
-                def on_label(label):
-                    global claps
-                    print("AI 가 들은 소리:", label)
-                    if label == "박수":
-                        claps = claps + 1
-                        show_bar(claps)
-          - title: "박수를 아홉 번째 치면 막대가 0 으로 돌아가지 않고 이상하게 켜져요"
-            focus: { where: code, label: 8 넘으면, text: "LED 는 8개뿐이에요. claps 가 9 가 되면 어떻게 되는지 봐요" }
-            code: |
-              def on_label(label):
-                  global claps
-                  print("AI 가 들은 소리:", label)
-                  if label == "박수":
-                      claps = claps + 1
-                      show_bar(claps)
-            question: LED 는 8개뿐인데 claps 가 9, 10 이 되면 show_bar 는 어떻게 될까요? 8 을 넘으면 claps 를 몇으로 되돌려야 할까요?
-            rules:
-              - codeMatches: 'if\s+claps\s*(>\s*8|>=\s*9)\s*:\s*\n\s+claps\s*=\s*0\b'
-                fail: claps 가 8 을 넘으면 0 으로 되돌리는 if 가 있나요?
-            answer:
-              fix: "`claps = claps + 1` 아래에 `if claps > 8:` 과 `claps = 0` 을 더해요."
-              code: |
+                from machine import Pin
+
+                ds = Pin(23, Pin.OUT)  # 74HC595: DS 23, SHCP 5, STCP 2
+                shcp = Pin(5, Pin.OUT)
+                stcp = Pin(2, Pin.OUT)
+
+
+                def show_bits(n):
+                    stcp.value(0)
+                    for k in range(7, -1, -1):
+                        bit = (n >> k) & 1
+                        shcp.value(0)
+                        ds.value(bit)
+                        shcp.value(1)
+                    stcp.value(1)
+
+
+                def show_bar(k):
+                    show_bits(2 ** k - 1)
+
+
                 def on_label(label):
                     global claps
                     print("AI 가 들은 소리:", label)
@@ -341,6 +347,164 @@ parts:
                         if claps > 8:
                             claps = 0
                         show_bar(claps)
+
+
+                claps = 0  # 지금까지 친 박수 수 (막대 칸 수)
+                show_bar(0)
+                print("AI 를 기다려요")
+          - title: "첫 박수를 치자마자 숫자로 가르치기 칸 아래에 빨간 글씨가 나와요: local variable referenced before assignment"
+            focus: { where: code, label: global, text: "함수 안에서 바깥 변수를 바꾸려면 무엇이 필요한지 봐요" }
+            code: |
+              from machine import Pin
+
+              ds = Pin(23, Pin.OUT)  # 74HC595: DS 23, SHCP 5, STCP 2
+              shcp = Pin(5, Pin.OUT)
+              stcp = Pin(2, Pin.OUT)
+
+
+              def show_bits(n):
+                  stcp.value(0)
+                  for k in range(7, -1, -1):
+                      bit = (n >> k) & 1
+                      shcp.value(0)
+                      ds.value(bit)
+                      shcp.value(1)
+                  stcp.value(1)
+
+
+              def show_bar(k):
+                  show_bits(2 ** k - 1)
+
+
+              def on_label(label):
+                  print("AI 가 들은 소리:", label)
+                  if label == "박수":
+                      claps = claps + 1
+                      if claps > 8:
+                          claps = 0
+                      show_bar(claps)
+
+
+              claps = 0  # 지금까지 친 박수 수 (막대 칸 수)
+              show_bar(0)
+              print("AI 를 기다려요")
+            question: claps 는 함수 바깥에서 만든 변수예요. 함수 안에서 그 변수를 바꾸려면 함수 첫 줄에 무엇을 적어야 할까요?
+            rules:
+              - hasLine: { text: "global claps", inside: def }
+                fail: 함수 첫 줄에 바깥 변수 claps 를 쓰겠다고 알려 주었나요?
+            answer:
+              fix: "`def on_label(label):` 바로 아래에 `global claps` 를 더해요."
+              code: |
+                from machine import Pin
+
+                ds = Pin(23, Pin.OUT)  # 74HC595: DS 23, SHCP 5, STCP 2
+                shcp = Pin(5, Pin.OUT)
+                stcp = Pin(2, Pin.OUT)
+
+
+                def show_bits(n):
+                    stcp.value(0)
+                    for k in range(7, -1, -1):
+                        bit = (n >> k) & 1
+                        shcp.value(0)
+                        ds.value(bit)
+                        shcp.value(1)
+                    stcp.value(1)
+
+
+                def show_bar(k):
+                    show_bits(2 ** k - 1)
+
+
+                def on_label(label):
+                    global claps
+                    print("AI 가 들은 소리:", label)
+                    if label == "박수":
+                        claps = claps + 1
+                        if claps > 8:
+                            claps = 0
+                        show_bar(claps)
+
+
+                claps = 0  # 지금까지 친 박수 수 (막대 칸 수)
+                show_bar(0)
+                print("AI 를 기다려요")
+          - title: "박수를 아홉 번 넘게 쳐도 막대가 0 으로 돌아가지 않고 8개가 계속 켜져 있어요"
+            focus: { where: code, label: 8 넘으면, text: "LED 는 8개뿐이에요. claps 가 9 가 되면 어떻게 되는지 봐요" }
+            code: |
+              from machine import Pin
+
+              ds = Pin(23, Pin.OUT)  # 74HC595: DS 23, SHCP 5, STCP 2
+              shcp = Pin(5, Pin.OUT)
+              stcp = Pin(2, Pin.OUT)
+
+
+              def show_bits(n):
+                  stcp.value(0)
+                  for k in range(7, -1, -1):
+                      bit = (n >> k) & 1
+                      shcp.value(0)
+                      ds.value(bit)
+                      shcp.value(1)
+                  stcp.value(1)
+
+
+              def show_bar(k):
+                  show_bits(2 ** k - 1)
+
+
+              def on_label(label):
+                  global claps
+                  print("AI 가 들은 소리:", label)
+                  if label == "박수":
+                      claps = claps + 1
+                      show_bar(claps)
+
+
+              claps = 0  # 지금까지 친 박수 수 (막대 칸 수)
+              show_bar(0)
+              print("AI 를 기다려요")
+            question: LED 는 8개뿐인데 claps 가 9, 10 이 되면 켜진 LED 수가 달라질까요? 8 을 넘으면 claps 를 몇으로 되돌려야 할까요?
+            rules:
+              - codeMatches: 'if\s+claps\s*(>\s*8|>=\s*9)\s*:\s*\n\s+claps\s*=\s*0\b'
+                fail: claps 가 8 을 넘으면 0 으로 되돌리는 if 가 있나요?
+            answer:
+              fix: "`claps = claps + 1` 아래에 `if claps > 8:` 과 `claps = 0` 을 더해요."
+              code: |
+                from machine import Pin
+
+                ds = Pin(23, Pin.OUT)  # 74HC595: DS 23, SHCP 5, STCP 2
+                shcp = Pin(5, Pin.OUT)
+                stcp = Pin(2, Pin.OUT)
+
+
+                def show_bits(n):
+                    stcp.value(0)
+                    for k in range(7, -1, -1):
+                        bit = (n >> k) & 1
+                        shcp.value(0)
+                        ds.value(bit)
+                        shcp.value(1)
+                    stcp.value(1)
+
+
+                def show_bar(k):
+                    show_bits(2 ** k - 1)
+
+
+                def on_label(label):
+                    global claps
+                    print("AI 가 들은 소리:", label)
+                    if label == "박수":
+                        claps = claps + 1
+                        if claps > 8:
+                            claps = 0
+                        show_bar(claps)
+
+
+                claps = 0  # 지금까지 친 박수 수 (막대 칸 수)
+                show_bar(0)
+                print("AI 를 기다려요")
 
       - id: reflect
         type: reflect

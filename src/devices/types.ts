@@ -173,7 +173,7 @@ export type DeviceSpec = {
    * 카테고리마다 툴박스에 보일 라벨·블록을 따로 정한다 (자기 category·alsoIn 모두). 정한 카테고리에서는 기본 항목 대신 이것만 보인다.
    * 예: 출력 핀은 핀 카테고리에 이름 pin1 로, LED 카테고리에 이름 led 로 — 같은 블록이 두 카테고리에 겹치지 않게
    */
-  toolboxIn?: Partial<Record<DeviceCategory, { label: string; items: { blockType: string; fields?: Record<string, string> }[] }>>;
+  toolboxIn?: Partial<Record<DeviceCategory, { label: string; /** 라벨 바로 아래 안내 한 줄 (찾는 블록이 다른 칸에 있을 때) */ hint?: string; items: { blockType: string; fields?: Record<string, string> }[] }>>;
   /**
    * 툴박스에서 카테고리 안의 보여 주는 순서 (작은 것이 위). DEVICES 순서는 파서가 맞추는 우선순위라 따로 둔다.
    * 없으면 순서가 있는 장치들 뒤에 DEVICES 순서대로.

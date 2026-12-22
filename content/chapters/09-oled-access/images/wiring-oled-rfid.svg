@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 758" role="img" aria-labelledby="wo-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wo-title">OLED 화면과 RFID 배선도(ESP32 Plus 확장 보드, 브레드보드 없이 보드에 바로): RFID GND · VCC · SDA · SCL 은 8장처럼 F-F 듀폰선으로 보드 I2C 묶음 첫 줄의 GND · 5V · SDA · SCL 에. OLED GND · VCC · SDA · SCL 은 보드 위쪽 한 줄의 GND · 5V · SDA · SCL 에 — 위쪽 SDA · SCL 도 I2C 묶음과 같은 21 · 22번 선이에요. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로</title>
+  <title id="wo-title">OLED 화면과 RFID 배선도(ESP32 Plus 확장 보드, 브레드보드 없이 보드에 바로): RFID GND · VCC · SDA · SCL 은 F1 처럼 F-F 듀폰선으로 보드 I2C 묶음 첫 줄의 GND · 5V · SDA · SCL 에. OLED GND · VCC · SDA · SCL 은 보드 위쪽 한 줄의 GND · 5V · SDA · SCL 에 — 위쪽 SDA · SCL 도 I2C 묶음과 같은 21 · 22번 선이에요. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록 그대로</title>
   <polygon points="78,231 482.9,231 494.4,242.6 494.4,296.4 506,307.9 506,464.1 488.6,481.4 78,481.4" fill="#141619" stroke="currentColor" stroke-width="1"/>
   <circle cx="170.5" cy="244.9" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
   <circle cx="164.8" cy="469.3" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>

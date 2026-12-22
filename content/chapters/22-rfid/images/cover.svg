@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="rfc-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="rfc-title">손에 든 카드를 RFID 리더 가까이 대자 리더에서 전파가 퍼지고, 카드는 건전지 없이 깨어나 번호를 돌려준다. 노트북 출력 칸에 카드 번호 숫자 4개 [180, 180, 170, 219] 가 찍힌다</title>
+  <title id="rfc-title">손에 든 카드를 RFID 리더 가까이 대자 리더에서 전파가 퍼지고, 카드는 건전지 없이 깨어나 번호를 돌려준다. 노트북 콘솔에 카드 번호 숫자 4개 [180, 180, 170, 219] 가 찍힌다</title>
   <path d="M20 318 H620"/>
   <!-- 리더 -->
   <rect x="70" y="150" width="190" height="130" rx="10" fill="#1d4ed8"/>
@@ -27,7 +27,7 @@
   <path d="M340 148 H590"/>
   <circle cx="358" cy="134" r="4" fill="var(--muted)"/>
   <circle cx="372" cy="134" r="4" fill="var(--muted)"/>
-  <text x="400" y="139" font-size="13" fill="currentColor" fill-opacity="0.7" stroke="none">출력 칸</text>
+  <text x="400" y="139" font-size="13" fill="currentColor" fill-opacity="0.7" stroke="none">콘솔</text>
   <g font-size="15" fill="currentColor" stroke="none">
     <text x="358" y="182">[180, 180, 170, 219]</text>
     <text x="358" y="210" fill-opacity="0.45">[180, 180, 170, 219]</text>

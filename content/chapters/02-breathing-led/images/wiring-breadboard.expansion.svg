@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 907" role="img" aria-labelledby="wb2x-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wb2x-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 숨쉬는 LED 배선도(1장과 같은 배선): 위 줄 P26 칸 S 핀 → 브레드보드 17번 줄 → 220Ω 저항 → 12번 줄의 LED 긴 다리(+). 짧은 다리(−)는 11번 줄 → 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND). P26 으로 PWM 신호가 나가요. JUMP 점퍼는 3.3V 쪽</title>
+  <title id="wb2x-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 숨쉬는 LED 배선도(S1 과 같은 배선): 위 줄 P26 칸 S 핀 → 브레드보드 17번 줄 → 220Ω 저항 → 12번 줄의 LED 긴 다리(+). 짧은 다리(−)는 11번 줄 → 위 줄 P13 칸 G 핀(검정 G 핀은 모두 GND). P26 으로 PWM 신호가 나가요. JUMP 점퍼는 3.3V 쪽</title>
   <polygon points="22,414.2 26,410.2 620,410.2 634,424.2 634,710.2 620,724.2 26,724.2 22,720.2" fill="#5f1fa3" stroke="#2e0b52" stroke-width="1.5" data-expansion-jumper="3V3"/>
   <circle cx="116" cy="436.2" r="7.5" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
   <circle cx="116" cy="710.2" r="7" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
