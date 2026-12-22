@@ -1,7 +1,9 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { existsQuery } from "./scripts/vite-exists.ts";
 
 export default defineConfig({
+  plugins: [existsQuery()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   test: {
     environment: "node",

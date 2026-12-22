@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { registerBlocks } from "@/blocks";
 import { codeToBlocks } from "@/parser";
 import { codeRefs, imageRefs, loadChapters, parseChapter } from "./content";
-import { allChapterImages, chapterImage, sanitizeSvg, unsafeSvgReason } from "./images";
+import { chapterImage, hasChapterImage, loadAllChapterImages, loadChapterImage, sanitizeSvg, unsafeSvgReason } from "./images";
 import { allSteps } from "./gating";
 import { judge } from "./judge";
 import type { LoadedChapter } from "./content";
@@ -302,23 +302,26 @@ for i in range(5):
     }
   });
 
-  it("참조한 그림이 모두 images/ 폴더에 있고 import.meta.glob 으로도 읽힌다", () => {
+  it("참조한 그림이 모두 images/ 폴더에 있고 import.meta.glob 으로도 읽힌다", async () => {
     for (const ch of loadChapters()) {
       for (const ref of imageRefs(ch)) {
         expect(existsSync(join(root, ch.id, ref)), `${ch.id}/${ref}`).toBe(true);
+        expect(hasChapterImage(ch.id, ref), `${ch.id}/${ref}`).toBe(true);
+        expect(await loadChapterImage(ch.id, ref), `${ch.id}/${ref}`).toMatch(/<svg\b/);
+        // 한 번 받으면 담아 두어 바로 꺼낸다
         expect(chapterImage(ch.id, ref), `${ch.id}/${ref}`).toMatch(/<svg\b/);
       }
     }
-  });
+  }, 120_000);
 
-  it("모든 그림 파일에 script·on* 처리기·javascript: 가 없다", () => {
+  it("모든 그림 파일에 script·on* 처리기·javascript: 가 없다", async () => {
     for (const dir of chapterDirs()) {
       for (const ref of readImages(dir)) {
         expect(unsafeSvgReason(readFileSync(join(root, dir, ref), "utf8")), `${dir}/${ref}`).toBeNull();
       }
     }
-    for (const [path, svg] of Object.entries(allChapterImages())) expect(unsafeSvgReason(svg), path).toBeNull();
-  });
+    for (const [path, svg] of Object.entries(await loadAllChapterImages())) expect(unsafeSvgReason(svg), path).toBeNull();
+  }, 120_000);
 
   it("loadChapters 는 import.meta.glob 으로 모든 챕터를 order 순으로 읽는다", () => {
     const loaded = loadChapters();
@@ -555,11 +558,12 @@ describe("그림 원문 거르기", () => {
     expect(unsafeSvgReason(dirty)).not.toBeNull();
   });
 
-  it("모르는 이름·모양이 틀린 참조는 undefined", () => {
-    expect(chapterImage("01-led", "images/없는그림.svg")).toBeUndefined();
-    expect(chapterImage("01-led", "../x.svg")).toBeUndefined();
-    expect(chapterImage("../x", "images/a.svg")).toBeUndefined();
-    expect(chapterImage("01-led", undefined)).toBeUndefined();
+  it("모르는 이름·모양이 틀린 참조는 undefined", async () => {
+    for (const [id, ref] of [["01-led", "images/없는그림.svg"], ["01-led", "../x.svg"], ["../x", "images/a.svg"], ["01-led", undefined]] as const) {
+      expect(chapterImage(id, ref)).toBeUndefined();
+      expect(hasChapterImage(id, ref)).toBe(false);
+      expect(await loadChapterImage(id, ref)).toBeUndefined();
+    }
   });
 });
 
@@ -595,13 +599,13 @@ describe("확장 보드 그림 (.expansion.svg)", () => {
     }
   });
 
-  it("확장 보드 그림: 제목은 「확장 보드」 로 시작, 점퍼 표시가 있고 한 챕터 안에서 모두 같다. 확장 보드 배선도가 있으면 준비물에 board: expansion", () => {
+  it("확장 보드 그림: 제목은 「확장 보드」 로 시작, 점퍼 표시가 있고 한 챕터 안에서 모두 같다. 확장 보드 배선도가 있으면 준비물에 board: expansion", async () => {
     for (const { dir, ch, images } of all()) {
       const xs = images.filter((r) => r.endsWith(".expansion.svg"));
       if (!xs.length) continue;
       const jumpers = new Set<string>();
       for (const ref of xs) {
-        const svg = chapterImage(dir, ref)!;
+        const svg = (await loadChapterImage(dir, ref))!;
         expect(/<title[^>]*>([^<]*)</.exec(svg)?.[1].trim().startsWith("확장 보드"), `${dir}/${ref} 제목`).toBe(true);
         const j = /data-expansion-jumper="(3V3|5V)"/.exec(svg)?.[1];
         expect(j, `${dir}/${ref} 점퍼 표시`).toBeTruthy();

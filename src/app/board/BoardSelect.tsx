@@ -4,7 +4,7 @@ import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { chapterHasBoardChoice } from "@/track/board";
 import { warmBoardSwitch } from "@/track/wiring3d";
-import { chapterImageRefs } from "@/track/images";
+import { chapterImageRefs } from "@/track/imageRefs";
 import type { Chapter } from "@/track/schema";
 import { BOARD_IDS, BOARD_LABELS, isBoardId, useChooseBoard, useBoardChoice, type BoardId } from "./boardChoice";
 

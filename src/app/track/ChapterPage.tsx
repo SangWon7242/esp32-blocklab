@@ -23,7 +23,8 @@ import { FirmwareInstallButton } from "../firmware/FirmwareInstall";
 import { BOARD_IDS, BOARD_LABELS, useBoardChoice } from "../board/boardChoice";
 import { useSettings } from "../settings/settings";
 import { GuideBody } from "./GuideBody";
-import { Illustration, JumperNotice, resolveBoardImage, shownJumperNotice } from "./Illustration";
+import { Illustration, JumperNotice, resolveBoardImage } from "./Illustration";
+import { useJumperNotice } from "./useChapterImage";
 import { SafetyNotice } from "./SafetyNotice";
 import { PAGE_GUTTER } from "./layout";
 import { MaterialChips } from "./Materials";
@@ -84,6 +85,8 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   // 고른 보드의 배선 그림에 3D 장면이 있으면 받아 둔다
   const shown = chapter?.wiring ? resolveBoardImage(chapterId, chapter.wiring.image, board) : undefined;
   const has3d = hasScene3D(chapterId, shown) && !no3d;
+  // 확장 보드 점퍼 5V 안내 (그림 원문을 받은 뒤 정해진다)
+  const jumper = useJumperNotice(chapterId, shown);
   // 단계 목록 · 머리띠가 먼저 그려지고 눌릴 수 있게, 처음 3D 는 브라우저가 한가해진 뒤에 올린다.
   // 보드를 바꾸면 3D 보기는 그대로 두고 장면만 바꾼다 (다른 보드 장면은 한가할 때 미리 받아 둔다)
   const siblings = chapter?.wiring ? BOARD_IDS.map((b) => resolveBoardImage(chapterId, chapter.wiring!.image, b)) : undefined;
@@ -259,7 +262,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
                 {/* 조립 안전 안내(과열 · 고장 · 다칠 수 있는 챕터만): 연결 표보다 먼저 */}
                 <SafetyNotice chapterId={chapter.id} />
                 {/* 확장 보드 점퍼 5V 안내: 3D 를 보고 있어도 보인다 */}
-                {shownJumperNotice(chapter.id, shown) && <JumperNotice text={shownJumperNotice(chapter.id, shown)!} />}
+                {jumper && <JumperNotice text={jumper} />}
                 <div ref={setInfoBox} />
                 {!(has3d && view === "3d" && scene) && <p className="text-base leading-relaxed break-keep">{figureCaption(chapter.wiring, board)}</p>}
               </div>

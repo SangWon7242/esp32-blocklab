@@ -4,9 +4,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { boardImageRef, jumperNotice, type BoardId } from "@/track/board";
-import { chapterImage, sanitizeSvg } from "@/track/images";
+import { hasChapterImage, sanitizeSvg } from "@/track/images";
 import { canShow3D, hasScene3D } from "@/track/wiring3d";
 import { useBoardChoice } from "../board/boardChoice";
+import { useChapterImage } from "./useChapterImage";
 import { useScene3D } from "./useScene3D";
 
 // three.js 는 크게 보기 창에서 3D 를 처음 열 때만 불러온다
@@ -49,12 +50,7 @@ function svgTitle(svg: string): string | undefined {
 
 /** 그 보드에서 그릴 그림 이름 (기본 보드 그림이 없으면 image 그대로) */
 export function resolveBoardImage(chapterId: string, image: string | undefined, board: BoardId): string | undefined {
-  return boardImageRef(image, board, (ref) => chapterImage(chapterId, ref) !== undefined);
-}
-
-/** 그 그림(보드판까지 정해진 이름)을 볼 때의 점퍼 안내 (확장 보드 그림이 점퍼 5V 일 때만) */
-export function shownJumperNotice(chapterId: string, shown: string | undefined): string | undefined {
-  return jumperNotice(shown, (ref) => chapterImage(chapterId, ref));
+  return boardImageRef(image, board, (ref) => hasChapterImage(chapterId, ref));
 }
 
 /** 확장 보드 JUMP 점퍼 안내 한 줄: "이번 수업은 점퍼를 5V 쪽으로 옮겨요 (끝나면 3.3V 로)" */
@@ -79,13 +75,11 @@ export function Illustration({ chapterId, image, caption, className, captionClas
   const chosen = useBoardChoice();
   const board = boardProp ?? chosen;
   const shown = boardVariant ? resolveBoardImage(chapterId, image, board) : image;
-  const svg = useMemo(() => {
-    const raw = chapterImage(chapterId, shown);
-    return raw ? sanitizeSvg(raw) : undefined;
-  }, [chapterId, shown]);
+  const raw = useChapterImage(chapterId, shown);
+  const svg = useMemo(() => (raw ? sanitizeSvg(raw) : undefined), [raw]);
   // 배선 그림처럼 3D 장면이 있는 그림: 크게 보기 창에서 3D 시뮬레이션을 먼저 (기기가 3D 를 못 쓰면 창 안에서 그림으로)
   const has3d = Boolean(zoomable) && hasScene3D(chapterId, shown);
-  const jumper = showJumper && boardVariant ? shownJumperNotice(chapterId, shown) : undefined;
+  const jumper = showJumper && boardVariant ? jumperNotice(shown, () => raw) : undefined;
   if (!svg) return null;
   const picture = <div className={fit ? SVG_FIT : SVG_BOX} dangerouslySetInnerHTML={{ __html: svg }} />;
   return (
