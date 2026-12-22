@@ -46,6 +46,8 @@ test("코드 모드에서 핀 13 → 15: 주석도 따라가고, 다음 코드 �
   // 코드 모드: led_red 줄의 13 을 지우고 15 를 친다 (지우는 사이 숫자가 비어도 주석이 따라간다)
   await page.getByRole("tab", { name: "코드" }).click();
   await code.locator(".cm-line", { hasText: "led_red = Pin(13" }).click();
+  // 긴 줄은 접혀 보인다: 첫 Home 은 접힌 줄의 앞, 두 번째 Home 이 진짜 줄 앞
+  await page.keyboard.press("Home");
   await page.keyboard.press("Home");
   for (let i = 0; i < "led_red = Pin(".length; i++) await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Delete");

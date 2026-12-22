@@ -58,10 +58,10 @@ test("트랙: 보드를 연결하고 다음 단계로 가면 연결됨이 그대
   // 새 화면에서 바로 연결됨 (연결 버튼 대신 연결 끊기)
   await expect(status(page)).toHaveText("연결됨");
   await expect(button(page, "보드 연결")).toHaveCount(0);
-  await expect(button(page, "실행")).toBeEnabled();
+  await expect(button(page, "내 코드로 보드 실행")).toBeEnabled();
 
   await replaceCode(page, "print(7)\n");
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(rows(page).filter({ hasText: "실행을 시작했어요" })).toHaveCount(1);
   await expect(rows(page).filter({ hasText: /^7$/ })).toHaveCount(1);
   await expect(rows(page).filter({ hasText: "실행이 끝났어요" })).toHaveCount(1);
@@ -87,7 +87,7 @@ test("트랙: 실행 중에 다음 단계로 가면 실행만 멈추고 연결�
   await expect(status(page)).toHaveText("연결됨");
   // 가짜 보드는 print 줄마다 200ms 쉰다 → 20줄이면 4초 동안 실행 중
   await replaceCode(page, Array.from({ length: 20 }, (_, i) => `print(${i})`).join("\n"));
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(status(page)).toHaveText("실행 중");
 
   await page.getByRole("link", { name: "다음" }).click();
@@ -95,5 +95,5 @@ test("트랙: 실행 중에 다음 단계로 가면 실행만 멈추고 연결�
   await expect(page.getByTestId("blockly-host").locator(".blocklyMainBackground")).toBeVisible();
   // 앞 단계 실행은 멈췄고(실행 중이 아니다) 연결은 그대로
   await expect(status(page)).toHaveText("연결됨");
-  await expect(button(page, "실행")).toBeEnabled();
+  await expect(button(page, "내 코드로 보드 실행")).toBeEnabled();
 });

@@ -48,7 +48,7 @@ test("실행 단계: 지정 코드가 실려 있고, 가짜 보드에서 실행�
 
   await button(page, "보드 연결").click();
   await expect(page.getByTestId("device-status")).toHaveText("연결됨");
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(page.getByText("완료한 단계예요")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("실행에 성공했어요")).toBeVisible();
   await expect(page.getByRole("link", { name: "다음" })).toBeVisible();
@@ -65,7 +65,7 @@ test("실행 단계: 끝없이 도는 프로그램은 멈춤으로 끝내도 완
   await replaceCode(page, Array.from({ length: 20 }, (_, i) => `print(${i})`).join("\n"));
   await button(page, "보드 연결").click();
   await expect(page.getByTestId("device-status")).toHaveText("연결됨");
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(page.getByTestId("console-entry").filter({ hasText: /^0$/ })).toHaveCount(1);
   await expect(button(page, "완료")).toBeDisabled();
 
