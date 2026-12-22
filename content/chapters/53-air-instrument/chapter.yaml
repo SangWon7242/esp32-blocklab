@@ -152,11 +152,11 @@ parts:
         todo:
           - 그림에서 칸 번호 0~7 을 확인하기
           - 빈칸 세 개에 계산해서 쓰기
-        code: mission1_scale.py
+        code: step1_on_hand.py
         blanks:
           - q: "높이가 45 일 때 (45 - 20) // 10 은 얼마일까요?"
-          - q: 칸 번호가 2 라면 notes 리스트에서 어떤 음일까요?
-          - q: "높이가 100 이면 (100 - 20) // 10 은 8 이에요. notes[8] 은 있을까요?"
+          - q: 그림에서 칸 번호가 2 인 음은 무엇일까요?
+          - q: "높이가 100 이면 (100 - 20) // 10 은 8 이에요. 그림에 8번 칸이 있을까요?"
 
       - id: mission-scale
         type: mission
@@ -164,7 +164,7 @@ parts:
         minutes: 10
         scene:
           image: images/height-steps.svg
-          caption: "step = min((height - 20) // 10, 7)"
+          caption: 높이를 칸 번호로 바꾸고, 그 칸의 음을 내요
         body: |
           손 높이를 도레미 여덟 칸으로 나눠, 그 칸의 음만 나게 바꿔 봐요. S9 의 `notes` 리스트를 다시 써요. 리스트는 함수 아래에 두어도 돼요 — 함수는 AI 가 부를 때 실행되는데, 그때는 리스트가 이미 만들어져 있어요.
 

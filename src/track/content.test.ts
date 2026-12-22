@@ -351,6 +351,20 @@ function blocksOf(code: string): unknown {
 const asksBack = (fail: string) => /\?\s*$/.test(fail) || /요\?/.test(fail);
 
 describe("저장소 전체 보호: 미션·디버깅 규칙", () => {
+  it("미션보다 앞선 단계가 그 미션의 정답 코드를 미리 보여 주지 않는다", () => {
+    const leaks = loadChapters().flatMap((chapter) => {
+      const steps = chapter.parts.flatMap((part) => part.steps);
+      return steps.flatMap((mission, index) => {
+        if (mission.type !== "mission" || !mission.answerCode) return [];
+        const answer = chapter.files[mission.answerCode];
+        return steps.slice(0, index + 1)
+          .filter((step) => "code" in step && typeof step.code === "string" && chapter.files[step.code] === answer)
+          .map((step) => `${chapter.id}/${step.id} → ${mission.id}`);
+      });
+    });
+    expect(leaks).toEqual([]);
+  });
+
   it("정답 코드(answerCode)는 자기 규칙을 모두 통과한다", () => {
     for (const ch of loadAll()) {
       for (const step of allSteps(ch)) {
