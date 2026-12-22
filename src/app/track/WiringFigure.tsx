@@ -6,7 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BoardId } from "@/track/board";
 import { canShow3D, hasScene3D } from "@/track/wiring3d";
 import { BOARD_IDS, useBoardChoice } from "../board/boardChoice";
-import { Illustration, JumperNotice, resolveBoardImage, shownJumperNotice } from "./Illustration";
+import { Illustration, JumperNotice, resolveBoardImage } from "./Illustration";
+import { useJumperNotice } from "./useChapterImage";
 import { SafetyNotice } from "./SafetyNotice";
 import { useScene3D } from "./useScene3D";
 
@@ -40,7 +41,7 @@ export function WiringFigure({ chapterId, image, caption, className, board: boar
   const { scene, pending } = useScene3D(chapterId, shown, { enabled: tab === "3d" && has3d, siblings: BOARD_IDS.map((b) => resolveBoardImage(chapterId, image, b)) });
 
   const onUnsupported = useCallback(() => { setUnsupported(true); setTab("picture"); }, []);
-  const jumper = shownJumperNotice(chapterId, shown);
+  const jumper = useJumperNotice(chapterId, shown);
   const picture = <Illustration chapterId={chapterId} image={image} caption={caption} className={className} board={boardProp} zoomable showJumper={!has3d} />;
   // 조립 안전 안내(과열 · 고장 · 다칠 수 있는 챕터만): 배선하기 전에 먼저 보이게 맨 위에
   const safety = <SafetyNotice chapterId={chapterId} className="mb-2" />;

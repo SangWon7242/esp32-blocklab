@@ -1,7 +1,7 @@
 import { parse } from "yaml";
 import { ChapterSchema, type Chapter, type Rule } from "./schema";
 import { allSteps } from "./gating";
-import { chapterImageRefs } from "./images";
+import { chapterImageRefs } from "./imageRefs";
 
 /** 검사를 마친 챕터 + 같은 폴더의 코드 파일 (이름 → 글) */
 export type LoadedChapter = Chapter & { files: Record<string, string> };

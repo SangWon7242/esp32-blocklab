@@ -18,8 +18,11 @@ vi.mock("@/track/images", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/track/images")>();
   return {
     ...real,
+    // 가짜 챕터 그림은 이미 받아 둔 것처럼 바로 꺼낸다
     chapterImage: (chapterId: string, ref: string | null | undefined) =>
       chapterId === "zz-board" && ref ? FAKE[`/content/chapters/${chapterId}/${ref}`] : real.chapterImage(chapterId, ref),
+    hasChapterImage: (chapterId: string, ref: string | null | undefined) =>
+      chapterId === "zz-board" ? Boolean(ref && FAKE[`/content/chapters/${chapterId}/${ref}`]) : real.hasChapterImage(chapterId, ref),
   };
 });
 

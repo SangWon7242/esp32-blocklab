@@ -1,27 +1,40 @@
 /**
- * 챕터 그림: content/chapters/<id>/images/*.svg 를 빌드 때 글(SVG 원문)로 묶는다.
+ * 챕터 그림: content/chapters/<id>/images/*.svg 를 그림마다 따로 떼어(지연 import) 묶는다.
  * 콘텐츠는 그림을 "images/<이름>.svg" 로 가리킨다 (챕터 폴더 기준). 화면은 원문을 인라인 SVG 로 그린다.
+ *
+ * 그림 원문(약 21MB)을 한 덩어리로 묶으면 허브 빌드(Turbopack)가 그 큰 조각을 오래 붙잡고(Vercel 2코어에서 25분)
+ * 학생 브라우저도 30MB 를 한꺼번에 받았다. 그래서 이름 목록만 바로 알고, 원문은 그릴 때 그 그림 하나만 받는다.
+ * - 있는지 · 이름 목록: hasChapterImage · chapterImageRefs (바로, ./imageRefs — 서버 입구도 이것만 쓴다)
+ * - 원문: loadChapterImage (Promise) — 한 번 받은 원문은 chapterImage 로 바로 꺼낸다
  */
-const svgs = import.meta.glob<string>("/content/chapters/*/images/*.svg", { query: "?raw", import: "default", eager: true });
+import { chapterImagePath as pathOf } from "./imageRefs";
 
-/** "images/x.svg" 꼴인지 (schema 의 ImageRef 와 같은 모양) */
-const REF = /^images\/[\w.-]+\.svg$/;
+export { chapterImageRefs, hasChapterImage } from "./imageRefs";
 
-/** 챕터 폴더의 그림 원문. 모르는 이름이거나 모양이 틀리면 undefined */
+const loaders = import.meta.glob<string>("/content/chapters/*/images/*.svg", { query: "?raw", import: "default" });
+const loaded = new Map<string, string>();
+
+/** 이미 받아 둔 그림 원문. 아직 안 받았거나 모르는 그림이면 undefined (받으려면 loadChapterImage) */
 export function chapterImage(chapterId: string, ref: string | null | undefined): string | undefined {
-  if (!ref || !REF.test(ref) || !/^[\w-]+$/.test(chapterId)) return undefined;
-  return svgs[`/content/chapters/${chapterId}/${ref}`];
+  const path = pathOf(chapterId, ref);
+  return path ? loaded.get(path) : undefined;
 }
 
-/** 챕터 폴더에 있는 그림 이름들 ("images/x.svg") */
-export function chapterImageRefs(chapterId: string): string[] {
-  const prefix = `/content/chapters/${chapterId}/`;
-  return Object.keys(svgs).filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length));
+/** 그림 원문을 받는다(한 번 받으면 담아 둔다). 모르는 그림이면 undefined */
+export async function loadChapterImage(chapterId: string, ref: string | null | undefined): Promise<string | undefined> {
+  const path = pathOf(chapterId, ref);
+  if (!path) return undefined;
+  const hit = loaded.get(path);
+  if (hit !== undefined) return hit;
+  const svg = await loaders[path]();
+  loaded.set(path, svg);
+  return svg;
 }
 
-/** 묶인 모든 그림 (경로 → 원문). 테스트용 */
-export function allChapterImages(): Readonly<Record<string, string>> {
-  return svgs;
+/** 모든 그림 원문 (경로 → 원문). 테스트용 */
+export async function loadAllChapterImages(): Promise<Readonly<Record<string, string>>> {
+  const entries = await Promise.all(Object.entries(loaders).map(async ([path, load]) => [path, await load()] as const));
+  return Object.fromEntries(entries);
 }
 
 /** 인라인에 넣으면 안 되는 것: script 요소, on* 처리기 속성, javascript: 주소 */

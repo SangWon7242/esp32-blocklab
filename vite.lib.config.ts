@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { esmExternalRequirePlugin } from "rolldown/plugins";
 import { blocklabScope } from "./scripts/postcss-blocklab-scope.ts";
 import { blocklyMedia, blocklyNoAmd } from "./scripts/vite-blockly.ts";
+import { existsQuery } from "./scripts/vite-exists.ts";
 
 /*
  * 라이브러리 빌드 (npm run build:lib → dist-lib/). 허브(dlab-learning-hub)가 vendor/blocklab/ 으로 복사해 쓴다.
@@ -26,7 +27,7 @@ const EXTERNAL = [...REACT, /^@mediapipe\/tasks-vision$/];
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
 
 export default defineConfig({
-  plugins: [blocklyNoAmd(), react(), tailwindcss(), blocklyMedia({ dir: "media" })],
+  plugins: [existsQuery(), blocklyNoAmd(), react(), tailwindcss(), blocklyMedia({ dir: "media" })],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   css: { postcss: { plugins: [blocklabScope()] } },
   // public/ (favicon, 보드 라이브러리)은 체험판 것. 보드 라이브러리는 build-lib.mjs 가 lib/ 로 따로 복사한다
@@ -51,8 +52,10 @@ export default defineConfig({
         chunkFileNames: "chunks/[name]-[hash].js",
         codeSplitting: {
           groups: [
-            // 콘텐츠(YAML·코드·그림 원문, 약 3MB)는 이름을 붙여 둔다 — 순수 API(loadChapters)가 쓰므로 index.js 가 바로 import 한다
-            { name: "content", test: /[\\/]content[\\/]chapters[\\/]/ },
+            // 콘텐츠(YAML·코드, 약 3MB)는 이름을 붙여 둔다 — 순수 API(loadChapters)가 쓰므로 index.js 가 바로 import 한다.
+            // 그림 원문(SVG, 약 21MB)은 넣지 않는다: 그림마다 따로 떼어(지연 import) 두어야 허브 빌드가 한 큰 조각에 묶이지 않는다
+            // (한 덩어리 30MB 일 때 Vercel 빌드 25분 → 떼어 내면 2분 안쪽, src/track/images.ts)
+            { name: "content", test: /[\\/]content[\\/]chapters[\\/][^?]*\.(ya?ml|py)(\?|$)/ },
             { name: "blockly", test: /node_modules[\\/](blockly|@blockly)[\\/]/ },
             // 파서(@lezer)는 순수 API(codeToBlocks·judge)가 쓰므로 편집기(@codemirror)와 떼어 둔다 — 서버 import 에 @codemirror/view 가 안 실리게
             { name: "lezer", test: /node_modules[\\/]@lezer[\\/]/ },
