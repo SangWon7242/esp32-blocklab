@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { parse } from "yaml";
 
 const KEY = "esp32-blocklab:v1";
@@ -26,6 +26,16 @@ const ch10At = (n: number) => `${n} / ${CH10_STEPS}`;
 
 const stepRow = (page: Page, id: string) => page.getByTestId(`step-row-${id}`);
 const completeButton = (page: Page) => page.getByRole("button", { name: "완료", exact: true });
+
+/*
+ * 시험 브라우저는 그래픽 가속이 없어 3D 가 꺼진다(느린 기기 보호). 3D 시험에서만 켜고, 그리는 데 5초 넘게 걸리므로
+ * 시험 시간과 첫 그림을 기다리는 시간을 넉넉히 준다.
+ */
+async function enable3D(page: Page) {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+}
+const waitFor3D = (scope: Locator) => expect(scope.getByTestId("wiring-3d")).toBeVisible({ timeout: 30_000 });
 
 test("챕터 목록 → 챕터 10 → 첫 단계 글 쓰고 완료 → 둘째 단계가 열린다", async ({ page }) => {
   await page.goto("/#/");
@@ -229,8 +239,7 @@ test("단계 화면: 안내 칸을 접으면 활동 칸이 넓어지고, 새로 
 });
 
 test("챕터 화면: 소개 탭에 표지 그림·준비물이 보이고, 작업대는 3D 배선이 먼저, 「그림」 을 누르면 배선도가 나온다", async ({ page }) => {
-  // 시험 브라우저는 그래픽 가속이 없어 3D 가 꺼지므로(느린 기기 보호) 이 시험에서만 켠다
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+  await enable3D(page);
   await page.goto("/#/track/01-led");
   // 처음에는 단계 탭 — 소개 탭으로 바꾸면 표지와 준비물
   await expect(page.getByTestId("chapter-steps")).toBeVisible();
@@ -240,7 +249,7 @@ test("챕터 화면: 소개 탭에 표지 그림·준비물이 보이고, 작업
   await expect(page.getByTestId("material-chips")).toContainText("220Ω 저항");
   // 작업대: 3D 가 먼저 (배선도 그림은 아직 없다)
   const wiring = page.getByTestId("chapter-wiring");
-  await expect(wiring.getByTestId("wiring-3d")).toBeVisible();
+  await waitFor3D(wiring);
   await expect(wiring.getByTestId("illustration")).toHaveCount(0);
   await wiring.getByTestId("wiring-view-picture").click();
   await expect(wiring.getByTestId("illustration").locator("svg[role=img]")).toBeVisible();
@@ -251,9 +260,10 @@ test("챕터 화면: 소개 탭에 표지 그림·준비물이 보이고, 작업
 });
 
 test("3D 조립 순서: 보드 놓기부터 한 단계씩 넘기고, 단계마다 이을 선이 글로 나온다", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+  await enable3D(page);
   await page.goto("/#/track/03-traffic-light");
   const wiring = page.getByTestId("chapter-wiring");
+  await waitFor3D(wiring);
   await wiring.getByTestId("wiring-3d-steps").click();
   const card = wiring.getByTestId("wiring-3d-step");
   await expect(card).toContainText("1 /");
@@ -266,13 +276,14 @@ test("3D 조립 순서: 보드 놓기부터 한 단계씩 넘기고, 단계마�
 });
 
 test("조립 안전: 위험한 챕터는 배선 탭에 경고, 조립 순서는 「USB 를 뺐어요」 뒤에 넘어간다", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+  await enable3D(page);
   await page.goto("/#/track/07-fan");
   await page.getByRole("tab", { name: "배선" }).click();
   const notice = page.getByTestId("chapter-wiring-info").getByTestId("safety-notice");
   await expect(notice).toHaveAttribute("data-level", "danger");
   await expect(notice).toContainText("USB 를 먼저 빼고 조립해요");
   const wiring = page.getByTestId("chapter-wiring");
+  await waitFor3D(wiring);
   await wiring.getByTestId("wiring-3d-steps").click();
   const card = wiring.getByTestId("wiring-3d-step");
   await expect(card.getByTestId("wiring-3d-safety-gate")).toBeVisible();
@@ -289,9 +300,10 @@ test("조립 안전: 위험한 챕터는 배선 탭에 경고, 조립 순서는 
 });
 
 test("융합 챕터 3D: 현장 보기가 먼저, 회로 보기로 바꾸면 조립 순서가 나온다", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+  await enable3D(page);
   await page.goto("/#/track/10-auto-door");
   const wiring = page.getByTestId("chapter-wiring");
+  await waitFor3D(wiring);
   await expect(wiring.getByTestId("wiring-3d-mode-site")).toHaveAttribute("aria-pressed", "true");
   await expect(wiring.getByTestId("wiring-3d-steps")).toHaveCount(0);
   await wiring.getByTestId("wiring-3d-mode-circuit").click();
@@ -300,9 +312,10 @@ test("융합 챕터 3D: 현장 보기가 먼저, 회로 보기로 바꾸면 조�
 });
 
 test("핀 배치도: 3D 에서 열면 보드 그림과 한글 설명, Esc 로 닫힌다", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+  await enable3D(page);
   await page.goto("/#/track/01-led");
   const wiring = page.getByTestId("chapter-wiring");
+  await waitFor3D(wiring);
   await wiring.getByTestId("wiring-3d-pinout-open").click();
   const dialog = wiring.getByTestId("wiring-3d-pinout");
   await expect(dialog).toContainText("핀 배치도");
@@ -351,15 +364,14 @@ test("안내 칸 그림: 크게 보기를 누르면 큰 창에 그림이 나오�
 });
 
 test("배선 그림 크게 보기: 3D 장면이 있으면 창에서 3D 시뮬레이션이 먼저, 「그림」 으로 바꾸면 배선도", async ({ page }) => {
-  // 시험 브라우저는 그래픽 가속이 없어 3D 가 꺼지므로 이 시험에서만 켠다
-  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:3d", "on"));
+  await enable3D(page);
   await page.goto("/#/track/03-traffic-light/problem");
   const kit = page.getByTestId("step-kit");
   await kit.getByRole("button", { name: "부품과 배선" }).click();
   await kit.getByTestId("illustration-zoom").click();
   const dialog = page.getByTestId("illustration-dialog");
   await expect(dialog.getByTestId("illustration-view-3d")).toHaveAttribute("aria-selected", "true");
-  await expect(dialog.getByTestId("wiring-3d")).toBeVisible();
+  await waitFor3D(dialog);
   await dialog.getByTestId("illustration-view-picture").click();
   await expect(dialog.locator("svg[role=img]")).toBeVisible();
   await expect(dialog.getByTestId("wiring-3d")).toHaveCount(0);

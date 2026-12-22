@@ -106,7 +106,7 @@ test("가짜 보드 실행 → onRunEnd source fake, 성공·오류", async ({ p
   await expect(page.getByTestId("save-project-button")).toHaveCount(0);
   await button(page, "보드 연결").click();
   await expect(page.getByTestId("device-status")).toHaveText("연결됨");
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(page.getByTestId("demo-run")).toContainText("fake · 성공");
   await expect(page.getByTestId("demo-run")).toContainText("start");
 
@@ -114,7 +114,7 @@ test("가짜 보드 실행 → onRunEnd source fake, 성공·오류", async ({ p
   await codePanel(page).locator(".cm-content").click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type('print(1)\nraise ValueError("x")\n');
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(page.getByTestId("demo-run")).toContainText("fake · 실패 · 2줄 ValueError: x");
 });
 

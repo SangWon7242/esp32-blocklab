@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { parse } from "yaml";
 
@@ -45,19 +45,29 @@ async function requiredStepIds(chapterId: string): Promise<string[]> {
   return raw.parts.flatMap((p) => p.steps).filter((s) => !s.optional).map((s) => s.id);
 }
 
+/** 그 트랙의 챕터 수. 챕터는 계속 늘어나므로 숫자를 적어 두지 않고 콘텐츠 폴더에서 센다 */
+async function chapterCount(track: string): Promise<number> {
+  const chapters = await Promise.all(
+    (await readdir("content/chapters")).map(async (id) => parse(await readFile(`content/chapters/${id}/chapter.yaml`, "utf8")) as { track?: string; status?: string }),
+  );
+  const count = chapters.filter((chapter) => chapter.track === track && chapter.status !== "draft").length;
+  expect(count, `${track} 트랙 챕터`).toBeGreaterThan(0);
+  return count;
+}
+const labels = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => `${prefix}${i + 1}`);
+
 const panel = (page: Page, track: string) => page.getByTestId(`track-panel-${track}`);
 const cards = (page: Page, track: string) => panel(page, track).locator("[data-testid^='chapter-card-']");
 
-test("트랙 화면: 네 탭, 센서 트랙 S1~S23, 교과 융합 트랙 F1~F17, 피지컬 AI 트랙 P1~P3, 체험 트랙 T1 와 먼저 할 챕터, 탭은 주소와 브라우저에 기억", async ({ page }) => {
+test("트랙 화면: 네 탭, 센서 S1~ · 교과 융합 F1~ · 피지컬 AI P1~ · 체험 T1~ 번호가 빠짐없이, 먼저 할 챕터, 탭은 주소와 브라우저에 기억", async ({ page }) => {
   await page.goto("/#/track");
   await expect(page.getByRole("tab")).toHaveText(["센서 트랙", "교과 융합 트랙", "피지컬 AI 트랙", "체험 트랙"]);
   await expect(page.getByRole("tab", { name: "센서 트랙" })).toHaveAttribute("aria-selected", "true");
-  await expect(cards(page, "sensor").getByTestId("chapter-label")).toHaveText(Array.from({ length: 23 }, (_, i) => `S${i + 1}`));
+  await expect(cards(page, "sensor").getByTestId("chapter-label")).toHaveText(labels("S", await chapterCount("sensor")));
 
   await page.getByRole("tab", { name: "교과 융합 트랙" }).click();
   await expect(page).toHaveURL(/#\/track\?track=fusion$/);
-  await expect(cards(page, "fusion")).toHaveCount(17);
-  await expect(cards(page, "fusion").getByTestId("chapter-label")).toHaveText(Array.from({ length: 17 }, (_, i) => `F${i + 1}`));
+  await expect(cards(page, "fusion").getByTestId("chapter-label")).toHaveText(labels("F", await chapterCount("fusion")));
   for (const id of ["08-access-control", "09-oled-access", "10-auto-door"]) {
     await expect(page.getByTestId(`chapter-card-${id}`).getByTestId("chapter-prerequisites")).toContainText("먼저 할 챕터");
   }
@@ -89,12 +99,12 @@ test("트랙 화면: 네 탭, 센서 트랙 S1~S23, 교과 융합 트랙 F1~F17,
   // 피지컬 AI 트랙: 노트북 AI 가 보고 보드가 움직이는 챕터
   await page.getByRole("tab", { name: "피지컬 AI 트랙" }).click();
   await expect(page).toHaveURL(/#\/track\?track=physical$/);
-  await expect(cards(page, "physical").getByTestId("chapter-label")).toHaveText(["P1", "P2", "P3"]);
+  await expect(cards(page, "physical").getByTestId("chapter-label")).toHaveText(labels("P", await chapterCount("physical")));
 
   // 체험 트랙: 처음 온 학생 1:1 체험 챕터
   await page.getByRole("tab", { name: "체험 트랙" }).click();
   await expect(page).toHaveURL(/#\/track\?track=trial$/);
-  await expect(cards(page, "trial").getByTestId("chapter-label")).toHaveText(["T1"]);
+  await expect(cards(page, "trial").getByTestId("chapter-label")).toHaveText(labels("T", await chapterCount("trial")));
 });
 
 test("먼저 할 챕터를 다 끝내면 완료로 보인다 (잠그지는 않는다)", async ({ page }) => {
@@ -122,7 +132,7 @@ test("챕터 화면 hero: 트랙 배지·번호·교과·SDG·차시·먼저 할
 test("초안 챕터: 목록에서는 교사 모드에서만 (초안 배지), 주소로는 누구나 열린다", async ({ page }) => {
   await patchChapterYaml(page, "07-fan", 7, "status: draft\n");
   await page.goto("/#/track?track=sensor");
-  await expect(cards(page, "sensor")).toHaveCount(22);
+  await expect(cards(page, "sensor")).toHaveCount((await chapterCount("sensor")) - 1);
   await expect(page.getByTestId("chapter-card-07-fan")).toHaveCount(0);
 
   await page.goto("/#/track/07-fan");
@@ -136,7 +146,7 @@ test("초안 챕터와 교사 메모는 교사 모드에서 보인다", async ({
   await patchChapterYaml(page, "07-fan", 7, "status: draft\n");
   await patchChapterYaml(page, "10-auto-door", 10, "teacherNotes: |\n  **준비** 서보 날개를 미리 0도로 맞춰 두세요.\n");
   await page.goto("/#/track?track=sensor");
-  await expect(cards(page, "sensor")).toHaveCount(23);
+  await expect(cards(page, "sensor")).toHaveCount(await chapterCount("sensor"));
   const fan = page.getByTestId("chapter-card-07-fan");
   await expect(fan).toHaveAttribute("data-status", "draft");
   await expect(fan).toContainText("초안");

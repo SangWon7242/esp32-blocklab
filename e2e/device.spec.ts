@@ -16,13 +16,13 @@ async function replaceCode(page: Page, text: string) {
 
 const status = (page: Page) => page.getByTestId("device-status");
 const rows = (page: Page) => page.getByTestId("console-entry");
-/** 상단 보드 버튼 (콘솔 행도 button 이라 "실행" 은 "실행을 시작했어요" 와 겹치므로 이름이 딱 맞는 것만) */
+/** 상단 보드 버튼 (콘솔 행도 button 이라 이름이 딱 맞는 것만) */
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 async function connect(page: Page) {
   await expect(status(page)).toHaveText("끊김");
   // 연결 전에는 실행·저장·멈춤을 누를 수 없다
-  await expect(button(page, "실행")).toBeDisabled();
+  await expect(button(page, "내 코드로 보드 실행")).toBeDisabled();
   await button(page, "보드 연결").click();
   await expect(status(page)).toHaveText("연결됨");
   await expect(rows(page).filter({ hasText: "보드에 연결했어요" })).toHaveCount(1);
@@ -33,10 +33,10 @@ test("가짜 장치: 연결하면 배지가 연결됨, 실행하면 출력이 �
   await connect(page);
   // print 5줄 (가짜 장치는 줄마다 200ms) → "실행 중" 이 1초 동안 보인다
   await replaceCode(page, "print(1)\nprint(2)\nprint(3)\nprint(4)\nprint(5)\n");
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   // 실행 중에는 실행·저장을 막고 멈춤은 열어 둔다
   await expect(status(page)).toHaveText("실행 중");
-  await expect(button(page, "실행")).toBeDisabled();
+  await expect(button(page, "내 코드로 보드 실행")).toBeDisabled();
   await expect(button(page, "멈춤")).toBeEnabled();
   await expect(rows(page).filter({ hasText: /^1$/ })).toHaveCount(1);
   await expect(rows(page).filter({ hasText: "실행이 끝났어요" })).toHaveCount(1);
@@ -55,7 +55,7 @@ test("가짜 장치: 보드 Traceback 은 영어 그대로 콘솔에, 그 줄을
   await openFake(page);
   await connect(page);
   await replaceCode(page, 'print(1)\nraise ValueError("x")\nprint(2)\n');
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   const traceback = rows(page).filter({ hasText: "ValueError: x" });
   await expect(traceback).toHaveCount(1);
   await expect(traceback).toContainText('File "main.py", line 2');
@@ -71,7 +71,7 @@ test("가짜 장치: 멈춤을 누르면 실행이 멈춘다", async ({ page }) 
   await openFake(page);
   await connect(page);
   await replaceCode(page, Array.from({ length: 20 }, (_, i) => `print(${i})`).join("\n"));
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(rows(page).filter({ hasText: /^0$/ })).toHaveCount(1);
   await button(page, "멈춤").click();
   await expect(rows(page).filter({ hasText: "실행을 멈췄어요" })).toHaveCount(1);
@@ -103,7 +103,7 @@ test("가짜 장치: 코드 모드에 문법 오류가 있으면 실행·저장�
   await connect(page);
   await replaceCode(page, "if x\n");
   await expect(page.getByTestId("parse-error")).toBeVisible();
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(page.getByText("문법 오류를 고친 뒤에 보드에 올릴 수 있어요")).toBeVisible();
   await button(page, "보드에 저장").click();
   await expect(rows(page).filter({ hasText: "실행을 시작했어요" })).toHaveCount(0);
@@ -115,7 +115,7 @@ test("가짜 장치: 맨 아래를 보고 있을 때만 새 출력으로 따라 
   await openFake(page);
   await connect(page);
   await replaceCode(page, Array.from({ length: 12 }, (_, i) => `print(${i})`).join("\n"));
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   const done = rows(page).filter({ hasText: "실행이 끝났어요" });
   await expect(done).toHaveCount(1);
   await expect(done).toBeInViewport();
@@ -124,7 +124,7 @@ test("가짜 장치: 맨 아래를 보고 있을 때만 새 출력으로 따라 
   const scroller = page.getByTestId("console-list").locator("xpath=../../..");
   expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight && el.scrollTop > 0)).toBe(true);
   await scroller.evaluate((el) => { el.scrollTop = 0; });
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(done).toHaveCount(2);
   expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
 });
@@ -142,12 +142,12 @@ test("가짜 장치: 실행 전에도 코드가 import 하는 라이브러리를
   await connect(page);
   // 코드 모드에서 손으로 적은 import 도 라이브러리 필요로 본다 (블록 종류가 아니라 import 줄로)
   await replaceCode(page, "import ssd1306\nprint(1)\n");
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(rows(page).filter({ hasText: "ssd1306.py 올리는 중…" })).toHaveCount(1);
   await expect(rows(page).filter({ hasText: "실행을 시작했어요" })).toHaveCount(1);
   await expect(status(page)).toHaveText("연결됨");
   // 두 번째 실행은 같은 판이 이미 있으니 올리지 않는다
-  await button(page, "실행").click();
+  await button(page, "내 코드로 보드 실행").click();
   await expect(rows(page).filter({ hasText: "실행을 시작했어요" })).toHaveCount(2);
   await expect(rows(page).filter({ hasText: "ssd1306.py 올리는 중…" })).toHaveCount(1);
 });

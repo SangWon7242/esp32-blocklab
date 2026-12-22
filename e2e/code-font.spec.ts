@@ -115,11 +115,12 @@ for (const width of [390, 1440]) {
     await expect.poll(() => fontSizeOf(page)).toBe(`${MAX}px`);
     await expect(page.getByTestId("code-font-size-button")).toBeInViewport();
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
-    // 긴 줄은 줄바꿈 대신 코드 칸 안 가로 스크롤
+    // 긴 줄은 코드 칸 안에서 다음 줄로 접힌다 — 가로로 밀지 않고 끝까지 읽는다
     const scroller = page.getByTestId("code-panel").locator(".cm-scroller");
-    if (width < 768) expect(await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
     const lineHeights = await page.getByTestId("code-panel").locator(".cm-line").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
-    expect(new Set(lineHeights).size).toBe(1); // 한 줄이 두 줄로 접히지 않는다
+    const [longLine, shortLine] = [lineHeights[3], lineHeights[1]]; // led = Pin(26, …)  # 주석 · import time
+    if (width < 768) expect(longLine).toBeGreaterThan(shortLine);
     await page.screenshot({ path: `test-results/code-font/lab-${width}-max.png` });
 
     // 단계 안 읽기 전용 코드 (가장 좁은 코드 칸)
