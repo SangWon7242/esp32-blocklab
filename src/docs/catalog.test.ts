@@ -104,13 +104,14 @@ describe("블록 사전 카탈로그", () => {
 
   it("대표 블록의 제목과 코드", () => {
     expect(findDoc("flow_wait")!.code).toBe("time.sleep(1)");
-    expect(findDoc("esp_pin_setup")!.code).toBe("pin1 = Pin(26, Pin.OUT)");
+    expect(findDoc("esp_pin_setup")!.code).toBe("led = Pin(26, Pin.OUT)");
     expect(findDoc("math_number")!.code).toBe("0");
     expect(findDoc("dev_led_blink")!.title).toEqual([
       { kind: "slot", text: "led" }, { kind: "text", text: "을(를)" }, { kind: "slot", text: "0.5" },
       { kind: "text", text: "초 간격으로" }, { kind: "slot", text: "3" }, { kind: "text", text: "번 깜빡이기" },
     ]);
-    expect(findDoc("esp_pin_setup")!.category).toEqual({ id: "pin", name: "핀", colour: "#00b6b1" });
+    expect(findDoc("esp_pin_setup")!.category).toMatchObject({ id: "led", name: "LED" });
+    expect(findDoc("esp_pin_read")!.category).toEqual({ id: "pin", name: "핀", colour: "#00b6b1" });
     expect(findDoc("flow_wait")!.category).toEqual({ id: "flow", name: "흐름", colour: "#19baea" });
     expect(findDoc("flow_wait")!.tooltip).toBe("time.sleep(초)");
   });
@@ -136,8 +137,10 @@ describe("블록 사전 카탈로그", () => {
     const doc = findDoc("controls_if")!;
     expect(doc.variants?.length).toBe(1);
     expect(doc.variants![0].map((p) => p.text).join(" ")).toContain("아니면");
-    // 핀 준비 블록은 핀 카테고리(pin1)와 LED 카테고리(led)에 이름만 달리 나온다: LED 쪽 모양이 variants 에 하나
-    expect(findDoc("esp_pin_setup")!.variants?.length).toBe(1);
+    // 켜기 블록은 LED 의 끄기, 소리의 buzzer, 모터의 relay 모양이 더 있다
+    expect(findDoc("esp_pin_write")!.variants?.length).toBe(3);
+    // 핀 준비 블록은 LED 카테고리에만 나온다
+    expect(findDoc("esp_pin_setup")!.variants).toBeUndefined();
     expect(findDoc("dev_adc_setup")!.variants).toBeUndefined();
   });
 

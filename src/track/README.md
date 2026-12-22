@@ -195,7 +195,7 @@ todo: [보드를 USB 로 연결하기, "`26`번 핀에 LED 꽂기"]
 | `app` | `api`(약속표), `design: { show, buttons, changes }`(설계 칸 보기 글), `promptTemplate`, `checks?: { maxBytes?, mustUse? }`, `readcheck`(1~3문항) — 아래 "앱 만들기" |
 
 - `design.pseudocode`: `text`의 `__` 자리가 빈칸이고 `blank.answer`가 예시 답이다(글 또는 숫자). 빈칸 없는 줄은 `blank`를 빼면 된다.
-  채점(`src/track/design.ts`): 숫자이거나 숫자로 시작하는 답(`15 cm`)은 학생 글의 첫 숫자를 `tolerance`(기본 0) 범위로, 글 답은 공백을 무시하고 비교한다. `문(서보)`처럼 괄호가 있으면 `문`, `서보`도 맞다.
+  채점(`src/track/design.ts`): 숫자이거나 숫자로 시작하는 답(`15 cm`)은 학생 글의 첫 숫자를 `tolerance`(기본 0) 범위로, 글 답은 공백을 무시하고 비교한다. `문(서보)`처럼 괄호가 있으면 `문`, `서보`도 맞다. 괄호 안에 ` / ` 로 여럿을 적을 수 있다(`잰다(측정한다 / 재요)`). 말로 답하는 빈칸은 「~해요」 꼴도 적어 두고, 숫자로 답하는 빈칸은 그 숫자를 본문이나 앞 단계에서 꼭 알 수 있게 한다.
   조립 작업판은 `targetCode`를 블록으로 바꾼 뒤 시작 블록 몸통의 명령 블록을 하나씩 떼어(안쪽 몸통은 그대로) 섞어 둔다. 판정은 `codeEquals targetCode`.
 - `debug.symptoms[].rules`: 그 증상의 고장 코드를 고친 결과에 거는 규칙.
 

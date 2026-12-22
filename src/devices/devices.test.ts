@@ -73,7 +73,7 @@ describe("툴박스 순서 (toolboxOrder)", () => {
   it("카테고리 안의 장치 라벨이 읽기 좋은 순서다 (파서 우선순위와 따로)", () => {
     const labels = Object.fromEntries(deviceToolboxCategories().map((c) => [c.name, c.contents.flatMap((i) => (i.kind === "label" ? [i.text] : []))]));
     expect(labels).toEqual({
-      "핀": ["핀", "입력 핀", "PWM 핀", "아날로그 핀", "출력"],
+      "핀": ["핀", "출력 핀 준비 · 켜기 · 끄기는 「LED」 칸에 있어요", "입력 핀", "PWM 핀", "아날로그 핀", "출력"],
       "LED": ["LED 켜고 끄기", "LED", "밝기 LED", "RGB LED", "흐르는 LED", "LED 8개 (74HC595)"],
       "버튼·스위치": ["버튼", "터치 패드", "틸트 스위치", "인체감지(PIR)", "조이스틱", "장애물 감지 센서"],
       "센서": ["조도 센서", "가변저항", "소리 센서", "불꽃 센서", "온도(서미스터)", "온도(LM35)", "초음파 센서", "온습도(DHT11)", "토양 수분 센서", "수위 센서"],

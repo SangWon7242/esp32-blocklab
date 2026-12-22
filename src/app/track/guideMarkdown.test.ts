@@ -51,3 +51,10 @@ it("한 글자도 굵게 된다 (**0**)", () => {
     { kind: "text", text: "값이 " }, { kind: "bold", text: "0" }, { kind: "text", text: " 이면" },
   ]);
 });
+
+it("한 글자 굵게가 둘이어도 저마다 굵게 된다 (사이 글을 삼키지 않는다)", () => {
+  expect(_parseInlineOneChar("답이 **참**이면 켜고, **거짓**이면 꺼요")).toEqual([
+    { kind: "text", text: "답이 " }, { kind: "bold", text: "참" }, { kind: "text", text: "이면 켜고, " },
+    { kind: "bold", text: "거짓" }, { kind: "text", text: "이면 꺼요" },
+  ]);
+});

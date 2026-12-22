@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 759" role="img" aria-labelledby="whvx-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="whvx-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 손 들기 투표 배선도: JUMP 점퍼는 평소 자리(3.3V 쪽)라 V 줄이 3.3V. 6장과 같은 숫자 화면(TM1637)이 보드 아래에, 핀이 오른쪽으로 누워 있어요. F-F 듀폰선으로 CLK → 아래 줄 P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V, GND → P21 칸 G</title>
+  <title id="whvx-title">확장 보드(ESP32 38핀 확장 보드 + DevKit) 손 들기 투표 배선도: JUMP 점퍼는 평소 자리(3.3V 쪽)라 V 줄이 3.3V. S6 과 같은 숫자 화면(TM1637)이 보드 아래에, 핀이 오른쪽으로 누워 있어요. F-F 듀폰선으로 CLK → 아래 줄 P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V, GND → P21 칸 G</title>
   <polygon points="22,44 26,40 620,40 634,54 634,340 620,354 26,354 22,350" fill="#5f1fa3" stroke="#2e0b52" stroke-width="1.5" data-expansion-jumper="3V3"/>
   <circle cx="116" cy="66" r="7.5" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>
   <circle cx="116" cy="340" r="7" fill="#ffffff" stroke="#d9c7f0" stroke-width="2"/>

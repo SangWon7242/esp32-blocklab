@@ -29,6 +29,6 @@
   <text x="450" y="216" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">빨강</text>
   <text x="508" y="216" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">초록</text>
   <text x="566" y="216" text-anchor="middle" font-size="14" fill="currentColor" stroke="none">파랑</text>
-  <text x="508" y="244" text-anchor="middle" font-size="13" fill="#868e96" stroke="none">5장 RGB LED 의 세 숫자와 같아요</text>
+  <text x="508" y="244" text-anchor="middle" font-size="13" fill="#868e96" stroke="none">S5 RGB LED 의 세 숫자와 같아요</text>
   <text x="320" y="336" text-anchor="middle" font-size="15" fill="currentColor" stroke="none">AI 는 이 숫자들 속에서 "빨강 카드다움"을 찾아요</text>
 </svg>

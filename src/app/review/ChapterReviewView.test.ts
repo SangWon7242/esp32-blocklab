@@ -148,7 +148,7 @@ describe("성찰·디버깅 열람", () => {
     }));
     expect(html).toContain('data-testid="review-symptom-0"');
     expect(html).toContain('data-testid="review-symptom-2"');
-    expect(html).toContain("숫자가 계속 0만 나와요");
+    expect(html).toContain("숫자가 계속 999만 나와요");
     expect(html).toContain("고장 난 코드");
     expect(html).toContain("선이 바뀌었어요");
     expect(html).toContain("고쳤어요");

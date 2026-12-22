@@ -156,7 +156,7 @@ describe("계획 6 판단·계산 블록", () => {
   it("툴박스 판단·계산 카테고리에 새 블록이 있다", () => {
     const cat = (name: string) => (toolbox as { contents: { name: string; contents?: { type?: string }[] }[] }).contents.find((c) => c.name === name)!.contents!.map((b) => b.type);
     expect(cat("판단")).toEqual(expect.arrayContaining(["judge_between", "judge_contains"]));
-    expect(cat("계산")).toEqual(expect.arrayContaining(["calc_random", "calc_round", "calc_minmax", "calc_len", "calc_item", "calc_ticks", "calc_elapsed", "calc_map"]));
+    expect(cat("계산")).toEqual(expect.arrayContaining(["calc_random", "calc_round", "calc_minmax", "calc_ticks", "calc_elapsed", "calc_map"]));
   });
 });
 
@@ -215,15 +215,17 @@ describe("계획 6 변수·리스트·흐름 블록", () => {
     w.dispose();
   });
 
-  it("툴박스: 리스트 카테고리는 변수와 함수 사이, 리스트 블록과 공용 블록(항목·길이·들어 있는가·각 항목 반복)", () => {
+  it("툴박스: 리스트 카테고리는 변수와 함수 사이, 리스트 블록과 항목·길이. 각 항목 반복·들어 있는가는 제 칸(흐름·판단)을 글자로 알린다", () => {
     const cats = (toolbox as { contents: { name: string; icon?: string; contents?: { type?: string }[] }[] }).contents;
     const at = cats.findIndex((c) => c.name === "리스트");
     expect(cats[at - 1].name).toBe("변수");
     expect(cats[at + 1].name).toBe("함수");
     expect(cats[at].icon).toBe("list");
-    expect(cats[at].contents!.map((b) => b.type)).toEqual([
+    const listItems = cats[at].contents! as { kind?: string; type?: string; text?: string }[];
+    expect(listItems.filter((b) => b.kind === "label").map((b) => b.text)).toEqual(["각 항목 반복은 「흐름」 칸에 있어요", "들어 있는가는 「판단」 칸에 있어요"]);
+    expect(listItems.filter((b) => b.kind === "block").map((b) => b.type)).toEqual([
       "list_create", "list_create_from", "list_append", "list_insert", "list_remove_at", "list_remove_value", "list_clear", "list_set",
-      "calc_item", "calc_len", "list_stat", "list_index", "list_reversed", "judge_contains", "flow_for_each",
+      "calc_item", "calc_len", "list_stat", "list_index", "list_reversed",
     ]);
     const flow = cats.find((c) => c.name === "흐름")!.contents!.map((b) => b.type);
     expect(flow).toEqual(expect.arrayContaining(["flow_for_range", "flow_for_each", "flow_break", "flow_continue", "flow_repeat_n"]));

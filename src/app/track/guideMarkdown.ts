@@ -28,7 +28,8 @@ export function parseInline(text: string): Inline[] {
       push("code", part.slice(1, -1));
       continue;
     }
-    const bits = part.split(/(\*\*[^*\n](?:[^\n]*?[^*\n])?\*\*)/);
+    // 뒤의 ?? 는 게으른 물음표: ? 로 두면 한 글자 굵게(**참**) 가 뒤의 다른 굵게까지 삼킨다
+    const bits = part.split(/(\*\*[^*\n](?:[^\n]*?[^*\n])??\*\*)/);
     for (const bit of bits) {
       if (bit.length >= 5 && bit.startsWith("**") && bit.endsWith("**")) push("bold", bit.slice(2, -2)); // 한 글자 굵게(**0**)도 허용
       else push("text", bit);

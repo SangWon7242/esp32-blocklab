@@ -42,5 +42,5 @@
   <circle cx="62" cy="290" r="10" fill="#343a40" stroke-width="1.5"/>
   <path d="M78 282 q6 8 0 16 M86 276 q10 14 0 28" stroke="#0f7c8c" stroke-width="2"/>
   <text x="104" y="296" font-size="12" fill="currentColor" stroke="none">출구 알림 소리</text>
-  <text x="24" y="340" font-size="12" fill="currentColor" fill-opacity="0.75" stroke="none">1부 페이지 응답은 두 길이 한 페이지에 들어 있어요. 앱 만들기에서는 /data 와 /cmd 로 나눠요</text>
+  <text x="24" y="340" font-size="12" fill="currentColor" fill-opacity="0.75" stroke="none">2부 페이지 응답은 두 길이 한 페이지에 들어 있어요. 앱 만들기에서는 /data 와 /cmd 로 나눠요</text>
 </svg>

@@ -122,8 +122,9 @@ describe("judgeCodeOf — 판정은 거꾸로 표로 원래 핀 번호로 되돌
     const symptom = debug.symptoms[0];
     const map = new Map([[13, 5]]);
     const carried = applyPinMap(symptom.code, map);
-    expect(carried.code).toBe("trig = Pin(12, Pin.OUT)\necho = Pin(5, Pin.IN)");
-    const fixed = "trig = Pin(5, Pin.OUT)\necho = Pin(12, Pin.IN)";
+    const wrongPins = "trig = Pin(12, Pin.OUT)\necho = Pin(5, Pin.IN)";
+    expect(carried.code).toContain(wrongPins);
+    const fixed = carried.code.replace(wrongPins, "trig = Pin(5, Pin.OUT)\necho = Pin(12, Pin.IN)");
     expect(judge(symptom.rules, { code: fixed }).pass).toBe(false);
     expect(judge(symptom.rules, { code: judgeCodeOf(fixed, map, symptom.code) }).pass).toBe(true);
   });

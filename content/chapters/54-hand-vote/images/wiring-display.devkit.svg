@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 567" role="img" aria-labelledby="whvk-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="whvk-title">기본 보드(ESP32 DevKit 38핀) 손 들기 투표 배선도: 6장과 같은 숫자 화면(TM1637)이 보드 아래에, 핀이 오른쪽으로 누워 있어요. F-F 듀폰선으로 CLK → 아래 줄 D18, DIO → D19, GND → 아래 줄 GND(D19 옆), VCC → 위 줄 오른쪽 끝 3V3 (보드 오른쪽을 돌아서)</title>
+  <title id="whvk-title">기본 보드(ESP32 DevKit 38핀) 손 들기 투표 배선도: S6 과 같은 숫자 화면(TM1637)이 보드 아래에, 핀이 오른쪽으로 누워 있어요. F-F 듀폰선으로 CLK → 아래 줄 D18, DIO → D19, GND → 아래 줄 GND(D19 옆), VCC → 위 줄 오른쪽 끝 3V3 (보드 오른쪽을 돌아서)</title>
   <rect x="97" y="44" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
   <rect x="81" y="97" width="34" height="36" rx="6" stroke="#868e96" fill="#cfd4da"/>
   <rect x="83" y="108" width="6" height="14" rx="3" fill="#1b1b1f"/>

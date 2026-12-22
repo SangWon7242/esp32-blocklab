@@ -1,5 +1,5 @@
 import type { DeviceSpec } from "../types";
-import { adcLines, adcPatternLines, NO_SETUP_PATTERN, ORDER, pinNo, RE_NAME, RE_PIN, validPins } from "./common";
+import { adcLines, adcPatternLines, ORDER, pinNo, RE_NAME, RE_PIN, validPins } from "./common";
 
 /** 핀 켜기/끄기·값 블록이 받는 변수 종류: 핀, 초음파(trig/echo), 틸트, PIR, 장애물 센서, 74HC595(ds·shcp·stcp) */
 const PIN_KINDS = ["pin", "ultrasonic", "tilt", "pir", "obstacle", "shift595"];
@@ -8,13 +8,13 @@ const PIN_KINDS = ["pin", "ultrasonic", "tilt", "pir", "obstacle", "shift595"];
 export const pinOut: DeviceSpec = {
   id: "pin_out", category: "pin", label: "핀", toolboxOrder: 1, colour: "#00b6b1",
   alsoIn: ["led"], // LED 는 따로 준비 블록이 없다: 출력 핀 준비·켜기·끄기를 LED 카테고리에서 꺼낸다
-  // 핀 카테고리에는 LED 이름(led)·켜기·끄기를 두지 않는다. 일반 핀 이름 pin1 로 준비·값 내보내기·읽기만,
-  // LED 준비와 켜기·끄기는 LED 카테고리에만 (같은 블록이 두 곳에 겹쳐 보이지 않게)
+  // 출력 준비와 켜기·끄기는 LED 카테고리에만 (같은 블록이 두 곳에 겹쳐 보이지 않게). 핀 카테고리에는 안내 한 줄과
+  // 변수 번호 핀 준비·값 내보내기·읽기만 둔다. 입력 준비는 바로 아래 입력 핀(pinIn) 블록이 맡는다
   toolboxIn: {
     pin: {
       label: "핀",
+      hint: "출력 핀 준비 · 켜기 · 끄기는 「LED」 칸에 있어요",
       items: [
-        { blockType: "esp_pin_setup", fields: { VAR: "pin1" } },
         { blockType: "esp_pin_setup_var", fields: { VAR: "pin1" } },
         { blockType: "dev_pin_write_value", fields: { VAR: "pin1" } },
         { blockType: "esp_pin_read" },
@@ -123,26 +123,27 @@ export const pwm: DeviceSpec = {
       range: { FREQ: { min: 1, max: 40000, label: { ko: "주파수", en: "frequency" } } },
     },
   ],
-  values: [],
-  // 0~1023 세기 블록(밝기 LED 의 것)도 PWM 핀 밑에 둔다
-  extraToolbox: [{ blockType: "dev_pwm_duty10", fields: { VAR: "pwm" } }],
+  values: [], // 0~1023 세기 블록(dev_pwm_duty10)은 LED 카테고리의 밝기 LED 밑에만 둔다
 };
 
 /**
  * 풀업 입력 핀 (dev_pin_in_setup). 풀업 줄은 버튼 선언이 먼저 잡고(같은 꼴이라 버튼 블록으로 돌아온다),
- * 그대로(NONE) 줄은 esp_pin_setup 이 잡는다. 그래서 자기 준비 패턴은 없다.
+ * 그대로(NONE) 줄은 esp_pin_setup 이 잡는다. 그래서 자기 준비 패턴은 풀다운(PULL_DOWN) 줄 하나뿐이다.
  */
 export const pinIn: DeviceSpec = {
   id: "pin_in", category: "pin", label: "입력 핀", toolboxOrder: 2, colour: "#0ea486",
   setup: {
     blockType: "dev_pin_in_setup",
     message: "입력 핀 %1 을(를) %2 준비하고 %3 이름 붙이기",
-    parts: [pinNo("PIN", 14, "in"), { kind: "dropdown", name: "PULL", options: [["풀업으로", "PULL_UP"], ["그대로", "NONE"]] }, { kind: "var", name: "VAR", default: "button" }],
-    tooltip: "button = Pin(14, Pin.IN, Pin.PULL_UP) — 풀업이면 누르지 않을 때 1, 누르면 0 입니다.",
-    lines: (v) => [v.PULL === "PULL_UP" ? `${v.VAR} = Pin(${v.PIN}, Pin.IN, Pin.PULL_UP)` : `${v.VAR} = Pin(${v.PIN}, Pin.IN)`],
+    parts: [pinNo("PIN", 14, "in"), { kind: "dropdown", name: "PULL", options: [["풀업으로", "PULL_UP"], ["풀다운으로", "PULL_DOWN"], ["그대로", "NONE"]] }, { kind: "var", name: "VAR", default: "button" }],
+    tooltip: "button = Pin(14, Pin.IN, Pin.PULL_UP) — 풀업이면 누르지 않을 때 1, 풀다운이면 누르지 않을 때 0 입니다.",
+    lines: (v) => [v.PULL === "NONE" ? `${v.VAR} = Pin(${v.PIN}, Pin.IN)` : `${v.VAR} = Pin(${v.PIN}, Pin.IN, Pin.${v.PULL})`],
     kind: "pin",
     provides: (v) => [v.VAR],
-    pattern: NO_SETUP_PATTERN,
+    pattern: {
+      lines: [new RegExp(String.raw`^${RE_NAME}\s*=\s*Pin\(\s*${RE_PIN}\s*,\s*Pin\.IN\s*,\s*Pin\.PULL_DOWN\s*\)$`)],
+      fields: ([m]) => (validPins(m[2]) ? { PIN: m[2], PULL: "PULL_DOWN", VAR: m[1] } : null),
+    },
   },
   actions: [],
   values: [],

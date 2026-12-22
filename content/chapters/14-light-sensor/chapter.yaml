@@ -122,7 +122,7 @@ parts:
           - 빈칸 세 개에 내 예측 쓰기
         code: step1_light_value.py
         blanks:
-          - q: 실행하면 화면(출력 칸)에 무엇이 나올까요?
+          - q: 실행하면 화면(콘솔)에 무엇이 나올까요?
           - q: 손으로 센서를 가리면 숫자는 커질까요, 작아질까요?
           - q: 교실 불빛 아래에서 숫자는 0~4095 가운데 대략 얼마쯤일까요?
 
@@ -144,7 +144,7 @@ parts:
           - "**보드 연결** → **실행** 누르기"
           - 가렸을 때 값과 폈을 때 값을 공책에 적기
         code: step1_light_value.py
-        expected: 코드를 실행하면 출력 칸에 0~4095 사이 숫자가 0.5초마다 한 줄씩 나와요. 손으로 센서를 가리면 숫자가 크게 바뀌고, 손을 떼면 원래 숫자 가까이로 돌아와요.
+        expected: 코드를 실행하면 콘솔에 0~4095 사이 숫자가 0.5초마다 한 줄씩 나와요. 손으로 센서를 가리면 숫자가 크게 바뀌고, 손을 떼면 원래 숫자 가까이로 돌아와요.
         codeNotes:
           - { line: 1, note: "핀을 다루는 `Pin` 과 전압을 숫자로 읽는 `ADC` 기능을 가져와요" }
           - { line: 4, note: "34번 핀을 아날로그 입력(ADC)으로 준비하고 이름을 `light` 로 붙여요" }
@@ -196,7 +196,7 @@ parts:
           - "**실행** 누르고 센서를 가렸다 떼어 보기"
           - 공책에 적은 숫자를 보고 기준값 2500 이 우리 교실에 맞는지 따져 보기
         code: step2_night_led.py
-        expected: 코드를 실행하면 출력 칸에 밝기 값이 0.5초마다 나와요. 손으로 센서를 가려 값이 2500 보다 커지면 LED가 켜지고, 손을 떼면 LED가 꺼져요.
+        expected: 코드를 실행하면 콘솔에 밝기 값이 0.5초마다 나와요. 손으로 센서를 가려 값이 2500 보다 커지면 LED가 켜지고, 손을 떼면 LED가 꺼져요.
         codeNotes:
           - { line: 4, note: "조도 센서를 34번 핀에 준비해요 (4~6번 줄, 실행 1과 같아요)" }
           - { line: 7, note: "26번 핀을 내보내는(출력) 핀으로 정하고 이름을 `led` 로 붙여요" }
@@ -286,20 +286,58 @@ parts:
           - 세 증상을 모두 고치기
         symptoms:
           - title: 손으로 꽉 가려도 LED가 켜지지 않아요
-            code: "if value > 4000:\n    led.value(1)\nelse:\n    led.value(0)"
-            question: 가렸을 때 출력 칸의 숫자는 얼마였나요? 그 숫자가 4000 보다 큰가요? 기준값은 무엇을 보고 정해야 할까요?
+            code: |
+              from machine import Pin, ADC
+              import time
+
+              light = ADC(Pin(34))
+              light.atten(ADC.ATTN_11DB)
+              light.width(ADC.WIDTH_12BIT)
+              led = Pin(26, Pin.OUT)
+
+              while True:
+                  value = light.read()
+                  print(value)
+                  if value > 4000:
+                      led.value(1)
+                  else:
+                      led.value(0)
+                  time.sleep(0.5)
+            question: 가렸을 때 콘솔의 숫자는 얼마였나요? 그 숫자가 4000 보다 큰가요? 기준값은 무엇을 보고 정해야 할까요?
             rules:
               - codeMatches: 'if value > ([1-9]\d{2}|[1-3]\d{3}):'
                 fail: 가렸을 때 값과 폈을 때 값을 재 봤나요? 기준은 그 두 숫자 사이 어디쯤이어야 할까요?
             answer:
               fix: 기준값 4000 을 2500 으로 낮춰요. 가렸을 때 값과 폈을 때 값 사이의 숫자여야 해요.
               code: |
-                if value > 2500:
-                    led.value(1)
-                else:
-                    led.value(0)
+                from machine import Pin, ADC
+                import time
+
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                led = Pin(26, Pin.OUT)
+
+                while True:
+                    value = light.read()
+                    print(value)
+                    if value > 2500:
+                        led.value(1)
+                    else:
+                        led.value(0)
+                    time.sleep(0.5)
           - title: 값이 0 근처에서 꿈쩍도 안 해요
-            code: "light = ADC(Pin(35))\nlight.atten(ADC.ATTN_11DB)\nlight.width(ADC.WIDTH_12BIT)"
+            code: |
+              from machine import Pin, ADC
+              import time
+
+              light = ADC(Pin(35))
+              light.atten(ADC.ATTN_11DB)
+              light.width(ADC.WIDTH_12BIT)
+
+              while True:
+                  print(light.read())
+                  time.sleep(0.5)
             question: 조도 센서 모듈의 AO 는 실제로 몇 번 핀에 이어져 있나요? 코드의 번호와 짝지어 보세요. 번호가 맞는데도 그대로라면 34번 선이 AO 가 아니라 DO 에 꽂히지 않았는지, VCC · GND 가 3.3V · GND 에 이어졌는지도 보세요
             rules:
               - codeMatches: 'ADC\(Pin\(34\)\)'
@@ -307,11 +345,34 @@ parts:
             answer:
               fix: 센서 핀 번호를 35 에서 34 로 바꿔 `ADC(Pin(34))` 로 만들어요. 배선도에서 AO 는 34번 핀으로 가요.
               code: |
+                from machine import Pin, ADC
+                import time
+
                 light = ADC(Pin(34))
                 light.atten(ADC.ATTN_11DB)
                 light.width(ADC.WIDTH_12BIT)
+
+                while True:
+                    print(light.read())
+                    time.sleep(0.5)
           - title: 밝을 때 켜지고, 가리면 꺼져요
-            code: "if value < 2500:\n    led.value(1)\nelse:\n    led.value(0)"
+            code: |
+              from machine import Pin, ADC
+              import time
+
+              light = ADC(Pin(34))
+              light.atten(ADC.ATTN_11DB)
+              light.width(ADC.WIDTH_12BIT)
+              led = Pin(26, Pin.OUT)
+
+              while True:
+                  value = light.read()
+                  print(value)
+                  if value < 2500:
+                      led.value(1)
+                  else:
+                      led.value(0)
+                  time.sleep(0.5)
             question: 이 센서는 가리면 값이 커졌나요, 작아졌나요? 어두울 때 참이 되려면 부등호는 어느 쪽을 향해야 할까요?
             rules:
               - codeMatches: 'if value > \d+:'
@@ -319,10 +380,22 @@ parts:
             answer:
               fix: 부등호를 `<` 에서 `>` 로 바꿔 `if value > 2500:` 으로 만들어요. 이 센서는 가리면 값이 커져요.
               code: |
-                if value > 2500:
-                    led.value(1)
-                else:
-                    led.value(0)
+                from machine import Pin, ADC
+                import time
+
+                light = ADC(Pin(34))
+                light.atten(ADC.ATTN_11DB)
+                light.width(ADC.WIDTH_12BIT)
+                led = Pin(26, Pin.OUT)
+
+                while True:
+                    value = light.read()
+                    print(value)
+                    if value > 2500:
+                        led.value(1)
+                    else:
+                        led.value(0)
+                    time.sleep(0.5)
 
       - id: design
         type: design
@@ -332,9 +405,9 @@ parts:
           image: images/three-levels.svg
           caption: 세 구간 대신, 값 막대 전체를 LED 밝기 0~100 % 로 이어서 바꾸면 어떨까요?
         body: |
-          세 구간 가로등은 밝기가 세 가지뿐이에요. 이번에는 **어두울수록 LED가 조금씩 더 밝아지게** 설계해요. 센서 값 0~4095 를 LED 밝기 0~100 % 로 바꾸는 **범위 바꾸기** 블록을 써요.
+          세 구간 가로등은 밝기가 세 가지뿐이에요. 이번에는 **어두울수록 LED가 조금씩 더 밝아지게** 설계해요. 센서 값 0~4095 를 LED 밝기 0~100 % 로 바꾸는 **범위 바꾸기** 블록을 써요. 밝기는 0.2초마다 다시 재요.
 
-          범위 바꾸기는 `((x - 0) * (100 - 0) // (4095 - 0) + 0)` 같은 계산이 돼요. `//` 는 나머지를 버리는 나누기라서 밝기가 소수가 아닌 정수로 나와요. LED는 2장처럼 **밝기 LED**(PWM)로 준비하고, `led.duty(level * 10)` 처럼 밝기 % 에 10을 곱해 정해요. 퍼센트에 10을 곱하면 보드가 쓰는 세기(0~1000)가 돼요.
+          범위 바꾸기는 `((x - 0) * (100 - 0) // (4095 - 0) + 0)` 같은 계산이 돼요. `//` 는 나머지를 버리는 나누기라서 밝기가 소수가 아닌 정수로 나와요. LED는 S2 처럼 **밝기 LED**(PWM)로 준비하고, `led.duty(level * 10)` 처럼 밝기 % 에 10을 곱해 정해요. 퍼센트에 10을 곱하면 보드가 쓰는 세기(0~1000)가 돼요.
         todo:
           - 우리말 설계도의 빈칸을 채우고 **빈칸 확인** 누르기
           - 번역표에서 우리말 한 줄이 어떤 코드가 되는지 짝지어 보기
@@ -355,7 +428,7 @@ parts:
           - ["밝기 LED 준비 (26번)", "led = PWM(Pin(26)) · led.freq(1000)"]
           - ["범위 바꾸기 (0~4095 → 0~100)", "((light.read() - 0) * (100 - 0) // (4095 - 0) + 0)"]
           - ["LED 밝기를 level % 로", "led.duty(level * 10)"]
-          - ["초 기다린다", "time.sleep(초)"]
+          - ["기다린다", "time.sleep(초)"]
         targetCode: design_dimmer.py
 
       - id: reflect
@@ -382,7 +455,7 @@ parts:
           - { from: 7, text: "26번 핀을 LED 를 켜고 끄는 출력 핀(led)으로 준비해요" }
           - { from: 9, text: "아래 일을 끝없이 되풀이해요" }
           - { from: 10, text: "지금 밝기 값을 읽어 value 에 담아요" }
-          - { from: 11, text: "value 를 출력 칸에 찍어요" }
+          - { from: 11, text: "value 를 콘솔에 찍어요" }
           - { from: 12, to: 13, text: "value 가 2500 보다 크면(어두우면) LED를 켜요" }
           - { from: 14, to: 15, text: "그렇지 않으면(2500 이하 = 밝으면) LED를 꺼요" }
           - { from: 16, text: "0.5초마다 다시 재고 판단해요" }

@@ -40,6 +40,9 @@ describe("gradeBlank", () => {
     expect(gradeBlank({ answer: "잰다" }, "본다")).toBe(false);
     expect(gradeBlank({ answer: "문(서보)" }, "문")).toBe(true);
     expect(gradeBlank({ answer: "문(서보)" }, "서보")).toBe(true);
+    expect(gradeBlank({ answer: "잰다(측정한다 / 재요)" }, "재요")).toBe(true);
+    expect(gradeBlank({ answer: "잰다(측정한다 / 재요)" }, "측정한다")).toBe(true);
+    expect(gradeBlank({ answer: "잰다(측정한다 / 재요)" }, "닫는다")).toBe(false);
     expect(gradeBlank({ answer: "문(서보)" }, "문 (서보)")).toBe(true);
   });
 

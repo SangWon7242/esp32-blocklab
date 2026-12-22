@@ -9,7 +9,7 @@
   <text x="360" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">눌렀을 때</text>
   <text x="520" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">코드 준비 줄</text>
   <text x="100" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">① 저항 없이</text>
-  <text x="100" y="152" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.7">10kΩ 를 빼 둠</text>
+  <text x="100" y="152" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.7">10kΩ 을 빼 둠</text>
   <text x="100" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">② 10kΩ 풀다운</text>
   <text x="100" y="226" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" fill-opacity="0.7">아래(GND)로</text>
   <text x="100" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" stroke="none">③ 안쪽 풀업</text>
@@ -19,5 +19,5 @@
   <text x="520" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin(14, Pin.IN)</text>
   <text x="520" y="284" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin(14, Pin.IN,</text>
   <text x="520" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">Pin.PULL_UP)</text>
-  <text x="20" y="346" text-anchor="start" font-size="13" fill="currentColor" stroke="none" fill-opacity="0.75">빈칸에는 출력 창에서 본 값(0 · 1 · 제멋대로)을 적어요</text>
+  <text x="20" y="346" text-anchor="start" font-size="13" fill="currentColor" stroke="none" fill-opacity="0.75">빈칸에는 콘솔에서 본 값(0 · 1 · 제멋대로)을 적어요</text>
 </svg>

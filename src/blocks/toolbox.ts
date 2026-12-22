@@ -4,6 +4,10 @@ import { deviceToolboxCategories } from "@/devices/toBlocks";
 const block = (type: string, extra: Record<string, unknown> = {}) => ({ kind: "block", type, ...extra });
 const num = (n: number) => ({ shadow: { type: "math_number", fields: { NUM: n } } });
 const text = (t: string) => ({ shadow: { type: "text", fields: { TEXT: t } } });
+/*
+ * 블록마다 꺼내는 칸은 하나다 (toolbox-duplicates.test.ts). 같은 블록이 두 칸에 있으면 아이들이 서로 다른 블록인 줄 안다.
+ * 다른 칸에서도 찾을 만한 블록은 또 넣지 말고 글자 표시(label)로 어느 칸에 있는지 알린다.
+ */
 /** 리스트 변수 items 를 읽는 블록 (그림자가 아니라 진짜 변수 블록: 다른 변수로 바꿔 끼울 수 있다) */
 const items = () => ({ block: { type: "variables_get", fields: { VAR: { name: "items" } } } });
 
@@ -65,8 +69,6 @@ export const toolbox = {
         block("calc_concat", { inputs: { A: text(""), B: text(" cm") } }),
         block("calc_str"),
         block("calc_int"),
-        block("calc_len", { inputs: { X: text("hello") } }),
-        block("calc_item", { inputs: { X: text("hello"), INDEX: num(0) } }),
         block("calc_ticks"),
         block("calc_elapsed", { inputs: { X: { block: { type: "variables_get", fields: { VAR: { name: "start" } } } } } }),
         block("calc_ticks_diff", {
@@ -96,8 +98,8 @@ export const toolbox = {
         block("list_stat", { inputs: { X: items() } }),
         block("list_index", { inputs: { V: num(3) } }),
         block("list_reversed", { inputs: { X: items() } }),
-        block("judge_contains", { inputs: { CONTAINER: items(), ITEM: num(3) } }),
-        block("flow_for_each", { inputs: { LIST: items() } }),
+        { kind: "label", text: "각 항목 반복은 「흐름」 칸에 있어요" },
+        { kind: "label", text: "들어 있는가는 「판단」 칸에 있어요" },
       ],
     },
     { kind: "category", name: "함수", categorystyle: "func_category", icon: "func", custom: "PROCEDURE" },
@@ -124,8 +126,8 @@ const AI_EYE_CATEGORY = {
     block("aicard_on_card"),
     block("aicard_card"),
     block("aicard_name", { fields: { CARD: "red" } }),
+    // 카드 두 개를 미리 끼운 같은가 블록. 빈 칸에 카드 값을 끼우는 일이 이 트랙의 첫 고비라 완성된 꼴로 둔다 (만약 블록은 「흐름」 에만)
     block("logic_compare", { fields: { OP: "EQ" }, inputs: { A: aiCard(), B: aiCardName("red") } }),
-    block("controls_if", { extraState: { elseIfCount: 1 }, inputs: { IF0: { block: { type: "logic_compare", fields: { OP: "EQ" }, inputs: { A: aiCard(), B: aiCardName("red") } } }, IF1: { block: { type: "logic_compare", fields: { OP: "EQ" }, inputs: { A: aiCard(), B: aiCardName("green") } } } } }),
   ],
 };
 

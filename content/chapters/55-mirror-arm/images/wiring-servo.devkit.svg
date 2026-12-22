@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 484" role="img" aria-labelledby="wmak-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wmak-title">기본 보드(ESP32 DevKit 38핀) 따라 하는 로봇 팔 배선도: 18장과 같은 서보 배선이에요. 서보 플러그 주황은 D4, 갈색은 아래 줄 GND, 빨강은 VIN(5V) 에 M-F 듀폰선으로 꽂아요</title>
+  <title id="wmak-title">기본 보드(ESP32 DevKit 38핀) 따라 하는 로봇 팔 배선도: S15 와 같은 서보 배선이에요. 서보 플러그 주황은 D4, 갈색은 아래 줄 GND, 빨강은 VIN(5V) 에 M-F 듀폰선으로 꽂아요</title>
   <rect x="112" y="44" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
   <rect x="96" y="97" width="34" height="36" rx="6" stroke="#868e96" fill="#cfd4da"/>
   <rect x="98" y="108" width="6" height="14" rx="3" fill="#1b1b1f"/>

@@ -1,4 +1,4 @@
-# 센서 트랙 S14 · 초음파 거리 — 원본: 아두이노 기본 W07(초음파 거리 공식 유도 ①~⑥), 챕터 10 교사용 지도안·학생용 진행표(예상 오류). 10장 F3 1부의 기초. 형식 설명은 src/track/README.md
+# 센서 트랙 S14 · 초음파 거리 — 원본: 아두이노 기본 W07(초음파 거리 공식 유도 ①~⑥), 챕터 10 교사용 지도안·학생용 진행표(예상 오류). F3 1부의 기초. 형식 설명은 src/track/README.md
 id: 17-ultrasonic
 order: 17
 track: sensor
@@ -7,7 +7,7 @@ prerequisites: [11-button-touch]
 subjects: [과학, 수학]
 sessions: 1
 teacherNotes: |
-  **핀** 초음파 Trig 13 · Echo 12(계획 11 핀 표, 10장 F3 자동문과 같은 자리), LED 26(1·2장 자리). 코드의 `get_distance()` 함수는 블록의 "초음파 센서 준비하기"가 만드는 본문 그대로라 블록과 코드가 오간다.
+  **핀** 초음파 Trig 13 · Echo 12(계획 11 핀 표, F3 F3 자동문과 같은 자리), LED 26(S1·S2 자리). 코드의 `get_distance()` 함수는 블록의 "초음파 센서 준비하기"가 만드는 본문 그대로라 블록과 코드가 오간다.
 
   **전원** HC-SR04 는 **5V** 로 움직인다. 3V3 에 꽂으면 값이 들쭉날쭉하거나 아예 안 나온다. Echo 는 5V 신호이고 ESP32 핀은 3.3V 까지만 받으므로 10kΩ 저항 셋으로 전압을 나눠(약 3.3V) 12번 핀에 잇는다. 배선은 USB 를 뺀 채, GND 선부터.
 
@@ -20,7 +20,7 @@ teacherNotes: |
   - 1차시(45분): 문제 만나기 ~ 성찰. 시간이 모자라면 설계를 과제로
   - 수학 융합: 원본 W07 의 거리 공식 유도(340 ÷ 10000 ÷ 2)를 초4~5 눈높이로 ①~④(m → cm, 1cm 가는 데 약 29µs, 왕복이라 × 2 = 58)로 줄여 원리 카드 그림으로 옮겼다. 코드는 `cm = t // 58` 한 줄이다. 읽기 체크 3번(1160 µs → 20 cm)을 칠판에서 함께 계산한다
   - 과학 융합: 사람이 듣는 소리는 약 20kHz 까지, 센서는 40kHz. 박쥐 · 돌고래의 반향정위
-  - 이 챕터를 마친 반은 10장(F3) 1부를 짧은 복습으로 넘길 수 있다
+  - 이 챕터를 마친 반은 F3 1부를 짧은 복습으로 넘길 수 있다
 title: 초음파 거리
 subtitle: 소리가 갔다 오는 시간으로 거리 재기
 summary: |
@@ -157,7 +157,7 @@ parts:
           - "**보드 연결** → **실행** 누르기"
           - 손을 10cm · 20cm 에 대 보고 찍힌 숫자를 예측과 비교하기
         code: step1_distance.py
-        expected: 코드를 실행하면 2초 뒤부터 출력 칸에 `23 cm` 처럼 센서 앞 물체까지의 거리가 0.5초마다 한 줄씩 찍혀요. 손을 가까이 대면 숫자가 작아지고, 멀리 떼면 커져요.
+        expected: 코드를 실행하면 2초 뒤부터 콘솔에 `23 cm` 처럼 센서 앞 물체까지의 거리가 0.5초마다 한 줄씩 찍혀요. 손을 가까이 대면 숫자가 작아지고, 멀리 떼면 커져요.
         codeNotes:
           - { line: 4, note: "13번 핀(Trig)을 내보내는 핀으로 정하고 `trig` 라고 이름 붙여요" }
           - { line: 5, note: "12번 핀(Echo)을 받아들이는(입력) 핀으로 정하고 `echo` 라고 이름 붙여요" }
@@ -167,7 +167,7 @@ parts:
           - { line: 13, note: "메아리를 못 들으면 `t` 가 0 보다 작아요. 그때는 999(아주 멀다)로 정해요" }
           - { line: 16, note: "다녀온 시간을 58 로 나눠 cm 로 바꿔요. 소리는 1cm 를 갔다 오는 데 약 58마이크로초가 걸려요" }
           - { line: 20, note: "센서가 깨어날 시간 2초를 기다려요" }
-          - { line: 23, note: "거리를 재서 숫자와 `cm` 를 출력 칸에 찍어요" }
+          - { line: 23, note: "거리를 재서 숫자와 `cm` 를 콘솔에 찍어요" }
           - { line: 24, note: "0.5초(500ms) 쉬고 다시 재요" }
 
       - id: readcheck
@@ -195,8 +195,8 @@ parts:
           - { line: 4, note: "13번 Trig 는 소리를 쏘는 핀이에요" }
           - { line: 5, note: "12번 Echo 는 메아리를 듣는 핀이에요" }
           - { line: 9, note: "Trig 에 1 을 아주 짧게(10µs) 줘서 소리를 쏘아요" }
-          - { line: 12, note: "소리가 나간 순간의 시각을 적어 둬요" }
-          - { line: 12, note: "메아리가 돌아온 순간의 시각을 적어 둬요" }
+          - { line: 12, note: "소리가 다녀온 시간을 재서 `t` 에 담아요. 단위는 마이크로초(µs)예요" }
+          - { line: 13, note: "메아리를 못 들었는지 물어요. 못 들었으면 다음 줄에서 999 로 정해요" }
           - { line: 23, note: "함수가 돌려준 거리를 찍어요" }
 
       - id: mission
@@ -259,7 +259,30 @@ parts:
               where: code
               label: Echo 핀 번호
               text: "코드의 `echo = Pin(…)` 줄 — 메아리를 듣는 핀 번호가 실제 Echo 선 자리와 같은지"
-            code: "trig = Pin(13, Pin.OUT)\necho = Pin(14, Pin.IN)"
+            code: |
+              from machine import Pin, time_pulse_us
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(14, Pin.IN)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              time.sleep(2)
+              while True:
+                  print(get_distance(), "cm")
+                  time.sleep_ms(500)
             question: "999 는 `get_distance()` 가 메아리를 0.03초 안에 **못 들었을 때** 돌려주는 숫자예요. 소리는 나가는데, 코드가 엉뚱한 핀에서 메아리를 기다리고 있어요. 배선도에서 Echo 선은 몇 번 핀으로 가나요? 코드의 `echo` 줄 숫자와 같나요?"
             rules:
               - codeMatches: 'echo = Pin\(12, Pin\.IN\)'
@@ -267,21 +290,13 @@ parts:
             answer:
               fix: echo 줄의 핀 번호를 14 에서 12 로 바꿔 `echo = Pin(12, Pin.IN)` 으로 만들어요. Echo 선은 12번 핀에 꽂혀 있어요.
               code: |
+                from machine import Pin, time_pulse_us
+                import time
+
                 trig = Pin(13, Pin.OUT)
                 echo = Pin(12, Pin.IN)
-          - title: 숫자가 실제 거리의 두 배로 나와요 (자로 10 cm 에 손을 대면 20 cm)
-            focus:
-              where: code
-              label: 거리 공식
-              text: "`get_distance()` 안의 `cm = t // …` 줄 — 다녀온 시간을 cm 로 바꿀 때 나누는 숫자"
-            code: "def get_distance():\n    trig.value(1)\n    time.sleep_us(10)\n    trig.value(0)\n    t = time_pulse_us(echo, 1, 30000)\n    if t < 0:\n        cm = 999\n    else:\n        cm = t // 29\n    return cm"
-            question: "손을 따라 숫자가 바뀌니 선과 핀은 맞아요. 그런데 언제나 **두 배**예요. 소리가 1cm 를 **가는** 데는 29마이크로초가 걸려요. 그런데 센서가 잰 `t` 는 물체까지 **갔다가 돌아온** 시간이었죠? 그러면 29 가 아니라 몇으로 나눠야 할까요?"
-            rules:
-              - codeMatches: '^\s+cm\s*=\s*t\s*//\s*58\s*$'
-                fail: 소리는 물체까지 갔다가 돌아와요. 1cm 를 갔다 오는 데는 몇 마이크로초가 걸릴까요? (29 × 2)
-            answer:
-              fix: "`cm = t // 29` 를 `cm = t // 58` 로 바꿔요. t 는 갔다가 돌아온 시간이라 29 × 2 = 58 로 나눠야 해요."
-              code: |
+
+
                 def get_distance():
                     trig.value(1)
                     time.sleep_us(10)
@@ -292,19 +307,134 @@ parts:
                     else:
                         cm = t // 58
                     return cm
+
+
+                time.sleep(2)
+                while True:
+                    print(get_distance(), "cm")
+                    time.sleep_ms(500)
+          - title: 숫자가 실제 거리의 두 배로 나와요 (자로 10 cm 에 손을 대면 20 cm)
+            focus:
+              where: code
+              label: 거리 공식
+              text: "`get_distance()` 안의 `cm = t // …` 줄 — 다녀온 시간을 cm 로 바꿀 때 나누는 숫자"
+            code: |
+              from machine import Pin, time_pulse_us
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 29
+                  return cm
+
+
+              time.sleep(2)
+              while True:
+                  print(get_distance(), "cm")
+                  time.sleep_ms(500)
+            question: "손을 따라 숫자가 바뀌니 선과 핀은 맞아요. 그런데 언제나 **두 배**예요. 소리가 1cm 를 **가는** 데는 29마이크로초가 걸려요. 그런데 센서가 잰 `t` 는 물체까지 **갔다가 돌아온** 시간이었죠? 그러면 29 가 아니라 몇으로 나눠야 할까요?"
+            rules:
+              - codeMatches: '^\s+cm\s*=\s*t\s*//\s*58\s*$'
+                fail: 소리는 물체까지 갔다가 돌아와요. 1cm 를 갔다 오는 데는 몇 마이크로초가 걸릴까요? (29 × 2)
+            answer:
+              fix: "`cm = t // 29` 를 `cm = t // 58` 로 바꿔요. t 는 갔다가 돌아온 시간이라 29 × 2 = 58 로 나눠야 해요."
+              code: |
+                from machine import Pin, time_pulse_us
+                import time
+
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+                while True:
+                    print(get_distance(), "cm")
+                    time.sleep_ms(500)
           - title: 손을 가까이 대면 LED가 꺼지고, 손을 멀리 떼면 LED가 켜져요
             focus:
               where: code
               label: if 부등호
               text: "반복 안의 `if d … 15:` 줄 — LED를 켤 때가 15 보다 작을 때인지 클 때인지"
-            code: "while True:\n    d = get_distance()\n    print(d, \"cm\")\n    if d > 15:\n        led.value(1)\n    else:\n        led.value(0)\n    time.sleep_ms(500)"
-            question: "출력 칸의 숫자는 손을 따라 잘 바뀌어요. 거리는 맞게 재고 있어요. 그런데 LED가 거꾸로 움직여요. 경고등은 손이 **가까울 때**(d 가 15 보다 작을 때) 켜져야 했죠? 코드의 `if` 줄은 d 가 15 보다 작을 때를 묻고 있나요, 클 때를 묻고 있나요?"
+            code: |
+              from machine import Pin, time_pulse_us
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
+              led = Pin(26, Pin.OUT)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              time.sleep(2)
+              while True:
+                  d = get_distance()
+                  print(d, "cm")
+                  if d > 15:
+                      led.value(1)
+                  else:
+                      led.value(0)
+                  time.sleep_ms(500)
+            question: "콘솔의 숫자는 손을 따라 잘 바뀌어요. 거리는 맞게 재고 있어요. 그런데 LED가 거꾸로 움직여요. 경고등은 손이 **가까울 때**(d 가 15 보다 작을 때) 켜져야 했죠? 코드의 `if` 줄은 d 가 15 보다 작을 때를 묻고 있나요, 클 때를 묻고 있나요?"
             rules:
               - codeMatches: 'if (?:d\s*<\s*15|15\s*>\s*d)\s*:\n\s+led\.value\(1\)'
                 fail: 손이 가까우면 d 는 15 보다 작을까요, 클까요? if 줄의 부등호는 어느 쪽을 묻고 있나요?
             answer:
               fix: "`if d > 15:` 를 `if d < 15:` 로 바꿔요. 가까우면 d 가 15 보다 작으니, 작을 때 LED를 켜야 해요."
               code: |
+                from machine import Pin, time_pulse_us
+                import time
+
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+                led = Pin(26, Pin.OUT)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
                 while True:
                     d = get_distance()
                     print(d, "cm")
@@ -386,12 +516,12 @@ parts:
           - { from: 21, text: "센서가 깨어나도록 2초 기다려요" }
           - { from: 22, text: "아래 일을 끝없이 되풀이해요" }
           - { from: 23, text: "거리를 재서 d 에 담아요" }
-          - { from: 24, text: "d 와 cm 를 출력 칸에 찍어요" }
+          - { from: 24, text: "d 와 cm 를 콘솔에 찍어요" }
           - { from: 25, to: 26, text: "d 가 15 보다 작으면(가까우면) LED를 켜요" }
           - { from: 27, to: 28, text: "그렇지 않으면(15 이상이면) LED를 꺼요" }
           - { from: 29, text: "0.5초 쉬고 다시 재요" }
         prompts:
           - "오늘 가장 오래 막혔던 곳은 어디였고, 어떻게 풀었나요? (예: 선을 다시 꽂았다, 핀 번호를 고쳤다)"
-          - "소리는 1cm 를 가는 데 29마이크로초 걸려요. 그런데 소리는 물체까지 갔다가 돌아와요. 그래서 왜 29 × 2 = 58 로 나누는지 적어 보세요"
+          - "소리는 1cm 를 가는 데 29마이크로초 걸려요. 그런데 코드는 왜 29 가 아니라 58 로 나눌까요? 소리가 지나간 길을 떠올리며 적어 보세요"
           - 박쥐 · 주차 센서처럼 소리로 거리를 재는 것을 우리 생활에서 하나 더 찾고, 어디에 쓰면 좋을지 적어 보세요
           - "다음에 코드가 안 되면 맨 먼저 어디를 볼 건가요? (예: 선이 맞게 꽂혔는지, 핀 번호, 빨간 글씨가 알려 주는 줄)"

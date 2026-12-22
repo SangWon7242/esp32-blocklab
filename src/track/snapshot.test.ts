@@ -135,8 +135,8 @@ describe("textAnswersOf", () => {
     const snap: ChapterSnapshot = { chapterId: door.id, takenAt: now, programs: [], records: { debug1: rec({ explanations: ["선이 바뀌었어요", "들여쓰기가 없어요"] }, "open") } };
     const answers = textAnswersOf(door, snap);
     expect(answers.map((a) => a.prompt)).toEqual([
-      "증상 1. 숫자가 계속 0만 나와요 — 왜 이렇게 됐을까요?",
-      "증상 2. 빨간 글씨로 IndentationError 가 떠요 — 왜 이렇게 됐을까요?",
+      "증상 1. 숫자가 계속 999만 나와요 — 왜 이렇게 됐을까요?",
+      "증상 2. 빨간 글씨로 SyntaxError(문법 오류)가 떠요 — 왜 이렇게 됐을까요?",
       "증상 3. 에러는 없는데 10초에 한 번만 재요 — 왜 이렇게 됐을까요?",
     ]);
     expect(answers.map((a) => a.answer)).toEqual(["선이 바뀌었어요", "들여쓰기가 없어요", ""]);

@@ -3,6 +3,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { ProblemInput } from "@/track/completion";
 import type { StepProps } from "./types";
+import { GuideInline } from "../GuideBody";
 
 /** 문제 만나기: 질문마다 카드 한 장 (넓은 활동 칸에서는 2열). 카드가 남는 높이를 나눠 채운다 */
 export function Problem({ step, input, onInput }: StepProps<"problem">) {
@@ -38,7 +39,7 @@ export function Problem({ step, input, onInput }: StepProps<"problem">) {
                 >
                   {i + 1}
                 </span>
-                <Label htmlFor={`q-${i}`} className="pt-0.5 text-base leading-snug break-keep md:text-md">{q}</Label>
+                <Label htmlFor={`q-${i}`} className="pt-0.5 text-base leading-snug break-keep md:text-md"><GuideInline text={q} /></Label>
               </div>
               <Textarea
                 id={`q-${i}`}

@@ -16,12 +16,12 @@ materials:
   - { name: ESP32 보드, note: 마이크로 USB 선으로 PC 와 연결 }
   - { name: HC-SR04 초음파 센서, note: "VCC · Trig · Echo · GND 네 핀. USB 를 뺀 채, GND 선부터" }
   - { name: 서보 모터, note: "문 역할. 갈색 G(−) · 빨강 V(+) · 주황 S(신호, 4번 핀)" }
-  - { name: OLED 0.96" (SSD1306), note: "SDA 21 · SCL 22. 보드에 ssd1306.py 를 먼저 올려 두기" }
+  - { name: OLED 0.96" (SSD1306), note: "SDA 21 · SCL 22. 라이브러리(ssd1306.py)는 실행할 때 블록랩이 함께 올려 줘요" }
   - { name: 10kΩ 저항 3개, note: "갈색-검정-주황 띠. 둘은 Echo 줄과 가운데 줄 사이에 나란히, 하나는 가운데 줄과 GND 줄 사이" }
   - { name: 브레드보드, board: plus, note: "저항 셋을 꽂아요. 초음파 Echo 의 5V 신호를 보드가 받을 수 있는 3.3V 로 낮춰요" }
   - { name: F-F 듀폰선 6가닥, board: plus, note: "양쪽 끝이 구멍인 선. 모듈 핀과 보드 핀에 바로 씌워요 (초음파 VCC · Trig, OLED 4). 서보는 플러그째 꽂아요" }
   - { name: M-F 듀폰선 4가닥, board: plus, note: "한쪽은 핀, 한쪽은 구멍인 선. 초음파 Echo · GND, 보드 12번 핀 · GND 를 브레드보드로" }
-  - { name: 브레드보드, board: devkit, note: "+ − 줄로 5V(VIN) 하나를 초음파와 서보가 나눠 쓰고, 저항 셋로 초음파 Echo 신호를 3.3V 로 낮춰요" }
+  - { name: 브레드보드, board: devkit, note: "+ − 줄로 5V(VIN) 하나를 초음파와 서보가 나눠 쓰고, 저항 셋으로 초음파 Echo 신호를 3.3V 로 낮춰요" }
   - { name: F-F 듀폰선 5가닥, board: devkit, note: "초음파 Trig, OLED 네 핀을 보드 핀에 바로" }
   - { name: M-F 듀폰선 7가닥, board: devkit, note: "보드 VIN · GND, 초음파 VCC · GND 를 + − 줄로, 4번 핀을 서보 주황으로, 초음파 Echo 와 12번 핀을 저항 줄로" }
   - { name: 점퍼선(M-M) 3가닥, board: devkit, note: "서보 빨강 · 갈색을 + − 줄로, 10kΩ 하나의 끝 줄을 − 줄로" }
@@ -207,38 +207,152 @@ parts:
           - 편집기에서 고장 난 곳을 고치고 **채점하기**
           - 세 증상을 모두 고치기
         symptoms:
-          - title: 숫자가 계속 0만 나와요
-            code: "trig = Pin(12, Pin.OUT)\necho = Pin(13, Pin.IN)"
-            question: 숫자 문제는 배선부터 봐요. 소리를 쏘는 선과 듣는 선이 실제로 몇 번에 꽂혀 있는지, 코드의 번호와 짝지어 보세요. 어디가 바뀌었나요?
+          - title: 숫자가 계속 999만 나와요
+            code: |
+              from machine import Pin, time_pulse_us
+              import time
+
+              trig = Pin(12, Pin.OUT)
+              echo = Pin(13, Pin.IN)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              time.sleep(2)
+
+              while True:
+                  print(get_distance(), "cm")
+                  time.sleep_ms(500)
+            question: 999 는 메아리를 못 들었을 때 나오는 수였어요. 숫자 문제는 배선부터 봐요. 소리를 쏘는 선과 듣는 선이 실제로 몇 번에 꽂혀 있는지, 코드의 번호와 짝지어 보세요. 어디가 바뀌었나요?
             rules:
-              - codeMatches: 'trig = Pin\(13'
+              - codeMatches: 'trig = Pin\(13[\s\S]*echo = Pin\(12'
                 fail: 쏘는 선과 듣는 선, 어느 쪽이 13번이죠?
             answer:
               fix: "trig 와 echo 의 핀 번호를 서로 바꿔 `trig = Pin(13, Pin.OUT)`, `echo = Pin(12, Pin.IN)` 으로 고쳐요."
               code: |
+                from machine import Pin, time_pulse_us
+                import time
+
                 trig = Pin(13, Pin.OUT)
                 echo = Pin(12, Pin.IN)
-          - title: 빨간 글씨로 IndentationError 가 떠요
-            code: "if d < 15:\nprint(\"가까워요!\")"
-            question: 빨간 글씨가 몇 번째 줄이라고 하나요? 그 줄이 if 안에 있으려면 무엇이 빠졌나요?
-            rules:
-              - codeMatches: "    print"
-                fail: 에러가 몇 번째 줄이라고 하나요?
-            answer:
-              fix: "`print(\"가까워요!\")` 줄 앞에 칸(스페이스 4칸)을 띄워 `if` 안으로 들여 써요."
-              code: |
-                if d < 15:
-                    print("가까워요!")
-          - title: 에러는 없는데 10초에 한 번만 재요
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+
+                while True:
+                    print(get_distance(), "cm")
+                    time.sleep_ms(500)
+          - title: 빨간 글씨로 SyntaxError(문법 오류)가 떠요
             code: |
-              from machine import Pin
+              from machine import Pin, time_pulse_us
               import time
 
               trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
 
-              trig.value(1)
-              time.sleep(10)
-              trig.value(0)
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep_us(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              time.sleep(2)
+
+              while True:
+                  d = get_distance()
+                  print(d, "cm")
+                  if d < 15:
+                  print("가까워요!")
+                  time.sleep_ms(500)
+            question: 빨간 글씨가 몇 번째 줄이라고 하나요? 그 줄이 if 안에 있으려면 무엇이 빠졌나요?
+            rules:
+              - codeMatches: '^( *)if d < 15:\n\1 +print\("가까워요!"\)'
+                fail: 에러가 몇 번째 줄이라고 하나요?
+            answer:
+              fix: "`print(\"가까워요!\")` 줄 앞에 칸(스페이스 4칸)을 더 띄워 `if` 안으로 들여 써요."
+              code: |
+                from machine import Pin, time_pulse_us
+                import time
+
+                trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
+
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+
+                while True:
+                    d = get_distance()
+                    print(d, "cm")
+                    if d < 15:
+                        print("가까워요!")
+                    time.sleep_ms(500)
+          - title: 에러는 없는데 10초에 한 번만 재요
+            code: |
+              from machine import Pin, time_pulse_us
+              import time
+
+              trig = Pin(13, Pin.OUT)
+              echo = Pin(12, Pin.IN)
+
+
+              def get_distance():
+                  trig.value(1)
+                  time.sleep(10)
+                  trig.value(0)
+                  t = time_pulse_us(echo, 1, 30000)
+                  if t < 0:
+                      cm = 999
+                  else:
+                      cm = t // 58
+                  return cm
+
+
+              time.sleep(2)
+
+              while True:
+                  print(get_distance(), "cm")
+                  time.sleep_ms(500)
             question: 소리는 아주 잠깐만 쏘아야 해요. 기다리는 시간을 정하는 줄에서 무엇이 잘못됐나요?
             rules:
               - codeMatches: 'sleep_us\(10\)'
@@ -246,14 +360,30 @@ parts:
             answer:
               fix: "`time.sleep(10)` 을 `time.sleep_us(10)` 으로 바꿔 10초가 아니라 10마이크로초만 쏘게 해요."
               code: |
-                from machine import Pin
+                from machine import Pin, time_pulse_us
                 import time
 
                 trig = Pin(13, Pin.OUT)
+                echo = Pin(12, Pin.IN)
 
-                trig.value(1)
-                time.sleep_us(10)
-                trig.value(0)
+
+                def get_distance():
+                    trig.value(1)
+                    time.sleep_us(10)
+                    trig.value(0)
+                    t = time_pulse_us(echo, 1, 30000)
+                    if t < 0:
+                        cm = 999
+                    else:
+                        cm = t // 58
+                    return cm
+
+
+                time.sleep(2)
+
+                while True:
+                    print(get_distance(), "cm")
+                    time.sleep_ms(500)
 
   - id: part2
     title: 2부 · 자동문 만들기
@@ -266,7 +396,7 @@ parts:
         body: |
           2부에서는 진짜 문(서보 모터)을 달아요. 코드를 쓰기 전에 **우리말로 먼저** 설계해요. 영어와 코드는 아직 금지!
 
-          1부의 "가까우면 알려 주기"를 떠올려 보세요. 이번에는 알려 주는 대신 **문을 열었다가, 기다렸다가, 닫으면** 돼요. 정답은 하나가 아니에요. 빈칸을 채운 뒤 번역표를 보며 블록을 순서대로 조립해요.
+          1부의 "가까우면 알려 주기"를 떠올려 보세요. 이번에는 알려 주는 대신 **문을 열었다가, 기다렸다가, 닫으면** 돼요. 오늘은 15cm 보다 가까우면 문을 **3초** 열어 두고, **0.3초**마다 다시 재는 것으로 정해요. 빈칸을 채운 뒤 번역표를 보며 블록을 순서대로 조립해요.
 
           문은 `set_angle(servo, 180)` 처럼 **각도만** 쓰면 열려요(닫을 땐 0도). `set_angle` 함수가 각도를 서보가 알아듣는 신호로 바꿔 줘요.
         todo:
@@ -276,7 +406,7 @@ parts:
         pseudocode:
           - text: 계속 반복한다
           - text: 거리를 __
-            blank: { answer: 잰다 }
+            blank: { answer: 잰다(측정한다 / 재요 / 재기) }
           - text: 만약 거리가 __ 보다 작으면
             blank: { answer: 15 cm }
           - text: __ 를 연다
@@ -293,6 +423,7 @@ parts:
           - ["연다", "set_angle(servo, 180)"]
           - ["닫는다", "set_angle(servo, 0)"]
           - ["기다린다", "time.sleep(초)"]
+          - ["0.3초 쉰다", "time.sleep_ms(300)"]
         targetCode: step2_door.py
 
       - id: run2
@@ -302,12 +433,12 @@ parts:
         scene:
           image: images/wiring-door.svg
           caption: "서보 플러그 → ANALOG io4 줄(갈색 G · 빨강 V · 주황 S), OLED → I2C 묶음(GND · 5V · SDA · SCL). 핀이 겹치지 않는지 확인!"
-          captionDevkit: "서보 빨강 · 갈색 → 브레드보드 + − 줄, 주황 → D4. OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22. 핀이 겹치지 않는지 확인!"
+          captionDevkit: "초음파 선과 저항 셋도 이 그림의 줄로 옮겨 꽂아요. 서보 빨강 · 갈색 → 브레드보드 + − 줄, 주황 → D4. OLED VCC → 3V3 · GND → GND · SDA → D21 · SCL → D22. 핀이 겹치지 않는지 확인!"
           captionExpansion: "서보 플러그 → 아래 줄 P4 칸(갈색 G · 빨강 V · 주황 S), OLED → I2C 헤더(GND · VCC · D21 · D22). JUMP 점퍼가 5V 쪽인지 확인!"
         body: |
           이제 서보(문)와 OLED(화면)를 더 연결해요. 이번에도 **USB 를 뺀 채로** 꽂아요. 서보는 세 색 선이 모인 **플러그**예요: 주황(S)은 신호라 `4`번 핀, 빨강(V)은 5V, 갈색(G)은 GND 로 가요. OLED 는 SDA → `21`번, SCL → `22`번, VCC · GND 는 전원으로 이어요. 어디에 꽂는지는 배선 그림과 아래 표를 보세요. 핀이 겹치지 않는지 짝과 확인해요.
 
-          완성 코드 `step3_auto_door.py` 를 실행하고 손을 센서 앞 15cm 안으로 넣어 보세요. 화면이 `DOOR OPEN` 으로 바뀌고, 문이 열렸다가 잠시 뒤 닫히나요? 화면이 아예 안 켜지면 보드에 `ssd1306.py` 가 있는지 확인해요.
+          완성 코드 `step3_auto_door.py` 를 실행하고 손을 센서 앞 15cm 안으로 넣어 보세요. 화면이 `DOOR OPEN` 으로 바뀌고, 문이 열렸다가 잠시 뒤 닫히나요? 화면이 아예 안 켜지면 OLED 의 전원(VCC · GND)과 SDA · SCL 선부터 확인해요.
         todo:
           - USB 를 뺀 채 배선 그림대로 서보(주황 → 4번)와 OLED(SDA → 21번 · SCL → 22번)를 잇기
           - "**실행** 누르고 손을 15cm 안에 넣어 보기"
@@ -333,7 +464,7 @@ parts:
         body: |
           이번에는 완성 코드의 **들여쓰기 구조**를 읽어요. 어떤 줄이 `if` 안에 있고 어떤 줄이 밖에 있는지, 손가락으로 짚어 가며 세어 보세요.
 
-          답을 공책에 먼저 적은 뒤 확인을 눌러요. 1부 연습 미션 코드와 비교하면 바뀐 줄은 몇 줄인지도 생각해 봐요.
+          답을 공책에 먼저 적은 뒤 확인을 눌러요. 1부 연습 미션 코드와 비교하면 무엇이 더해졌는지도 생각해 봐요.
         todo:
           - "`while True:` 아래를 손가락으로 짚으며 읽기"
           - 세 문항에 답하고 **확인** 누르기
@@ -432,7 +563,7 @@ parts:
 
           LED 는 `26`번 핀에 연결해요: 26번 → 220Ω 저항 → LED 긴 다리, 짧은 다리 → 브레드보드 − 줄(GND). 챕터 1 배선과 같아요.
 
-          더 해 보기: 사람이 25cm 밖으로 나갈 때까지 문을 열어 두려면 어떻게 바꿔야 할까요? 15cm 바로 근처에 서 있으면 문이 왜 덜덜 떨릴까요?
+          더 해 보기: 사람이 25cm 밖으로 나갈 때까지 문을 열어 두려면 어떻게 바꿔야 할까요? 닫는 기준도 똑같이 15cm 로 하면, 15cm 바로 근처에 서 있을 때 문이 왜 자꾸 열렸다 닫혔다 할까요?
         todo:
           - LED 를 26번 핀에 연결하기
           - LED 핀을 만들고, 열 때 켜고 닫을 때 끄기

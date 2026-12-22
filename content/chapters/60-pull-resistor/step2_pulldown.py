@@ -1,7 +1,7 @@
 from machine import Pin
 import time
 
-button = Pin(14, Pin.IN)  # 10kΩ 가 GND 쪽으로 끌어내려요
+button = Pin(14, Pin.IN)  # 10kΩ 이 GND 쪽으로 끌어내려요
 led = Pin(26, Pin.OUT)
 
 while True:

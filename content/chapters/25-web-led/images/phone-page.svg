@@ -2,7 +2,7 @@
   <title id="wlp-title">폰 화면 둘: 왼쪽은 주소 창에 보드 IP 를 넣어 열린 LED 페이지(버튼 led=on, led=off). 오른�른쪽은 led=on 을 누른 뒤 주소가 /cmd?led=on 으로 바뀌고 값 칸에 on 이 보이는 페이지. 가운데 콘솔에는 보드가 찍은 IP 가 있다</title>
   <defs><marker id="wlp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" stroke="none"/></marker></defs>
   <rect x="236" y="40" width="168" height="70" rx="8" fill="#1e1e1e" stroke="none"/>
-  <text x="248" y="62" font-size="12" fill="#adb5bd" stroke="none">출력 창</text>
+  <text x="248" y="62" font-size="12" fill="#adb5bd" stroke="none">콘솔</text>
   <text x="248" y="84" font-size="13" font-weight="700" fill="#51cf66" stroke="none">IP: 192.168.0.5</text>
   <text x="248" y="102" font-size="13" font-weight="700" fill="#51cf66" stroke="none">192.168.0.5</text>
   <path d="M232 76 L176 76" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#wlp-arrow)"/>

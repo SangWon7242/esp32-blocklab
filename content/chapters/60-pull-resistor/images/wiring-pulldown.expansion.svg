@@ -514,7 +514,7 @@
   <rect x="291.2" y="479.8" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <rect x="124" y="464" width="20" height="20" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.6"/>
   <path d="M20 760.2 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="20" y="778.2" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 1부: 10kΩ 로 아래(GND)로 끌어내리기</text>
+  <text x="20" y="778.2" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 1부: 10kΩ 으로 아래(GND)로 끌어내리기</text>
   <rect x="16" y="798.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 804.2 h24" stroke="#2f9e44" stroke-width="5"/>
   <text x="54" y="804.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">P14 칸 S 핀</tspan> → 15번 줄 (버튼 한쪽 다리)</text>

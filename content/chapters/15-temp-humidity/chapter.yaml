@@ -31,7 +31,7 @@ materials:
   - { name: 온습도 센서(DHT11 모듈), note: "핀 3개: G(GND) · V(전원) · S(신호). 모듈 글자를 보고 보드 핀에 바로 꽂아요" }
   - { name: 빨강 LED, note: 긴 다리가 + }
   - { name: 220Ω 저항, note: 빨강-빨강-갈색 띠 }
-  - { name: 브레드보드, note: 부품을 꽂고 선으로 잇는 판. LED 자리는 1장과 같아요 }
+  - { name: 브레드보드, note: 부품을 꽂고 선으로 잇는 판. LED 자리는 S1 과 같아요 }
   - { name: F-F 듀폰선 3가닥, note: "DHT11 G · V · S → 보드 핀에 바로" }
   - { name: M-F 듀폰선 2가닥, note: "26번 · GND → 브레드보드" }
   - { name: 점퍼선(M-M) 1가닥, board: plus, note: "LED 짧은 다리 → − 줄" }
@@ -40,8 +40,8 @@ materials:
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "DHT11 의 G · V · S → 보드 위쪽 io13 기둥의 G · V · S 에 F-F 듀폰선으로 바로. LED 는 1장과 같은 자리: 26번(io26) → 22번 줄 → 220Ω 저항 → 17번 줄 긴 다리(+), 짧은 다리(−) 16번 줄 → − 줄 → GND"
-  captionDevkit: "DHT11 S → D13, V → 3V3, G → GND(아래 줄)에 F-F 듀폰선으로 바로. LED 는 1장과 같은 자리: D26 → 11번 줄 → 220Ω 저항 → 6번 줄 긴 다리(+), 짧은 다리(−) 5번 줄 → − 줄 → GND"
+  caption: "DHT11 의 G · V · S → 보드 위쪽 io13 기둥의 G · V · S 에 F-F 듀폰선으로 바로. LED 는 S1 과 같은 자리: 26번(io26) → 22번 줄 → 220Ω 저항 → 17번 줄 긴 다리(+), 짧은 다리(−) 16번 줄 → − 줄 → GND"
+  captionDevkit: "DHT11 S → D13, V → 3V3, G → GND(아래 줄)에 F-F 듀폰선으로 바로. LED 는 S1 과 같은 자리: D26 → 11번 줄 → 220Ω 저항 → 6번 줄 긴 다리(+), 짧은 다리(−) 5번 줄 → − 줄 → GND"
   captionExpansion: "DHT11 의 G · V · S → 위 줄 P13 칸의 G · V · S 핀에 F-F 듀폰선으로 바로. LED 는 P26 칸 S 핀 → 16번 줄 → 220Ω 저항 → 20번 줄 긴 다리(+), 짧은 다리(−) 21번 줄 → 위 줄 P35 칸 G 핀(검정 G 핀은 모두 GND)"
 principle:
   image: images/dht-principle.svg
@@ -55,7 +55,7 @@ principle:
     - 34~39번은 받기만 하는 핀이라 "재 줘" 신호를 보낼 수 없어요. 그래서 주고받을 수 있는 13번 핀을 써요
 why: [led-resistor]
 goals:
-  content: DHT11 로 온도와 습도를 재 출력하고, 온도를 기준과 비교해 LED를 켜고, 온도와 습도를 불쾌지수 함수에 넣어 계산하는 코드를 만든다
+  content: DHT11 로 온도와 습도를 재서 출력하고, 온도를 기준과 비교해 LED를 켜고, 온도와 습도를 불쾌지수 함수에 넣어 계산하는 코드를 만든다
   thinking: 센서에게 "재 줘" 부탁(measure)과 값 꺼내기(temperature · humidity)를 나눠 생각하고, 온도 · 습도 값을 함수에 넣어(대입) 불쾌지수를 얻는다
 successCriteria:
   - measure() 와 temperature() 가 각각 무슨 일을 하는지 내 말로 설명할 수 있다
@@ -123,7 +123,7 @@ parts:
           - 빈칸 세 개에 내 예측 쓰기
         code: step1_dht_print.py
         blanks:
-          - q: 실행하면 출력 칸에 무엇이 몇 초마다 나올까요?
+          - q: 실행하면 콘솔에 무엇이 몇 초마다 나올까요?
           - q: 센서에 입김을 불면 온도와 습도 가운데 어느 쪽이 더 크게 바뀔까요?
           - q: 지금 우리 교실은 몇 도, 습도 몇 % 쯤일까요?
 
@@ -145,7 +145,7 @@ parts:
           - "**보드 연결** → **실행** 누르기"
           - 지금 온도·습도와, 손으로 감쌌을 때 · 입김을 불었을 때 숫자를 공책에 적기
         code: step1_dht_print.py
-        expected: "코드를 실행하면 출력 칸에 `온도: 24` · `습도: 55` 처럼 두 줄이 2초마다 나와요. 센서를 손으로 감싸면 온도가 조금 오르고, 입김을 불면 습도가 크게 올랐다가 천천히 돌아와요."
+        expected: "코드를 실행하면 콘솔에 `온도: 24` · `습도: 55` 처럼 두 줄이 2초마다 나와요. 센서를 손으로 감싸면 온도가 조금 오르고, 입김을 불면 습도가 크게 올랐다가 천천히 돌아와요."
         codeNotes:
           - { line: 1, note: "핀을 다루는 `Pin` 기능을 가져와요" }
           - { line: 3, note: "DHT 센서와 이야기하는 `dht` 기능을 가져와요" }
@@ -188,7 +188,7 @@ parts:
         minutes: 7
         scene:
           image: images/breadboard-basics.svg
-          caption: "LED 는 1장과 같은 자리예요: 26번 핀 → 220Ω 저항 → 긴 다리, 짧은 다리 → − 줄. 같은 번호 다섯 칸은 이어져 있어요"
+          caption: "LED 는 S1 과 같은 자리예요: 26번 핀 → 220Ω 저항 → 긴 다리, 짧은 다리 → − 줄. 같은 번호 다섯 칸은 이어져 있어요"
         body: |
           이번 코드는 잰 온도를 `t` 에 담고, **기준 온도 28** 과 비교해요. `t >= 28` 은 "t 가 28 과 같거나 큰가?"라는 질문이에요. 참이면 LED를 켜고, 아니면 꺼요.
 
@@ -198,7 +198,7 @@ parts:
           - "**실행** 누르고 센서를 손으로 감싸 보기"
           - 공책에 적은 온도를 보고 기준 28 이 우리 교실에 맞는지 따져 보기
         code: step2_dht_alert.py
-        expected: 코드를 실행하면 출력 칸에 온도가 2초마다 나와요. 온도가 28 이상이면 LED가 켜지고, 28 보다 낮으면 LED가 꺼져 있어요.
+        expected: 코드를 실행하면 콘솔에 온도가 2초마다 나와요. 온도가 28 이상이면 LED가 켜지고, 28 보다 낮으면 LED가 꺼져 있어요.
         codeNotes:
           - { line: 5, note: "13번 핀에 DHT11 을 준비해요 (실행 1과 같아요)" }
           - { line: 6, note: "26번 핀을 내보내는(출력) 핀으로 정하고 이름을 `led` 로 붙여요" }
@@ -263,7 +263,7 @@ parts:
           - codeMatches: '^def discomfort\('
             fail: discomfort 를 부르기 전에, 그 계산을 하는 함수가 코드 위쪽에 만들어져 있나요?
           - codeMatches: 'print\(.*\bdi\)'
-            fail: 계산한 불쾌지수 di 를 출력 칸에 보여 주는 줄이 있나요?
+            fail: 계산한 불쾌지수 di 를 콘솔에 보여 주는 줄이 있나요?
         answerCode: mission_discomfort.py
 
       - id: debug
@@ -283,7 +283,17 @@ parts:
           - 세 증상을 모두 고치기
         symptoms:
           - title: 숫자가 0 에서 꿈쩍도 안 해요. 손으로 감싸도 그대로예요
-            code: "dht11 = dht.DHT11(Pin(13))\n\nwhile True:\n    t = dht11.temperature()\n    print(t)\n    time.sleep(2)"
+            code: |
+              from machine import Pin
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(13))
+
+              while True:
+                  t = dht11.temperature()
+                  print(t)
+                  time.sleep(2)
             question: "temperature() 는 센서에게 \"지금 재 줘\" 하고 부탁하는 줄일까요, 받아 둔 숫자를 꺼내기만 하는 줄일까요? 새로 재 달라는 부탁은 어디에 있나요?"
             rules:
               - codeMatches: 'dht11\.measure\(\)\n\s*t\s*=\s*dht11\.temperature\(\)'
@@ -291,6 +301,10 @@ parts:
             answer:
               fix: 온도를 꺼내기 바로 전에 `dht11.measure()` 줄을 넣어, 센서에게 먼저 새로 재 달라고 해요.
               code: |
+                from machine import Pin
+                import time
+                import dht
+
                 dht11 = dht.DHT11(Pin(13))
 
                 while True:
@@ -299,7 +313,17 @@ parts:
                     print(t)
                     time.sleep(2)
           - title: "몇 번 출력하다가 OSError: [Errno 116] ETIMEDOUT 이 나며 멈춰요"
-            code: "dht11 = dht.DHT11(Pin(13))\n\nwhile True:\n    dht11.measure()\n    print(dht11.temperature())\n    time.sleep(0.1)"
+            code: |
+              from machine import Pin
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(13))
+
+              while True:
+                  dht11.measure()
+                  print(dht11.temperature())
+                  time.sleep(0.1)
             question: 0.1초마다 재 달라고 하면 센서는 쉴 틈이 있을까요? DHT11 은 한 번 잰 뒤 얼마나 쉬어야 했나요?
             rules:
               - codeMatches: 'time\.sleep\([1-9]\d*(\.\d+)?\)'
@@ -307,6 +331,10 @@ parts:
             answer:
               fix: 기다리는 시간을 `time.sleep(0.1)` 에서 `time.sleep(2)` 로 늘려요. DHT11 은 한 번 잰 뒤 쉬어야 해요.
               code: |
+                from machine import Pin
+                import time
+                import dht
+
                 dht11 = dht.DHT11(Pin(13))
 
                 while True:
@@ -314,7 +342,17 @@ parts:
                     print(dht11.temperature())
                     time.sleep(2)
           - title: 배선을 바꿔 꽂았더니 measure() 줄에서 OSError 가 나요
-            code: "dht11 = dht.DHT11(Pin(34))\n\nwhile True:\n    dht11.measure()\n    print(dht11.temperature())\n    time.sleep(2)"
+            code: |
+              from machine import Pin
+              import time
+              import dht
+
+              dht11 = dht.DHT11(Pin(34))
+
+              while True:
+                  dht11.measure()
+                  print(dht11.temperature())
+                  time.sleep(2)
             question: S11 에서 조도 센서를 꽂던 34번은 값을 받기만 하는 핀이었어요. 보드가 "재 줘" 신호를 보내야 하는 DHT11 에 맞을까요? 배선도에서 S 선은 몇 번 핀으로 가나요?
             rules:
               - pinIs: { name: dht11, pin: 13 }
@@ -322,6 +360,10 @@ parts:
             answer:
               fix: 센서 핀을 34 에서 13 으로 바꿔 `dht.DHT11(Pin(13))` 으로 만들어요. 34번은 읽기만 하는 핀이라 DHT11 에 맞지 않아요.
               code: |
+                from machine import Pin
+                import time
+                import dht
+
                 dht11 = dht.DHT11(Pin(13))
 
                 while True:
@@ -363,7 +405,7 @@ parts:
           - ["온도를 t, 습도를 h 에", "t = dht11.temperature() · h = dht11.humidity()"]
           - ["불쾌지수 계산", "di = discomfort(t, h)"]
           - ["di 가 75 이상이면", "if di >= 75:"]
-          - ["초 기다린다", "time.sleep(초)"]
+          - ["기다린다", "time.sleep(초)"]
         targetCode: design_comfort.py
 
       - id: reflect
@@ -391,7 +433,7 @@ parts:
           - { from: 8, text: "아래 일을 끝없이 되풀이해요" }
           - { from: 9, text: "센서에게 지금 재 달라고 부탁해요" }
           - { from: 10, text: "잰 온도를 꺼내 t 에 담아요" }
-          - { from: 11, text: "t 를 출력 칸에 찍어요" }
+          - { from: 11, text: "t 를 콘솔에 찍어요" }
           - { from: 12, to: 13, text: "t 가 28 이상이면(더우면) LED를 켜요" }
           - { from: 14, to: 15, text: "그렇지 않으면(28 보다 낮으면) LED를 꺼요" }
           - { from: 16, text: "2초 쉬고 다시 재요" }

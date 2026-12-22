@@ -118,7 +118,7 @@ function helperFunctionItems(d: DeviceSpec): ToolboxItem[] {
 
 function deviceItems(d: DeviceSpec, category: DeviceCategory): ToolboxItem[] {
   const own = d.toolboxIn?.[category];
-  if (own) return [{ kind: "label", text: own.label }, ...own.items.map((x) => entry(x.blockType, x.fields))];
+  if (own) return [{ kind: "label", text: own.label }, ...(own.hint ? [{ kind: "label" as const, text: own.hint }] : []), ...own.items.map((x) => entry(x.blockType, x.fields))];
   return [
     { kind: "label", text: d.label },
     ...setupsOf(d).map((s) => entry(s.blockType)),

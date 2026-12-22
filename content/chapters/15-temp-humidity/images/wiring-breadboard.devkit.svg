@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 845" role="img" aria-labelledby="wthk-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wthk-title">기본 보드(ESP32 DevKit 38핀) 온습도 센서 배선도: DHT11 모듈 V → 3V3, G → GND(아래 줄), S → 보드 바깥으로 돌아 D13 에 F-F 듀폰선으로 바로. LED 는 1장과 같은 자리: D26 → 브레드보드 11번 줄 → 220Ω 저항 → 6번 줄 긴 다리(+), 짧은 다리(−) 5번 줄 → − 줄 → 보드 GND</title>
+  <title id="wthk-title">기본 보드(ESP32 DevKit 38핀) 온습도 센서 배선도: DHT11 모듈 V → 3V3, G → GND(아래 줄), S → 보드 바깥으로 돌아 D13 에 F-F 듀폰선으로 바로. LED 는 S1 과 같은 자리: D26 → 브레드보드 11번 줄 → 220Ω 저항 → 6번 줄 긴 다리(+), 짧은 다리(−) 5번 줄 → − 줄 → 보드 GND</title>
   <rect x="112" y="386.2" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
   <rect x="96" y="439.2" width="34" height="36" rx="6" stroke="#868e96" fill="#cfd4da"/>
   <rect x="98" y="450.2" width="6" height="14" rx="3" fill="#1b1b1f"/>

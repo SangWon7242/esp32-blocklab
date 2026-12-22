@@ -26,7 +26,7 @@ materials:
   - { name: 확장 보드 (38핀), board: expansion, note: "DevKit 38핀을 노란 암 헤더에 꽂아요. 이번 수업은 JUMP 점퍼를 5V 쪽으로 옮겨요 — 서보가 V 줄 전기를 써요. 끝나면 3.3V 로" }
   - { name: 브레드보드, board: expansion, note: "(미션) LED 와 저항만 꽂아요. RFID 는 I2C 헤더, 서보는 플러그째 P4 칸에" }
   - { name: M-F 듀폰선 2가닥, board: expansion, note: "(미션) P26 칸 S 핀 → 17번 줄, LED 짧은 다리 11번 줄 → 위 줄 P13 칸 G 핀 (검정 G 핀은 모두 GND)" }
-  - { name: (미션) LED · 220Ω 저항, note: "빨강 LED 1개와 저항 1개, 점퍼선(M-M) 1가닥. 26번 → 저항 → LED 긴 다리, 짧은 다리 → − 줄" }
+  - { name: (미션) LED · 220Ω 저항, note: "빨강 LED 1개와 저항 1개, 점퍼선(M-M) 1가닥(확장 보드는 안 써요). 26번 → 저항 → LED 긴 다리, 짧은 다리 → − 줄(확장 보드는 검정 G 핀)" }
   - { name: USB 선, note: 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-rfid-servo.svg
@@ -63,7 +63,7 @@ parts:
         body: |
           학교나 아파트 출입문은 열쇠 대신 **카드**를 갖다 대기만 하면 열려요. 그런데 아무 카드나 대도 열리면 안 되겠죠?
 
-          아직 코드도 부품도 없어요. 활동 칸의 세 질문에 **내 생각을 한두 문장**으로 적어 보세요. 정답은 없고, 틀려도 괜찮아요.
+          아직 코드는 보지 않아요. 활동 칸의 세 질문에 **내 생각을 한두 문장**으로 적어 보세요. 정답은 없고, 틀려도 괜찮아요.
         todo:
           - 준비물(RFID 모듈, 카드, 서보, 선)을 책상에 꺼내 놓기
           - 세 질문에 내 생각을 한두 문장씩 적기
@@ -169,7 +169,7 @@ parts:
           - { line: 8, note: "`if card_present(rc522):` 카드가 닿았을 때만 아래 줄들을 실행해요" }
         questions:
           - { kind: number, q: "RFID 의 데이터선(SDA)은 몇 번 핀에 이어야 하나요? 코드에서 찾아보세요", answer: 21, hint: "괄호 안 순서는 (SCL 핀, SDA 핀, 이름표)예요" }
-          - { kind: number, q: "card_present(rc522) 가 참이 되려면 and 로 묶은 확인 몇 가지를 모두 통과해야 하나요?", answer: 2, hint: "카드가 왔는지, 번호를 읽었는지" }
+          - { kind: number, q: "카드가 닿았을 때 실행되는 print 줄은 모두 몇 개인가요?", answer: 2, hint: "if 줄 아래에 들여 쓴 줄을 세어 보세요" }
           - { kind: line, q: "카드 번호를 창에 보여 주는 줄의 줄 번호를 클릭하세요", answer: 10 }
 
       - id: run2
@@ -298,7 +298,7 @@ parts:
           image: images/breadboard-basics.svg
           caption: "LED 는 브레드보드에: 26번 → 220Ω 저항 → LED 긴 다리, 짧은 다리 → − 줄. 같은 번호의 다섯 칸은 이어져 있어요"
         body: |
-          **조립 + 코드 미션**이에요. 문이 열려 있는 동안 **빨강 LED** 가 켜지게 해 봐요. 배선은 1장과 같아요: 26번 → 220Ω 저항 → LED 긴 다리, 짧은 다리 → 브레드보드 − 줄(GND).
+          **조립 + 코드 미션**이에요. 문이 열려 있는 동안 **빨강 LED** 가 켜지게 해 봐요. 배선은 S1 과 같아요: 26번 → 220Ω 저항 → LED 긴 다리, 짧은 다리 → 브레드보드 − 줄(GND).
 
           코드는 미션 ① 을 마친 코드에서 시작해요. LED 를 준비하는 줄, 처음에 꺼 두는 줄, 열 때 켜는 줄, 닫을 때 끄는 줄이 필요해요. 각각 어느 줄 **바로 아래**에 두면 좋을까요?
         todo:
@@ -369,22 +369,46 @@ parts:
                     if card_present(rc522):
                         print(card_uid(rc522))
           - title: "실행하자마자 빨간 글씨로 ImportError: no module named 'mfrc522' 가 떠요"
-            code: "from mfrc522 import mfrc522"
-            question: 보드에 올라간 RFID 설명서(라이브러리) 파일의 이름은 무엇이었나요? import 줄의 이름과 같은가요? 라이브러리 파일 3개가 한 세트라는 것도 떠올려 보세요
+            code: |
+              from mfrc522 import mfrc522
+              from blocklab_rfid import *
+
+              rc522 = mfrc522(22, 21, 0x28)
+              rc522.PCD_Init()
+
+              while True:
+                  if card_present(rc522):
+                      print(card_uid(rc522))
+            question: 1부에서 보드에 함께 올라간 RFID 라이브러리 파일의 이름은 무엇이었나요? 첫 줄에서 from 과 import 사이에 적은 이름과 같은가요?
             rules:
               - codeMatches: '^from mfrc522_i2c import mfrc522'
                 fail: 파일 이름 mfrc522_i2c.py 와 import 줄의 이름이 같나요?
+              - notHas: from mfrc522 import mfrc522
+                fail: 없는 파일(mfrc522)을 부르는 import 줄이 아직 남아 있지 않나요?
             answer:
               fix: "import 줄의 `mfrc522` 를 라이브러리 파일 이름 `mfrc522_i2c` 로 고쳐 `from mfrc522_i2c import mfrc522` 로 써요."
               code: |
                 from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
+
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
+
+                while True:
+                    if card_present(rc522):
+                        print(card_uid(rc522))
           - title: 번호는 찍히는데, 내 카드를 대도 문이 안 열려요
             code: |
               from machine import Pin, PWM
+              import time
+              from mfrc522_i2c import mfrc522
+              from blocklab_rfid import *
 
               servo = PWM(Pin(4))
               servo.freq(50)
               servo.duty_u16(1638)
+              rc522 = mfrc522(22, 21, 0x28)
+              rc522.PCD_Init()
 
 
               def set_angle(servo, angle):
@@ -392,10 +416,17 @@ parts:
 
 
               allowed = [180, 180, 170, 219]
-              uid = [180, 180, 170, 219]  # 리더가 읽은 내 카드 번호
-              if uid in allowed:
-                  set_angle(servo, 180)
-            question: "uid 는 숫자 넷이 든 목록 하나예요(여기서는 리더가 읽었다고 치고 적어 두었어요). 지금 allowed 안의 한 칸 한 칸은 무엇인가요? 그중에 [180, 180, 170, 219] 와 똑같은 칸이 있나요?"
+              while True:
+                  if card_present(rc522):
+                      uid = card_uid(rc522)
+                      print("Card UID:", uid)
+                      if uid in allowed:
+                          set_angle(servo, 180)
+                          time.sleep(1)
+                      else:
+                          set_angle(servo, 0)
+                          time.sleep(1)
+            question: "uid 는 리더가 읽은 카드 번호로, 숫자 넷이 든 목록 하나예요. [180, 180, 170, 219] 를 내 카드 번호라고 생각해요(보드에서 해 볼 때는 내 번호로 바꿔요). 지금 allowed 안의 한 칸 한 칸은 무엇인가요? 그중에 [180, 180, 170, 219] 와 똑같은 칸이 있나요?"
             rules:
               - codeMatches: '^allowed = \[\[\d+, \d+, \d+, \d+\]'
                 fail: allowed 의 한 칸이 카드 한 장(숫자 넷)이 되었나요?
@@ -403,10 +434,15 @@ parts:
               fix: "`allowed` 를 카드 한 장(숫자 넷)이 한 칸이 되게 대괄호로 한 번 더 감싸 `[[180, 180, 170, 219]]` 로 고쳐요."
               code: |
                 from machine import Pin, PWM
+                import time
+                from mfrc522_i2c import mfrc522
+                from blocklab_rfid import *
 
                 servo = PWM(Pin(4))
                 servo.freq(50)
                 servo.duty_u16(1638)
+                rc522 = mfrc522(22, 21, 0x28)
+                rc522.PCD_Init()
 
 
                 def set_angle(servo, angle):
@@ -414,9 +450,16 @@ parts:
 
 
                 allowed = [[180, 180, 170, 219]]
-                uid = [180, 180, 170, 219]  # 리더가 읽은 내 카드 번호
-                if uid in allowed:
-                    set_angle(servo, 180)
+                while True:
+                    if card_present(rc522):
+                        uid = card_uid(rc522)
+                        print("Card UID:", uid)
+                        if uid in allowed:
+                            set_angle(servo, 180)
+                            time.sleep(1)
+                        else:
+                            set_angle(servo, 0)
+                            time.sleep(1)
 
       - id: design
         type: design
@@ -442,11 +485,11 @@ parts:
             blank: { answer: 리더(RFID) }
           - text: 만약 그 카드 번호가 목록 안에 있으면
           - text: 문을 __
-            blank: { answer: 연다 }
+            blank: { answer: 연다(열어요 / 열기) }
           - text: __ 초 기다린다
             blank: { answer: "3" }
           - text: 문을 __
-            blank: { answer: 닫는다 }
+            blank: { answer: 닫는다(닫아요 / 닫기) }
           - text: 0.1 초 쉬었다가 다시 본다
         translation:
           - ["카드가 리더에 있는가", "card_present(rc522)"]
@@ -524,7 +567,7 @@ parts:
           - { from: 20, text: "아래 일을 끝없이 되풀이해요" }
           - { from: 21, text: "카드가 와서 번호를 읽었을 때만 아래를 해요" }
           - { from: 22, text: "읽은 카드 번호를 uid 에 담아요" }
-          - { from: 23, text: "읽은 번호를 출력 창에 찍어요" }
+          - { from: 23, text: "읽은 번호를 콘솔에 찍어요" }
           - { from: 24, text: "읽은 번호가 uid1 과 같은지(등록된 카드인지) 물어요" }
           - { from: 25, to: 26, text: "같으면 문을 180도로 열고 1초 기다려요" }
           - { from: 27, to: 29, text: "등록되지 않은 카드면 문을 0도로 닫고 1초 기다려요" }
