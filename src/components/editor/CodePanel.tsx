@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { codeFontSize, CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR, CODE_LINE_HEIGHT, useCodeFontSize } from "@/host/codeFontSize";
 import { createEchoGuard } from "./echoGuard";
 import { pinCommentFollow } from "./pinCommentFollow";
-import { toast } from "sonner";
 import { blankSlotsExtension } from "./blankSlots";
+import { guardPaste, rememberCopy } from "./ownClipboard";
 
 type Props = {
   value: string;
@@ -26,9 +26,9 @@ type Props = {
   onLineClick?: (line: number) => void;
   /** 학생이 고른 글자 크기가 이보다 작으면 이 크기 (px, 행사용 AiCardEditor 의 큰 글씨) */
   minFontSize?: number;
-  /** 직접 쓰기 단계에서 붙여넣기와 끌어 놓기를 막는다. */
+  /** 직접 쓰기 단계: 끌어 놓기를 막고, 붙여넣기는 코드 칸에서 복사한 것만 (ownClipboard.ts) */
   blockTransfer?: boolean;
-  /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드. 있으면 ____ 를 점선 빈칸으로 그린다 (blankSlots.ts) */
+  /** 「코드로 다시 쓰기」 빈칸 단계의 시작 코드. 있으면 ____ 를 입력 칸으로 그린다 (blankSlots.ts) */
   blankStart?: string;
   /** 읽기 전용(블록 모드)인데 글자를 치려 할 때. 왜 안 써지는지 알려 준다 */
   onReadOnlyEdit?: () => void;
@@ -103,8 +103,6 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
   onChangeRef.current = onChange;
   const onLineClickRef = useRef(onLineClick);
   onLineClickRef.current = onLineClick;
-  const blankStartRef = useRef(blankStart);
-  blankStartRef.current = blankStart;
   const blockTransferRef = useRef(blockTransfer);
   blockTransferRef.current = blockTransfer;
   const onReadOnlyEditRef = useRef(onReadOnlyEdit);
@@ -139,24 +137,6 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
       readOnlyComp.current.of(EditorState.readOnly.of(readOnly)),
       errorLineField, highlightField, theme, fontSizeComp.current.of(fontSizeTheme(Math.max(minFontSize, codeFontSize()))),
       blankComp.current.of(blankStart === undefined ? [] : blankSlotsExtension(blankStart)),
-      EditorState.transactionFilter.of((tr) => {
-        if (blockTransferRef.current && (tr.isUserEvent("input.paste") || tr.isUserEvent("input.drop"))) return [];
-        return tr;
-      }),
-      EditorView.domEventHandlers({
-        paste(event) {
-          if (!blockTransferRef.current) return false;
-          event.preventDefault();
-          toast.info(blankStartRef.current === undefined ? "붙여넣지 말고 직접 써 보세요" : "보기를 보고 직접 써 보세요", { id: "write-code" });
-          return true;
-        },
-        drop(event) {
-          if (!blockTransferRef.current) return false;
-          event.preventDefault();
-          toast.info(blankStartRef.current === undefined ? "붙여넣지 말고 직접 써 보세요" : "보기를 보고 직접 써 보세요", { id: "write-code" });
-          return true;
-        },
-      }),
       EditorView.updateListener.of((u) => {
         if (!u.docChanged || applyingRef.current) return;
         const text = u.state.doc.toString();
@@ -172,7 +152,26 @@ export function CodePanel({ value, readOnly, onChange, errorLine = null, highlig
       if (event.key.length === 1 || ["Backspace", "Delete", "Enter", "Tab", "Process"].includes(event.key)) onReadOnlyEditRef.current();
     };
     host.addEventListener("keydown", onKey, true);
-    return () => { host.removeEventListener("keydown", onKey, true); view.destroy(); viewRef.current = null; };
+    // 직접 쓰기 단계의 붙여넣기 · 끌어 놓기. 편집기와 빈칸 입력 칸을 한 곳에서 본다
+    // (먼저 막으면 CodeMirror 는 defaultPrevented 인 이벤트를 건너뛴다)
+    const onPaste = (event: ClipboardEvent) => { if (blockTransferRef.current) guardPaste(event); };
+    const onDrop = (event: DragEvent) => { if (blockTransferRef.current) event.preventDefault(); };
+    // 복사 · 잘라내기는 편집기가 클립보드에 넣은 뒤(올라온 뒤)에 기억한다.
+    // 직접 쓰는 칸에서 가져간 것만: 예측 · 실행의 원본 코드 보기를 복사해 와 붙이지 못하게
+    const onCopy = (event: ClipboardEvent) => { if (blockTransferRef.current) rememberCopy(event); };
+    host.addEventListener("paste", onPaste, true);
+    host.addEventListener("drop", onDrop, true);
+    host.addEventListener("copy", onCopy);
+    host.addEventListener("cut", onCopy);
+    return () => {
+      host.removeEventListener("keydown", onKey, true);
+      host.removeEventListener("paste", onPaste, true);
+      host.removeEventListener("drop", onDrop, true);
+      host.removeEventListener("copy", onCopy);
+      host.removeEventListener("cut", onCopy);
+      view.destroy();
+      viewRef.current = null;
+    };
     // value 는 아래 effect 가 따로 맞춘다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

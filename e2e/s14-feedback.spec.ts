@@ -129,16 +129,17 @@ test("코드로 다시 쓰기: 빈칸에 직접 쓰고 고친다", async ({ page
   const text = (await chips.first().getAttribute("aria-label"))!;
   await expect(chips.first()).toHaveAttribute("draggable", "false");
   expect(await chips.first().evaluate((el) => !el.dispatchEvent(new Event("copy", { bubbles: true, cancelable: true })))).toBe(true);
-  await page.getByTestId("code-blank").first().click();
-  await expect(page.getByTestId("code-blank").first()).toHaveClass(/cm-blank-active/);
-  expect(await page.locator(".cm-content").evaluate((el) => !el.dispatchEvent(new Event("paste", { bubbles: true, cancelable: true })))).toBe(true);
-  expect(await page.locator(".cm-content").evaluate((el) => !el.dispatchEvent(new Event("drop", { bubbles: true, cancelable: true })))).toBe(true);
+  const blank = page.getByTestId("code-blank").first();
+  await blank.click();
+  await expect(blank).toBeFocused();
+  expect(await blank.evaluate((el) => !el.dispatchEvent(new Event("paste", { bubbles: true, cancelable: true })))).toBe(true);
+  expect(await blank.evaluate((el) => !el.dispatchEvent(new Event("drop", { bubbles: true, cancelable: true })))).toBe(true);
   await page.keyboard.insertText(text);
   await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total - 1}개`);
   await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveCount(1);
   await expect(page.locator("[data-testid=blank-choice][data-used=true]")).toHaveAttribute("aria-label", /\(이미 씀\)$/);
-  await expect(page.getByTestId("code-blank-filled").first()).toBeVisible();
-  for (let i = 0; i < text.length; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect(blank).toHaveAttribute("data-filled", "true");
+  await blank.selectText();
   await page.keyboard.press("Backspace");
   await expect(page.getByTestId("blank-choices")).toContainText(`남은 빈칸 ${total}개`);
   await page.keyboard.insertText(text);
@@ -154,5 +155,5 @@ test("처음부터 다시 쓰기: 붙여넣기와 끌어 놓기를 막는다", a
   for (const type of ["paste", "drop"]) {
     expect(await editor.evaluate((el, eventType) => !el.dispatchEvent(new Event(eventType, { bubbles: true, cancelable: true })), type)).toBe(true);
   }
-  await expect(page.getByText("붙여넣지 말고 직접 써 보세요")).toBeVisible();
+  await expect(page.getByText("여기 코드 칸에서 복사한 것만 붙여넣을 수 있어요")).toBeVisible();
 });

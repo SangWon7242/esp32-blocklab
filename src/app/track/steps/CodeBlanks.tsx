@@ -1,38 +1,17 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, ListChecks, XCircle } from "lucide-react";
-import { toast } from "sonner";
 import { ChoiceChip } from "./BlankChoices";
 import { Button } from "@/components/ui/button";
+import { blankBoxClass, blankInputClass, codeTokens } from "@/components/editor/blankBox";
+import { guardPaste, rememberCopy } from "@/components/editor/ownClipboard";
 import { CODE_FONT_FAMILY, CODE_FONT_SIZE_DEFAULT, CODE_FONT_SIZE_VAR } from "@/host/codeFontSize";
 import { cn } from "@/lib/utils";
 import { blankShape, checkCodeBlanks, codeBlankPieces, codeBlanks, type CodeBlank } from "@/track/codeBlanks";
 import type { ReflectInput } from "@/track/completion";
 
-const KEYWORDS = new Set([
-  "from", "import", "as", "def", "return", "if", "elif", "else", "while", "for", "in", "not", "and", "or", "is",
-  "break", "continue", "pass", "global", "try", "except", "finally", "with", "lambda",
-]);
-const CONSTANTS = new Set(["True", "False", "None"]);
-const TOKEN = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
-
-/** 코드 편집기(CodeMirror 기본 색)와 같은 색으로 한 조각을 칠한다 (주석 · 글 · 숫자 · 낱말) */
+/** 코드 편집기와 같은 색으로 한 조각을 칠한다 */
 export function highlight(text: string): ReactNode[] {
-  const out: ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(TOKEN)) {
-    const i = m.index;
-    if (i > last) out.push(text.slice(last, i));
-    const [all, comment, str, num, , word] = m;
-    const cls = comment ? "text-[#940]"
-      : str ? "text-[#a11]"
-        : num ? "text-[#164]"
-          : word && KEYWORDS.has(word) ? "text-[#708]"
-            : word && CONSTANTS.has(word) ? "text-[#219]" : undefined;
-    out.push(cls ? <span key={i} className={cls}>{all}</span> : all);
-    last = i + all.length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
+  return codeTokens(text).map((t, i) => (t.className ? <span key={i} className={t.className}>{t.text}</span> : t.text));
 }
 
 type Placed = Readonly<Record<string, string>>;
@@ -64,10 +43,6 @@ export function CodeBlanks({ code, input, onInput, readOnly }: {
     setWrong(r.wrong);
     onInput({ ...input, checkedBlanks: r.checked });
   };
-  const blockTransfer = (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    toast.info("보기를 보고 직접 써 보세요", { id: "write-code" });
-  };
 
   const byLine = new Map(blanks.map((b) => [b.line, b]));
   const lines = code.replace(/\n+$/, "").split("\n");
@@ -76,18 +51,11 @@ export function CodeBlanks({ code, input, onInput, readOnly }: {
     const text = placed[b.line];
     const ok = checked.has(b.line);
     const bad = wrong.includes(b.line);
-    // 예전 칸 모양 그대로: 빈 칸은 점선, 쓴 칸은 실선 + 코드 색. 글자는 뒤의 거울 글이 그리고 입력 칸은 투명하게 위에 얹는다
+    // 빈 칸은 점선, 쓴 칸은 실선 + 코드 색 (모양은 blankBox.ts). 글자는 뒤의 거울 글이 그리고 입력 칸은 투명하게 위에 얹는다
     return (
       <span
         style={{ minWidth: `${Math.max(b.answer.length, 3) + 2}ch` }}
-        className={cn(
-          "relative mx-0.5 inline-block rounded-md border-2 bg-background pl-[0.5ch] pr-[1ch] text-left align-middle leading-normal whitespace-pre transition-colors",
-          ok ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
-            : bad ? "border-destructive bg-red-50 dark:bg-red-950/40"
-              : text ? "border-foreground/30 hover:border-primary"
-                : "border-dashed border-muted-foreground/40 hover:border-primary",
-          !readOnly && !ok && "cursor-text focus-within:border-solid focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30",
-        )}
+        className={blankBoxClass({ filled: !!text, ok, bad, locked: readOnly || ok })}
       >
         <span aria-hidden="true">{text ? highlight(text) : "\u00a0"}</span>
         <input
@@ -103,10 +71,10 @@ export function CodeBlanks({ code, input, onInput, readOnly }: {
           autoCapitalize="off"
           spellCheck={false}
           onBeforeInput={(e) => {
-            if (["insertFromPaste", "insertFromDrop", "insertFromYank"].includes((e.nativeEvent as InputEvent).inputType)) blockTransfer(e);
+            if (["insertFromDrop", "insertFromYank"].includes((e.nativeEvent as InputEvent).inputType)) e.preventDefault();
           }}
-          onPaste={blockTransfer}
-          onDrop={blockTransfer}
+          onPaste={(e) => guardPaste(e.nativeEvent)}
+          onDrop={(e) => e.preventDefault()}
           onKeyDown={(e) => {
             if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
             e.preventDefault();
@@ -115,10 +83,7 @@ export function CodeBlanks({ code, input, onInput, readOnly }: {
             else if (canCheck && !readOnly) check();
           }}
           aria-label={`${b.line}번 줄 빈칸`}
-          className={cn(
-            "absolute inset-0 size-full bg-transparent pl-[0.5ch] pr-0 text-transparent caret-foreground outline-none selection:bg-primary/25 [font:inherit] [letter-spacing:inherit]",
-            (readOnly || ok) && "cursor-default",
-          )}
+          className={blankInputClass(readOnly || ok)}
           data-testid="code-blank"
           data-state={ok ? "ok" : bad ? "wrong" : undefined}
         />
@@ -127,7 +92,7 @@ export function CodeBlanks({ code, input, onInput, readOnly }: {
   };
 
   return (
-    <div className="mt-3 space-y-3" data-testid="code-blanks">
+    <div className="mt-3 space-y-3" data-testid="code-blanks" onCopy={(e) => rememberCopy(e.nativeEvent)} onCut={(e) => rememberCopy(e.nativeEvent)}>
       {!readOnly && !done && (
         <section className="sticky top-0 z-10 rounded-xl border bg-muted/60 p-3 backdrop-blur" aria-label="코드 조각" data-testid="code-pieces">
           <h3 className="font-semibold">보기 — 빈칸에 들어갈 코드</h3>
