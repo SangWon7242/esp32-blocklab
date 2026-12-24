@@ -441,6 +441,31 @@ export const coreContent: Record<string, BlockContent> = {
     example: { title: "더한 값을 받아 출력하기", code: "def add(a, b):\n    return a + b\n\n\nresult = add(2, 3)\nprint(result)" },
   },
 
+  // 묶음 · 사전 · 두 값 반복
+  tuple_make: {
+    concept: "여러 값을 한 덩어리로 묶어요. 코드로는 (\"C5\", 1) 처럼 괄호 안에 쉼표로 늘어놓습니다. 음 이름과 박자처럼 늘 함께 다니는 값을 묶으면 섞이지 않아요.",
+    example: { title: "음 이름과 박자를 묶기", code: 'note = ("C5", 1)\nprint(note)' },
+    tips: ["블록의 + − 로 값의 개수를 바꿔요."],
+  },
+  list_create_items: {
+    concept: "항목을 한 칸씩 놓아 리스트를 만들어요. 코드로는 이름 = [항목, 항목] 입니다. 묶음 블록을 끼우면 악보처럼 (음, 박자) 가 차례로 담긴 리스트가 돼요.",
+    example: { title: "두 음으로 된 악보", code: 'coin = [\n    ("B5", 0.8), ("E6", 3)\n]\nprint(coin)' },
+    tips: ["블록의 + − 로 항목 수를 바꿔요."],
+  },
+  dict_create: {
+    concept: "이름으로 값을 찾는 표인 사전을 만들어요. 코드로는 이름 = {이름: 값} 입니다. 음 이름마다 주파수를 적어 두면 숫자를 외우지 않아도 돼요.",
+    example: { title: "음 이름표 만들기", code: 'TONES = {\n    "C5": 523,\n    "D5": 587\n}\nprint(TONES)' },
+    tips: ["블록의 + − 로 항목 수를 바꿔요."],
+  },
+  dict_get: {
+    concept: "사전에서 이름에 적힌 값을 꺼내요. 코드로는 사전[이름] 입니다. 리스트가 몇 번째인지로 찾는 것과 달리 사전은 이름으로 찾아요.",
+    example: { title: "음 이름으로 주파수 찾기", code: 'TONES = {\n    "C5": 523\n}\nprint(TONES["C5"])' },
+  },
+  flow_for_pair: {
+    concept: "묶음이 든 리스트에서 하나씩 꺼내 두 변수에 나누어 담으며 반복해요. 코드로는 for note, beat in 악보: 입니다. 묶음의 앞 값이 첫째 변수, 뒤 값이 둘째 변수에 들어가요.",
+    example: { title: "악보를 한 음씩 읽기", code: 'coin = [\n    ("B5", 0.8), ("E6", 3)\n]\nfor note, beat in coin:\n    print(note, beat)' },
+  },
+
   // 코드
   code_stmt: {
     concept: "블록으로 바꾸지 못한 파이썬 코드를 그대로 담아요. 코드를 블록으로 불러올 때 블록이 모르는 꼴이 있으면 이 블록이 생깁니다. 한 줄도, 여러 줄도 담을 수 있어요.",

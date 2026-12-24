@@ -186,7 +186,7 @@ describe("리스트 블록 왕복", () => {
       [`${HEAD}x = items.pop(0)\n`, "code_expr"],
       [`${HEAD}items[0:2] = [9]\n`, "code_stmt"],
       [`${HEAD}x = [items]\nx[0][1] = 3\n`, "code_stmt"],
-      ["items = [\n    1,\n    2,\n]\n", "code_expr"],
+      ["items = [\n    1,  # 첫째\n    2,\n]\n", "code_expr"],
     ];
     for (const [src, fallback] of cases) {
       expect(types(parse(src).json), src).toContain(fallback);
@@ -203,7 +203,7 @@ describe("사전(d[\"k\"]) 은 n번째 리스트 블록이 아니다", () => {
       const t = types(r.json);
       expect(t, src).toContain("code_stmt");
       expect(t.some((x) => x.startsWith("list_")), src).toBe(false);
-      expect(r.unparsed.length, src).toBe(2);
+      expect(r.unparsed.length, src).toBe(1); // d = {…} 는 사전 블록
       expect(codeToCode(src), src).toBe(src);
     }
   });
@@ -264,7 +264,7 @@ describe("흐름 추가 블록 왕복", () => {
   });
 
   it("반례: 여러 반복 변수 · else 절 · 인자 4개 range 는 code_stmt", () => {
-    for (const src of ["for x in range(0, 10, 2, 1):\n    print(x)\n", "for a, b in items:\n    print(a)\n", `${HEAD}for item in items:\n    print(item)\nelse:\n    print(0)\n`]) {
+    for (const src of ["for x in range(0, 10, 2, 1):\n    print(x)\n", "for a, b, c in items:\n    print(a)\n", `${HEAD}for item in items:\n    print(item)\nelse:\n    print(0)\n`]) {
       expect(types(parse(src).json), src).toContain("code_stmt");
       expect(codeToCode(src), src).toBe(src);
     }

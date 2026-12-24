@@ -267,9 +267,9 @@ describe("리뷰 반영: 괄호와 우선순위", () => {
     same(src);
     same(`${HEAD}while not (a and b):\n    a = a + 1\n`);
   });
-  it("사전 찾기 d[\"k\"] 는 n번째 항목이 아니라 식 전체 code_expr", () => {
+  it("사전 찾기 d[\"k\"] 는 n번째 항목이 아니라 사전 찾기 블록", () => {
     const src = 'd = {"k": 1}\nx = d["k"]\n';
-    expect(lastValue(src)).toEqual({ type: "code_expr", fields: { CODE: 'd["k"]' } });
+    expect(lastValue(src).type).toBe("dict_get");
     same(src);
   });
   it("in·사이인가 를 and·not·비교와 섞어도 같은 글자", () => {
@@ -336,8 +336,8 @@ describe("괄호 블록: 학생이 적은 괄호를 그대로 남긴다", () => 
     expect(value).toEqual({ type: "calc_paren", inputs: { X: { block: { type: "code_expr", fields: { CODE: "a if b else a" } } } } });
     expect(codeToCode(src)).toBe(src);
   });
-  it("튜플 (1, 2) 와 빈 () 는 괄호 블록이 아니다", () => {
-    expect(lastValue(`${HEAD}x = (1, 2)\n`).type).toBe("code_expr");
+  it("튜플 (1, 2) 는 묶음 블록, 빈 () 는 코드 식 (괄호 블록이 아니다)", () => {
+    expect(lastValue(`${HEAD}x = (1, 2)\n`).type).toBe("tuple_make");
     expect(lastValue(`${HEAD}x = ()\n`).type).toBe("code_expr");
   });
   it("명령 칸·조건 칸·반복할 것의 괄호", () => {
@@ -377,10 +377,10 @@ describe("코드 블록 안에서 정한 이름은 변수가 된다", () => {
     expect(codeToCode(code)).toBe(code);
   });
   it("for k in d: 처럼 code_stmt 안의 반복 변수도 변수", () => {
-    const code = "d = {}\nfor k in d:\n    print(k)\n";
+    const code = "d = dict()\nfor k in d:\n    print(k)\n";
     const found = types(parse(code).json);
     expect(found).toContain("flow_for_each"); // d 가 변수로 등록돼 각 항목 반복이 된다
-    expect(found.filter((t) => t === "code_expr")).toEqual(["code_expr"]); // {} 만 코드 식
+    expect(found.filter((t) => t === "code_expr")).toEqual(["code_expr"]); // dict() 만 코드 식
     expect(codeToCode(code)).toBe(code);
   });
   it("장치 변수 이름은 코드 블록이 다시 정해도 장치로 남는다", () => {

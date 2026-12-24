@@ -5,12 +5,12 @@ import { issueAt, realBlocks } from "../walk";
 import type { Rule } from "../types";
 
 /** 변수 칸(VAR)의 변수에 값을 정하는 블록: 정하기, 리스트 만들기, 반복 변수를 쓰는 반복 */
-const DEFINES_VAR = new Set(["variables_set", "list_create", "list_create_from", "flow_for_each", "flow_for_range", "flow_for_range_step"]);
+const DEFINES_VAR = new Set(["variables_set", "list_create", "list_create_from", "list_create_items", "dict_create", "flow_for_pair", "flow_for_each", "flow_for_range", "flow_for_range_step"]);
 
 /** 변수 칸(VAR)의 변수를 읽는 블록: 변수 값, 만큼 바꾸기(x += 1 은 x 를 읽는다), 리스트를 고치거나 읽는 블록 */
 const READS_VAR = new Set([
   "variables_get", "var_change",
-  "list_append", "list_insert", "list_remove_at", "list_remove_value", "list_clear", "list_set", "list_index",
+  "list_append", "list_insert", "list_remove_at", "list_remove_value", "list_clear", "list_set", "list_index", "dict_get",
 ]);
 
 /**
@@ -25,7 +25,10 @@ export const undefinedVariable: Rule = (ctx) => {
   const defined = new Set<string>();
   const add = (n: string | undefined) => n && defined.add(n);
   for (const b of blocks) {
-    if (DEFINES_VAR.has(b.type)) add(ctx.varName(b.fields.VAR));
+    if (DEFINES_VAR.has(b.type)) {
+      add(ctx.varName(b.fields.VAR));
+      if (b.type === "flow_for_pair") add(ctx.varName(b.fields.VAR2));
+    }
     else if (b.type === "flow_repeat_n") add("i");
     else if (b.type === "code_stmt") definedNames(String(b.fields.CODE ?? "")).forEach(add);
     else if (b.type === "procedures_defnoreturn" || b.type === "procedures_defreturn") {

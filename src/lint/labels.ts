@@ -43,6 +43,11 @@ const BUILTIN_LABELS: Record<string, string> = {
   var_global: "전역 변수 … 쓰기",
   list_create: "리스트 … 만들기 (비어 있음)",
   list_create_from: "리스트 … 을(를) … 로 만들기",
+  list_create_items: "리스트 … 만들기",
+  tuple_make: "묶음",
+  dict_create: "사전 … 만들기",
+  dict_get: "사전 … 에서 … 찾기",
+  flow_for_pair: "… 에서 (…, …) 꺼내며 반복",
   list_append: "… 에 … 추가하기",
   list_insert: "… 의 … 번째에 … 끼워 넣기 (0부터)",
   list_remove_at: "… 의 … 번째 항목 지우기 (0부터)",
@@ -110,20 +115,27 @@ const BUILTIN_REQUIRED: Record<string, string[]> = {
   list_index: ["V"],
   list_reversed: ["X"],
   list_stat: ["X"],
+  dict_get: ["KEY"],
+  flow_for_pair: ["LIST"],
   procedures_defreturn: ["RETURN"],
 };
 
 export function requiredInputs(type: string, extraState: unknown): string[] {
   const spec = findActionByBlock(type) ?? findValueByBlock(type);
   if (spec) return spec.parts.filter((p) => p.kind === "value").map((p) => p.name);
-  const state = (extraState ?? {}) as { elseIfCount?: unknown; params?: unknown };
+  const state = (extraState ?? {}) as { elseIfCount?: unknown; params?: unknown; optional?: unknown; itemCount?: unknown };
+  const times = (n: unknown) => Array.from({ length: typeof n === "number" ? n : 0 }, (_, i) => i);
+  if (type === "tuple_make" || type === "list_create_items") return times(state.itemCount).map((i) => `ITEM${i}`);
+  if (type === "dict_create") return times(state.itemCount).flatMap((i) => [`KEY${i}`, `VAL${i}`]);
   if (type === "controls_if") {
     const n = typeof state.elseIfCount === "number" ? state.elseIfCount : 0;
     return Array.from({ length: n + 1 }, (_, i) => `IF${i}`);
   }
   if (type === "procedures_callnoreturn" || type === "procedures_callreturn") {
     const n = Array.isArray(state.params) ? state.params.length : 0;
-    return Array.from({ length: n }, (_, i) => `ARG${i}`);
+    // 기본값이 있는 매개변수 칸은 비워 둘 수 있다
+    const optional = Array.isArray(state.optional) ? state.optional : [];
+    return Array.from({ length: n }, (_, i) => i).filter((i) => !optional.includes(i)).map((i) => `ARG${i}`);
   }
   return BUILTIN_REQUIRED[type] ?? [];
 }

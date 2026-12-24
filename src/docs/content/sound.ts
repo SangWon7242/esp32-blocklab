@@ -20,6 +20,10 @@ export const soundContent: Record<string, BlockContent> = {
     concept: "수동 부저를 PWM 핀에 준비하고 이름을 붙여요. 수동 부저는 PWM 의 주파수(1초에 떨리는 횟수)대로 소리를 내서 도·레·미 같은 음을 연주할 수 있습니다. 처음에는 duty(0) 으로 조용히 두어요.",
     example: { title: "'라' 음 1초 울리기", code: `${BEEPER_SETUP}\n${tone(440, 1)}` },
   },
+  dev_beeper_connect: {
+    concept: "부저를 PWM 핀에 연결하고 조용히 해 두는 두 줄이에요. 음 높이(freq)는 나중에 소리를 낼 때 정합니다. 악보를 읽어 연주하는 프로그램에서 써요.",
+    example: { title: "연결하고 '라' 음 1초 울리기", code: `beeper = PWM(Pin(25))\nbeeper.duty(0)\n${tone(440, 1)}` },
+  },
   dev_beeper_tone: {
     concept: "수동 부저로 정한 높이(Hz)의 음을 정한 초만큼 울려요. 주파수를 정하고(freq), 소리를 켜고(duty 512), 기다린 뒤, 소리를 끄는(duty 0) 네 줄이 만들어집니다. 주파수가 클수록 높은 소리예요.",
     example: { title: "낮은 음에서 높은 음으로", code: `${BEEPER_SETUP}\n${tone(262, 0.3)}\n${tone(523, 0.3)}\n${tone(1047, 0.3)}` },
@@ -41,5 +45,9 @@ export const soundContent: Record<string, BlockContent> = {
       title: "버튼을 누를 때만 소리 내기",
       code: `${BEEPER_SETUP}\nbutton = Pin(14, Pin.IN, Pin.PULL_UP)\nwhile True:\n    if button.value() == 0:\n${tone(440, 0.2, "        ")}\n    else:\n        beeper.duty(0)`,
     },
+  },
+  dev_beeper_deinit: {
+    concept: "부저에 쓰던 PWM 을 끝내요. 코드로는 beeper.deinit() 입니다. 연주를 다 마친 뒤 핀을 풀어 줄 때 써요.",
+    example: { title: "한 번 울리고 끝내기", code: `${BEEPER_SETUP}\n${tone(440, 0.5)}\nbeeper.deinit()` },
   },
 };

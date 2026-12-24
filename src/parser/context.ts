@@ -2,7 +2,8 @@ import type { SyntaxNode } from "@lezer/common";
 import { Source } from "./tree";
 import type { UnparsedItem } from "./types";
 
-export type FunctionInfo = { params: string[]; returns: boolean };
+/** optional 은 기본값이 있어 부를 때 비워도 되는 매개변수 번호 */
+export type FunctionInfo = { params: string[]; returns: boolean; optional: number[] };
 
 /** 한 번 파싱하는 동안의 상태: 변수·장치·함수 표와 접기 여부 */
 export class ParseContext {
@@ -21,6 +22,8 @@ export class ParseContext {
   /** 코드에 이름(VariableName)이 나온 횟수. 준비 줄의 대입 한 번뿐이면 그 이름은 다른 데서 쓰이지 않는다 (foldOnlyWith) */
   readonly nameCounts = new Map<string, number>();
   readonly functions = new Map<string, FunctionInfo>();
+  /** 사전 글자 `{…}` 를 담은 적이 있는 변수 이름. `x[이름]` 을 "n번째 항목" 이 아니라 사전 찾기로 읽는다 */
+  readonly dicts = new Set<string>();
   readonly unparsed: UnparsedItem[] = [];
   /** 같은 이름이 앞에 이미 있는 맨 바깥 def 의 시작 위치. code_stmt 로 남긴다 */
   readonly duplicateDefs = new Set<number>();

@@ -9,6 +9,7 @@ const text = (t: string) => ({ shadow: { type: "text", fields: { TEXT: t } } });
  * 다른 칸에서도 찾을 만한 블록은 또 넣지 말고 글자 표시(label)로 어느 칸에 있는지 알린다.
  */
 /** 리스트 변수 items 를 읽는 블록 (그림자가 아니라 진짜 변수 블록: 다른 변수로 바꿔 끼울 수 있다) */
+const str = (text: string) => ({ shadow: { type: "text", fields: { TEXT: text } } });
 const items = () => ({ block: { type: "variables_get", fields: { VAR: { name: "items" } } } });
 
 export const toolbox = {
@@ -35,6 +36,7 @@ export const toolbox = {
         block("flow_for_range", { inputs: { FROM: num(0), TO: num(5) } }),
         block("flow_for_range_step", { inputs: { FROM: num(10), TO: num(0), STEP: num(-2) } }),
         block("flow_for_each", { inputs: { LIST: items() } }),
+        block("flow_for_pair", { inputs: { LIST: items() } }),
         block("flow_break"),
         block("flow_continue"),
       ],
@@ -87,6 +89,7 @@ export const toolbox = {
       contents: [
         block("list_create"),
         block("list_create_from"),
+        block("list_create_items", { extraState: { itemCount: 2 }, inputs: { ITEM0: num(1), ITEM1: num(2) } }),
         block("list_append", { inputs: { V: num(4) } }),
         block("list_insert", { inputs: { I: num(0), V: num(5) } }),
         block("list_remove_at", { inputs: { I: num(0) } }),
@@ -98,6 +101,9 @@ export const toolbox = {
         block("list_stat", { inputs: { X: items() } }),
         block("list_index", { inputs: { V: num(3) } }),
         block("list_reversed", { inputs: { X: items() } }),
+        block("tuple_make", { extraState: { itemCount: 2 }, inputs: { ITEM0: str("C5"), ITEM1: num(1) } }),
+        block("dict_create", { extraState: { itemCount: 2 }, inputs: { KEY0: str("C5"), VAL0: num(523), KEY1: str("D5"), VAL1: num(587) } }),
+        block("dict_get", { inputs: { KEY: str("C5") } }),
         { kind: "label", text: "각 항목 반복은 「흐름」 칸에 있어요" },
         { kind: "label", text: "들어 있는가는 「판단」 칸에 있어요" },
       ],

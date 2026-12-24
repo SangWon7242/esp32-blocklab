@@ -69,6 +69,22 @@ export const flowBlocks: Record<string, unknown>[] = [
     tooltip: "for 변수 in 리스트: 리스트(또는 글자)의 항목을 앞에서부터 하나씩 변수에 넣으며 반복합니다.",
   },
   {
+    type: "flow_for_pair",
+    message0: "%1 에서 ( %2 , %3 ) 꺼내며 반복",
+    args0: [
+      { type: "input_value", name: "LIST" },
+      { type: "field_variable", name: "VAR", variable: "note" },
+      { type: "field_variable", name: "VAR2", variable: "beat" },
+    ],
+    message1: "%1",
+    args1: [{ type: "input_statement", name: "DO" }],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
+    style: "loop_blocks",
+    tooltip: "for a, b in 리스트: 묶음이 든 리스트에서 하나씩 꺼내 앞 값과 뒤 값을 두 변수에 나누어 담으며 반복합니다.",
+  },
+  {
     type: "controls_whileUntil",
     message0: "%1 %2",
     args0: [
