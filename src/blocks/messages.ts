@@ -14,6 +14,9 @@ export function applyKoreanMessages(): void {
     LOGIC_BOOLEAN_FALSE: "거짓",
     VARIABLES_SET: "%1 을(를) %2 로 정하기",
     PROCEDURES_DEFNORETURN_TITLE: "함수 정의하기",
+    // Blockly 가 새 함수 블록에 다는 안내 글. 블록 코멘트는 코드 주석이 되므로(def 줄 끝에 "# 이 함수를 설명하세요...") 비운다
+    PROCEDURES_DEFNORETURN_COMMENT: "",
+    PROCEDURES_DEFRETURN_COMMENT: "",
     // 팔레트 함수 블록의 처음 이름. 그대로 써도 코드에 같은 이름이 나오도록 파이썬 이름으로 둔다
     PROCEDURES_DEFNORETURN_PROCEDURE: "my_function",
     PROCEDURES_DEFRETURN_TITLE: "함수 정의하기",

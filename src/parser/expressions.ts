@@ -1,3 +1,5 @@
+import { tupleBlock } from "./collections";
+import { userCall } from "./procedures";
 import type { SyntaxNode } from "@lezer/common";
 import { block, bool, codeExpr, num, str, varGet } from "./builders";
 import type { ParseContext } from "./context";
@@ -124,6 +126,14 @@ function logicBlock(node: SyntaxNode, ctx: ParseContext): BlockJson {
     return left;
   };
   return chain("or", chain("and", atom))();
+}
+
+/** `d[k]` 에서 d 가 사전을 담은 변수이거나 k 가 글자면(리스트는 글자로 못 찾는다) 사전 찾기 */
+function dictGet(node: SyntaxNode, ctx: ParseContext): BlockJson | null {
+  const kids = children(node);
+  if (kids.length !== 4 || kids[0].name !== "VariableName" || kids[1].name !== "[" || kids[3].name !== "]" || kids[2].name === ":" || kids[2].name === ",") return null;
+  const name = ctx.src.slice(kids[0]);
+  return ctx.dicts.has(name) || (kids[2].name === "String" && isListVariable(name, ctx)) ? block("dict_get", { VAR: { id: ctx.varId(name) } }, { KEY: convertExpr(kids[2], ctx) }) : null;
 }
 
 function fallback(node: SyntaxNode, ctx: ParseContext): BlockJson {
@@ -256,7 +266,10 @@ function convertAny(node: SyntaxNode, ctx: ParseContext): BlockJson {
     }
     case "CallExpression": {
       const { callee, args, plain } = callParts(node);
-      if (!plain) return fallback(node, ctx);
+      if (!plain) {
+        const named = callee.name === "VariableName" ? userCall("procedures_callreturn", node, ctx.src.slice(callee), ctx) : null;
+        return named ?? fallback(node, ctx);
+      }
       if (callee.name === "VariableName") {
         const name = ctx.src.slice(callee);
         if (name === "str" && args.length === 1) return block("calc_str", undefined, { X: convertExpr(args[0], ctx) });
@@ -270,9 +283,7 @@ function convertAny(node: SyntaxNode, ctx: ParseContext): BlockJson {
         if ((name === "max" || name === "min" || name === "sum") && args.length === 1) return block("list_stat", { OP: name.toUpperCase() }, { X: convertExpr(args[0], ctx) });
         if (name === "len" && args.length === 1) return block("calc_len", undefined, { X: convertExpr(args[0], ctx) });
         if (name === "reversed" && args.length === 1) return block("list_reversed", undefined, { X: convertExpr(args[0], ctx) });
-        const fn = ctx.functions.get(name);
-        if (fn && fn.returns && args.length === fn.params.length) return callBlock("procedures_callreturn", name, fn.params, args, ctx);
-        return fallback(node, ctx);
+        return userCall("procedures_callreturn", node, name, ctx) ?? fallback(node, ctx);
       }
       const member = memberParts(callee, ctx);
       if (member?.obj === "random" && member.prop === "randint" && args.length === 2) {
@@ -294,7 +305,11 @@ function convertAny(node: SyntaxNode, ctx: ParseContext): BlockJson {
       }
       return fallback(node, ctx);
     }
+    case "TupleExpression": return tupleBlock(node, ctx) ?? fallback(node, ctx);
     case "MemberExpression": {
+      // 사전[이름] → 사전 찾기
+      const dict = dictGet(node, ctx);
+      if (dict) return dict;
       // x[i] 만 "n번째 항목" 블록으로. x[1:3]·x[:]·x[a, b] 는 코드로 (속성 a.b 는 장치 값이 먼저 본다)
       const kids = children(node);
       if (kids.length === 4 && kids[1].name === "[" && kids[3].name === "]" && kids[2].name !== ":" && kids[2].name !== ",") {
@@ -351,10 +366,4 @@ function mapParts(inner: SyntaxNode, ctx: ParseContext): BlockJson | null {
   if (!parts) return null;
   const [X, A, B, C, D] = parts;
   return block("calc_map", undefined, { X, A, B, C, D });
-}
-
-export function callBlock(type: "procedures_callreturn" | "procedures_callnoreturn", name: string, params: string[], args: SyntaxNode[], ctx: ParseContext): BlockJson {
-  const inputs: Record<string, BlockJson> = {};
-  args.forEach((a, i) => { inputs[`ARG${i}`] = convertExpr(a, ctx); });
-  return block(type, undefined, inputs, { name, params });
 }

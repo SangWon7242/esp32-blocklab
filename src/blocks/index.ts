@@ -8,6 +8,8 @@ import { judgeBlocks } from "./definitions/judge";
 import { calcBlocks } from "./definitions/calc";
 import { dataBlocks } from "./definitions/data";
 import { codeBlocks } from "./definitions/code";
+import { collectionBlocks, registerCollectionMutators } from "./definitions/collection";
+import { extendProcedureBlocks } from "./procedureExtras";
 import { aiCardBlocks } from "./definitions/aicard";
 import { isValidPythonName } from "./names";
 import { installVariableFieldMenu } from "./variableField";
@@ -20,7 +22,7 @@ export { registerEntryToolbox } from "./entryToolbox";
 export { registerVariableFlyout, variableFlyout } from "./variableFlyout";
 export { FUNCTION_NAME_HINT, isProgramName, isReservedName, isValidPythonName, PROGRAM_NAME_HINT, PYTHON_KEYWORDS, VARIABLE_NAME_HINT } from "./names";
 
-const definitions = [...startBlocks, ...flowBlocks, ...judgeBlocks, ...calcBlocks, ...dataBlocks, ...deviceBlockDefinitions(), ...codeBlocks, ...aiCardBlocks];
+const definitions = [...startBlocks, ...flowBlocks, ...judgeBlocks, ...calcBlocks, ...dataBlocks, ...collectionBlocks, ...deviceBlockDefinitions(), ...codeBlocks, ...aiCardBlocks];
 
 export const CUSTOM_BLOCK_TYPES: readonly string[] = definitions.map((d) => d.type as string);
 
@@ -57,7 +59,10 @@ export function registerBlocks(): void {
   delete Blockly.Blocks["procedures_ifreturn"];
   // 내장 controls_whileUntil 을 같은 이름의 엔트리식 정의로 바꾼다 (덮어쓰기 경고 방지)
   delete Blockly.Blocks["controls_whileUntil"];
+  registerCollectionMutators();
   Blockly.defineBlocksWithJsonArray(definitions);
+  // 함수 블록의 기본값 · 이름 붙여 넘기기 (블록을 만들기 전에)
+  extendProcedureBlocks();
   // 엔트리는 "만약"도 흐름(하늘색) 블록이다
   for (const type of ["controls_if", "controls_ifelse"]) {
     const def = Blockly.Blocks[type];

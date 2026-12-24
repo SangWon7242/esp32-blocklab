@@ -224,8 +224,8 @@ describe("계획 6 변수·리스트·흐름 블록", () => {
     const listItems = cats[at].contents! as { kind?: string; type?: string; text?: string }[];
     expect(listItems.filter((b) => b.kind === "label").map((b) => b.text)).toEqual(["각 항목 반복은 「흐름」 칸에 있어요", "들어 있는가는 「판단」 칸에 있어요"]);
     expect(listItems.filter((b) => b.kind === "block").map((b) => b.type)).toEqual([
-      "list_create", "list_create_from", "list_append", "list_insert", "list_remove_at", "list_remove_value", "list_clear", "list_set",
-      "calc_item", "calc_len", "list_stat", "list_index", "list_reversed",
+      "list_create", "list_create_from", "list_create_items", "list_append", "list_insert", "list_remove_at", "list_remove_value", "list_clear", "list_set",
+      "calc_item", "calc_len", "list_stat", "list_index", "list_reversed", "tuple_make", "dict_create", "dict_get",
     ]);
     const flow = cats.find((c) => c.name === "흐름")!.contents!.map((b) => b.type);
     expect(flow).toEqual(expect.arrayContaining(["flow_for_range", "flow_for_each", "flow_break", "flow_continue", "flow_repeat_n"]));

@@ -192,11 +192,11 @@ describe("문장", () => {
 describe("뜻이 바뀔 수 있는 구문은 코드 블록으로", () => {
   const lines = (code: string) => parse(code).unparsed.map((u) => u.line);
 
-  it("(a) 기본값·*args 매개변수가 있는 def 는 통째로 code_stmt, 함수로 등록하지 않는다", () => {
-    const src = "def f(a, b=1):\n    pass\n\nf(1)\n";
+  it("(a) *args·형식 표시 매개변수가 있는 def 는 통째로 code_stmt, 함수로 등록하지 않는다", () => {
+    const src = "def f(a, *b):\n    pass\n\nf(1)\n";
     const b = body(src);
     expect(b.map((x) => x.type)).toEqual(["code_stmt", "code_stmt"]);
-    expect(String(b[0].fields?.CODE)).toMatch(/^def f\(a, b=1\):\n    pass/);
+    expect(String(b[0].fields?.CODE)).toMatch(/^def f\(a, \*b\):\n    pass/);
     expect(b[1].fields?.CODE).toBe("f(1)");
     expect(tops(src)).toHaveLength(0);
     expect(lines(src)).toEqual([1, 4]);
@@ -222,8 +222,8 @@ describe("뜻이 바뀔 수 있는 구문은 코드 블록으로", () => {
     const src = "for j in range(0, 10, step=2):\n    pass\n";
     expect(body(src)).toEqual([{ type: "code_stmt", fields: { CODE: "for j in range(0, 10, step=2):\n    pass" } }]);
     expect(lines(src)).toEqual([1]);
-    const pairs = "for a, b in pairs:\n    pass\n";
-    expect(body(pairs)).toEqual([{ type: "code_stmt", fields: { CODE: "for a, b in pairs:\n    pass" } }]);
+    const triples = "for a, b, c in triples:\n    pass\n";
+    expect(body(triples)).toEqual([{ type: "code_stmt", fields: { CODE: "for a, b, c in triples:\n    pass" } }]);
   });
 
   it("(d) 쓴 그대로 돌아오지 않는 숫자는 code_expr", () => {

@@ -2,6 +2,8 @@ import type * as Blockly from "blockly";
 import { Order } from "blockly/python";
 import type { MicroPythonGenerator } from "./generator";
 import { registerDeviceGenerators } from "@/devices/toCodegen";
+import { registerCollectionGenerators } from "./collections";
+import { registerProcedureGenerators } from "./procedures";
 import { AI_CARD_FUNCTION, AI_CARD_PARAM } from "@/aicard/cards";
 
 type Gen = MicroPythonGenerator;
@@ -105,6 +107,11 @@ export function registerForBlocks(gen: Gen): void {
     const gen = g as Gen;
     return `for ${varName(block, gen)} in ${value(block, gen, "LIST", Order.NONE, "[]")}:\n${branch(block, gen, "DO")}`;
   };
+  f["flow_for_pair"] = (block, g) => {
+    const gen = g as Gen;
+    const names = ["VAR", "VAR2"].map((field) => gen.getVariableName(block.getFieldValue(field))).join(", ");
+    return `for ${names} in ${value(block, gen, "LIST", Order.NONE, "[]")}:\n${branch(block, gen, "DO")}`;
+  };
   f["flow_break"] = () => "break\n";
   f["flow_continue"] = () => "continue\n";
   f["flow_wait"] = (block, g) => `time.sleep(${value(block, g as Gen, "SEC")})\n`;
@@ -184,22 +191,8 @@ export function registerForBlocks(gen: Gen): void {
     return [`"${escaped}"`, Order.ATOMIC];
   };
 
-  // 내장 함수 정의는 global 선언을 넣으므로 덮어쓴다
-  const defGenerator = (block: Blockly.Block, g: Gen) => {
-    const name = g.getProcedureName(block.getFieldValue("NAME"));
-    const params = block.getVarModels().map((v) => g.getVariableName(v.getId()));
-    let body = g.statementToCode(block, "STACK");
-    const ret = block.getInput("RETURN") ? g.valueToCode(block, "RETURN", Order.NONE) : "";
-    // 코드 지도: return 줄은 몸통 마지막 블록과 같은 들여쓰기라 정의 블록 표식을 다시 연다
-    const returnLine = ret ? `${g.markFor(block, g.INDENT)}${g.INDENT}return ${ret}\n` : "";
-    if (!body && !returnLine) body = g.PASS;
-    // 함수 정의 블록은 null 을 돌려주므로 Blockly 가 표식을 붙이지 않는다. def 줄 앞에 직접 넣는다 (지도 모드에서만)
-    const code = `${g.markFor(block)}def ${name}(${params.join(", ")}):\n${body}${returnLine}`;
-    g.setDefinition(`%${name}`, g.scrubBlock(block, code));
-    return null;
-  };
-  f["procedures_defnoreturn"] = (block, g) => defGenerator(block, g as Gen);
-  f["procedures_defreturn"] = (block, g) => defGenerator(block, g as Gen);
+  registerCollectionGenerators(gen);
+  registerProcedureGenerators(gen);
 
   // 행사용 AI 카드 (lib-v1.7.0): 「AI 가 카드를 보면」은 def on_card(card): 정의 (함수 정의처럼 몸통 앞 함수 자리에 둔다)
   f["aicard_on_card"] = (block, g) => {

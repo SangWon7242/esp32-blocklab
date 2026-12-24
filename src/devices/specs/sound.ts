@@ -50,6 +50,27 @@ export const buzzerPassive: DeviceSpec = {
       fields: ([a, b, c]) => (a[1] === b[1] && a[1] === c[1] && validPins(a[2]) ? { PIN: a[2], VAR: a[1] } : null),
     },
   },
+  extraSetups: [
+    {
+      // freq 를 정하지 않고 조용히만 해 두는 두 줄 (음 높이는 연주할 때마다 정하는 멜로디 코드)
+      blockType: "dev_beeper_connect",
+      message: "부저를 핀 %1 에 조용히 연결하고 %2 이름 붙이기",
+      parts: [pinNo("PIN", 25, "out"), { kind: "var", name: "VAR", default: "beeper" }],
+      tooltip: "beeper = PWM(Pin(25)) 와 beeper.duty(0) — 음 높이는 나중에 소리를 낼 때 정합니다.",
+      lines: (v) => [`${v.VAR} = PWM(Pin(${v.PIN}))`, `${v.VAR}.duty(0)`],
+      kind: "beeper",
+      provides: (v) => [v.VAR],
+      pattern: {
+        lines: [
+          new RegExp(String.raw`^${RE_NAME}\s*=\s*PWM\(\s*Pin\(\s*${RE_PIN}\s*\)\s*\)$`),
+          new RegExp(String.raw`^${RE_NAME}\.duty\(\s*0\s*\)$`),
+        ],
+        fields: ([a, b]) => (a[1] === b[1] && validPins(a[2]) ? { PIN: a[2], VAR: a[1] } : null),
+        // LED 밝기 조절도 같은 두 줄이라, 이름이 부저답거나 코드가 음 높이(freq)를 바꿀 때만 부저로 본다
+        guard: (v, code) => /beep|buzz|speaker|piezo/i.test(v.VAR) || new RegExp(String.raw`(?<![\w.])${v.VAR}\.freq\(`).test(code),
+      },
+    },
+  ],
   actions: [
     {
       blockType: "dev_beeper_tone", message: "%1 로 %2 Hz 음을 %3 초 울리기",
@@ -90,6 +111,13 @@ export const buzzerPassive: DeviceSpec = {
       tooltip: "beeper.duty(0) — 소리를 끕니다.",
       code: (v) => `${v.VAR}.duty(0)`,
       pattern: { kind: "method", name: "duty", args: [["0"]], objPart: "VAR" },
+    },
+    {
+      blockType: "dev_beeper_deinit", message: "%1 끝내기 (소리 장치 끄기)",
+      parts: [{ kind: "var", name: "VAR", default: "beeper" }],
+      tooltip: "beeper.deinit() — 핀의 PWM 을 풀어 줍니다. 프로그램을 마칠 때 씁니다.",
+      code: (v) => `${v.VAR}.deinit()`,
+      pattern: { kind: "method", name: "deinit", args: [], objPart: "VAR" },
     },
   ],
   values: [],

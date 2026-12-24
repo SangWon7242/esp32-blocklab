@@ -7,7 +7,7 @@ const DEFS = new Set(["procedures_defnoreturn", "procedures_defreturn"]);
  * 변수 이름에 새 값을 넣는(파이썬이 그 이름을 함수의 지역 변수로 보는) 블록: 정하기, 만큼 바꾸기(+=), 리스트 만들기.
  * 리스트에 추가·끼우기·지우기·n번째 정하기는 리스트 안을 고칠 뿐 이름에 새 값을 넣지 않으므로 global 이 없어도 된다.
  */
-const ASSIGNS_VAR = new Set(["variables_set", "var_change", "list_create", "list_create_from"]);
+const ASSIGNS_VAR = new Set(["variables_set", "var_change", "list_create", "list_create_from", "list_create_items", "dict_create"]);
 
 /** 블록을 담은 함수 정의 블록 (함수 밖이면 undefined) */
 function enclosingDef(ctx: LintContext, b: FlatBlock): FlatBlock | undefined {

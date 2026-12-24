@@ -48,6 +48,8 @@ export type SetupPattern = {
    * (registry.ts setupVars). provides 와 다를 때만 적는다.
    */
   vars?: (m: RegExpExecArray[]) => string[];
+  /** 줄 모양만으로는 어느 장치인지 모를 때 코드 전체를 보고 정한다. false 면 접지 않는다 */
+  guard?: (fields: Values, code: string) => boolean;
 };
 export type ActionPattern =
   | { kind: "none" }                                   // 파서가 되돌리지 않는 명령(다른 블록들로 돌아온다)

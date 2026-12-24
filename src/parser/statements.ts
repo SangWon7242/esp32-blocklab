@@ -1,9 +1,11 @@
 import type { SyntaxNode } from "@lezer/common";
 import { block, chain, codeStmt, commentText, num, varSet, withComment } from "./builders";
 import { definedNames } from "./codeNames";
+import { dictBlock, listRowsBlock } from "./collections";
+import { userCall } from "./procedures";
 import type { ParseContext } from "./context";
 import { matchActionLines, matchCall, matchSetupAt, setupBlock } from "./devices";
-import { callBlock, callParts, convertAllOrNull, convertExpr, isListVariable, isWholeNot, memberParts } from "./expressions";
+import { callParts, convertAllOrNull, convertExpr, isListVariable, isWholeNot, memberParts } from "./expressions";
 import { functionParts, isKnownImport, returnsValue } from "./patterns";
 import { bodyStatements, children, operands } from "./tree";
 import type { BlockJson } from "./types";
@@ -111,6 +113,13 @@ function forParts(node: SyntaxNode, ctx: ParseContext): { target: string; iter: 
   return { target: ctx.src.slice(kids[1]), iter: kids[3] };
 }
 
+/** for a, b in xs: 의 (두 이름, 반복할 것, 몸통). 이름이 둘이 아니면 null */
+function forPairParts(node: SyntaxNode, ctx: ParseContext): { first: string; second: string; iter: SyntaxNode; body: SyntaxNode } | null {
+  const k = children(node).filter((n) => n.name !== "Comment");
+  if (k.length !== 7 || k[0].name !== "for" || k[1].name !== "VariableName" || k[2].name !== "," || k[3].name !== "VariableName" || k[4].name !== "in" || k[6].name !== "Body") return null;
+  return { first: ctx.src.slice(k[1]), second: ctx.src.slice(k[3]), iter: k[5], body: k[6] };
+}
+
 const one = (b: BlockJson, consumed = 1): Converted => ({ blocks: [b], tops: [], consumed });
 const none = (consumed = 1): Converted => ({ blocks: [], tops: [], consumed });
 // 복합문 조각은 Body 끝의 줄바꿈까지 담기므로 끝 공백을 뗀다 (code_stmt 생성기가 줄바꿈을 붙인다)
@@ -139,7 +148,13 @@ function convertStatement(node: SyntaxNode, ctx: ParseContext, topLevel: boolean
       if (target.name === "VariableName") {
         const name = ctx.src.slice(target);
         // items = [] / items = [1, 2, 3] → 리스트 만들기 (항목은 대괄호 안 원문 그대로, 여러 줄이면 코드 식으로)
+        if (value.name === "DictionaryExpression" && !ctx.devices.has(name)) {
+          const dict = dictBlock(name, value, ctx);
+          return dict ? one(dict) : unknown(node, ctx);
+        }
         if (value.name === "ArrayExpression" && !ctx.devices.has(name)) {
+          const rows = listRowsBlock(name, value, ctx);
+          if (rows) return one(rows);
           const inner = ctx.src.text.slice(value.from + 1, value.to - 1).trim();
           if (!inner) return one(block("list_create", varField(name, ctx)));
           if (!inner.includes("\n")) return one(block("list_create_from", { ...varField(name, ctx), ITEMS: inner }));
@@ -188,6 +203,11 @@ function convertStatement(node: SyntaxNode, ctx: ParseContext, topLevel: boolean
       const device = matchCall(expr, ctx, "actions");
       if (device) return one(device);
       const { callee, args, plain } = callParts(expr);
+      // 학생 함수 호출 (이름 붙인 인자·기본값 생략까지)
+      if (callee.name === "VariableName") {
+        const call = userCall("procedures_callnoreturn", expr, ctx.src.slice(callee), ctx);
+        return call ? one(call) : unknown(node, ctx);
+      }
       if (!plain) return unknown(node, ctx);
       const member = memberParts(callee, ctx);
       if (member) {
@@ -214,11 +234,6 @@ function convertStatement(node: SyntaxNode, ctx: ParseContext, topLevel: boolean
         }
         return unknown(node, ctx);
       }
-      if (callee.name === "VariableName") {
-        const name = ctx.src.slice(callee);
-        const fn = ctx.functions.get(name);
-        if (fn && args.length === fn.params.length) return one(callBlock("procedures_callnoreturn", name, fn.params, args, ctx));
-      }
       return unknown(node, ctx);
     }
 
@@ -237,6 +252,12 @@ function convertStatement(node: SyntaxNode, ctx: ParseContext, topLevel: boolean
 
     case "ForStatement": {
       if (hasElseClause(node)) return unknown(node, ctx);
+      const pair = forPairParts(node, ctx);
+      if (pair) {
+        const VAR = { id: ctx.varId(pair.first) };
+        const VAR2 = { id: ctx.varId(pair.second) };
+        return one(block("flow_for_pair", { VAR, VAR2 }, { LIST: convertExpr(pair.iter, ctx), DO: convertBody(pair.body, ctx) }));
+      }
       const parts = forParts(node, ctx);
       if (!parts) return unknown(node, ctx);
       const { target, iter } = parts;
@@ -281,7 +302,7 @@ function convertStatement(node: SyntaxNode, ctx: ParseContext, topLevel: boolean
     }
 
     case "FunctionDefinition": {
-      const { name, params, body, simple } = functionParts(node, ctx);
+      const { name, params, defaults, body, simple } = functionParts(node, ctx);
       if (!topLevel || ctx.duplicateDefs.has(node.from)) return unknown(node, ctx);
       // 행사용 AI 카드: def on_card(card): (값을 돌려주지 않는다) → 「AI 가 카드를 보면」 블록
       if (simple && name === AI_CARD_FUNCTION && params.length === 1 && params[0] === AI_CARD_PARAM && !returnsValue(body)) {
@@ -302,7 +323,19 @@ function convertStatement(node: SyntaxNode, ctx: ParseContext, topLevel: boolean
       let bodyStmts = stmts;
       if (returnsValue(body)) { RETURN = convertExpr(operands(last)[0], ctx); bodyStmts = stmts.slice(0, -1); }
       const STACK = bodyStmts.every((s) => s.name === "PassStatement") ? undefined : chain(convertStatements(bodyStmts, ctx, false).blocks);
-      const def = block(RETURN ? "procedures_defreturn" : "procedures_defnoreturn", { NAME: name }, { STACK, RETURN }, { params: params.map((p) => ({ name: p, id: ctx.varId(p) })) });
+      // 매개변수 기본값은 DEF_<변수 id> 칸 (src/blocks/procedureExtras.ts)
+      const values: Record<string, BlockJson> = {};
+      const withDefault: string[] = [];
+      defaults.forEach((node, i) => {
+        if (!node) return;
+        const id = ctx.varId(params[i]);
+        withDefault.push(id);
+        values[`DEF_${id}`] = convertExpr(node, ctx);
+      });
+      const def = block(RETURN ? "procedures_defreturn" : "procedures_defnoreturn", { NAME: name }, { ...values, STACK, RETURN }, {
+        params: params.map((p) => ({ name: p, id: ctx.varId(p) })),
+        ...(withDefault.length ? { defaults: withDefault } : {}),
+      });
       return { blocks: [], tops: [def], consumed: 1 };
     }
 

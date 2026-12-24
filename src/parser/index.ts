@@ -23,13 +23,18 @@ function survey(script: SyntaxNode, ctx: ParseContext): void {
   const walk = (node: SyntaxNode) => {
     if (node.name === "AssignStatement") {
       const kids = children(node);
-      if (kids[0]?.name === "VariableName" && ctx.src.slice(kids[1]) === "=") ctx.varId(ctx.src.slice(kids[0]));
+      if (kids[0]?.name === "VariableName" && ctx.src.slice(kids[1]) === "=") {
+        ctx.varId(ctx.src.slice(kids[0]));
+        if (kids.length === 3 && kids[2].name === "DictionaryExpression") ctx.dicts.add(ctx.src.slice(kids[0]));
+      }
     }
     if (node.name === "FunctionDefinition") functionParts(node, ctx).params.forEach((p) => ctx.varId(p));
     // for 반복 변수 (for item in items: / for x in range(…):) 도 값이 정해지는 이름
     if (node.name === "ForStatement") {
       const kids = children(node);
-      if (kids[0]?.name === "for" && kids[1]?.name === "VariableName" && kids[2]?.name === "in") ctx.varId(ctx.src.slice(kids[1]));
+      // for a, b in …: 의 두 이름까지
+      const inAt = kids.findIndex((k) => k.name === "in");
+      if (kids[0]?.name === "for") for (const k of kids.slice(1, Math.max(1, inAt))) if (k.name === "VariableName") ctx.varId(ctx.src.slice(k));
     }
     if (node.name === "VariableName") {
       const name = ctx.src.slice(node);
@@ -52,13 +57,13 @@ function survey(script: SyntaxNode, ctx: ParseContext): void {
   const defs = new Map<string, { paramText: string; body: SyntaxNode | null }>();
   for (const node of top) {
     if (node.name !== "FunctionDefinition") continue;
-    const { name, params, paramText, body, simple } = functionParts(node, ctx);
+    const { name, params, defaults, paramText, body, simple } = functionParts(node, ctx);
     if (defs.has(name)) { ctx.duplicateDefs.add(node.from); continue; }
     defs.set(name, { paramText, body });
     ctx.calledNames.add(name);
     // def on_card(card): 은 함수 블록이 아니라 「AI 가 카드를 보면」 블록이 된다 (statements.ts). 부르는 줄은 코드로 남는다
     const aiCardEvent = name === AI_CARD_FUNCTION && params.length === 1 && params[0] === AI_CARD_PARAM && !returnsValue(body);
-    if (simple && !aiCardEvent) ctx.functions.set(name, { params, returns: returnsValue(body) });
+    if (simple && !aiCardEvent) ctx.functions.set(name, { params, returns: returnsValue(body), optional: defaults.flatMap((d, i) => (d ? [i] : [])) });
   }
   // 장치 블록이 부르는 짧은 도우미(get_distance·show …) 중 표준 몸통의 최상위 def 로 있는 것: 그 호출이 장치 블록으로 돌아온다
   for (const h of allActionHelpers()) if (ctx.functions.has(h.name) && isStandardHelper(h, defs.get(h.name), ctx)) ctx.standardHelpers.add(h.name);

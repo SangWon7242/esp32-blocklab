@@ -63,6 +63,7 @@ export function matchSetupAt(texts: string[], i: number, ctx: ParseContext, inPl
     if (inPlaceOnly && !spec.inPlace) continue;
     const hit = setupLinesAt(spec, texts, i);
     if (!hit || (spec.inPlace && !inPlaceVarsKnown(spec, hit.fields, ctx))) continue;
+    if (spec.pattern.guard && !spec.pattern.guard(hit.fields, ctx.src.text)) continue;
     // foldOnlyWith: 그 함수를 정의·호출하거나, 준비가 만드는 이름(pins)을 준비 줄 말고는 아무 데서도 쓰지 않을 때만 (준비 블록만 둔 프로그램)
     if (spec.foldOnlyWith && !spec.foldOnlyWith.some((n) => ctx.calledNames.has(n)) && hit.vars.some((v) => (ctx.nameCounts.get(v) ?? 0) > 1)) continue;
     return { spec, ...hit, consumed: spec.pattern.lines.length };
