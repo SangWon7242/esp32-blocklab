@@ -35,8 +35,8 @@ export const RGBMOD_URL = `${BASE}rgb_led_module.glb`;
  */
 export const RGBMOD_MM = { w: 18.5, pcbTop: 1.6, ledY: 0.5, flange: { r: 2.9, z0: 3.6, z1: 4.6 }, body: { r: 2.5, z1: 9.2 } } as const;
 
-/** 모델의 메시를 이름 조건으로 골라 복제(외곽선 끔) */
-function useGlbMeshes(url: string, keep: (name: string) => boolean) {
+/** 모델의 메시를 이름 조건으로 골라 복제(외곽선 끔). swap: 메시 이름 → 바꿔 끼울 재질 (켜지는 불처럼 화면이 색을 바꾸는 것) */
+function useGlbMeshes(url: string, keep: (name: string) => boolean, swap?: Record<string, THREE.Material>) {
   const gltf = useGLTF(url);
   const meshes = useMemo(() => {
     const root = gltf.scene.children[0] ?? gltf.scene;
@@ -44,19 +44,26 @@ function useGlbMeshes(url: string, keep: (name: string) => boolean) {
     for (const child of root.children) {
       if (!keep(child.name)) continue;
       const c = child.clone(true);
+      const own = swap?.[child.name];
       c.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
         m.castShadow = true;
         m.receiveShadow = true;
-        (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => noOutline(mat));
+        if (own) m.material = own;
+        (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => {
+          noOutline(mat);
+          // 글자 · 배선 무늬 텍스처: 비스듬히 봐도 또렷하게
+          const map = (mat as THREE.MeshStandardMaterial).map;
+          if (map && map.anisotropy < 8) { map.anisotropy = 8; map.needsUpdate = true; }
+        });
       });
       out.push(c);
     }
     return out;
     // keep 은 부르는 쪽 상수
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gltf]);
+  }, [gltf, swap]);
   useEffect(() => () => { /* 지오메트리 · 재질은 모델과 함께 쓴다(복제는 얕다) */ }, [meshes]);
   return meshes;
 }
@@ -141,6 +148,78 @@ export function ServoGlbBody({ x, z, s }: { x: number; z: number; s: number }) {
   return (
     <group position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} scale={s}>
       {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+    </group>
+  );
+}
+
+/* ───────────── Blender 스크립트로 만든 모듈 모델 (scripts/models/*.py) ───────────── */
+
+/*
+ * 약속: mm · Z 위 · 기판 가운데가 원점 · 기판 밑면 z = 0 · 핀 쪽 가장자리가 −y. 글자 · 배선 무늬는 모델 안의 작은 텍스처 한 장.
+ * 모델의 핀 헤더(*_Header · *_Pin*)는 실물 간격(2.54mm)이라 화면에서는 빼고, 선이 닿는 그림 핀 자리에 parts.tsx 의 ModuleBase 가 그린다.
+ * 핀 이름은 수업마다 순서가 달라 모델에 찍지 않았다 — 기판의 빈 띠(핀 쪽 가장자리에서 그림 8 ~ 18)에 parts.tsx 가 쓴다.
+ */
+
+/** 눕힌 모듈 모델 하나: 기판 w × h (mm) · 기판 윗면 높이. px: 1mm 를 그림 몇 칸으로 그릴지(없으면 그림 판 폭에 맞춘다) */
+export type FlatModel = { url: string; w: number; h: number; pcbTop: number; px?: number };
+
+/** 모듈 종류(Part3D kind) → 모델. 기판 비율은 배선 그림(scripts/wiring/parts.mjs)의 판과 같다 */
+export const MODULE_GLB = {
+  /** 릴레이: 그림 110 × 80. 핀 쪽부터 핀 이름 자리 · 릴레이 통 · 단자 이름 자리 · 나사 단자 3칸(첫 칸 · 셋째 칸이 그림의 두 단자) */
+  relay: { url: `${BASE}relay_module.glb`, w: 48, h: 34.9, pcbTop: 1.6 },
+  /** RC522 카드 리더기: 실물 비율 40 × 60 그대로 80 × 120 으로(그림 판은 130 × 110 — 핀 쪽 가장자리를 맞추고 먼 쪽이 10 나온다). 먼 쪽이 안테나(카드 대는 곳) */
+  rfid: { url: `${BASE}rfid_rc522.glb`, w: 40, h: 60, pcbTop: 1.6, px: 2 },
+  /** 0.96인치 OLED: 그림 108 × 112 (실물 27.3 × 27.8 과 거의 같다) */
+  oled: { url: `${BASE}oled_ssd1306.glb`, w: 27.3, h: 28.3, pcbTop: 1.6 },
+  /** 토양 수분 센서: 그림 76 × 110. 먼 쪽 두 갈래 금빛 탐침 */
+  soil: { url: `${BASE}soil_moisture_sensor.glb`, w: 26, h: 37.63, pcbTop: 1.6 },
+  /** 수위 센서: 그림 76 × 110. 먼 쪽 은빛 줄무늬 */
+  water: { url: `${BASE}water_level_sensor.glb`, w: 26, h: 37.63, pcbTop: 1.6 },
+  /** PIR(HC-SR501): 그림 76 × 70. 돔 가운데 (0, 1.5), 꼭대기 z = 16.4 */
+  pir: { url: `${BASE}pir_hc_sr501.glb`, w: 42, h: 38.7, pcbTop: 1.6 },
+  /** DHT11: 그림 76 × 70. 하늘색 창살 상자 */
+  dht: { url: `${BASE}dht11_module.glb`, w: 29, h: 26.7, pcbTop: 1.6 },
+  /** 소리 센서: 그림 76 × 70 */
+  sound: { url: `${BASE}sound_sensor_module.glb`, w: 24.5, h: 22.5, pcbTop: 1.6 },
+  /** 불꽃 센서: 그림 76 × 70 */
+  flame: { url: `${BASE}flame_sensor_module.glb`, w: 24.5, h: 22.5, pcbTop: 1.6 },
+  /** 장애물 감지 센서: 그림 64 × 150 */
+  irobstacle: { url: `${BASE}ir_obstacle_sensor.glb`, w: 14, h: 32.8, pcbTop: 1.6 },
+  /** 팬 모듈: 그림 110 × 92. 날개(Fan_Propeller)는 제 Z 축으로 돈다 */
+  fan: { url: `${BASE}fan_motor_module.glb`, w: 55, h: 46, pcbTop: 1.6 },
+} as const satisfies Record<string, FlatModel>;
+
+/** 릴레이(mm): 핀 이름 줄 가운데 y · 단자 이름 줄 가운데 y · 단자의 선 구멍 가운데 높이. 신호 불은 메시 Relay_LED_IN */
+export const RELAY_MM = { namesY: -12, termNamesY: 7.7, slotZ: 4.9 } as const;
+/** OLED(mm): 빛나는 화면(128 × 64 점) 가운데 y · 크기 · 윗면 높이 — 화면 글자를 이 자리에 그린다 */
+export const OLED_MM = { screenY: -0.77, screenW: 21.74, screenH: 10.86, screenTop: 3.07 } as const;
+/** 소리 센서(mm): 마이크 가운데 · 윗면 높이. 감지 불은 메시 Sound_LED_OUT */
+export const SOUND_MM = { micY: 5.9, micTop: 8.4 } as const;
+/** 불꽃 센서(mm): 눕힌 수광 LED 의 끝 y · 축 높이. 감지 불은 메시 Flame_LED_OUT */
+export const FLAME_MM = { tipY: 16.05, eyeZ: 4.5 } as const;
+/** 장애물 감지 센서(mm): 눕힌 적외선 LED 둘의 끝 y · 축 높이. 감지 불은 메시 Obstacle_LED_OUT */
+export const OBSTACLE_MM = { tipY: 19.7, eyeZ: 4.5 } as const;
+
+const HEADER = /_(Header|Pin\d*)$/;
+
+/**
+ * 눕힌 모듈 모델: 기판 가운데 (x, z)에, 핀 쪽(모델 −y)이 face 쪽을 보게 놓는다 (1: +z = 그림 아래, −1: −z = 그림 위). s: 배율.
+ * skip: 빼고 그릴 메시 이름(기본: 핀 헤더), swap: 메시 이름 → 바꿔 끼울 재질(부르는 쪽이 useMemo 로 고정),
+ * nodes: 그린 메시를 이름으로 꺼내 쓸 곳(돌리는 날개처럼 화면이 움직이는 것)
+ */
+export function FlatGlbBody({ url, x, z, face, s, skip = HEADER, swap, nodes }: {
+  url: string; x: number; z: number; face: 1 | -1; s: number; skip?: RegExp; swap?: Record<string, THREE.Material>; nodes?: { current: Record<string, THREE.Object3D> };
+}) {
+  const meshes = useGlbMeshes(url, (n) => !skip.test(n), swap);
+  useEffect(() => {
+    if (nodes) nodes.current = Object.fromEntries(meshes.map((m) => [m.name, m]));
+  }, [meshes, nodes]);
+  // 모델 z(위) → y, 모델 −y(핀 쪽) → +z. 핀이 −z 쪽(그림 위)이면 반 바퀴 돌린다
+  return (
+    <group position={[x, 0, z]} rotation={[0, face > 0 ? 0 : Math.PI, 0]}>
+      <group rotation={[-Math.PI / 2, 0, 0]} scale={s}>
+        {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+      </group>
     </group>
   );
 }

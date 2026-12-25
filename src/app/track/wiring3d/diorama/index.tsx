@@ -18,7 +18,7 @@ import { PARCEL_ROOM, ParcelBox } from "./parcel";
 import { MIRROR_ROOM, MirrorRoom, SORTER_ROOM, SorterRoom, VOTE_ROOM, VoteRoom } from "./aiwork";
 import { CLAP_ROOM, ClapStage, COMFORT_ROOM, ComfortRoom } from "./numberlab";
 import { RHYTHM_ROOM, RhythmArcade } from "./rhythm";
-import { ProjectSite, projectRoomFor } from "./project";
+import { ProjectSite, projectFrameFor, projectRoomFor } from "./project";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -77,6 +77,9 @@ export function dioramaRoom(chapterId: string | null | undefined): { w: number; 
   const n = num(chapterId);
   return n ? SPECS[n]?.room : projectRoomFor(chapterId);
 }
+
+/** 자율 프로젝트의 현장 보기를 화면에 담는 틀 (높이 · 바라볼 높이). 다른 챕터는 없음 — 진짜 장소처럼 보이는 빛도 이 틀이 있을 때만 쓴다 */
+export const siteFrame = projectFrameFor;
 
 /** 초음파 센서 앞에서 끄는 물체 */
 export type SonarTarget = "car" | "person" | "hand" | "wall" | "none";
