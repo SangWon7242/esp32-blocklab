@@ -9,6 +9,7 @@ import type { ProgressStore, StepRecord } from "@/track/progress";
 import type { ChapterSnapshot } from "@/track/snapshot";
 import { setBlocklyMediaPath } from "./mediaPath";
 import { setMediapipePath } from "@/vision/pose";
+import { setPysimPath } from "@/pysim/loader";
 import { CODE_FONT_SIZE_VAR, useCodeFontSize } from "./codeFontSize";
 import { ChromeContext, type Chrome } from "./chrome";
 
@@ -93,6 +94,11 @@ export type HostProps = {
    */
   mediapipePath?: string;
   /**
+   * 브라우저 MicroPython 파일 폴더 (lib-v1.43.0, 선택): micropython.mjs · micropython.wasm · pysim-worker.js. 기본 "/blocklab/micropython/".
+   * 호스트는 dist-lib/micropython/ 의 파일을 같은 출처의 이 주소에서 서빙한다 (자율 프로젝트의 「내 코드로 움직이기」 가 쓴다)
+   */
+  micropythonPath?: string;
+  /**
    * 실시간 함께 보기 · 고치기 (lib-v1.38.0, 선택). 학생 단계 편집기가 지금 모습을 내보내고 선생님 명령(짚어 주기 · 함께 고치기)을 받는다.
    * 없으면 아무 일도 하지 않는다
    */
@@ -115,6 +121,7 @@ export function BlocklabProvider({ children, ...host }: HostProps & { children: 
   // 자식 편집기의 useEffect(Blockly.inject)가 이 Provider 의 effect 보다 먼저 돌므로 그리는 동안 정한다 (같은 값을 다시 넣는 것뿐)
   if (host.blocklyMediaPath !== undefined) setBlocklyMediaPath(host.blocklyMediaPath);
   if (host.mediapipePath !== undefined) setMediapipePath(host.mediapipePath);
+  if (host.micropythonPath !== undefined) setPysimPath(host.micropythonPath);
   const scope = host.user?.id + ":" + host.defaultBoard;
   const content = host.defaultBoard
     ? <ClassBoard key={scope} storageKey={"blocklab:board:" + scope} initial={host.defaultBoard}>{children}</ClassBoard>

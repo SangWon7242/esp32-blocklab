@@ -44,6 +44,7 @@
     "@lezer/common": "^1.5.3",
     "@lezer/python": "^1.1.19",
     "@mediapipe/tasks-vision": "1.2.3",
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.3",

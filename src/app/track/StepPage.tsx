@@ -34,6 +34,7 @@ import { GuideSlotContext } from "./guideSlot";
 import { WiringFigure } from "./WiringFigure";
 import { isProjectId } from "@/track/projects/recipe";
 import { ProjectWiring, ProjectWiringSim } from "./projects/ProjectWiring";
+import { carriedStart } from "./steps/PinCarryNotice";
 import { Illustration } from "./Illustration";
 import { MaterialChips } from "./Materials";
 import { saveStepRecord, useChapterRecords } from "./progressState";
@@ -253,7 +254,7 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
           data-testid="step-guide"
           className={cn("border-b p-4 sm:p-6 lg:overflow-y-auto lg:border-r lg:border-b-0", guideCollapsed && "md:hidden")}
         >
-          <StepGuide chapter={chapter} step={step} partTitle={part?.title} done={done} awaiting={awaiting} input={input} teacherMode={teacherMode} slotRef={setGuideSlot} />
+          <StepGuide chapter={chapter} step={step} partTitle={part?.title} done={done} awaiting={awaiting} input={input} teacherMode={teacherMode} slotRef={setGuideSlot} code={editorCode(chapter, step, input, readOnly ? undefined : pinMap)} />
         </aside>
         {/* 활동 칸 (기본 글자 16 → md 17px, lib-v1.0.6): 세로로 꽉 차게 (편집기·입력 칸이 남는 높이를 채운다). 칸 폭에 따라 안쪽 배치가 바뀐다(@container) */}
         <section className="@container flex min-h-0 flex-col p-4 text-base sm:p-6 md:text-md lg:overflow-y-auto" aria-label="활동" data-testid="step-activity">
@@ -336,10 +337,12 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
  * 미션 지시문을 활동 칸에 따로 두지 않아 편집기가 위로 올라온다
  */
 function StepGuide({
-  chapter, step, partTitle, done, awaiting, input, teacherMode, slotRef,
+  chapter, step, partTitle, done, awaiting, input, teacherMode, slotRef, code,
 }: {
   chapter: LoadedChapter; step: Step; partTitle?: string; done: boolean; awaiting: boolean;
   input: Record<string, unknown>; teacherMode: boolean; slotRef: (el: HTMLElement | null) => void;
+  /** 자율 프로젝트의 편집기 단계: 편집기에 지금 있는 코드 (3D 모형이 이 코드로 움직인다) */
+  code?: string;
 }) {
   const board = useBoardChoice();
   const codeTask = codeTaskText(step);
@@ -370,7 +373,7 @@ function StepGuide({
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="max-h-[50dvh] space-y-4 overflow-y-auto px-3 pt-1 pb-3">
-            {isProjectId(chapter.id) && <ProjectWiringSim chapterId={chapter.id} />}
+            {isProjectId(chapter.id) && <ProjectWiringSim chapterId={chapter.id} code={code} />}
             {chapter.materials && <MaterialChips chapterId={chapter.id} materials={chapter.materials} board={board} />}
             {chapter.wiring && (
               <WiringFigure chapterId={chapter.id} image={chapter.wiring.image} caption={figureCaption(chapter.wiring, board)} className="rounded-md bg-muted/30 p-2" />
@@ -449,6 +452,19 @@ function StepGuide({
 }
 
 /** 코드 쓰는 단계(코드로 다시 쓰기 · 고장 난 코드 고치기)의 짧은 할 일. 다른 단계는 null */
+/**
+ * 자율 프로젝트의 편집기 단계에서 3D 모형이 돌릴 코드: 편집기에 지금 있는 코드.
+ * 저장한 프로그램(편집기가 고칠 때마다 넘겨 준다), 아직 고치지 않았으면 이 단계의 시작 코드(앞 단계에서 바꾼 핀을 이은 것).
+ * 편집기가 없는 단계 · 다른 챕터는 undefined (모형이 완성 예시로 움직인다).
+ */
+function editorCode(chapter: LoadedChapter, step: Step, input: Record<string, unknown>, pinMap: Parameters<typeof carriedStart>[2]): string | undefined {
+  if (!isProjectId(chapter.id) || !isEditorStep(step)) return undefined;
+  const saved = (input as { program?: { code?: unknown } }).program?.code;
+  if (typeof saved === "string") return saved;
+  const start = (step.type === "run" || step.type === "mission") && step.code ? chapter.files[step.code] : undefined;
+  return carriedStart(start, false, pinMap)?.code ?? start ?? "";
+}
+
 function codeTaskText(step: Step): string | null {
   if (step.type === "bughunt") return "고장 난 줄을 찾아 고치고, 무엇이 틀렸는지 적어요.";
   if (step.type === "debug") return "증상을 하나씩 골라 오른쪽에 **왜 이렇게 됐는지** 내 생각을 적어 저장하고, 편집기에서 고쳐 「채점하기」를 눌러요.";

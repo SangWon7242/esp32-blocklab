@@ -3,10 +3,11 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { parseProjectId } from "@/track/projects/recipe";
 import { projectScene } from "@/track/projects/scene";
-import { projectBehavior } from "@/track/projects/sim";
+import { projectBehavior, projectDevices } from "@/track/projects/sim";
 import { realPlan } from "@/track/projects/real";
 import { listenTelemetry } from "@/device/telemetry";
-import type { Inputs } from "@/track/sim/engine";
+import type { Behavior, Inputs } from "@/track/sim/engine";
+import { pyBehavior, pysimSupported, type PyError, type PyState } from "@/pysim";
 import { usePhoneControl } from "./ProjectPhone";
 
 const Wiring3DView = lazy(() => import("../wiring3d/Wiring3DView").then((m) => ({ default: m.Wiring3DView })));
@@ -26,6 +27,11 @@ type Props = {
   follow?: boolean;
   /** 안내 칸처럼 좁은 자리: 낮게 그린다 */
   compact?: boolean;
+  /**
+   * 편집기에 지금 있는 코드 (편집기 옆에 있을 때). 주면 모형이 완성 예시 대신 이 코드를 그대로 돌려 움직인다 (src/pysim).
+   * 비어 있거나 이 기기에서 인터프리터를 쓸 수 없으면 완성 예시로 움직인다. 어느 쪽으로 움직이는지 모형 위에 한 줄로 알린다.
+   */
+  code?: string;
 };
 
 /**
@@ -33,9 +39,9 @@ type Props = {
  *   회로 — 내가 고른 모듈이 확장 보드에 선으로 이어진 모습 그대로. 모듈을 직접 만지면(버튼 누르기 · 센서 가리기 · 카드 대기 …)
  *          코드와 같은 규칙으로 움직이는 모듈(LED · 서보 · 팬 · 화면 …)이 따라 움직인다.
  *   현장 — 같은 프로젝트가 생활 속에서 쓰이는 모습 (문 · 화분 · 가로등 …).
- * 기준 숫자는 화면의 기준 칸에서 바꿔 볼 수 있다.
+ * 기준 숫자는 화면의 기준 칸에서 바꿔 볼 수 있다 (완성 예시로 움직일 때 — 내 코드로 움직일 때는 코드의 숫자를 고친다).
  */
-export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, compact }: Props) {
+export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, compact, code }: Props) {
   // 조합은 id 가 같으면 같은 객체로 (시뮬레이션 · 장면이 화면을 다시 그릴 때마다 새로 지어지지 않게)
   const recipe = useMemo(() => parseProjectId(chapterId), [chapterId]);
   const [thresholds, setThresholds] = useState<Record<string, number>>({});
@@ -73,12 +79,47 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
   const emit = useCallback((apply: (inputs: Inputs) => void) => { for (const listener of listeners.current) listener(apply); }, []);
   const phone = usePhoneControl({ chapterId, recipe, part: scene?.index ?? null, emit, enabled: !compact });
   const onSet = phone.onSet;
-  const rig = useMemo(
-    () => (recipe ? { behavior: projectBehavior(recipe, { thresholds, real: () => real.current, onSet }), start: "circuit" as const, live } : null),
-    [recipe, thresholds, live, onSet],
-  );
+  // 내 코드로 움직이기: 코드는 실행을 누를 때 읽는다 (글자를 칠 때마다 모형을 새로 짓지 않게 ref 로)
+  const codeRef = useRef(code);
+  codeRef.current = code;
+  const hasCode = Boolean(code?.trim());
+  const [py, setPy] = useState<{ state: PyState; error?: PyError }>({ state: "idle" });
+  /** 안내 줄에 코드가 쓴 핀 값을 적어 둔다 (data-out="26:1 …", 화면 시험이 본다). 다시 그리지 않게 DOM 에 바로 */
+  const sourceEl = useRef<HTMLParagraphElement>(null);
+  const out = useRef<Record<number, number>>({});
+  const made = useMemo(() => {
+    if (!recipe) return null;
+    const example = projectBehavior(recipe, { thresholds, real: () => real.current, onSet });
+    if (!hasCode || !pysimSupported()) return { rig: { behavior: example, start: "circuit" as const, live }, mine: null };
+    const mine = pyBehavior(() => codeRef.current ?? "", {
+      devices: projectDevices(recipe),
+      fallback: example,
+      onState: (state, error) => {
+        if (state === "loading") {
+          out.current = {};
+          sourceEl.current?.removeAttribute("data-out");
+        }
+        setPy({ state, error });
+      },
+      onWrite: (pin, value) => {
+        if (out.current[pin] === value) return;
+        out.current[pin] = value;
+        sourceEl.current?.setAttribute("data-out", Object.entries(out.current).map(([k, v]) => `${k}:${v}`).join(" "));
+      },
+    });
+    // 보드에서 코드를 실행하는 동안에는 실물이 이긴다 (실물 따라가기)
+    const behavior: Behavior = (b) => (real.current !== null ? example(b) : mine(b));
+    return { rig: { behavior, start: "circuit" as const, live }, mine };
+  }, [recipe, thresholds, live, onSet, hasCode]);
+  const mine = made?.mine ?? null;
+  useEffect(() => {
+    setPy({ state: "idle" });
+    return () => mine?.dispose();
+  }, [mine]);
+  const rig = made?.rig ?? null;
   if (!recipe || !rig || !scene) return null;
-  const knobs = recipe.inputs.filter((i) => i.threshold);
+  const byCode = mine !== null && py.state !== "fallback";
+  const knobs = byCode ? [] : recipe.inputs.filter((i) => i.threshold);
   const bar = knobs.length > 0 && (
     <div className={cn("flex flex-wrap items-center gap-1.5", stage ? "absolute right-2 bottom-14 z-10 max-w-[calc(100%-1rem)] justify-end" : "mb-2")} data-testid="project-thresholds">
       {knobs.map((i) => (
@@ -105,9 +146,22 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
         : "보드를 연결하고 「실행」 하면, 진짜 부품이 움직이는 대로 이 모형이 따라 움직여요."}
     </p>
   );
+  // 편집기 옆에서만: 모형이 무엇으로 움직이는지 한 줄
+  const sourceNote = code !== undefined && !following && (
+    <p ref={sourceEl} className="mb-2 text-sm leading-relaxed break-keep text-muted-foreground" data-testid="project-sim-source" data-source={byCode ? "code" : "example"} data-state={byCode ? py.state : undefined} aria-live="polite">
+      {!byCode
+        ? "완성 예시로 움직여요."
+        : py.state === "error"
+          ? (py.error?.say.join(" ") ?? "내 코드가 멈췄어요.")
+          : py.state === "done"
+            ? "내 코드가 끝까지 실행되고 끝났어요. 계속 움직이게 하려면 반복 안에 넣어요."
+            : "지금 편집기의 내 코드로 움직여요."}
+    </p>
+  );
   return (
     <>
       {!stage && followNote}
+      {!stage && sourceNote}
       {!stage && bar}
       <Suspense fallback={<p className={stage ? "absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground" : "flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"}><Loader2 className="size-4 animate-spin" />모형을 준비하고 있어요</p>}>
         <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={<>{toolbar}{phone.node}</>} onUnsupported={onUnsupported} />

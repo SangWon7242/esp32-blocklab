@@ -75,9 +75,10 @@ export function ProjectPinTable({ chapterId, className }: { chapterId: string; c
 
 /**
  * 단계 화면(편집기 옆)의 3D 모형: 고른 부품이 보드에 이어진 모습. 보드에서 코드를 실행하면 실물을 따라 움직인다.
+ * code(편집기에 지금 있는 코드)를 주면 모형의 실행 단추가 완성 예시 대신 그 코드를 돌린다.
  * 3D 를 그리지 못하는 기기에서는 아무것도 그리지 않는다 (아래 핀 연결표가 있다).
  */
-export function ProjectWiringSim({ chapterId }: { chapterId: string }) {
+export function ProjectWiringSim({ chapterId, code }: { chapterId: string; code?: string }) {
   const [supported, setSupported] = useState(true);
   if (!supported) return null;
   return (
@@ -86,6 +87,7 @@ export function ProjectWiringSim({ chapterId }: { chapterId: string }) {
         chapterId={chapterId}
         follow
         compact
+        code={code}
         onUnsupported={() => setSupported(false)}
         toolbar={
           <Dialog>
@@ -97,7 +99,7 @@ export function ProjectWiringSim({ chapterId }: { chapterId: string }) {
             <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[min(80rem,calc(100vw-4rem))]" data-testid="project-sim-dialog">
               <DialogTitle>3D 모형 크게 보기</DialogTitle>
               <DialogDescription className="sr-only">고른 부품이 보드에 이어진 모습을 크게 보여 줍니다. 보드에서 코드를 실행하는 동안에는 실물을 따라 움직여요. Esc 를 누르면 닫혀요.</DialogDescription>
-              <ProjectSim chapterId={chapterId} follow />
+              <ProjectSim chapterId={chapterId} follow code={code} />
             </DialogContent>
           </Dialog>
         }
