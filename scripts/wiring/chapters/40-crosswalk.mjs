@@ -2,18 +2,18 @@
 // 수동 부저 + → 16번(ESP32 Plus 에 io15 가 없어 15번에서 옮김 — 25 · 27 · 26 은 RGB 가 써서 다음 빈 핀 16), 서보 신호 4(5V).
 // RGB LED 모듈은 브레드보드 오른쪽에 핀이 아래(왼→오 − B G R)를 보게 두고, R · G · B 는 F-F 선으로 보드 핀에 바로,
 // − 는 브레드보드와 모듈 사이 틈으로 내려가 아래 − 줄 오른쪽 끝(M-F). 그래서 브레드보드는 아래 + − 줄만 쓴다.
-// 초음파 Echo 는 5V 신호라 보드 핀에 바로 잇지 않고 브레드보드 빈 세 줄의 전압 나누기(10kΩ 세 개, echo-divider.mjs)를 거친다:
-//   Echo → Echo 줄 → 10kΩ 두 개(나란히) → 가운데 줄 → 12번 핀, 가운데 줄 → 10kΩ 하나 → GND 줄 → 아래 − 줄(점퍼).
-// Plus: 브레드보드(400칸)는 보드 위, 초음파는 그 아래 왼쪽. VCC · Trig 는 위 한 줄 5V · io13 에 바로, Echo 는 14번 줄 → 10kΩ 두 개 → 17번 줄 → io12,
-//       17번 줄 → 10kΩ 하나 → 20번 줄 → 아래 − 줄. 초음파 GND 도 아래 − 줄. 서보 플러그는 ANALOG io4 줄에 그대로.
+// 초음파 Echo 는 5V 신호라 보드 핀에 바로 잇지 않고 브레드보드 빈 세 줄의 전압 나누기(1kΩ · 2kΩ, echo-divider.mjs)를 거친다:
+//   Echo → Echo 줄 → 1kΩ → 가운데 줄 → 12번 핀, 가운데 줄 → 2kΩ → GND 줄 → 아래 − 줄(점퍼).
+// Plus: 브레드보드(400칸)는 보드 위, 초음파는 그 아래 왼쪽. VCC · Trig 는 위 한 줄 5V · io13 에 바로, Echo 는 14번 줄 → 1kΩ → 17번 줄 → io12,
+//       17번 줄 → 2kΩ → 20번 줄 → 아래 − 줄. 초음파 GND 도 아래 − 줄. 서보 플러그는 ANALOG io4 줄에 그대로.
 //       수동 부저 + 22번 줄 ← io16, − 24번 줄 → 아래 − 줄. 아래 − 줄 ← io14 기둥 G 핀(곧게 올라감).
 // DevKit: 5V 핀이 VIN 하나라 초음파 VCC · 서보 빨강 · VIN 을 브레드보드 아래 + 줄(5V)에 모은다.
 //       초음파는 브레드보드와 보드 사이: Trig 는 D13 에 F-F 로 바로, VCC · GND 는 + − 줄로,
-//       Echo 는 18번 줄 → 10kΩ 두 개(나란히) → 21번 줄 → D12, 21번 줄 → 10kΩ 하나 → 24번 줄 → 아래 − 줄.
+//       Echo 는 18번 줄 → 1kΩ → 21번 줄 → D12, 21번 줄 → 2kΩ → 24번 줄 → 아래 − 줄.
 //       서보는 보드 아래 왼쪽: 주황 → D4, 빨강 · 갈색 → 그림 왼쪽 바깥 길로 + − 줄 왼쪽 끝.
 //       수동 부저는 같은 브레드보드 27 · 29번 줄: + ← RX2(16), − ← 아래 줄 오른쪽 끝 GND (그림 오른쪽 바깥 길).
 // 확장 보드: 서보 · 초음파 수업이라 점퍼 5V (서보 플러그가 P4 칸 V 줄을 쓴다). 브레드보드는 보드 위, 초음파는 그 아래 왼쪽.
-//       초음파 VCC → 위 줄 5V 칸 S, Trig → P13 칸 S 에 F-F 로 바로. Echo → 15번 줄 → 10kΩ 두 개(나란히) → 18번 줄 → P12 칸 S, 18번 줄 → 10kΩ 하나 → 21번 줄 → 아래 − 줄.
+//       초음파 VCC → 위 줄 5V 칸 S, Trig → P13 칸 S 에 F-F 로 바로. Echo → 15번 줄 → 1kΩ → 18번 줄 → P12 칸 S, 18번 줄 → 2kΩ → 21번 줄 → 아래 − 줄.
 //       초음파 GND → 아래 − 줄, 위 줄 P14 칸 G(가장 가까운 빈 G 핀) → 아래 − 줄.
 //       서보는 플러그째 아래 줄 P4 칸에, 수동 부저(16번 = 아래 줄 P16)는 서보 아래 두 번째 브레드보드에 (− 다리 → 아래 줄 G 핀).
 import { COLORS as C, compose, connectionTable, ffWire, mfWire, mmWire, note, svgDoc, wire } from "../common.mjs";
@@ -44,7 +44,7 @@ function plus() {
   const parts = [bb.svg, u.svg], wires = [], used = [];
   const R = (s, c) => bb.rail("bottom", s, c);
   const minusY = R("-", 1).y;
-  // Echo 전압 나누기: Echo 14번 줄 → 10kΩ 두 개(나란히) → 17번 줄(→ io12) → 10kΩ 하나 → 20번 줄(→ 아래 − 줄)
+  // Echo 전압 나누기: Echo 14번 줄 → 1kΩ → 17번 줄(→ io12) → 2kΩ → 20번 줄(→ 아래 − 줄)
   const div = echoDivider(bb, 14, { order: "echo-first" });
   // 수동 부저: + 22 · − 24번 줄 (h 칸). 24번 열 자리는 + − 구멍이 없어 − 줄 23번 칸으로
   const bz = { p: 22, m: 24 };
@@ -89,7 +89,7 @@ function plus() {
   const rows = [
     { colors: [C.red, C.yellow], part: "초음파 VCC · Trig", to: "5V · io13 (위 한 줄에 바로)" },
     ...echoRows(div, { echoColor: C.purple, pinColor: C.teal, pinLabel: "io12 핀" }).slice(0, 2),
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
     { color: C.black, part: "초음파 GND", to: "아래 − 줄" },
     { colors: [C.brown, C.red, C.orange], part: "서보 플러그", to: "io4 줄 G · V · S" },
     ...rgbModuleRows(t, (p) => `${p.label} (위 한 줄)`, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
@@ -97,7 +97,7 @@ function plus() {
     { color: C.black, part: "io14 기둥 G 핀", to: "아래 − 줄 (G 는 모두 GND)" },
   ];
   const bot = b.bounds.y + b.bounds.h;
-  const table = connectionTable(bot + 34, "이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 io12 로, RGB LED 모듈은 보드에 바로", rows, "plus");
+  const table = connectionTable(bot + 34, "이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 io12 로, RGB LED 모듈은 보드에 바로", rows, "plus");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -121,7 +121,7 @@ function devkit() {
   /** 아래에서 + 줄 구멍에: x(구멍 사이)로 곧게 올라와 + 줄 높이에서 옆 구멍으로 */
   const upToPlus = (x) => [{ x, y: plusY }];
 
-  // Echo 전압 나누기: Echo 18번 줄 → 10kΩ 두 개(나란히) → 21번 줄(→ D12) → 10kΩ 하나 → 24번 줄(→ 아래 − 줄)
+  // Echo 전압 나누기: Echo 18번 줄 → 1kΩ → 21번 줄(→ D12) → 2kΩ → 24번 줄(→ 아래 − 줄)
   const div = echoDivider(bb, 18, { order: "echo-first" });
   parts.push(...div.svg);
   wires.push(mmWire(div.holes.gndBoard, R("-", railCol(div.cols.gnd)), C.black, [{ x: div.holes.gndBoard.x, y: minusY }], "orth"));
@@ -179,13 +179,13 @@ function devkit() {
     { color: C.black, part: "GND(아래 줄 가운데) · 초음파 GND · 서보 갈색", to: "아래 − 줄" },
     { color: C.yellow, part: "초음파 Trig", to: "D13 (보드에 바로)" },
     ...echoRows(div, { echoColor: C.purple, pinColor: C.teal, pinLabel: "D12 핀" }).slice(0, 2),
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
     { color: C.orange, part: "서보 주황", to: "D4" },
     ...rgbModuleRows(t, (p) => `${p.label} (보드에 바로)`, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { color: C.orange, part: "RX2(16) 핀", to: `${bz.p}번 줄 수동 부저 + 다리 (그림 오른쪽 바깥 길)` },
     { color: C.black, part: "GND(아래 줄 오른쪽 끝)", to: `${bz.m}번 줄 수동 부저 − 다리` },
   ];
-  const table = connectionTable(s.pins.G.y + 70, "이렇게 꽂아요 — 5V 는 + 줄로 나눠 쓰고, Echo 는 저항 셋을 거쳐 D12 로", rows, "devkit");
+  const table = connectionTable(s.pins.G.y + 70, "이렇게 꽂아요 — 5V 는 + 줄로 나눠 쓰고, Echo 는 저항 둘을 거쳐 D12 로", rows, "devkit");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -209,7 +209,7 @@ function expansion() {
   const top = b.bounds.y, bot = top + b.bounds.h - 24; // 기판 아래 끝 (메모 줄 빼고)
   const parts = [bb.svg, u.svg], wires = [], used = [];
 
-  // Echo 전압 나누기: Echo 15번 줄 → 10kΩ 두 개(나란히) → 18번 줄(→ P12) → 10kΩ 하나 → 21번 줄(→ 아래 − 줄)
+  // Echo 전압 나누기: Echo 15번 줄 → 1kΩ → 18번 줄(→ P12) → 2kΩ → 21번 줄(→ 아래 − 줄)
   const div = echoDivider(bb, 15, { order: "echo-first" });
   parts.push(...div.svg);
   wires.push(mmWire(div.holes.gndBoard, R("-", railCol(div.cols.gnd)), C.black, [{ x: div.holes.gndBoard.x, y: minusY }], "orth"));
@@ -260,22 +260,22 @@ function expansion() {
   const rows = [
     { colors: [C.red, C.yellow], part: "초음파 VCC · Trig", to: "위 줄 5V 칸 S · P13 칸 S (바로)" },
     ...echoRows(div, { echoColor: C.purple, pinColor: C.teal, pinLabel: "P12 칸 S" }).slice(0, 2),
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
     { color: C.black, part: `초음파 GND · 위 줄 ${gTop.label} 핀`, to: "아래 − 줄 (검정 G 는 모두 GND)" },
     { colors: [C.brown, C.red, C.orange], part: "서보 플러그", to: "아래 줄 P4 칸 G · V · S (V 는 점퍼 5V)" },
     ...rgbModuleRows(t, (p) => `${p.label} 칸 S`, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { color: C.orange, part: "아래 줄 P16 칸 S", to: `아래 브레드보드 ${bz.p}번 줄 수동 부저 + 다리` },
     { color: C.black, part: `아래 줄 ${gBot.label} 핀`, to: `아래 브레드보드 ${bz.m}번 줄 수동 부저 − 다리` },
   ];
-  const table = connectionTable(sb.y + sb.h + 34, "이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 P12 로, 서보는 플러그째", rows, b.legend);
+  const table = connectionTable(sb.y + sb.h + 34, "이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 P12 로, 서보는 플러그째", rows, b.legend);
   const jn = note(22, bot + 14, "JUMP 점퍼를 5V 쪽으로 (V 줄 = 5V, 끝나면 3.3V 로)", "start", 12);
   return { body: compose(b.draw(used, { note: false }), parts, wires, [jn, table.svg]), height: table.bottom, gTop, gBot };
 }
 
 const T = {
-  plus: "보행자 신호등 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위, 초음파 센서는 브레드보드와 보드 사이 왼쪽에 핀이 아래로, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 초음파 VCC · Trig 는 보드 위쪽 5V · io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 14번 줄 → 10kΩ 저항 두 개(나란히) → 17번 줄 → io12, 17번 줄 → 10kΩ 저항 하나 → 20번 줄 → 아래 − 줄. 초음파 GND 도 아래 − 줄. 서보 플러그는 ANALOG 묶음 io4 줄에 갈색 G · 빨강 V · 주황 S 가 맞게. 모듈 R → io27, G → io25, B → io26 은 F-F 선으로 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 수동 부저 + 다리 22번 줄 ← io16, − 다리 24번 줄 → 아래 − 줄. io14 기둥 G 핀 → 아래 − 줄",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 보행자 신호등 배선도: 브레드보드는 보드 위, 초음파 센서는 브레드보드와 보드 사이 왼쪽, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). VIN(5V) → 아래 + 줄, 아래 줄 가운데 GND → 보드 왼쪽 바깥으로 돌아 아래 − 줄. 초음파 Trig → D13 에 F-F 듀폰선으로 바로, VCC → + 줄, GND → − 줄. Echo 는 브레드보드 18번 줄 → 10kΩ 저항 두 개(나란히) → 21번 줄 → D12, 21번 줄 → 10kΩ 저항 하나 → 24번 줄 → 아래 − 줄. 모듈 R → D27, G → D25, B → D26 은 F-F 선으로 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 서보는 보드 아래 왼쪽: 주황 → D4, 빨강 · 갈색 → 그림 왼쪽 바깥으로 돌아 + − 줄 왼쪽 끝. 수동 부저는 같은 브레드보드 오른쪽: + 다리 27번 줄 ← RX2(16), − 다리 29번 줄 ← 아래 줄 오른쪽 끝 GND (두 선은 그림 오른쪽 바깥 길)",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 보행자 신호등 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로 (서보가 V 줄 5V 를 써요). 브레드보드는 보드 위, 초음파 센서는 브레드보드와 보드 사이 왼쪽에 핀이 아래로, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 초음파 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 15번 줄 → 10kΩ 저항 두 개(나란히) → 18번 줄 → P12 칸 S 핀, 18번 줄 → 10kΩ 저항 하나 → 21번 줄 → 아래 − 줄. 초음파 GND 와 위 줄 P14 칸 G 핀(검정 G 핀은 모두 GND)도 아래 − 줄. 모듈 R → P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀은 F-F 선으로 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G · 빨강 V · 주황 S 가 맞게 그대로. 수동 부저는 서보 아래 두 번째 브레드보드: + 다리 23번 줄 ← 아래 줄 P16 칸 S 핀, − 다리 26번 줄 ← 아래 줄 P22 칸 G 핀",
+  plus: "보행자 신호등 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위, 초음파 센서는 브레드보드와 보드 사이 왼쪽에 핀이 아래로, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 초음파 VCC · Trig 는 보드 위쪽 5V · io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 14번 줄 → 1kΩ 저항 → 17번 줄 → io12, 17번 줄 → 2kΩ 저항 → 20번 줄 → 아래 − 줄. 초음파 GND 도 아래 − 줄. 서보 플러그는 ANALOG 묶음 io4 줄에 갈색 G · 빨강 V · 주황 S 가 맞게. 모듈 R → io27, G → io25, B → io26 은 F-F 선으로 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 수동 부저 + 다리 22번 줄 ← io16, − 다리 24번 줄 → 아래 − 줄. io14 기둥 G 핀 → 아래 − 줄",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 보행자 신호등 배선도: 브레드보드는 보드 위, 초음파 센서는 브레드보드와 보드 사이 왼쪽, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). VIN(5V) → 아래 + 줄, 아래 줄 가운데 GND → 보드 왼쪽 바깥으로 돌아 아래 − 줄. 초음파 Trig → D13 에 F-F 듀폰선으로 바로, VCC → + 줄, GND → − 줄. Echo 는 브레드보드 18번 줄 → 1kΩ 저항 → 21번 줄 → D12, 21번 줄 → 2kΩ 저항 → 24번 줄 → 아래 − 줄. 모듈 R → D27, G → D25, B → D26 은 F-F 선으로 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 서보는 보드 아래 왼쪽: 주황 → D4, 빨강 · 갈색 → 그림 왼쪽 바깥으로 돌아 + − 줄 왼쪽 끝. 수동 부저는 같은 브레드보드 오른쪽: + 다리 27번 줄 ← RX2(16), − 다리 29번 줄 ← 아래 줄 오른쪽 끝 GND (두 선은 그림 오른쪽 바깥 길)",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 보행자 신호등 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로 (서보가 V 줄 5V 를 써요). 브레드보드는 보드 위, 초음파 센서는 브레드보드와 보드 사이 왼쪽에 핀이 아래로, RGB LED 모듈은 그 오른쪽에 핀이 보드 쪽(왼→오 − B G R). 초음파 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 15번 줄 → 1kΩ 저항 → 18번 줄 → P12 칸 S 핀, 18번 줄 → 2kΩ 저항 → 21번 줄 → 아래 − 줄. 초음파 GND 와 위 줄 P14 칸 G 핀(검정 G 핀은 모두 GND)도 아래 − 줄. 모듈 R → P27 칸 S 핀, G → P25 칸 S 핀, B → P26 칸 S 핀은 F-F 선으로 바로, − → 모듈 왼쪽 위 아래 − 줄(M-F 선). 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G · 빨강 V · 주황 S 가 맞게 그대로. 수동 부저는 서보 아래 두 번째 브레드보드: + 다리 23번 줄 ← 아래 줄 P16 칸 S 핀, − 다리 26번 줄 ← 아래 줄 P22 칸 G 핀",
 };
 
 export default {

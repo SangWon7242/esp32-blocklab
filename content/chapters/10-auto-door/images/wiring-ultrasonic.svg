@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1091" role="img" aria-labelledby="wu-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wu-title">초음파 센서 배선도(ESP32 Plus 확장 보드): VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로(브레드보드 왼쪽 바깥으로 돌아서). Echo → 브레드보드 14번 줄 → 10kΩ 저항 두 개(나란히) → 11번 줄 → 12번 핀, 11번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 보드 GND</title>
+  <title id="wu-title">초음파 센서 배선도(ESP32 Plus 확장 보드): VCC 는 보드 위쪽 5V, Trig 는 io13 에 F-F 듀폰선으로 바로(브레드보드 왼쪽 바깥으로 돌아서). Echo → 브레드보드 14번 줄 → 1kΩ 저항 → 11번 줄 → 12번 핀, 11번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 보드 GND</title>
   <polygon points="96,585.2 500.9,585.2 512.4,596.8 512.4,650.6 524,662.1 524,818.3 506.6,835.6 96,835.6" fill="#141619" stroke="currentColor" stroke-width="1"/>
   <circle cx="188.5" cy="599.1" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
   <circle cx="182.8" cy="823.5" r="7.518918918918919" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6"/>
@@ -308,9 +308,8 @@
   <text x="585" y="443.48" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">29</text>
   <text x="601" y="237.5" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">30</text>
   <text x="601" y="443.48" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">30</text>
-  <path d="M345 393.65 L297 393.65" stroke="#868e96" stroke-width="2.5"/><rect x="306" y="387.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="312" y="387.65" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="318" y="387.65" width="3" height="12" fill="#212529" stroke="none"/><rect x="324" y="387.65" width="3" height="12" fill="#f76707" stroke="none"/><text x="321" y="378.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
-  <path d="M345 409.65 L297 409.65" stroke="#868e96" stroke-width="2.5"/><rect x="306" y="403.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="312" y="403.65" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="318" y="403.65" width="3" height="12" fill="#212529" stroke="none"/><rect x="324" y="403.65" width="3" height="12" fill="#f76707" stroke="none"/>
-  <path d="M297 377.65 L249 377.65" stroke="#868e96" stroke-width="2.5"/><rect x="258" y="371.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="264" y="371.65" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="270" y="371.65" width="3" height="12" fill="#212529" stroke="none"/><rect x="276" y="371.65" width="3" height="12" fill="#f76707" stroke="none"/><text x="273" y="362.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
+  <path d="M345 393.65 L297 393.65" stroke="#868e96" stroke-width="2.5"/><rect x="306" y="387.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="312" y="387.65" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="318" y="387.65" width="3" height="12" fill="#212529" stroke="none"/><rect x="324" y="387.65" width="3" height="12" fill="#e03131" stroke="none"/><text x="321" y="378.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">1kΩ</text>
+  <path d="M297 377.65 L249 377.65" stroke="#868e96" stroke-width="2.5"/><rect x="258" y="371.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="264" y="371.65" width="3" height="12" fill="#e03131" stroke="none"/><rect x="270" y="371.65" width="3" height="12" fill="#212529" stroke="none"/><rect x="276" y="371.65" width="3" height="12" fill="#e03131" stroke="none"/><text x="273" y="362.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">2kΩ</text>
   <rect x="40" y="20" width="152" height="98" rx="7" fill="#2b8a3e" stroke="currentColor"/>
   <circle cx="76" cy="54" r="25" fill="#ced4da" stroke="#495057"/><circle cx="76" cy="54" r="11" fill="#495057" stroke="none"/><circle cx="156" cy="54" r="25" fill="#ced4da" stroke="#495057"/><circle cx="156" cy="54" r="11" fill="#495057" stroke="none"/>
   <path d="M86 118 V130" stroke="#adb5bd" stroke-width="3"/><text x="86" y="112" transform="rotate(-90 86 112)" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
@@ -399,7 +398,7 @@
   <rect x="303.7" y="586.5" width="16" height="16" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.4"/>
   <rect x="316.5" y="586.5" width="16" height="16" rx="3" fill="none" stroke="#ffd43b" stroke-width="2.4"/>
   <path d="M20 872.2 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="20" y="890.2" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — Echo 는 저항 셋을 거쳐 보드로</text>
+  <text x="20" y="890.2" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — Echo 는 저항 둘을 거쳐 보드로</text>
   <rect x="16" y="910.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 916.2 h24" stroke="#e03131" stroke-width="5"/>
   <text x="54" y="916.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 VCC</tspan> → 5V</text>
@@ -408,13 +407,13 @@
   <text x="54" y="940.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Trig</tspan> → io13</text>
   <rect x="16" y="958.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 964.2 h24" stroke="#2f9e44" stroke-width="5"/>
-  <text x="54" y="964.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 14번 줄 → 10kΩ 두 개(나란히) → 11번 줄</text>
+  <text x="54" y="964.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 Echo</tspan> → 14번 줄 → 1kΩ → 11번 줄</text>
   <rect x="16" y="982.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 988.2 h24" stroke="#7048e8" stroke-width="5"/>
-  <text x="54" y="988.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">io12</tspan> → 11번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)</text>
+  <text x="54" y="988.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">io12</tspan> → 11번 줄 (1kΩ 과 2kΩ 사이)</text>
   <rect x="16" y="1006.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
   <path d="M20 1012.2 h24" stroke="#343a40" stroke-width="5"/>
-  <text x="54" y="1012.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 GND · 보드 GND</tspan> → 8번 줄 ← 10kΩ 하나 ← 11번 줄</text>
+  <text x="54" y="1012.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">초음파 GND · 보드 GND</tspan> → 8번 줄 ← 2kΩ ← 11번 줄</text>
   <rect x="20" y="1035.2" width="14" height="14" rx="2.5" fill="#f5c518" stroke="none"/><text x="40" y="1042.2" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">S 신호</text>
   <rect x="112" y="1035.2" width="14" height="14" rx="2.5" fill="#e03131" stroke="none"/><text x="132" y="1042.2" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">V 전원(+)</text>
   <rect x="224" y="1035.2" width="14" height="14" rx="2.5" fill="#495057" stroke="none"/><text x="244" y="1042.2" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">G 접지(−)</text>

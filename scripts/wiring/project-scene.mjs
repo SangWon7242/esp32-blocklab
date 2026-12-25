@@ -195,7 +195,7 @@ export function projectScene(parts) {
       threePin(id, "장애물 감지 센서", m.pins, "DO", C.green);
     } else if (id === "ultrasonic") {
       const p = pinsOf(id);
-      const div = place("_divider", 3, () => echoDivider(bb, COL.divider, { order: "echo-first" }));
+      const div = place("_divider", 2, () => echoDivider(bb, COL.divider, { order: "echo-first" })); // 저항 둘: 1kΩ · 2kΩ
       const m = place(id, 1, () => ultrasonic(slot(id), rowY, { side: "top", title: false }));
       const vcc = v5(), trig = gpio(p.trig), echo = gpio(p.echo);
       ffWire(m.pins.VCC, vcc, C.red);
@@ -207,9 +207,9 @@ export function projectScene(parts) {
       mfWire(g, div.holes.gndBoard, C.black);
       rows.push({ colors: [C.red], part: "초음파 VCC", to: `${vcc.label} (늘 5V)` });
       rows.push({ colors: [C.yellow], part: "초음파 Trig", to: `${trig.label} 칸 S` });
-      rows.push({ colors: [C.green], part: "초음파 Echo", to: `${div.cols.echo}번 줄 → 10kΩ 두 개(나란히) → ${div.cols.mid}번 줄` });
-      rows.push({ colors: [C.purple], part: `${echo.label} 칸 S`, to: `${div.cols.mid}번 줄 (저항 사이)` });
-      rows.push({ colors: [C.black], part: `초음파 GND · ${g.label} 핀`, to: `${div.cols.gnd}번 줄 ← 10kΩ 하나 ← ${div.cols.mid}번 줄` });
+      rows.push({ colors: [C.green], part: "초음파 Echo", to: `${div.cols.echo}번 줄 → 1kΩ → ${div.cols.mid}번 줄` });
+      rows.push({ colors: [C.purple], part: `${echo.label} 칸 S`, to: `${div.cols.mid}번 줄 (1kΩ 과 2kΩ 사이)` });
+      rows.push({ colors: [C.black], part: `초음파 GND · ${g.label} 핀`, to: `${div.cols.gnd}번 줄 ← 2kΩ ← ${div.cols.mid}번 줄` });
     } else if (id === "touch") {
       const at = slot(id);
       const clip = { x: at + 55, y: rowY - 10 };

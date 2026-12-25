@@ -36,6 +36,25 @@ test("트랙 → 자율 프로젝트 → 그림 카드로 부품을 골라 프�
   for (const id of ["problem", "analysis", "design", "predict", "run", "debug", "reflect"]) await expect(page.getByTestId(`step-row-${id}`)).toBeVisible();
 });
 
+test("프로젝트는 쓰는 부품 수(2개 · 3개)로 탭이 나뉜다", async ({ page }) => {
+  await page.goto("/#/projects");
+  for (const id of ["ultrasonic", "led"]) await page.getByTestId(`project-part-${id}`).click();
+  // 둘을 고르면 2개 탭이 열리고, 3개 탭은 하나 더 고르라고 알려 준다
+  await expect(page.getByTestId("project-tab-2")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("project-row-mix-ultrasonic-led")).toBeVisible();
+  await page.getByTestId("project-tab-3").click();
+  await expect(page.getByTestId("project-none-3")).toContainText("하나 더");
+
+  // 셋째를 고르면 3개 탭으로 넘어가고, 둘만 쓰는 프로젝트는 2개 탭에 있다
+  await page.getByTestId("project-part-servo").click();
+  await expect(page.getByTestId("project-tab-3")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("project-row-mix-ultrasonic-led-servo")).toBeVisible();
+  await expect(page.getByTestId("project-row-mix-ultrasonic-led")).toHaveCount(0);
+  await page.getByTestId("project-tab-2").click();
+  await expect(page.getByTestId("project-row-mix-ultrasonic-led")).toBeVisible();
+  await expect(page.getByTestId("project-row-mix-ultrasonic-servo")).toBeVisible();
+});
+
 test("넷째 부품은 고를 수 없다", async ({ page }) => {
   await page.goto("/#/projects");
   for (const id of ["ultrasonic", "led", "servo"]) await page.getByTestId(`project-part-${id}`).click();
