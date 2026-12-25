@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { parseProjectId } from "@/track/projects/recipe";
@@ -7,6 +7,7 @@ import { projectBehavior } from "@/track/projects/sim";
 import { realPlan } from "@/track/projects/real";
 import { listenTelemetry } from "@/device/telemetry";
 import type { Inputs } from "@/track/sim/engine";
+import { usePhoneControl } from "./ProjectPhone";
 
 const Wiring3DView = lazy(() => import("../wiring3d/Wiring3DView").then((m) => ({ default: m.Wiring3DView })));
 
@@ -68,9 +69,13 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
     });
     return () => { stop(); real.current = null; setFollowing(false); };
   }, [follow, recipe, scene]);
+  // 폰으로 조작하기: 폰이 보낸 값도 같은 길(live)로 모형의 세상에 들어간다
+  const emit = useCallback((apply: (inputs: Inputs) => void) => { for (const listener of listeners.current) listener(apply); }, []);
+  const phone = usePhoneControl({ chapterId, recipe, part: scene?.index ?? null, emit, enabled: !compact });
+  const onSet = phone.onSet;
   const rig = useMemo(
-    () => (recipe ? { behavior: projectBehavior(recipe, { thresholds, real: () => real.current }), start: "circuit" as const, live } : null),
-    [recipe, thresholds, live],
+    () => (recipe ? { behavior: projectBehavior(recipe, { thresholds, real: () => real.current, onSet }), start: "circuit" as const, live } : null),
+    [recipe, thresholds, live, onSet],
   );
   if (!recipe || !rig || !scene) return null;
   const knobs = recipe.inputs.filter((i) => i.threshold);
@@ -105,7 +110,7 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
       {!stage && followNote}
       {!stage && bar}
       <Suspense fallback={<p className={stage ? "absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground" : "flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"}><Loader2 className="size-4 animate-spin" />모형을 준비하고 있어요</p>}>
-        <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={toolbar} onUnsupported={onUnsupported} />
+        <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={<>{toolbar}{phone.node}</>} onUnsupported={onUnsupported} />
       </Suspense>
       {stage && bar}
     </>

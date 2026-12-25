@@ -104,3 +104,45 @@ test("실물 따라가기: 가짜 보드로 실행하면 편집기 옆 3D 모형
   // 시연이 끝나면 따라가기를 멈춘다
   await expect(follow).toHaveAttribute("data-following", "false", { timeout: 20_000 });
 });
+
+test("폰으로 조작: QR 주소를 연 폰(다른 탭)이 센서가 되고, 둘째 폰은 무시되며, 끊으면 폰에 알린다", async ({ page, context }) => {
+  await enable3D(page);
+  await page.goto("/#/track/mix-ultrasonic-led-servo");
+  const stage = page.getByTestId("project-stage");
+  await expect(stage.getByTestId("wiring-3d")).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("project-phone-open").click();
+  const url = await page.getByTestId("project-phone-qr").getAttribute("data-url");
+  expect(url).toMatch(/#\/phone\/mix-ultrasonic-led-servo\/[a-z0-9]{12,32}$/);
+
+  const phone = await context.newPage();
+  await phone.setViewportSize({ width: 390, height: 780 });
+  await phone.goto(url!);
+  await expect(phone.getByTestId("phone-controls")).toBeVisible();
+  // 폰에는 프로젝트 이름과 조작 칸만 보인다
+  await expect(phone.getByTestId("project-phone-view")).toContainText("폰으로 조작하기");
+  // 폰이 이어지면 QR 창이 닫히고 모형이 스스로 돌기 시작한다
+  await expect(page.getByTestId("project-phone-on")).toBeVisible();
+  await expect(page.getByTestId("project-phone-dialog")).toBeHidden();
+  await expect(stage.getByTestId("wiring-3d-run")).toHaveAttribute("aria-pressed", "true");
+
+  const serial = stage.getByTestId("wiring-3d-serial");
+  const reading = async () => parseFloat((await serial.locator("dd").first().innerText()).trim());
+  await phone.getByTestId("phone-control-ultrasonic").locator("input").fill("6");
+  await expect.poll(reading, { timeout: 10_000 }).toBeLessThan(8);
+  await expect(phone.getByTestId("phone-state")).toHaveAttribute("data-on", "true");
+  await phone.getByTestId("phone-control-ultrasonic").locator("input").fill("60");
+  await expect.poll(reading, { timeout: 10_000 }).toBeGreaterThan(50);
+  await expect(phone.getByTestId("phone-state")).toHaveAttribute("data-on", "false");
+
+  // 둘째 폰이 같은 주소를 열어도 값이 들어가지 않는다
+  const other = await context.newPage();
+  await other.goto(url!);
+  await expect(other.getByTestId("phone-controls")).toBeVisible();
+  await other.getByTestId("phone-control-ultrasonic").locator("input").fill("5");
+  await page.waitForTimeout(1200);
+  expect(await reading()).toBeGreaterThan(50);
+
+  await page.getByTestId("project-phone-stop").click();
+  await expect(phone.getByTestId("phone-ended")).toBeVisible();
+  await expect(page.getByTestId("project-phone-open")).toBeVisible();
+});

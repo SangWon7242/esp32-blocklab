@@ -20,6 +20,8 @@ export {
   type HostSlots,
   type HostUser,
   type NavigateOptions,
+  type PhoneHost,
+  type PhoneLink,
   type Navigator,
   type SettingsSource,
 } from "@/host/HostContext";
@@ -30,6 +32,7 @@ export { DEFAULT_BLOCKLY_MEDIA_PATH, blocklyMediaPath, setBlocklyMediaPath } fro
 export { ChapterView, LabView, StepView, TrackListView, type ChapterViewProps, type LabInitialProgram, type LabViewProps, type StepViewProps, type TrackListViewProps } from "./views";
 /* 자율 프로젝트 (lib-v1.43.0): 부품 고르는 화면 */
 export { ProjectPickerView, type ProjectPickerViewProps } from "./views";
+export { ProjectPhoneView, type ProjectPhoneViewProps } from "./views";
 /* 코치 편집기 (lib-v1.1.0, 계획 14): 허브 코치 화면의 만들기 배치가 그린다 */
 export { CoachEditorView, type CoachEditorViewProps, type CoachProgram, type CoachProposal, type CoachRunEvent } from "./views";
 /* 3D 조립 안내 무대 (lib-v1.6.0): 허브 행사 화면(메이커 데이)이 보드 · 모듈 · 선을 차례대로 짧은 영상처럼 보여 준다 */

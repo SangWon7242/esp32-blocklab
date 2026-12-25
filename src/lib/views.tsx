@@ -17,6 +17,7 @@ const TrackPage = lazy(() => import("@/app/track/TrackPage").then((m) => ({ defa
 const ChapterPage = lazy(() => import("@/app/track/ChapterPage").then((m) => ({ default: m.ChapterPage })));
 const StepPage = lazy(() => import("@/app/track/StepPage").then((m) => ({ default: m.StepPage })));
 const ProjectPickerPage = lazy(() => import("@/app/track/projects/ProjectPickerPage").then((m) => ({ default: m.ProjectPickerPage })));
+const ProjectPhonePage = lazy(() => import("@/app/track/projects/ProjectPhoneView").then((m) => ({ default: m.ProjectPhoneView })));
 const LabPage = lazy(() => import("@/app/lab/LabPage").then((m) => ({ default: m.LabPage })));
 const CoachEditor = lazy(() => import("@/app/coach/CoachEditor").then((m) => ({ default: m.CoachEditor })));
 const AiCardEditorImpl = lazy(() => import("@/app/aicard/AiCardEditor").then((m) => ({ default: m.AiCardEditor })));
@@ -102,6 +103,20 @@ export function ProjectPickerView(props: ProjectPickerViewProps = {}) {
     <Loading>
       <ProjectPickerPage {...props} />
     </Loading>
+  );
+}
+
+export type { ProjectPhoneViewProps } from "@/app/track/projects/ProjectPhoneView";
+
+/**
+ * 폰으로 조작하기의 폰 쪽 화면 (lib-v1.43.0). BlocklabProvider 없이 그린다 — 로그인하지 않은 폰이 여는 화면이다.
+ * 호스트는 send 로 받은 것을 그 프로젝트를 띄운 화면(HostProps.phone 의 subscribe)으로 넘겨 주기만 한다.
+ */
+export function ProjectPhoneView(props: import("@/app/track/projects/ProjectPhoneView").ProjectPhoneViewProps) {
+  return (
+    <Suspense fallback={null}>
+      <ProjectPhonePage {...props} />
+    </Suspense>
   );
 }
 

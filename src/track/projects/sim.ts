@@ -23,6 +23,8 @@ export type SimOptions = {
    * null 이면 (실물이 돌고 있지 않거나 읽을 수 있는 부품이 없으면) 규칙대로 움직인다.
    */
   real?: () => boolean | null;
+  /** 움직이는 부품을 켜거나 끌 때마다 알린다 (폰 조작 화면에 「켜졌어요」 를 보여 줄 때) */
+  onSet?(on: boolean): void;
 };
 
 /** 실물을 따라가는 동안 모형을 고치는 간격 (초) */
@@ -42,6 +44,7 @@ export function projectBehavior(r: Recipe, o: SimOptions = {}): Behavior {
   const hold = o.hold ?? HOLD;
   const set = (b: Board, on: boolean) => {
     for (const x of r.outputs) (on ? x.sim.on : x.sim.off)(b, pins(x.id), on ? onWord : offWord);
+    o.onSet?.(on);
   };
   return program(function* (b) {
     if (r.pulse) for (const x of r.outputs) if (x.id === "oled" || x.id === "rgb") x.sim.off(b, pins(x.id), offWord);

@@ -46,6 +46,27 @@ export type Navigator = {
  * 좁은 화면(390px)에서도 한 줄에 들도록 아이콘 크기로 넣는다
  */
 export type HostSlots = { headerStart?: ReactNode; headerEnd?: ReactNode };
+/**
+ * 폰으로 조작하기 (lib-v1.43.0, 선택): 자율 프로젝트의 3D 모형을 폰으로 조작하는 길 하나.
+ * 호스트가 짧게 사는 주소를 만들고(로그인 없이 열리는 폰 화면 — ProjectPhoneView 를 그린다), 폰이 보낸 것을 그대로 넘겨 준다.
+ * 블록랩은 넘겨받은 것을 믿지 않고 스스로 따진다 (모양 · 이 프로젝트의 칸 · 범위 · 첫 폰 한 대 · 잦기 — src/track/projects/phone.ts).
+ */
+export type PhoneLink = {
+  /** 폰이 열 주소. QR 로 보여 준다. 학생을 알아볼 수 있는 것을 담지 않는다 */
+  url: string;
+  /** 주소가 끝나는 때 (ms, Date.now() 기준). 블록랩은 길어도 10분 뒤에는 스스로 닫는다 */
+  expiresAt: number;
+  /** 폰이 보낸 것을 듣는다. 돌려주는 함수를 부르면 그만 듣는다 */
+  subscribe(listener: (message: unknown) => void): () => void;
+  /** 화면 → 폰 (선택): 움직이는 부품이 켜졌는지 ({ o: 0 | 1 }) 만 보낸다 */
+  send?(state: { o: 0 | 1 }): void;
+  /** 닫는다. 그 뒤로는 주소가 쓸모없어야 한다 */
+  close(): void;
+};
+export type PhoneHost = {
+  /** 이 프로젝트(mix-… id)를 조작할 주소를 새로 만든다. 만들 수 없으면(선생님이 꺼 둠 등) 이유를 담아 reject */
+  open(chapterId: string): Promise<PhoneLink>;
+};
 export type HostProps = {
   /** 반 기본 보드가 있으면 학생이 이 탭에서 고른 값만 우선한다. */
   defaultBoard?: BoardId;
@@ -76,6 +97,8 @@ export type HostProps = {
    * 없으면 아무 일도 하지 않는다
    */
   live?: LiveHost;
+  /** 폰으로 조작하기 (lib-v1.43.0, 선택). 없으면 「폰으로 조작」 단추를 그리지 않는다 */
+  phone?: PhoneHost;
 };
 
 const HostContext = createContext<HostProps | null>(null);
