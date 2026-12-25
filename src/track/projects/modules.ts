@@ -116,7 +116,7 @@ export const INPUTS: readonly InputModule[] = [
   {
     id: "ultrasonic", role: "input", name: "초음파 센서", lesson: "17-ultrasonic", style: "level", power: "5V",
     needs: [{ role: "trig", kind: "digital", prefer: [13], part: "Trig" }, { role: "echo", kind: "digital", prefer: [12], part: "Echo" }],
-    machine: ["Pin", "time_pulse_us"], hazards: ["five-volt"], extras: ["10kΩ 저항 3개와 브레드보드 (Echo 신호를 3.3V 로 낮춰요)"],
+    machine: ["Pin", "time_pulse_us"], hazards: ["five-volt"], extras: ["1kΩ · 2kΩ 저항과 브레드보드 (Echo 신호를 3.3V 로 낮춰요)"],
     setup: (p) => [{
       code: [`trig = Pin(${p.trig}, Pin.OUT)  # 초음파를 쏘는 핀`, `echo = Pin(${p.echo}, Pin.IN)  # 메아리를 듣는 핀`],
       card: `${p.trig}번은 초음파를 쏘는 핀(trig), ${p.echo}번은 메아리를 듣는 핀(echo)으로 준비해요`,

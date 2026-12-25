@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HostLink, useHost, useHostSlots } from "@/host/HostContext";
 import { cn } from "@/lib/utils";
 import { bugHuntLevelFor, withBugHunt } from "@/track/bugHunt";
@@ -8,7 +9,8 @@ import { allSteps } from "@/track/gating";
 import { partArt } from "@/track/projects/art";
 import { getProjectChapter, projectBlurb } from "@/track/projects/chapter";
 import { INPUTS, OUTPUTS, moduleById, type ProjectModule } from "@/track/projects/modules";
-import { isProjectId, parseProjectId, projectsFor, type Recipe } from "@/track/projects/recipe";
+import { isProjectId, parseProjectId, type Recipe } from "@/track/projects/recipe";
+import { projectTabs, type TabSize } from "@/track/projects/tabs";
 import { WISHLIST } from "@/track/projects/wishlist";
 import { rewriteLevelFor, withRewrite } from "@/track/rewrite";
 import { useSettings } from "../../settings/settings";
@@ -68,7 +70,11 @@ export function ProjectPickerPage({ parts: fromHost, onPartsChange }: Props = {}
     else if (picked.length < MAX_PARTS) change([...picked, id]);
   };
 
-  const choices = useMemo(() => projectsFor(picked), [picked]);
+  const pickedKey = picked.join(",");
+  const tabs = useMemo(() => projectTabs(pickedKey ? pickedKey.split(",") : []), [pickedKey]);
+  // 손으로 고른 탭은 그 부품 조합에서만 기억한다. 부품을 바꾸면 고른 수에 맞는 탭으로 돌아간다
+  const [manual, setManual] = useState<{ key: string; tab: TabSize } | null>(null);
+  const tab = manual?.key === pickedKey ? manual.tab : tabs.initial;
   // 하던 프로젝트: 기록이 하나라도 있는 것
   const started = useMemo(
     () => Object.entries(progress?.chapters ?? {}).filter(([id, records]) => isProjectId(id) && Object.keys(records).length > 0).map(([id]) => parseProjectId(id)!),
@@ -107,28 +113,47 @@ export function ProjectPickerPage({ parts: fromHost, onPartsChange }: Props = {}
               부품을 {picked.length === 0 ? "두 개" : "하나 더"} 골라 주세요. 알아채는 부품 하나와 움직이는 부품 하나를 고르면 가장 쉬워요.
             </p>
           ) : (
-            <>
-              {choices.exact.length > 0 && (
-                <ProjectList title="고른 부품을 모두 쓰는 프로젝트" recipes={choices.exact} chapters={progress?.chapters} testId="project-exact" />
-              )}
-              {choices.partial.length > 0 && (
-                <ProjectList title="고른 부품 가운데 둘만 쓰는 프로젝트" recipes={choices.partial} chapters={progress?.chapters} testId="project-partial" />
-              )}
-              {choices.withInput.length > 0 && (
-                <ProjectList
-                  title="알아채는 부품을 하나 더하면 할 수 있는 프로젝트"
-                  note="움직이는 부품만 골랐어요. 무엇을 보고 움직일지 정해 줄 부품이 하나 있어야 해요."
-                  recipes={choices.withInput}
-                  chapters={progress?.chapters}
-                  testId="project-with-input"
-                />
-              )}
-              {choices.exact.length + choices.partial.length + choices.withInput.length === 0 && (
-                <p className="rounded-lg border border-dashed p-6 text-base leading-relaxed break-keep text-muted-foreground" data-testid="project-none">
-                  이 조합으로는 프로젝트를 만들기 어려워요. 알아채는 부품은 두 개까지, 움직이는 부품도 두 개까지 고를 수 있어요.
-                </p>
-              )}
-            </>
+            <Tabs value={String(tab)} onValueChange={(v) => setManual({ key: pickedKey, tab: v === "3" ? 3 : 2 })} data-testid="project-tabs">
+              <TabsList className="h-11 w-full group-data-horizontal/tabs:h-11" aria-label="쓰는 부품 수">
+                <TabsTrigger value="2" className="text-base" data-testid="project-tab-2">
+                  부품 2개 프로젝트 <span className="tabular-nums text-muted-foreground">{tabs.two.length}</span>
+                </TabsTrigger>
+                <TabsTrigger value="3" className="text-base" data-testid="project-tab-3">
+                  부품 3개 프로젝트 <span className="tabular-nums text-muted-foreground">{tabs.three.length}</span>
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="2" className="mt-2 text-base" data-testid="project-list-2">
+                {tabs.two.length > 0 ? (
+                  <ProjectList
+                    title={picked.length === 2 ? "고른 부품 둘로 만드는 프로젝트" : "고른 부품 가운데 둘만 쓰는 프로젝트"}
+                    recipes={tabs.two}
+                    chapters={progress?.chapters}
+                  />
+                ) : (
+                  <Hint testId="project-none-2">
+                    {tabs.needsInput
+                      ? "움직이는 부품만 골랐어요. 무엇을 보고 움직일지 정해 줄 알아채는 부품을 하나 골라야 둘로 만드는 프로젝트가 나와요."
+                      : "이 조합으로는 둘로 만드는 프로젝트가 없어요. 알아채는 부품을 하나 넣어 보세요."}
+                  </Hint>
+                )}
+              </TabsContent>
+              <TabsContent value="3" className="mt-2 text-base" data-testid="project-list-3">
+                {tabs.three.length > 0 ? (
+                  <ProjectList
+                    title={tabs.needsInput ? "알아채는 부품을 하나 더하면 할 수 있는 프로젝트" : "고른 부품 셋을 모두 쓰는 프로젝트"}
+                    note={tabs.needsInput ? "움직이는 부품만 골랐어요. 무엇을 보고 움직일지 정해 줄 부품이 하나 있어야 해요." : undefined}
+                    recipes={tabs.three}
+                    chapters={progress?.chapters}
+                  />
+                ) : (
+                  <Hint testId="project-none-3">
+                    {picked.length < MAX_PARTS
+                      ? "부품을 하나 더 고르면 셋을 함께 쓰는 프로젝트가 나와요."
+                      : "이 셋을 한꺼번에 쓰는 프로젝트는 만들기 어려워요. 알아채는 부품은 두 개까지, 움직이는 부품도 두 개까지 함께 쓸 수 있어요."}
+                  </Hint>
+                )}
+              </TabsContent>
+            </Tabs>
           )}
 
           {teacherMode && <Wishlist />}
@@ -229,9 +254,14 @@ function Tray({ picked, onRemove, onClear }: { picked: string[]; onRemove(id: st
   );
 }
 
+/** 프로젝트가 없는 탭에 적는 안내 */
+function Hint({ testId, children }: { testId: string; children: ReactNode }) {
+  return <p className="rounded-lg border border-dashed p-6 text-base leading-relaxed break-keep text-muted-foreground" data-testid={testId}>{children}</p>;
+}
+
 function ProjectList({
   title, note, recipes, chapters, testId,
-}: { title: string; note?: string; recipes: Recipe[]; chapters: Readonly<Record<string, Records>> | undefined; testId: string }) {
+}: { title: string; note?: string; recipes: Recipe[]; chapters: Readonly<Record<string, Records>> | undefined; testId?: string }) {
   return (
     <section aria-label={title} data-testid={testId}>
       <h2 className="text-md font-semibold">{title}</h2>

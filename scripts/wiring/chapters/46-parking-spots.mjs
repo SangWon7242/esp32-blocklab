@@ -1,7 +1,7 @@
 // 융합 F19 "주차장 빈자리 안내" — 1번 칸 초음파(Trig 13 · Echo 12, 5V), 2번 칸 적외선 장애물 감지 센서(DO 17, 앞에 차가 있으면 0),
 // 숫자 화면 TM1637(CLK 18 · DIO 19, 3.3V), RGB LED 모듈(빨강 27 · 초록 25 · 파랑 26, 저항은 모듈 기판에).
 // 초음파 · RGB LED 모듈 자리는 40장(보행자 신호등)과 같다: 브레드보드는 보드 위, 초음파는 브레드보드와 보드 사이 왼쪽, RGB 모듈은 그 오른쪽.
-// 초음파 Echo 는 5V 신호라 브레드보드의 전압 나누기(10kΩ 세 개, echo-divider.mjs)를 거쳐 12번 핀으로.
+// 초음파 Echo 는 5V 신호라 브레드보드의 전압 나누기(1kΩ · 2kΩ, echo-divider.mjs)를 거쳐 12번 핀으로.
 // 숫자 화면 · 장애물 감지 센서는 보드 아래에 둔다.
 // Plus: 숫자 화면 VCC · GND → 아래 줄 3V3 · GND, CLK · DIO → 보드 왼쪽 바깥을 돌아 보드 바로 위 길에서 위 한 줄 io18 · io19 (6장과 같은 꼴).
 //       장애물 감지 센서는 보드 오른쪽, 핀이 위로 — 기둥 아래 빈 띠를 지나 io17 기둥 S · V · G (키트 본보기와 같은 길).
@@ -37,7 +37,7 @@ function plus() {
   const R = (s, c) => bb.rail("bottom", s, c);
   const minusY = R("-", 1).y;
 
-  // Echo 전압 나누기: Echo 14번 줄 → 10kΩ 두 개(나란히) → 17번 줄(→ io12) → 10kΩ 하나 → 20번 줄(→ 아래 − 줄)
+  // Echo 전압 나누기: Echo 14번 줄 → 1kΩ → 17번 줄(→ io12) → 2kΩ → 20번 줄(→ 아래 − 줄)
   const div = echoDivider(bb, 14, { order: "echo-first" });
   parts.push(...div.svg);
   const gndCol = div.cols.gnd, gH = bb.hole(gndCol, "j");
@@ -96,7 +96,7 @@ function plus() {
   const rows = [
     { colors: [C.red, C.yellow], part: "초음파 VCC · Trig", to: "5V · io13 (위 한 줄에 바로)" },
     ...echoRows(div, { echoColor: C.purple, pinColor: C.teal, pinLabel: "io12 핀" }).slice(0, 2),
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
     { color: C.black, part: "초음파 GND · io14 기둥 G 핀", to: "아래 − 줄 (G 는 모두 GND)" },
     ...rgbModuleRows(t, (p) => `${p.label} (위 한 줄)`, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { colors: [OBS.DO, OBS.VCC, OBS.GND], part: "장애물 감지 센서 DO · VCC · GND", to: "io17 기둥 S · V · G (보드 오른쪽에서)" },
@@ -124,7 +124,7 @@ function devkit() {
   const top = b.bounds.y, bot = b.bounds.y + b.bounds.h;
   const upToPlus = (x) => [{ x, y: plusY }];
 
-  // Echo 전압 나누기: Echo 18번 줄 → 10kΩ 두 개(나란히) → 21번 줄(→ D12) → 10kΩ 하나 → 24번 줄(→ 아래 − 줄)
+  // Echo 전압 나누기: Echo 18번 줄 → 1kΩ → 21번 줄(→ D12) → 2kΩ → 24번 줄(→ 아래 − 줄)
   const div = echoDivider(bb, 18, { order: "echo-first" });
   parts.push(...div.svg);
   wires.push(mmWire(div.holes.gndBoard, R("-", railCol(div.cols.gnd)), C.black, [{ x: div.holes.gndBoard.x, y: minusY }], "orth"));
@@ -202,7 +202,7 @@ function devkit() {
     { color: C.black, part: "GND(아래 줄 가운데) · 초음파 GND", to: "위 브레드보드 아래 − 줄" },
     { color: C.yellow, part: "초음파 Trig", to: "D13 (보드에 바로)" },
     ...echoRows(div, { echoColor: C.purple, pinColor: C.teal, pinLabel: "D12 핀" }).slice(0, 2),
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
     ...rgbModuleRows(t, (p) => `${p.label} (보드에 바로)`, "위 브레드보드 아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { colors: [C.red, C.black], part: "3V3 · 아래 줄 오른쪽 끝 GND", to: "보드 아래 띠 + 줄 · − 줄" },
     { colors: [OBS.DO, OBS.VCC, OBS.GND], part: "장애물 감지 센서 DO · VCC · GND", to: "TX2(17) · 띠 + 줄 · 띠 − 줄" },
@@ -233,7 +233,7 @@ function expansion() {
   const top = b.bounds.y, edge = top + 314; // 기판 아래 끝 (bounds.h 에는 아래 메모 한 줄이 들어 있다)
   const parts = [bb.svg, u.svg], wires = [], used = [];
 
-  // Echo 전압 나누기: Echo 15번 줄 → 10kΩ 두 개(나란히) → 18번 줄(→ P12) → 10kΩ 하나 → 21번 줄(→ 아래 − 줄)
+  // Echo 전압 나누기: Echo 15번 줄 → 1kΩ → 18번 줄(→ P12) → 2kΩ → 21번 줄(→ 아래 − 줄)
   const div = echoDivider(bb, 15, { order: "echo-first" });
   parts.push(...div.svg);
   wires.push(mmWire(div.holes.gndBoard, R("-", railCol(div.cols.gnd)), C.black, [{ x: div.holes.gndBoard.x, y: minusY }], "orth"));
@@ -293,7 +293,7 @@ function expansion() {
   const rows = [
     { colors: [C.red, C.yellow], part: "초음파 VCC · Trig", to: "위 줄 5V 칸 S · P13 칸 S (바로)" },
     ...echoRows(div, { echoColor: C.purple, pinColor: C.teal, pinLabel: "P12 칸 S" }).slice(0, 2),
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "아래 − 줄 (점퍼)" },
     { color: C.black, part: `초음파 GND · 위 줄 ${gTop.label} 핀`, to: "아래 − 줄 (검정 G 는 모두 GND)" },
     ...rgbModuleRows(t, (p) => `${p.label} 칸 S`, "아래 − 줄 (M-F 선, 모듈 왼쪽 위)"),
     { colors: [OBS.DO, OBS.VCC, OBS.GND], part: "장애물 감지 센서 DO · VCC · GND", to: "아래 줄 P17 칸 S · V · G" },
@@ -305,9 +305,9 @@ function expansion() {
 }
 
 const T = {
-  plus: "주차장 빈자리 안내 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위, 초음파 센서(1번 칸)는 브레드보드와 보드 사이 왼쪽에 핀이 아래로, RGB LED 모듈은 그 오른쪽. 초음파 VCC · Trig 는 위 한 줄 5V · io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 14번 줄 → 10kΩ 저항 두 개(나란히) → 17번 줄 → io12, 17번 줄 → 10kΩ 저항 하나 → 20번 줄 → 아래 − 줄. 초음파 GND 와 io14 기둥 G 핀도 아래 − 줄. 모듈 R → io27, G → io25, B → io26 은 F-F 선으로 바로, − → 아래 − 줄(M-F 선). 장애물 감지 센서(2번 칸)는 보드 오른쪽에 핀이 위로: DO · VCC · GND → io17 기둥 S · V · G. 숫자 화면(TM1637)은 보드 아래 왼쪽, 핀이 오른쪽: VCC · GND → 아래 줄 3V3 · GND, CLK · DIO → 보드 왼쪽 바깥을 돌아 위 한 줄 io18 · io19",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 주차장 빈자리 안내 배선도: 위 브레드보드의 아래 + 줄은 VIN(5V), − 줄은 GND(아래 줄 가운데, 보드 왼쪽 바깥 길). 초음파 센서(1번 칸) Trig → D13 에 바로, VCC · GND → + − 줄, Echo 는 18번 줄 → 10kΩ 저항 두 개(나란히) → 21번 줄 → D12, 21번 줄 → 10kΩ 저항 하나 → 24번 줄 → 아래 − 줄. RGB LED 모듈 R → D27, G → D25, B → D26 은 F-F 선으로 바로, − → 아래 − 줄. 보드 아래 + − 줄 띠: 3V3 → + 줄(보드 오른쪽 바깥 길), 아래 줄 오른쪽 끝 GND → − 줄. 장애물 감지 센서(2번 칸)는 띠 아래에 핀이 위로: DO → TX2(17), VCC · GND → 띠. 숫자 화면(TM1637)은 그 아래: CLK · DIO → D18 · D19, VCC · GND → 띠",
-  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 주차장 빈자리 안내 배선도: JUMP 점퍼는 평소 자리(3.3V 쪽)라 V 줄이 3.3V. 브레드보드는 보드 위, 초음파 센서(1번 칸)는 브레드보드와 보드 사이 왼쪽, RGB LED 모듈은 그 오른쪽. 초음파 VCC → 위 줄 5V 칸 S 핀(점퍼와 상관없이 늘 5V), Trig → P13 칸 S 핀. Echo 는 15번 줄 → 10kΩ 저항 두 개(나란히) → 18번 줄 → P12 칸 S 핀, 18번 줄 → 10kΩ 저항 하나 → 21번 줄 → 아래 − 줄. 초음파 GND 와 위 줄 G 핀(검정 G 핀은 모두 GND)도 아래 − 줄. 모듈 R → P27 칸 S, G → P25 칸 S, B → P26 칸 S, − → 아래 − 줄. 장애물 감지 센서(2번 칸)는 보드 아래에 핀이 위로: DO · VCC · GND → 아래 줄 P17 칸 S · V · G. 숫자 화면(TM1637)은 그 아래: CLK → P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V, GND → P21 칸 G",
+  plus: "주차장 빈자리 안내 배선도(ESP32 Plus 확장 보드): 브레드보드는 보드 위, 초음파 센서(1번 칸)는 브레드보드와 보드 사이 왼쪽에 핀이 아래로, RGB LED 모듈은 그 오른쪽. 초음파 VCC · Trig 는 위 한 줄 5V · io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 14번 줄 → 1kΩ 저항 → 17번 줄 → io12, 17번 줄 → 2kΩ 저항 → 20번 줄 → 아래 − 줄. 초음파 GND 와 io14 기둥 G 핀도 아래 − 줄. 모듈 R → io27, G → io25, B → io26 은 F-F 선으로 바로, − → 아래 − 줄(M-F 선). 장애물 감지 센서(2번 칸)는 보드 오른쪽에 핀이 위로: DO · VCC · GND → io17 기둥 S · V · G. 숫자 화면(TM1637)은 보드 아래 왼쪽, 핀이 오른쪽: VCC · GND → 아래 줄 3V3 · GND, CLK · DIO → 보드 왼쪽 바깥을 돌아 위 한 줄 io18 · io19",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 주차장 빈자리 안내 배선도: 위 브레드보드의 아래 + 줄은 VIN(5V), − 줄은 GND(아래 줄 가운데, 보드 왼쪽 바깥 길). 초음파 센서(1번 칸) Trig → D13 에 바로, VCC · GND → + − 줄, Echo 는 18번 줄 → 1kΩ 저항 → 21번 줄 → D12, 21번 줄 → 2kΩ 저항 → 24번 줄 → 아래 − 줄. RGB LED 모듈 R → D27, G → D25, B → D26 은 F-F 선으로 바로, − → 아래 − 줄. 보드 아래 + − 줄 띠: 3V3 → + 줄(보드 오른쪽 바깥 길), 아래 줄 오른쪽 끝 GND → − 줄. 장애물 감지 센서(2번 칸)는 띠 아래에 핀이 위로: DO → TX2(17), VCC · GND → 띠. 숫자 화면(TM1637)은 그 아래: CLK · DIO → D18 · D19, VCC · GND → 띠",
+  expansion: "확장 보드(ESP32 38핀 확장 보드 + DevKit) 주차장 빈자리 안내 배선도: JUMP 점퍼는 평소 자리(3.3V 쪽)라 V 줄이 3.3V. 브레드보드는 보드 위, 초음파 센서(1번 칸)는 브레드보드와 보드 사이 왼쪽, RGB LED 모듈은 그 오른쪽. 초음파 VCC → 위 줄 5V 칸 S 핀(점퍼와 상관없이 늘 5V), Trig → P13 칸 S 핀. Echo 는 15번 줄 → 1kΩ 저항 → 18번 줄 → P12 칸 S 핀, 18번 줄 → 2kΩ 저항 → 21번 줄 → 아래 − 줄. 초음파 GND 와 위 줄 G 핀(검정 G 핀은 모두 GND)도 아래 − 줄. 모듈 R → P27 칸 S, G → P25 칸 S, B → P26 칸 S, − → 아래 − 줄. 장애물 감지 센서(2번 칸)는 보드 아래에 핀이 위로: DO · VCC · GND → 아래 줄 P17 칸 S · V · G. 숫자 화면(TM1637)은 그 아래: CLK → P18 칸 S, DIO → P19 칸 S, VCC → P19 칸 V, GND → P21 칸 G",
 };
 
 export default {

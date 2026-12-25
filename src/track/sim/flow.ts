@@ -269,7 +269,7 @@ export function readFlow(scene: Scene3D): { wires: WireFlow[]; steps: FlowStep[]
     const rank = (l: string) => ({ gpio: 0, v33: 1, v5: 1, gnd: 2, other: 3 })[pinKind(l).kind];
     const sorted = (ps: typeof pins) => [...ps].sort((a, b) => rank(a.label) - rank(b.label));
     let netPins = ends.map((e) => sorted(pinsIn(find, find(key(e)))));
-    // 구리로는 보드에 닿지 않으면 저항을 건너서 (초음파 Echo → 10kΩ 나눔 → GPIO)
+    // 구리로는 보드에 닿지 않으면 저항을 건너서 (초음파 Echo → 1kΩ · 2kΩ 나눔 → GPIO)
     if (!direct[0] && !direct[1] && !netPins[0].length && !netPins[1].length) {
       const sig = netsWithout(k, true);
       netPins = ends.map((e) => sorted(pinsIn(sig, sig(key(e)))));

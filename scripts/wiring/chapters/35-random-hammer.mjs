@@ -1,13 +1,13 @@
 // 융합 F8 "복불복 랜덤 망치" — 초음파(Trig 13 · Echo 12), 서보(4), 풀업 버튼(14), OLED(I2C 21 · 22).
-// 초음파 Echo 는 5V 신호라 전압 나누기(Echo → 10kΩ 두 개(나란히) → 가운데 줄 = 보드 12번 핀 → 10kΩ 하나 → GND)를 거친다.
-// Plus: 초음파 VCC · GND · Trig, OLED, 서보는 보드에 바로. 보드 위 400칸 브레드보드에는 저항 셋(왼쪽)과 버튼(오른쪽),
+// 초음파 Echo 는 5V 신호라 전압 나누기(Echo → 1kΩ → 가운데 줄 = 보드 12번 핀 → 2kΩ → GND)를 거친다.
+// Plus: 초음파 VCC · GND · Trig, OLED, 서보는 보드에 바로. 보드 위 400칸 브레드보드에는 저항 둘(왼쪽)과 버튼(오른쪽),
 //   초음파는 브레드보드와 보드 사이 왼쪽.
-//   Echo → 10번 줄 → 10kΩ 두 개(나란히) → 13번 줄(바로 아래가 io12) → 10kΩ 하나 → 16번 줄 → io12 기둥의 G.
+//   Echo → 10번 줄 → 1kΩ → 13번 줄(바로 아래가 io12) → 2kΩ → 16번 줄 → io12 기둥의 G.
 //   버튼 한쪽 다리 ← io14(위 한 줄), 대각선 다리 → io14 기둥의 G. 두 G 선은 기둥 아래 빈 띠로 나와
 //   io12 와 io14 사이 빈 틈으로 나란히 올라간다 (위 GND 핀은 초음파가 쓴다). 선끼리 겹치지 않게 높이를 달리한다.
 // DevKit: VIN(5V) 하나를 초음파 · 서보가 나눠 쓰므로 브레드보드 위 + − 줄로. 초음파 · 서보는 브레드보드 위(왼쪽 · 오른쪽)에 두고
 //   Trig 선은 구멍 사이 빈 길(열과 열 사이)로 내려가 D13 에. VIN · GND 선도 빈 길로 올라가 + − 줄에.
-//   Echo → 12번 줄(+ − 줄에 구멍이 없는 열이라 곧장 내려온다) → 10kΩ 두 개(나란히) → 15번 줄 → 10kΩ 하나 → 18번 줄 → − 줄 점퍼.
+//   Echo → 12번 줄(+ − 줄에 구멍이 없는 열이라 곧장 내려온다) → 1kΩ → 15번 줄 → 2kΩ → 18번 줄 → − 줄 점퍼.
 //   D12 → 16 · 17번 열 사이 빈 길로 올라가 가운데 홈에서 꺾어 15번 줄 맨 아래 칸(e).
 // 확장 보드: 서보(V 줄) · 초음파가 있어 점퍼는 5V. 초음파(브레드보드 위 왼쪽) VCC · Trig 는 브레드보드 왼쪽 바깥으로 돌아
 //   위 줄 5V 칸 · P13 칸 S 에 바로, Echo · GND 는 위에서
@@ -32,7 +32,7 @@ export const railCol = (c) => ((c - 1) % 6 === 5 ? c - 1 : c);
 
 /* ───── ESP32 Plus ───── */
 function plus() {
-  // 400칸 브레드보드의 13번 줄이 io12 바로 위에 오게 놓는다. 저항 셋은 10 · 13 · 16번 줄 아래 칸, 버튼은 18 · 20번 줄.
+  // 400칸 브레드보드의 13번 줄이 io12 바로 위에 오게 놓는다. 저항 둘은 10 · 13 · 16번 줄 아래 칸, 버튼은 18 · 20번 줄.
   // 초음파는 브레드보드와 보드 사이 왼쪽에 둔다
   const bb = breadboard({ x: 104.5, y: 8, cols: 30 });
   const b = makePlus({ x: 96, y: bb.y + bb.h + 150 });
@@ -45,7 +45,7 @@ function plus() {
   wires.push(ffWire(u.pins.VCC, t.VCC, C.red), ffWire(u.pins.GND, t.GND, C.black), ffWire(u.pins.Trig, t.Trig, C.yellow));
   used.push(t.VCC, t.GND, t.Trig, t.Echo);
 
-  // Echo 전압 나누기: Echo → 10번 줄 → 10kΩ 두 개(나란히) → 13번 줄 → 10kΩ 하나 → 16번 줄
+  // Echo 전압 나누기: Echo → 10번 줄 → 1kΩ → 13번 줄 → 2kΩ → 16번 줄
   const div = echoDivider(bb, 10, { order: "echo-first" });
   const col12 = b.triple(12), col14 = b.triple(14);
   const eY = u.pins.Echo.y + 10;
@@ -91,15 +91,15 @@ function plus() {
     { color: C.yellow, part: "초음파 Trig", to: "io13" },
     echoRow,
     pinRow,
-    { color: C.black, part: "io12 기둥 G", to: `${div.cols.gnd}번 줄 ← 10kΩ 하나 ← ${div.cols.mid}번 줄` },
+    { color: C.black, part: "io12 기둥 G", to: `${div.cols.gnd}번 줄 ← 2kΩ ← ${div.cols.mid}번 줄` },
     { colors: [C.black, C.red], part: "OLED GND · VCC", to: "I2C 묶음 GND · 5V" },
     { colors: [C.blue, C.purple], part: "OLED SDA · SCL", to: "I2C 묶음 SDA · SCL" },
     { colors: [C.brown, C.red, C.orange], part: "서보 플러그", to: "ANALOG io4 줄 G · V · S" },
     { color: C.green, part: "io14", to: `${BTN + 2}번 줄 (버튼 한쪽 다리)` },
     { color: C.black, part: "io14 기둥 G", to: `${BTN}번 줄 (버튼 대각선 다리)` },
   ];
-  const table = connectionTable(b.bounds.y + b.bounds.h + 30, "이렇게 꽂아요 — 버튼과 저항 셋만 브레드보드, 나머지는 보드에 바로", rows, "plus", { columns: 1 });
-  const title = `복불복 랜덤 망치 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, GND 는 GND, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드의 저항 셋을 거친다: Echo → ${div.cols.echo}번 줄 → 10kΩ 저항 두 개(나란히) → ${div.cols.mid}번 줄 → io12, ${div.cols.mid}번 줄 → 10kΩ 저항 하나 → ${div.cols.gnd}번 줄 → io12 기둥의 G. OLED 화면 GND · VCC · SDA · SCL 은 I2C 묶음 GND · 5V · SDA · SCL 에. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, io14 → ${BTN + 2}번 줄(버튼 한쪽 다리), io14 기둥의 G → ${BTN}번 줄(대각선 다리)`;
+  const table = connectionTable(b.bounds.y + b.bounds.h + 30, "이렇게 꽂아요 — 버튼과 저항 둘만 브레드보드, 나머지는 보드에 바로", rows, "plus", { columns: 1 });
+  const title = `복불복 랜덤 망치 배선도(ESP32 Plus 확장 보드): 초음파 센서 VCC 는 보드 위쪽 5V, GND 는 GND, Trig 는 io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드의 저항 둘을 거친다: Echo → ${div.cols.echo}번 줄 → 1kΩ 저항 → ${div.cols.mid}번 줄 → io12, ${div.cols.mid}번 줄 → 2kΩ 저항 → ${div.cols.gnd}번 줄 → io12 기둥의 G. OLED 화면 GND · VCC · SDA · SCL 은 I2C 묶음 GND · 5V · SDA · SCL 에. 서보 모터 플러그는 ANALOG 묶음 io4 줄에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, io14 → ${BTN + 2}번 줄(버튼 한쪽 다리), io14 기둥의 G → ${BTN}번 줄(대각선 다리)`;
   // "버튼" 글자: 가운데 홈(구멍 없는 띠)에서 버튼 오른쪽 (신호 선이 지나는 빈 길보다 조금 더 오른쪽)
   const btnY = (bb.hole(BTN, "e").y + bb.hole(BTN, "f").y) / 2;
   return { title, body: compose(b.draw(used), parts, wires, [table.svg, note(sigX + 10, btnY, "버튼", "start", 14)]), height: table.bottom };
@@ -134,7 +134,7 @@ function devkit() {
   wires.push(ffWire(u.pins.Trig, trig, C.yellow, [{ x: tX, y: midY - 8 }, { x: trig.x, y: midY - 8 }], "orth"));
   used.push(trig, echo);
 
-  // Echo 전압 나누기(위 칸 a~e): Echo → 12번 줄 → 10kΩ 두 개(나란히) → 15번 줄 → 10kΩ 하나 → 18번 줄 → − 줄
+  // Echo 전압 나누기(위 칸 a~e): Echo → 12번 줄 → 1kΩ → 15번 줄 → 2kΩ → 18번 줄 → − 줄
   const div = echoDivider(bb, 12, { order: "echo-first", half: "top" });
   // Echo: 센서 아래 가로 길 → 12번 열(+ − 줄에 구멍이 없는 열)로 곧장 내려가 (12, a)
   const eH = div.holes.echo;
@@ -187,15 +187,15 @@ function devkit() {
     { color: C.yellow, part: "초음파 Trig", to: "D13" },
     echoRow,
     pinRow,
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "− 줄" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "− 줄" },
     { color: C.purple, part: "서보 주황(신호)", to: "D4" },
     { color: C.green, part: "D14", to: "8번 줄 (버튼 한쪽 다리)" },
     { color: C.black, part: "버튼 대각선 다리 10번 줄", to: "− 줄" },
     { colors: [C.red, C.black], part: "OLED VCC · GND", to: "3V3 · GND" },
     { colors: [C.blue, C.teal], part: "OLED SDA · SCL", to: "D21 · D22" },
   ];
-  const table = connectionTable(oY + 150, "이렇게 꽂아요 — 5V 는 + 줄로 나눠 쓰고, Echo 는 저항 셋을 거쳐요", rows, "devkit", { columns: 1 });
-  const title = `기본 보드(ESP32 DevKit 38핀) 복불복 랜덤 망치 배선도: 브레드보드는 보드 위, + − 줄은 브레드보드 위쪽. 보드 VIN(5V) → + 줄, GND → − 줄. 초음파 센서 VCC → + 줄, GND → − 줄, Trig → D13. Echo 는 저항 셋을 거친다: Echo → ${div.cols.echo}번 줄 → 10kΩ 저항 두 개(나란히) → ${div.cols.mid}번 줄 → D12, ${div.cols.mid}번 줄 → 10kΩ 저항 하나 → ${div.cols.gnd}번 줄 → − 줄. 서보 빨강 → + 줄, 갈색 → − 줄, 주황 → D4. 버튼은 가운데 홈에 걸쳐 8 · 10번 줄: D14 → 8번 줄, 대각선 10번 줄 → − 줄. OLED VCC → 3V3, GND → GND, SDA → D21, SCL → D22`;
+  const table = connectionTable(oY + 150, "이렇게 꽂아요 — 5V 는 + 줄로 나눠 쓰고, Echo 는 저항 둘을 거쳐요", rows, "devkit", { columns: 1 });
+  const title = `기본 보드(ESP32 DevKit 38핀) 복불복 랜덤 망치 배선도: 브레드보드는 보드 위, + − 줄은 브레드보드 위쪽. 보드 VIN(5V) → + 줄, GND → − 줄. 초음파 센서 VCC → + 줄, GND → − 줄, Trig → D13. Echo 는 저항 둘을 거친다: Echo → ${div.cols.echo}번 줄 → 1kΩ 저항 → ${div.cols.mid}번 줄 → D12, ${div.cols.mid}번 줄 → 2kΩ 저항 → ${div.cols.gnd}번 줄 → − 줄. 서보 빨강 → + 줄, 갈색 → − 줄, 주황 → D4. 버튼은 가운데 홈에 걸쳐 8 · 10번 줄: D14 → 8번 줄, 대각선 10번 줄 → − 줄. OLED VCC → 3V3, GND → GND, SDA → D21, SCL → D22`;
   return { title, body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -216,7 +216,7 @@ function expansion() {
   wires.push(ffWire(u.pins.VCC, t.VCC, C.red, [{ x: u.pins.VCC.x, y: pinY + 10 }, { x: 14, y: pinY + 10 }, { x: 14, y: under0 + 62 }, { x: t.VCC.x, y: under0 + 62 }], "orth"));
   wires.push(ffWire(u.pins.Trig, t.Trig, C.yellow, [{ x: u.pins.Trig.x, y: pinY + 20 }, { x: 28, y: pinY + 20 }, { x: 28, y: under0 + 54 }, { x: t.Trig.x, y: under0 + 54 }], "orth"));
   used.push(t.VCC, t.GND, t.Trig, t.Echo);
-  // Echo → 2번 줄 → 10kΩ 두 개(나란히) → 5번 줄 → 10kΩ 하나 → 8번 줄 (위 칸 a~e)
+  // Echo → 2번 줄 → 1kΩ → 5번 줄 → 2kΩ → 8번 줄 (위 칸 a~e)
   const div = echoDivider(bb, 2, { order: "echo-first", half: "top" });
   // Echo 는 아래 길로 2번 줄, GND 는 위 길로 8번 줄 (위에서 a 칸에)
   const e = u.pins.Echo, g = u.pins.GND;
@@ -262,17 +262,17 @@ function expansion() {
   parts.unshift(bb.svg, ...div.svg, btn.svg, u.svg);
   const rows = [
     { color: C.red, part: "초음파 VCC", to: "위 줄 5V 칸 S" }, { color: C.yellow, part: "초음파 Trig", to: "P13 칸 S" },
-    { color: C.green, part: "초음파 Echo", to: `${div.cols.echo}번 줄 → 10kΩ 두 개(나란히) → ${div.cols.mid}번 줄` },
-    { color: C.purple, part: "P12 칸 S", to: `${div.cols.mid}번 줄 (나란한 10kΩ 둘과 10kΩ 하나 사이)` },
-    { color: C.black, part: "초음파 GND · P12 칸 G", to: `${div.cols.gnd}번 줄 ← 10kΩ 하나 ← ${div.cols.mid}번 줄 (검정 G 는 모두 GND)` },
+    { color: C.green, part: "초음파 Echo", to: `${div.cols.echo}번 줄 → 1kΩ → ${div.cols.mid}번 줄` },
+    { color: C.purple, part: "P12 칸 S", to: `${div.cols.mid}번 줄 (1kΩ 과 2kΩ 사이)` },
+    { color: C.black, part: "초음파 GND · P12 칸 G", to: `${div.cols.gnd}번 줄 ← 2kΩ ← ${div.cols.mid}번 줄 (검정 G 는 모두 GND)` },
     { colors: [C.black, C.red], part: "OLED GND · VCC", to: "I2C 헤더 GND · VCC" },
     { colors: [C.blue, C.teal], part: "OLED SDA · SCL", to: "I2C 헤더 D21 · D22" },
     { colors: [C.brown, C.red, C.orange], part: "서보 플러그", to: "아래 줄 P4 칸 G · V · S (V 는 점퍼 5V)" },
     { color: C.blue, part: "P14 칸 S", to: `${BTN + 2}번 줄 (버튼 한쪽 다리)` },
     { color: C.black, part: "P14 칸 G", to: `${BTN}번 줄 (버튼 같은 쪽 다른 다리)` },
   ];
-  const table = connectionTable(Y0 + 526, "이렇게 꽂아요 — 버튼과 저항 셋만 브레드보드, 나머지는 보드에 바로", rows, b.legend, { columns: 1 });
-  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 복불복 랜덤 망치 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 위 칸의 저항 셋을 거친다: Echo → ${div.cols.echo}번 줄 → 10kΩ 저항 두 개(나란히) → ${div.cols.mid}번 줄 → P12 칸 S 핀, ${div.cols.mid}번 줄 → 10kΩ 저항 하나 → ${div.cols.gnd}번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, P14 칸 S 핀 → ${BTN + 2}번 줄(버튼 한쪽 다리), P14 칸 G 핀 → ${BTN}번 줄(같은 쪽 다른 다리)`;
+  const table = connectionTable(Y0 + 526, "이렇게 꽂아요 — 버튼과 저항 둘만 브레드보드, 나머지는 보드에 바로", rows, b.legend, { columns: 1 });
+  const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 복불복 랜덤 망치 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 초음파 센서 VCC 는 위 줄 5V 칸 S 핀, Trig 는 P13 칸 S 핀에 F-F 듀폰선으로 바로. Echo 는 브레드보드 위 칸의 저항 둘을 거친다: Echo → ${div.cols.echo}번 줄 → 1kΩ 저항 → ${div.cols.mid}번 줄 → P12 칸 S 핀, ${div.cols.mid}번 줄 → 2kΩ 저항 → ${div.cols.gnd}번 줄 ← 초음파 GND · 같은 P12 칸 G 핀(검정 G 핀은 모두 GND). OLED 화면 GND · VCC · SDA · SCL 은 I2C 헤더의 GND · VCC · D21 · D22 에. 서보 모터 플러그는 아래 줄 P4 칸에 갈색 G, 빨강 V, 주황 S 가 맞도록. 버튼은 브레드보드 가운데 홈에 걸쳐 ${BTN} · ${BTN + 2}번 줄에 꽂고, P14 칸 S 핀 → ${BTN + 2}번 줄(버튼 한쪽 다리), P14 칸 G 핀 → ${BTN}번 줄(같은 쪽 다른 다리)`;
   const btnY = (bb.hole(BTN, "e").y + bb.hole(BTN, "f").y) / 2;
   return { title, body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, btnY };
 }

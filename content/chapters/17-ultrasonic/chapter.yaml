@@ -9,7 +9,7 @@ sessions: 1
 teacherNotes: |
   **핀** 초음파 Trig 13 · Echo 12(계획 11 핀 표, F3 F3 자동문과 같은 자리), LED 26(S1·S2 자리). 코드의 `get_distance()` 함수는 블록의 "초음파 센서 준비하기"가 만드는 본문 그대로라 블록과 코드가 오간다.
 
-  **전원** HC-SR04 는 **5V** 로 움직인다. 3V3 에 꽂으면 값이 들쭉날쭉하거나 아예 안 나온다. Echo 는 5V 신호이고 ESP32 핀은 3.3V 까지만 받으므로 10kΩ 저항 셋으로 전압을 나눠(약 3.3V) 12번 핀에 잇는다. 배선은 USB 를 뺀 채, GND 선부터.
+  **전원** HC-SR04 는 **5V** 로 움직인다. 3V3 에 꽂으면 값이 들쭉날쭉하거나 아예 안 나온다. Echo 는 5V 신호이고 ESP32 핀은 3.3V 까지만 받으므로 1kΩ · 2kΩ 저항 둘로 전압을 나눠(약 3.3V) 12번 핀에 잇는다. 배선은 USB 를 뺀 채, GND 선부터.
 
   **999** `get_distance()` 는 메아리를 0.03초까지만 기다리고(`time_pulse_us`), 못 들으면 999(아주 멀다)를 돌려준다. Echo 선이 빠지거나 코드의 echo 핀 번호가 틀리면 999 만 계속 찍힌다(디버깅 증상 1). 58 대신 29 로 나누면(왕복을 잊음) 숫자가 늘 두 배다(디버깅 증상 2). 예전 코드(`while not echo.value(): pass`)는 여기서 끝없이 기다려 멈춘 것처럼 보였고, 신호를 한 번만 놓쳐도 멈췄다. Trig · Echo 를 바꿔 꽂았을 때는 0 이나 999 가 계속 나온다(센서마다 다름).
 
@@ -32,7 +32,8 @@ materials:
   - { name: HC-SR04 초음파 센서, note: "핀 4개: VCC · Trig · Echo · GND. VCC · Trig 는 보드 핀에 바로, Echo · GND 는 브레드보드의 저항을 거쳐요" }
   - { name: 빨강 LED, note: 긴 다리가 + }
   - { name: 220Ω 저항, note: 빨강-빨강-갈색 띠 }
-  - { name: 10kΩ 저항 3개, note: "갈색-검정-주황 띠. 둘은 Echo 줄과 가운데 줄 사이에 나란히, 하나는 가운데 줄과 GND 줄 사이" }
+  - { name: 1kΩ 저항, note: "갈색-검정-빨강 띠. 초음파 Echo 줄과 가운데 줄 사이" }
+  - { name: 2kΩ 저항, note: "빨강-검정-빨강 띠. 가운데 줄과 GND 줄 사이" }
   - { name: 브레드보드, note: LED 와 저항을 꽂는 판 }
   - { name: F-F 듀폰선 2가닥, note: "양쪽 끝이 구멍인 선. 초음파 VCC · Trig 를 보드 핀에 바로 씌워요" }
   - { name: M-F 듀폰선 6가닥, board: plus, note: "한쪽은 핀, 한쪽은 구멍인 선. 초음파 Echo · GND, 보드 12번 핀 · GND, 26번 핀 → 브레드보드. LED 짧은 다리 줄 → 보드 GND" }
@@ -43,9 +44,9 @@ materials:
   - { name: USB 선, note: 마이크로 USB. 배선할 때는 빼 두기 }
 wiring:
   image: images/wiring-breadboard.svg
-  caption: "초음파 VCC → 5V · Trig → io13 은 보드에 바로. Echo 는 브레드보드 13번 줄 → 10kΩ 저항 두 개(나란히) → 10번 줄 → io12, 10번 줄 → 10kΩ 저항 하나 → 7번 줄 ← 초음파 GND · 보드 GND. LED 는 보드 위 브레드보드에: io26 → 22번 줄 → 220Ω 저항 → 28번 줄의 긴 다리(+), 짧은 다리(−)는 29번 줄 → io26 기둥 맨 아래 G"
-  captionDevkit: "초음파 VCC → VIN(5V) · Trig → D13 은 보드에 바로. Echo 는 브레드보드 11번 줄 → 10kΩ 저항 두 개(나란히) → 8번 줄 → D12, 8번 줄 → 10kΩ 저항 하나 → 5번 줄 ← 초음파 GND · GND(위 줄). LED 는 보드 위 브레드보드에: D26 → 14번 줄 → 220Ω 저항 → 19번 줄의 긴 다리(+), 짧은 다리(−)는 20번 줄 → GND(아래 줄)"
-  captionExpansion: "JUMP 점퍼는 평소대로 3.3V. 초음파 VCC → 위 줄 5V 칸 S(점퍼와 상관없이 늘 5V) · Trig → P13 칸 S 는 보드에 바로. Echo 는 브레드보드 10번 줄 → 10kΩ 저항 두 개(나란히) → 13번 줄 → P12 칸 S, 13번 줄 → 10kΩ 저항 하나 → 16번 줄 ← 초음파 GND · 위 줄 P27 칸 G 핀(검정 G 핀은 모두 GND). LED 는 같은 브레드보드에: P26 칸 S → 21번 줄 → 220Ω 저항 → 18번 줄의 긴 다리(+), 짧은 다리(−)는 17번 줄 → 점퍼선 → 16번 줄(GND 줄)"
+  caption: "초음파 VCC → 5V · Trig → io13 은 보드에 바로. Echo 는 브레드보드 13번 줄 → 1kΩ 저항 → 10번 줄 → io12, 10번 줄 → 2kΩ 저항 → 7번 줄 ← 초음파 GND · 보드 GND. LED 는 보드 위 브레드보드에: io26 → 22번 줄 → 220Ω 저항 → 28번 줄의 긴 다리(+), 짧은 다리(−)는 29번 줄 → io26 기둥 맨 아래 G"
+  captionDevkit: "초음파 VCC → VIN(5V) · Trig → D13 은 보드에 바로. Echo 는 브레드보드 11번 줄 → 1kΩ 저항 → 8번 줄 → D12, 8번 줄 → 2kΩ 저항 → 5번 줄 ← 초음파 GND · GND(위 줄). LED 는 보드 위 브레드보드에: D26 → 14번 줄 → 220Ω 저항 → 19번 줄의 긴 다리(+), 짧은 다리(−)는 20번 줄 → GND(아래 줄)"
+  captionExpansion: "JUMP 점퍼는 평소대로 3.3V. 초음파 VCC → 위 줄 5V 칸 S(점퍼와 상관없이 늘 5V) · Trig → P13 칸 S 는 보드에 바로. Echo 는 브레드보드 10번 줄 → 1kΩ 저항 → 13번 줄 → P12 칸 S, 13번 줄 → 2kΩ 저항 → 16번 줄 ← 초음파 GND · 위 줄 P27 칸 G 핀(검정 G 핀은 모두 GND). LED 는 같은 브레드보드에: P26 칸 S → 21번 줄 → 220Ω 저항 → 18번 줄의 긴 다리(+), 짧은 다리(−)는 17번 줄 → 점퍼선 → 16번 줄(GND 줄)"
 principle:
   image: images/formula-steps.svg
   body: |
@@ -145,9 +146,9 @@ parts:
         minutes: 6
         scene:
           image: images/wiring-breadboard.svg
-          caption: "초음파 VCC → 5V, Trig → io13 에 바로. Echo → 13번 줄 → 10kΩ 두 개 → 10번 줄 → io12, 10번 줄 → 10kΩ 하나 → 7번 줄(초음파 GND · 보드 GND). LED 는 io26 → 22번 줄 → 저항 → 긴 다리, 짧은 다리 줄 → io26 기둥 G"
-          captionDevkit: "초음파 VCC → VIN(5V), Trig → D13 에 바로. Echo → 11번 줄 → 10kΩ 두 개 → 8번 줄 → D12, 8번 줄 → 10kΩ 하나 → 5번 줄(초음파 GND · 보드 GND). LED 는 D26 → 14번 줄 → 저항 → 긴 다리, 짧은 다리 줄 → 아래 줄 GND"
-          captionExpansion: "초음파 VCC → 위 줄 5V 칸 S, Trig → P13 칸 S 에 바로. Echo → 10번 줄 → 10kΩ 두 개 → 13번 줄 → P12 칸 S, 13번 줄 → 10kΩ 하나 → 16번 줄(초음파 GND · 위 줄 P27 칸 G). LED 는 P26 칸 S → 21번 줄 → 저항 → 긴 다리, 짧은 다리 17번 줄 → 점퍼선 → 16번 줄"
+          caption: "초음파 VCC → 5V, Trig → io13 에 바로. Echo → 13번 줄 → 1kΩ → 10번 줄 → io12, 10번 줄 → 2kΩ → 7번 줄(초음파 GND · 보드 GND). LED 는 io26 → 22번 줄 → 저항 → 긴 다리, 짧은 다리 줄 → io26 기둥 G"
+          captionDevkit: "초음파 VCC → VIN(5V), Trig → D13 에 바로. Echo → 11번 줄 → 1kΩ → 8번 줄 → D12, 8번 줄 → 2kΩ → 5번 줄(초음파 GND · 보드 GND). LED 는 D26 → 14번 줄 → 저항 → 긴 다리, 짧은 다리 줄 → 아래 줄 GND"
+          captionExpansion: "초음파 VCC → 위 줄 5V 칸 S, Trig → P13 칸 S 에 바로. Echo → 10번 줄 → 1kΩ → 13번 줄 → P12 칸 S, 13번 줄 → 2kΩ → 16번 줄(초음파 GND · 위 줄 P27 칸 G). LED 는 P26 칸 S → 21번 줄 → 저항 → 긴 다리, 짧은 다리 17번 줄 → 점퍼선 → 16번 줄"
         body: |
           **USB 를 뺀 채로** 안내 칸의 **부품과 배선**의 배선도를 보고 센서를 꽂아요. **GND 선을 가장 먼저** 꽂고, VCC 는 3V3 이 아니라 **5V**(VIN) 핀에 이어요. LED도 지금 같이 꽂아 두면 미션에서 바로 쓸 수 있어요.
 

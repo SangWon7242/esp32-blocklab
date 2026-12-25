@@ -3,10 +3,10 @@
 // 코드: 빛 값이 클수록 어둡다(> 2500) → 모듈 안이 "VCC — 10kΩ — AO — 포토레지스터 — GND" 라 그대로 맞다.
 //       DO · 파란 가변저항은 쓰지 않는다. 모듈 VCC 는 늘 3.3V(브레드보드 + 줄) — 5V 를 주면 AO 가 3.3V 를 넘어 36번에 들어갈 수 있다.
 //       틸트는 누우면 1 → 풀업: 3V3 — 10kΩ — 14번 — 틸트 스위치 — GND (서 있으면 구슬이 다리를 이어 0).
-// 초음파 Echo 는 5V 신호라 전압 나누기로 12번에: Echo → 10kΩ 두 개(나란히) → (가운데 줄 = 12번 선) → 10kΩ 하나 → GND.
+// 초음파 Echo 는 5V 신호라 전압 나누기로 12번에: Echo → 1kΩ → (가운데 줄 = 12번 선) → 2kΩ → GND.
 // Plus: 400칸 브레드보드 하나를 보드 위에(기본 보드와 같은 꼴). 초음파 VCC · Trig 는 위 한 줄 5V · io13 에 바로.
-//       Echo 는 같은 브레드보드 아래 칸 2 · 5 · 8번 줄의 저항 셋을 거쳐 io12 로, 초음파 GND 와 보드 GND(위 줄)는 8번 줄에서 만난다.
-// DevKit: 초음파 VCC · GND · Trig 는 VIN · GND · D13 에 바로. Echo 는 큰 브레드보드 2 · 5 · 8번 줄의 저항 셋을 거쳐 D12 로,
+//       Echo 는 같은 브레드보드 아래 칸 2 · 5 · 8번 줄의 저항 둘을 거쳐 io12 로, 초음파 GND 와 보드 GND(위 줄)는 8번 줄에서 만난다.
+// DevKit: 초음파 VCC · GND · Trig 는 VIN · GND · D13 에 바로. Echo 는 큰 브레드보드 2 · 5 · 8번 줄의 저항 둘을 거쳐 D12 로,
 //       8번 줄은 − 줄로 점퍼. 브레드보드는 보드 위, 3V3 · GND(아래 줄)만 보드 왼쪽 바깥 길로.
 //       조도 센서 모듈은 브레드보드 오른쪽 아래(핀이 위로): VCC · GND 는 아래 − + 줄 오른쪽 끝으로(아래 줄은 − 가 위, + 가 아래라 엇갈리지 않는다),
 //       AO 는 모듈 오른쪽으로 돌아 내려와 VP(36).
@@ -122,7 +122,7 @@ function plus() {
     { color: C.teal, part: "조도 센서 모듈 AO", to: "io36 (아래 줄에 바로)" },
     { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: `+ 줄 ${PLUS.pCol}번 칸 · − 줄 ${PLUS.mCol}번 칸 (DO 는 비워 둬요)` },
   ];
-  const table = connectionTable(Math.max(bot + 40, my + 150 + 30), "이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 보드로", rows, "plus");
+  const table = connectionTable(Math.max(bot + 40, my + 150 + 30), "이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 보드로", rows, "plus");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, rails: PLUS };
 }
 
@@ -183,7 +183,7 @@ function devkit() {
     { color: C.yellow, part: "초음파 Trig", to: "D13 (보드에 바로)" },
     echoRow,
     pinRow,
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "− 줄" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "− 줄" },
     { colors: [C.red, C.black], part: "3V3(위 줄 끝) · GND(아래 줄)", to: "+ 줄 · − 줄" },
     { color: C.blue, part: "D14", to: "12번 줄 (10kΩ 저항과 틸트 스위치 사이)" },
     { colors: [C.red, C.black], part: "10kΩ 9번 줄 · 틸트 14번 줄", to: "+ 줄 · − 줄" },
@@ -193,7 +193,7 @@ function devkit() {
     { color: C.teal, part: "조도 센서 모듈 AO", to: "VP(36) (보드에 바로)" },
     { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: "+ 줄 23번 칸 · − 줄 25번 칸 (DO 는 비워 둬요)" },
   ];
-  const table = connectionTable(bot + 40, "이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 보드로", rows, "devkit");
+  const table = connectionTable(bot + 40, "이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 보드로", rows, "devkit");
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom };
 }
 
@@ -269,7 +269,7 @@ function expansion() {
     { colors: [C.red, C.yellow], part: "초음파 VCC · Trig", to: "위 줄 P13 칸 V · S" },
     { color: C.black, part: "초음파 GND", to: "같은 P13 칸 G" },
     echoRow, pinRow,
-    { color: C.black, part: `${div.cols.mid}번 줄 → 10kΩ 하나 → ${div.cols.gnd}번 줄`, to: "− 줄 (점퍼)" },
+    { color: C.black, part: `${div.cols.mid}번 줄 → 2kΩ → ${div.cols.gnd}번 줄`, to: "− 줄 (점퍼)" },
     { color: C.red, part: "전원 헤더 3V", to: "+ 줄 (보드 왼쪽 바깥으로)" },
     { color: C.black, part: "위 줄 P27 칸 G", to: "− 줄 14번 칸 (검정 G 는 모두 GND)" },
     { color: C.blue, part: "P14 칸 S", to: `${spec.tilt.n}번 줄 (10kΩ 저항과 틸트 스위치 사이)` },
@@ -280,13 +280,13 @@ function expansion() {
     { color: C.teal, part: "조도 센서 모듈 AO", to: "SVP(36) 칸 S (V 핀은 비워요 — 지금 5V)" },
     { colors: [C.red, C.black], part: "조도 센서 모듈 VCC · GND", to: "+ 줄 25번 칸(3.3V) · − 줄 26번 칸 (DO 는 비워 둬요)" },
   ];
-  const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — 초음파 Echo 는 저항 셋을 거쳐 보드로 (점퍼 5V)", rows, b.legend);
+  const table = connectionTable(b.bounds.y + b.bounds.h + 12, "이렇게 꽂아요 — 초음파 Echo 는 저항 둘을 거쳐 보드로 (점퍼 5V)", rows, b.legend);
   return { body: compose(b.draw(used), parts, wires, [table.svg]), height: table.bottom, spec, div: div.cols };
 }
 
 const T = {
-  plus: "스마트 지팡이 배선도(ESP32 Plus 확장 보드): 브레드보드 하나를 보드 위에 두어요. 초음파 센서 VCC · Trig 는 보드 위 줄 5V · io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 아래 칸 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → io12, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 ← 초음파 GND · 보드 위 줄 GND. 아래 줄 3V3 · GND → 보드 왼쪽 바깥으로 돌아 + 줄 · − 줄. io14 → 12번 줄, 10kΩ 저항 9~12번 줄(9번 → + 줄), 틸트 스위치 12 · 14번 줄(14번 → − 줄). io25 → 18번 줄 수동 부저 + 다리, − 다리 16번 줄 → − 줄. io26 → 24번 줄 → 220Ω → 21번 줄 LED 긴 다리, 짧은 다리 20번 줄 → − 줄. 조도 센서 모듈(VCC · GND · DO · AO 4핀)은 보드 오른쪽: AO → 아래 줄 io36 에 F-F 듀폰선으로 바로, VCC → + 줄 28번 칸(3.3V), GND → − 줄 29번 칸, DO 는 비워 둬요",
-  devkit: "기본 보드(ESP32 DevKit 38핀) 스마트 지팡이 배선도: 초음파 센서 VCC · GND · Trig 는 VIN · GND · D13 에 F-F 듀폰선으로 바로. 브레드보드는 보드 위. Echo → 2번 줄 → 10kΩ 저항 두 개(나란히) → 5번 줄 → D12, 5번 줄 → 10kΩ 저항 하나 → 8번 줄 → − 줄. 3V3 · GND(아래 줄) → 보드 왼쪽 바깥으로 돌아 + 줄 · − 줄. D14 → 12번 줄, 10kΩ 저항 9~12번 줄(9번 → + 줄), 틸트 스위치 12 · 14번 줄(14번 → − 줄). D26 → 19번 줄 → 220Ω → 16번 줄 LED 긴 다리, 짧은 다리 15번 줄 → − 줄. D25 → 22번 줄 수동 부저 + 다리, − 다리 20번 줄 → − 줄. 조도 센서 모듈(VCC · GND · DO · AO 4핀)은 브레드보드와 보드 사이 오른쪽: AO → VP(36) 에 F-F 듀폰선으로 바로, VCC → + 줄 23번 칸(3.3V), GND → − 줄 25번 칸, DO 는 비워 둬요",
+  plus: "스마트 지팡이 배선도(ESP32 Plus 확장 보드): 브레드보드 하나를 보드 위에 두어요. 초음파 센서 VCC · Trig 는 보드 위 줄 5V · io13 에 F-F 듀폰선으로 바로. Echo 는 브레드보드 아래 칸 2번 줄 → 1kΩ 저항 → 5번 줄 → io12, 5번 줄 → 2kΩ 저항 → 8번 줄 ← 초음파 GND · 보드 위 줄 GND. 아래 줄 3V3 · GND → 보드 왼쪽 바깥으로 돌아 + 줄 · − 줄. io14 → 12번 줄, 10kΩ 저항 9~12번 줄(9번 → + 줄), 틸트 스위치 12 · 14번 줄(14번 → − 줄). io25 → 18번 줄 수동 부저 + 다리, − 다리 16번 줄 → − 줄. io26 → 24번 줄 → 220Ω → 21번 줄 LED 긴 다리, 짧은 다리 20번 줄 → − 줄. 조도 센서 모듈(VCC · GND · DO · AO 4핀)은 보드 오른쪽: AO → 아래 줄 io36 에 F-F 듀폰선으로 바로, VCC → + 줄 28번 칸(3.3V), GND → − 줄 29번 칸, DO 는 비워 둬요",
+  devkit: "기본 보드(ESP32 DevKit 38핀) 스마트 지팡이 배선도: 초음파 센서 VCC · GND · Trig 는 VIN · GND · D13 에 F-F 듀폰선으로 바로. 브레드보드는 보드 위. Echo → 2번 줄 → 1kΩ 저항 → 5번 줄 → D12, 5번 줄 → 2kΩ 저항 → 8번 줄 → − 줄. 3V3 · GND(아래 줄) → 보드 왼쪽 바깥으로 돌아 + 줄 · − 줄. D14 → 12번 줄, 10kΩ 저항 9~12번 줄(9번 → + 줄), 틸트 스위치 12 · 14번 줄(14번 → − 줄). D26 → 19번 줄 → 220Ω → 16번 줄 LED 긴 다리, 짧은 다리 15번 줄 → − 줄. D25 → 22번 줄 수동 부저 + 다리, − 다리 20번 줄 → − 줄. 조도 센서 모듈(VCC · GND · DO · AO 4핀)은 브레드보드와 보드 사이 오른쪽: AO → VP(36) 에 F-F 듀폰선으로 바로, VCC → + 줄 23번 칸(3.3V), GND → − 줄 25번 칸, DO 는 비워 둬요",
 };
 
 export default {
@@ -295,7 +295,7 @@ export default {
     devkit: () => { const r = devkit(); return svgDoc("wsck", T.devkit, r.body, r.height); },
     expansion: () => {
       const r = expansion(), { tilt, led, buz } = r.spec, d = r.div;
-      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 지팡이 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 브레드보드 하나를 보드 위에 두어요. 초음파 센서 VCC · Trig · GND 는 위 줄 P13 칸 V · S · G 핀에 F-F 듀폰선으로 바로(검정 G 핀은 모두 GND). Echo 는 브레드보드 아래 칸 ${d.echo}번 줄 → 10kΩ 저항 두 개(나란히) → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 10kΩ 저항 하나 → ${d.gnd}번 줄 → − 줄. 전원 헤더 3V → + 줄 (보드 왼쪽 바깥으로 돌아), 위 줄 P27 칸 G 핀 → − 줄 14번 칸. P14 칸 → ${tilt.n}번 줄, 10kΩ 저항 ${tilt.n}~${tilt.r}번 줄(${tilt.r}번 → + 줄), 틸트 스위치 ${tilt.t} · ${tilt.n}번 줄(${tilt.t}번 → − 줄). P26 칸 → ${led.sig}번 줄 → 220Ω → ${led.anode}번 줄 LED 긴 다리, 짧은 다리 ${led.cathode}번 줄 → − 줄. P25 칸 → ${buz.plus}번 줄 수동 부저 + 다리, − 다리 ${buz.minus}번 줄 → − 줄. 조도 센서 모듈(VCC · GND · DO · AO 4핀)은 브레드보드와 보드 사이 오른쪽: AO → SVP(36) 칸 S 핀에 F-F 듀폰선으로 바로(그 칸 V 핀은 지금 5V 라 비워요), VCC → + 줄 25번 칸(전원 헤더 3V 라 3.3V), GND → − 줄 26번 칸, DO 는 비워 둬요`;
+      const title = `확장 보드(ESP32 38핀 확장 보드 + DevKit) 스마트 지팡이 배선도: 이번 수업은 JUMP 점퍼를 5V 쪽으로. 브레드보드 하나를 보드 위에 두어요. 초음파 센서 VCC · Trig · GND 는 위 줄 P13 칸 V · S · G 핀에 F-F 듀폰선으로 바로(검정 G 핀은 모두 GND). Echo 는 브레드보드 아래 칸 ${d.echo}번 줄 → 1kΩ 저항 → ${d.mid}번 줄 → P12 칸 S 핀, ${d.mid}번 줄 → 2kΩ 저항 → ${d.gnd}번 줄 → − 줄. 전원 헤더 3V → + 줄 (보드 왼쪽 바깥으로 돌아), 위 줄 P27 칸 G 핀 → − 줄 14번 칸. P14 칸 → ${tilt.n}번 줄, 10kΩ 저항 ${tilt.n}~${tilt.r}번 줄(${tilt.r}번 → + 줄), 틸트 스위치 ${tilt.t} · ${tilt.n}번 줄(${tilt.t}번 → − 줄). P26 칸 → ${led.sig}번 줄 → 220Ω → ${led.anode}번 줄 LED 긴 다리, 짧은 다리 ${led.cathode}번 줄 → − 줄. P25 칸 → ${buz.plus}번 줄 수동 부저 + 다리, − 다리 ${buz.minus}번 줄 → − 줄. 조도 센서 모듈(VCC · GND · DO · AO 4핀)은 브레드보드와 보드 사이 오른쪽: AO → SVP(36) 칸 S 핀에 F-F 듀폰선으로 바로(그 칸 V 핀은 지금 5V 라 비워요), VCC → + 줄 25번 칸(전원 헤더 3V 라 3.3V), GND → − 줄 26번 칸, DO 는 비워 둬요`;
       return svgDoc("wscx", title, r.body, r.height);
     },
   },
