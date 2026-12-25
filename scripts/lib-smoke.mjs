@@ -110,6 +110,18 @@ assert.equal(empty.missions, summary.missions);
 assert.equal(empty.passed, 0);
 assert.ok(empty.steps.every((s) => s.passed === null));
 
+// lib-v1.43.0: 폰 화면 입구 phone.js — 로그인 없는 폰이 받는다. 수업 콘텐츠 · 편집기 · 3D 조각에 (정적으로도 동적으로도) 닿지 않아야 한다
+const phoneJs = path.join(dist, "phone.js");
+assert.ok(existsSync(phoneJs), "dist-lib/phone.js 가 없어요");
+assert.ok(existsSync(path.join(dist, "phone.d.ts")), "dist-lib/phone.d.ts 가 없어요");
+const phoneReached = staticClosure("phone.js");
+const phoneHeavy = [...phoneReached].filter((f) => /(^|\/)(content|blockly|codemirror|renderBlock|codegen|EditorWorkbench|three|Wiring3DView)-/.test(f));
+assert.deepEqual(phoneHeavy, [], `phone 경로가 무거운 조각에 닿아요: ${phoneHeavy.join(", ")}`);
+for (const f of phoneReached) assert.ok(!/\bimport\(\s*["']/.test(readFileSync(path.join(dist, f), "utf8")), `${f} 에 동적 import 가 있어요 (폰 화면이 다른 조각을 부르면 안 돼요)`);
+const phoneBytes = [...phoneReached].reduce((a, f) => a + statSync(path.join(dist, f)).size, 0);
+assert.ok(phoneBytes < 300_000, `phone 경로가 너무 커요: ${Math.round(phoneBytes / 1000)} kB (${[...phoneReached].join(", ")})`);
+console.log(`phone 입구: 조각 ${phoneReached.size}개, ${Math.round(phoneBytes / 1000)} kB`);
+
 // lib-v1.0.2: 서버 입구 core.js
 const coreJs = path.join(dist, "core.js");
 assert.ok(existsSync(coreJs), "dist-lib/core.js 가 없어요");

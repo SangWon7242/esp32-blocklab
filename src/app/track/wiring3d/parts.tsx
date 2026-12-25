@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Device } from "@/track/sim/circuit";
@@ -12,7 +12,10 @@ import { paintOled } from "./oled";
 import { sonarTargetFor } from "./diorama";
 import { useViewer, useViewerApi, type ViewerState } from "./store";
 import { MODULE, TEXT } from "./texts";
-import { LDR_MM, LdrGlbBody, RGBMOD_MM, RgbModGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody, TM1637_MM, Tm1637GlbBody } from "./moduleGlb";
+import {
+  FLAME_MM, FlatGlbBody, LDR_MM, LdrGlbBody, MODULE_GLB, OBSTACLE_MM, OLED_MM, RELAY_MM, RGBMOD_MM, RgbModGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody,
+  SOUND_MM, TM1637_MM, Tm1637GlbBody, type FlatModel,
+} from "./moduleGlb";
 import { TM_COLON, TM_DIGITS, TM_FACE_Z, tmCells } from "./tm1637Segments";
 
 /*
@@ -455,16 +458,90 @@ function ModuleBase({ p, L, zz, lift = 0, pad = 14 }: { p: Mod; L: Layout; zz: (
   );
 }
 
-function PinNames({ p, L, zz, y }: { p: Mod; L: Layout; zz: (y: number) => number; y: number }) {
-  const edge = p.side === "bottom" ? p.y + p.h : p.y;
-  const dir = p.side === "bottom" ? 1 : -1;
-  const xs = p.pins.map((q) => q.x);
+/** 핀 이름 한 줄 (판 위 흰 글자): names 의 x 자리마다, 줄 가운데가 z, 글자 줄 폭 d */
+function NameRow({ names, L, y, z, d = 12 }: { names: { name: string; x: number }[]; L: Layout; y: number; z: number; d?: number }) {
+  const xs = names.map((q) => q.x);
   const x0 = Math.min(...xs), span = Math.max(...xs) - x0 + 24;
   return (
-    <Decal w={span} d={12} at={[L.X(x0 - 12 + span / 2), y, zz(edge - dir * 14)]} px={Math.round(span * 4)} paint={(g, cw, ch) => {
+    <Decal w={span} d={d} at={[L.X(x0 - 12 + span / 2), y, z]} px={Math.round(span * 4)} paint={(g, cw, ch) => {
       g.fillStyle = "#ffffff"; g.font = `700 ${Math.round(ch * 0.62)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-      p.pins.forEach((q) => g.fillText(q.name === "-" ? "−" : q.name, ((q.x - x0 + 12) / span) * cw, ch / 2));
+      names.forEach((q) => g.fillText(q.name === "-" ? "−" : q.name, ((q.x - x0 + 12) / span) * cw, ch / 2));
     }} />
+  );
+}
+
+/** 핀 이름 (핀 쪽 가장자리에서 inset 만큼 안쪽) */
+function PinNames({ p, L, zz, y, inset = 14, d = 12 }: { p: Mod; L: Layout; zz: (y: number) => number; y: number; inset?: number; d?: number }) {
+  const edge = p.side === "bottom" ? p.y + p.h : p.y;
+  const dir = p.side === "bottom" ? 1 : -1;
+  return <NameRow names={p.pins} L={L} y={y} z={zz(edge - dir * inset)} d={d} />;
+}
+
+/** 손으로 그린 모듈: 판 · 핀 · 핀 이름 · 위에 올라간 것 (실물 모델이 없는 모듈, 그리고 모델을 받는 동안) */
+function ModuleDrawn({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+  return (
+    <>
+      <Box size={[p.w, 4, p.h]} at={[L.X(p.x + p.w / 2), 2, zz(p.y + p.h / 2)]} mat={toon(p.color)} />
+      <ModuleBase p={p} L={L} zz={zz} />
+      <PinNames p={p} L={L} zz={zz} y={4.2} />
+      <ModuleTop p={p} i={i} L={L} zz={zz} />
+    </>
+  );
+}
+
+/* ── Blender 로 만든 실물 모델 모듈 (moduleGlb.tsx MODULE_GLB · scripts/models/*.py) ── */
+
+type ModProps = { p: Mod; i: number; L: Layout; zz: (y: number) => number };
+type GlbKind = keyof typeof MODULE_GLB;
+const isGlbKind = (kind: string): kind is GlbKind => kind in MODULE_GLB;
+
+/** 모델을 못 받으면(모델 파일을 올리지 않은 곳 등) 손으로 그린 모양으로 남는다 */
+class GlbBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+/** 그림 판에 모델을 맞춘 자리: 배율 s · 핀이 보는 쪽 face · 기판 윗면 높이 top · 모델 좌표(mm) → 그림 좌표 at */
+function fitModel(p: Mod, m: FlatModel) {
+  const s = m.px ?? p.w / m.w;
+  const dir = p.side === "bottom" ? 1 : -1, edge = p.side === "bottom" ? p.y + p.h : p.y;
+  const face: 1 | -1 = p.side === "top" ? -1 : 1;
+  const at = (mx: number, my: number): Pt => ({ x: p.x + p.w / 2 + face * mx * s, y: edge - dir * (m.h / 2 + my) * s });
+  return { s, dir, edge, face, top: m.pcbTop * s, at };
+}
+
+/** 켜졌다 꺼지는 작은 불의 재질 — 모델의 LED 메시에 바꿔 끼우고 emissiveIntensity 로 켠다 */
+function useLamp(color: string, glow: string) {
+  const m = useMemo(() => toonOwn({ color, emissive: glow, emissiveIntensity: 0 }), [color, glow]);
+  useEffect(() => () => m.dispose(), [m]);
+  return m;
+}
+
+/**
+ * 실물 모델 모듈: 모델을 그림 판에 맞춰 눕히고, 선이 꽂히는 핀(pins, 기본 모두)은 그림 자리 그대로 기판 위에, 핀 이름은 기판의 빈 띠에 쓴다.
+ * 모델을 받는 동안 · 못 받았을 때는 손으로 그린 모양(ModuleDrawn). children: 모델과 함께 나타나는 것(화면 글자 · 단자 이름 등, 장면 좌표)
+ */
+function GlbModule({ p, i, L, zz, kind, swap, nodes, pins = p.pins, children }: ModProps & {
+  kind: GlbKind; swap?: Record<string, THREE.Material>; nodes?: { current: Record<string, THREE.Object3D> }; pins?: Mod["pins"]; children?: ReactNode;
+}) {
+  const m: FlatModel = MODULE_GLB[kind];
+  const f = fitModel(p, m);
+  const c = f.at(0, 0);
+  const drawn = <ModuleDrawn p={p} i={i} L={L} zz={zz} />;
+  return (
+    <GlbBoundary fallback={drawn}>
+      <Suspense fallback={drawn}>
+        <FlatGlbBody url={m.url} x={L.X(c.x)} z={zz(c.y)} face={f.face} s={f.s} swap={swap} nodes={nodes} />
+        <ModuleBase p={{ ...p, pins }} L={L} zz={zz} lift={f.top - 2} />
+        <NameRow names={pins} L={L} y={f.top + 0.2} z={zz(f.edge - f.dir * 13)} d={10} />
+        {children}
+      </Suspense>
+    </GlbBoundary>
   );
 }
 
@@ -475,19 +552,20 @@ export function Module({ p, i, L }: P<"module">) {
   const zz = L.zIn(p);
   if (p.kind === "ultrasonic") return <Ultrasonic p={p} i={i} L={L} zz={zz} name={name} text={info.text} />;
   if (p.kind === "tm1637") return <Tm1637 p={p} i={i} L={L} zz={zz} name={name} text={info.text} />;
-  const cx = L.X(p.x + p.w / 2), cz = zz(p.y + p.h / 2);
   return (
     <>
       <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr", "irobstacle"].includes(p.kind)}
         onPick={p.kind === "oled" ? () => { const s = api.getState(); s.set({ oledZoom: i, selected: null, hover: null }); s.invalidate(); } : undefined}>
-        {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} /> : p.kind === "rgbmod" ? <RgbModule p={p} i={i} L={L} zz={zz} /> : (
-          <>
-            <Box size={[p.w, 4, p.h]} at={[cx, 2, cz]} mat={toon(p.color)} />
-            <ModuleBase p={p} L={L} zz={zz} />
-            <PinNames p={p} L={L} zz={zz} y={4.2} />
-            <ModuleTop p={p} i={i} L={L} zz={zz} />
-          </>
-        )}
+        {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} />
+          : p.kind === "rgbmod" ? <RgbModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "relay" ? <RelayModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "oled" ? <OledModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "sound" ? <SoundModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "flame" ? <FlameModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "irobstacle" ? <ObstacleModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "fan" ? <FanModule p={p} i={i} L={L} zz={zz} />
+          : isGlbKind(p.kind) ? <GlbModule p={p} i={i} L={L} zz={zz} kind={p.kind} />
+          : <ModuleDrawn p={p} i={i} L={L} zz={zz} />}
       </Part>
       {p.kind === "rfid" && <Cards p={p} L={L} zz={zz} />}
       {p.kind === "pir" && <Person p={p} L={L} zz={zz} />}
@@ -704,9 +782,9 @@ function ToyCar() {
 
 /* ── OLED: 시뮬레이션이 쓴 글자를 그대로 보여 준다 ── */
 
-function OledScreen({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) {
+/** OLED 화면 글자 재질: 시뮬레이션이 쓴 글자를 그림판에 그대로 그린다 */
+function useOledPaint() {
   const api = useViewerApi();
-  const sy = p.side === "top" ? p.y + 48 : p.y + 10;
   const tex = useMemo(() => canvasTexture(256, 128, (g, w, h) => paintOled(g, w, h, null)), []);
   const mat = useMemo(() => noOutline(new THREE.MeshBasicMaterial({ map: tex })), [tex]);
   useEffect(() => () => { tex.dispose(); mat.dispose(); }, [tex, mat]);
@@ -722,11 +800,34 @@ function OledScreen({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number
     tex.needsUpdate = true;
     s.invalidate();
   });
+  return mat;
+}
+
+function OledScreen({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) {
+  const sy = p.side === "top" ? p.y + 48 : p.y + 10;
+  const mat = useOledPaint();
   return (
     <>
       <Box size={[90, 3, 54]} at={[L.X(p.x + 54), 5.5, zz(sy + 27)]} mat={toon("#0b1f4d")} />
       <mesh position={[L.X(p.x + 54), 7.1, zz(sy + 27)]} rotation={[-Math.PI / 2, 0, 0]} material={mat}><planeGeometry args={[84, 46]} /></mesh>
     </>
+  );
+}
+
+/**
+ * OLED 모듈: 실물 모델(0.96인치 SSD1306, scripts/models/oled_ssd1306.py)의 빛나는 화면 자리(128 × 64 점)에 시뮬레이션 글자를 그린다.
+ * 글자는 늘 보는 쪽에서 바로 읽히게 둔다 (실물은 핀이 위일 때 바로 읽힌다 — 그림 기본 방향)
+ */
+function OledModule({ p, i, L, zz }: ModProps) {
+  const mat = useOledPaint();
+  const f = fitModel(p, MODULE_GLB.oled);
+  const c = f.at(0, OLED_MM.screenY);
+  return (
+    <GlbModule p={p} i={i} L={L} zz={zz} kind="oled">
+      <mesh position={[L.X(c.x), OLED_MM.screenTop * f.s + 0.15, zz(c.y)]} rotation={[-Math.PI / 2, 0, 0]} material={mat}>
+        <planeGeometry args={[OLED_MM.screenW * f.s, OLED_MM.screenH * f.s]} />
+      </mesh>
+    </GlbModule>
   );
 }
 
@@ -1055,6 +1156,117 @@ function ObstacleEye({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: nu
   );
 }
 
+/* ── 소리 · 불꽃 · 장애물 감지 센서의 실물 모델판 (조작은 위의 손으로 그린 것과 같다) ── */
+
+/** 소리 센서: 모듈을 누르면 박수 — 마이크 위로 소리 고리가 퍼지고 감지 불(Sound_LED_OUT)이 잠깐 켜진다 */
+function SoundModule({ p, i, L, zz }: ModProps) {
+  const api = useViewerApi();
+  const waves = useRef<THREE.Group>(null);
+  const f = fitModel(p, MODULE_GLB.sound);
+  const mic = f.at(0, SOUND_MM.micY);
+  const lamp = useLamp("#d3f9d8", "#2fdd5a");
+  const swap = useMemo(() => ({ Sound_LED_OUT: lamp }), [lamp]);
+  const ring = useMemo(() => noOutline(new THREE.MeshBasicMaterial({ color: "#e8590c", transparent: true, depthWrite: false })), []);
+  useEffect(() => () => ring.dispose(), [ring]);
+  const clap = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.sound = 1;
+    s.invalidate();
+  };
+  useFrame((_, dt) => {
+    const s = api.getState();
+    if (!s.sim) return;
+    const v = s.sim.inputs.sound;
+    if (v > 0) { s.sim.inputs.sound = Math.max(0, v - dt * 2.2); s.invalidate(); }
+    lamp.emissiveIntensity = v > 0.05 ? 2.6 : 0;
+    waves.current?.children.forEach((w, k) => {
+      w.visible = v > 0.05;
+      w.scale.setScalar(18 + (1 - v) * 50 + k * 10);
+      ring.opacity = v * 0.6;
+    });
+  });
+  return (
+    <group onPointerDown={clap}>
+      <GlbModule p={p} i={i} L={L} zz={zz} kind="sound" swap={swap} />
+      <group ref={waves} position={[L.X(mic.x), SOUND_MM.micTop * f.s + 1, zz(mic.y)]} rotation={[-Math.PI / 2, 0, 0]}>
+        {[0, 1].map((k) => <mesh key={k} material={ring} visible={false} raycast={() => null}><ringGeometry args={[0.9, 1, 40]} /></mesh>)}
+      </group>
+    </group>
+  );
+}
+
+/** 불꽃 센서: 누르면 검은 수광 LED 앞에 라이터 불꽃 — 감지 불(Flame_LED_OUT)이 켜진다 */
+function FlameModule({ p, i, L, zz }: ModProps) {
+  const api = useViewerApi();
+  const [on, setOn] = useState(false);
+  const flame = useRef<THREE.Mesh>(null);
+  const f = fitModel(p, MODULE_GLB.flame);
+  const tip = f.at(0, FLAME_MM.tipY);
+  const lamp = useLamp("#d3f9d8", "#2fdd5a");
+  const swap = useMemo(() => ({ Flame_LED_OUT: lamp }), [lamp]);
+  const toggle = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 4) return;
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.flame = !on;
+    setOn(!on);
+    s.invalidate();
+  };
+  useFrame(({ clock }) => {
+    lamp.emissiveIntensity = on ? 2.6 : 0;
+    if (!flame.current || !on) return;
+    flame.current.scale.set(1, 1 + Math.sin(clock.elapsedTime * 18) * 0.12, 1);
+    api.getState().invalidate();
+  });
+  return (
+    <group onClick={toggle}>
+      <GlbModule p={p} i={i} L={L} zz={zz} kind="flame" swap={swap} />
+      {on && (
+        // 라이터: 수광 LED 가 보는 쪽(핀 반대쪽) 앞에 세운다
+        <group position={[L.X(tip.x), 0, zz(tip.y - f.dir * 26)]}>
+          <Box size={[16, 40, 10]} at={[0, 20, 0]} mat={toon("#c92a2a")} />
+          <Box size={[10, 6, 8]} at={[0, 43, 0]} mat={toon(COLOR.metal)} />
+          <mesh ref={flame} position={[0, 56, 0]} material={toon("#ffa94d", { outline: false, emissive: "#ff922b", emissiveIntensity: 1.2 })}>
+            <coneGeometry args={[5, 18, 14]} />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
+/** 장애물 감지 센서: 누르면 적외선 LED 둘 앞에 손을 댄다 — 감지 불(Obstacle_LED_OUT)이 켜진다 */
+function ObstacleModule({ p, i, L, zz }: ModProps) {
+  const api = useViewerApi();
+  const [near, setNear] = useState(false);
+  const f = fitModel(p, MODULE_GLB.irobstacle);
+  const tip = f.at(0, OBSTACLE_MM.tipY);
+  const lamp = useLamp("#d3f9d8", "#2fdd5a");
+  const swap = useMemo(() => ({ Obstacle_LED_OUT: lamp }), [lamp]);
+  const toggle = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 4) return;
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.obstacle[i] = !near;
+    setNear(!near);
+    s.invalidate();
+  };
+  useFrame(() => { lamp.emissiveIntensity = near ? 2.6 : 0; });
+  const skin = toon("#f1c27d");
+  return (
+    <group onClick={toggle}>
+      <GlbModule p={p} i={i} L={L} zz={zz} kind="irobstacle" swap={swap} />
+      {near && (
+        <group position={[L.X(tip.x), 22, zz(tip.y - f.dir * 14)]}>
+          <Box size={[44, 40, 9]} at={[0, 0, 0]} mat={skin} />
+          {[-15, -5, 5, 15].map((dx) => <mesh key={dx} position={[dx, 26, 0]} material={skin} castShadow><capsuleGeometry args={[3.8, 14, 4, 10]} /></mesh>)}
+        </group>
+      )}
+    </group>
+  );
+}
+
 /* ── 조이스틱: 막대 머리를 잡고 끌면 기울고, 놓으면 가운데로 ── */
 
 function Joystick({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
@@ -1133,19 +1345,46 @@ function Keypad({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) 
 
 /* ── 릴레이: 신호 핀이 켜지면 빨간 불이 켜진다 ── */
 
-function RelayLamp({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+/** 릴레이 신호 불의 재질: 신호 핀이 켜지면 빨갛게 빛난다 */
+function useRelayLamp(i: number) {
   const api = useViewerApi();
-  const m = useMemo(() => toonOwn({ color: "#ffe3e3", emissive: "#ff2d2d", emissiveIntensity: 0 }), []);
-  useEffect(() => () => m.dispose(), [m]);
+  const m = useLamp("#ffe3e3", "#ff2d2d");
   useFrame(() => {
     const s = api.getState();
     const o = outputs(s);
     const d = deviceOf(s, i, "relay");
     const on = Boolean(o && d && (o.pins[d.pin] ?? 0) > 0.5);
-    m.emissiveIntensity = on ? 2.6 : 0;
+    const e = on ? 2.6 : 0;
+    if (m.emissiveIntensity !== e) { m.emissiveIntensity = e; s.invalidate(); }
   });
+  return m;
+}
+
+function RelayLamp({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) => number }) {
+  const m = useRelayLamp(i);
   const lx = L.X(p.x + p.w * 0.85), ly = p.side === "top" ? p.y + 22 : p.y + p.h - 22;
   return <Ball r={2.4} at={[lx, 5, zz(ly)]} mat={m} />;
+}
+
+/**
+ * 릴레이 모듈: Blender 로 만든 실물 모델(scripts/models/relay_module.py)을 그림 판(110 × 80)에 맞춰 눕힌다.
+ * 입력 핀은 그림 자리 그대로 기판 위에, 나사 단자 쪽 선은 단자의 선 구멍으로 들어간다. 핀 · 단자 이름은 그림에서 읽어 기판에 쓴다(수업마다 순서가 다르다).
+ * 신호 불(Relay_LED_IN)은 시뮬레이션의 신호 핀을 따라 켜진다. 모델을 받는 동안은 손으로 그린 모양
+ */
+function RelayModule({ p, i, L, zz }: ModProps) {
+  const lamp = useRelayLamp(i);
+  const swap = useMemo(() => ({ Relay_LED_IN: lamp }), [lamp]);
+  const f = fitModel(p, MODULE_GLB.relay);
+  // 입력 핀은 핀 쪽 가장자리, 나사 단자는 반대쪽 가장자리
+  const far = p.side === "bottom" ? p.y : p.y + p.h;
+  const ins = p.pins.filter((q) => Math.abs(q.y - f.edge) < Math.abs(q.y - far)), terms = p.pins.filter((q) => !ins.includes(q));
+  return (
+    <GlbModule p={p} i={i} L={L} zz={zz} kind="relay" swap={swap} pins={ins}>
+      {terms.length > 0 && <NameRow names={terms} L={L} y={f.top + 0.2} z={zz(f.at(0, RELAY_MM.termNamesY).y)} d={8} />}
+      {/* 단자에 물린 선 끝: 선 머리에서 단자의 선 구멍까지 */}
+      {terms.map((q) => <Box key={q.name} size={[1.8, 1.8, Math.abs(zz(q.y) - zz(far)) + 3]} at={[L.X(q.x), Math.min(8.5, RELAY_MM.slotZ * f.s), (zz(q.y) + zz(far)) / 2 + (zz(far) > zz(q.y) ? 1.5 : -1.5)]} mat={toon(COLOR.leg, { outline: false })} cast={false} />)}
+    </GlbModule>
+  );
 }
 
 /* ── 팬: IN+ · IN− 핀의 차이만큼 날개가 돈다 ── */
@@ -1180,6 +1419,24 @@ function Fan({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: number) =>
       </group>
     </>
   );
+}
+
+/** 팬 모듈 실물 모델판: 모델의 날개(Fan_Propeller)를 IN+ · IN− 차이만큼 제 축으로 돌린다 */
+function FanModule({ p, i, L, zz }: ModProps) {
+  const api = useViewerApi();
+  const nodes = useRef<Record<string, THREE.Object3D>>({});
+  const speed = useRef(0);
+  useFrame((_, dt) => {
+    const s = api.getState();
+    const d = deviceOf(s, i, "fan");
+    const o = outputs(s);
+    const goal = d && o ? (d.inP !== undefined ? o.pins[d.inP] ?? 0 : 0) - (d.inM !== undefined ? o.pins[d.inM] ?? 0 : 0) : 0;
+    speed.current += (goal - speed.current) * Math.min(1, dt * 2.5);
+    const blades = nodes.current.Fan_Propeller;
+    if (blades) blades.rotation.z += speed.current * dt * 26;
+    if (Math.abs(speed.current) > 0.002) s.invalidate();
+  });
+  return <GlbModule p={p} i={i} L={L} zz={zz} kind="fan" nodes={nodes} />;
 }
 
 /* ───────────── 호일 터치 패드 (누르는 동안 손가락이 닿는다) ───────────── */

@@ -4,6 +4,7 @@ import { Blocks, BookOpen, Cpu, Route as RouteIcon, Settings } from "lucide-reac
 import { askClaude, debugMessage, reflectMessage } from "@/ai/claude";
 import { Badge } from "@/components/ui/badge";
 import { BlocklabProvider, type AiClient, type Navigator, type SettingsSource } from "@/host/HostContext";
+import { demoPhoneHost } from "./track/projects/demoPhone";
 import { cn } from "@/lib/utils";
 import { LocalProgressStore } from "@/track/progress";
 import { isTrackId } from "@/track/tracks";
@@ -17,6 +18,8 @@ const LabPage = lazy(() => import("./lab/LabPage").then((m) => ({ default: m.Lab
 const TrackPage = lazy(() => import("./track/TrackPage").then((m) => ({ default: m.TrackPage })));
 const ChapterPage = lazy(() => import("./track/ChapterPage").then((m) => ({ default: m.ChapterPage })));
 const StepPage = lazy(() => import("./track/StepPage").then((m) => ({ default: m.StepPage })));
+const DemoPhonePage = lazy(() => import("./track/projects/demoPhone").then((m) => ({ default: m.DemoPhonePage })));
+const ProjectPickerPage = lazy(() => import("./track/projects/ProjectPickerPage").then((m) => ({ default: m.ProjectPickerPage })));
 // 블록 사전은 카탈로그를 만들 때 Blockly 를 쓰므로 열 때 받는다
 const DocsPage = lazy(() => import("./docs/DocsPage").then((m) => ({ default: m.DocsPage })));
 const SettingsPage = lazy(() => import("./settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
@@ -46,6 +49,7 @@ const demoHref: Navigator["href"] = {
   chapter: (id) => `#/track/${id}`,
   step: (id, step) => `#/track/${id}/${step}`,
   lab: () => "#/lab",
+  projects: () => "#/projects",
   docs: (block) => `#/docs?block=${encodeURIComponent(block)}`,
 };
 
@@ -75,7 +79,7 @@ function DemoHost({ children }: { children: ReactNode }) {
   );
 
   return (
-    <BlocklabProvider user={null} mode="demo" store={demoStore} settings={settings} ai={ai} nav={nav}>
+    <BlocklabProvider user={null} mode="demo" store={demoStore} settings={settings} ai={ai} nav={nav} phone={demoPhoneHost}>
       {children}
     </BlocklabProvider>
   );
@@ -108,6 +112,28 @@ function ChapterRoute() {
 function StepRoute() {
   const { chapter = "", step = "" } = useParams();
   return <StepPage chapterId={chapter} stepId={step} />;
+}
+
+function ProjectsRoute() {
+  const [params, setParams] = useSearchParams();
+  return (
+    <ProjectPickerPage
+      parts={params.get("parts")}
+      onPartsChange={(parts) =>
+        setParams((p) => {
+          const next = new URLSearchParams(p);
+          if (parts) next.set("parts", parts);
+          else next.delete("parts");
+          return next;
+        }, { replace: true })
+      }
+    />
+  );
+}
+
+function PhoneRoute() {
+  const { chapter = "", key = "" } = useParams();
+  return <DemoPhonePage chapterId={chapter} phoneKey={key} />;
 }
 
 function LabRoute() {
@@ -143,6 +169,8 @@ function Screens() {
           <Route path="/track" element={<TrackRoute />} />
           <Route path="/track/:chapter" element={<ChapterRoute />} />
           <Route path="/track/:chapter/:step" element={<StepRoute />} />
+          <Route path="/projects" element={<ProjectsRoute />} />
+          <Route path="/phone/:chapter/:key" element={<PhoneRoute />} />
           <Route path="/docs" element={<DocsRoute />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/coach-editor-demo" element={<CoachEditorDemoPage />} />

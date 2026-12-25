@@ -1,6 +1,6 @@
 import { stripComment } from "@/parser/normalize";
 import { allSteps } from "./gating";
-import { REWRITE_STEP_ID, seededShuffle, type RewriteLevel } from "./rewrite";
+import { REWRITE_STEP_ID, extraStepPlace, seededShuffle, type RewriteLevel } from "./rewrite";
 import type { Chapter, Step, StepOf } from "./schema";
 
 export const BUG_HUNT_STEP_ID = "bughunt";
@@ -144,7 +144,8 @@ export function withBugHunt<C extends Chapter & { files: Readonly<Record<string,
   const step: StepOf<"bughunt"> = { id: BUG_HUNT_STEP_ID, type: "bughunt", minutes: 6, title: "고장 난 코드 고치기", targetCode: reflect.lineExplain, expected: expectedOf(src),
     body: "디버깅은 네 단계로 해요. 증상을 읽고, 고장 난 줄을 찾고, 코드를 고친 뒤, 무엇이 틀렸는지 말해요.\n\n바로 고치지 말고 줄부터 찾아요. 오류 글이 있으면 줄 번호와 낱말부터 읽어요. 고치다 꼬이면 처음 코드로 되돌려요.",
     todo: ["증상 읽기", "고장 난 줄 찾기", "코드 고치기", "무엇이 틀렸는지 말하기"], level, problems, ...(records?.[reflect.id]?.status === "done" && records?.[BUG_HUNT_STEP_ID]?.status !== "done" ? { optional: true } : {}) };
-  return { ...chapter, parts: chapter.parts.map((p, i) => i === partIndex ? { ...p, steps: [...p.steps.slice(0, at), step, ...p.steps.slice(at)] } : p) };
+  const place = extraStepPlace(chapter, [REWRITE_STEP_ID]) ?? { partIndex, at };
+  return { ...chapter, parts: chapter.parts.map((p, i) => i === place.partIndex ? { ...p, steps: [...p.steps.slice(0, place.at), step, ...p.steps.slice(place.at)] } : p) };
 }
 
 /**

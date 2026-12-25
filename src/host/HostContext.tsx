@@ -9,6 +9,7 @@ import type { ProgressStore, StepRecord } from "@/track/progress";
 import type { ChapterSnapshot } from "@/track/snapshot";
 import { setBlocklyMediaPath } from "./mediaPath";
 import { setMediapipePath } from "@/vision/pose";
+import { setPysimPath } from "@/pysim/loader";
 import { CODE_FONT_SIZE_VAR, useCodeFontSize } from "./codeFontSize";
 import { ChromeContext, type Chrome } from "./chrome";
 
@@ -32,6 +33,8 @@ export type Navigator = {
     chapter(id: string): string;
     step(id: string, step: string): string;
     lab(): string;
+    /** 자율 프로젝트: 부품 고르는 화면 (선택). 없으면 그 화면으로 가는 링크가 숨는다 */
+    projects?(): string;
     /** 블록 사전 화면 (선택). 호스트에 사전이 없으면 비워 두면 "블록 사전에서 보기" 링크가 숨는다 */
     docs?(block: string): string;
   };
@@ -44,6 +47,27 @@ export type Navigator = {
  * 좁은 화면(390px)에서도 한 줄에 들도록 아이콘 크기로 넣는다
  */
 export type HostSlots = { headerStart?: ReactNode; headerEnd?: ReactNode };
+/**
+ * 폰으로 조작하기 (lib-v1.43.0, 선택): 자율 프로젝트의 3D 모형을 폰으로 조작하는 길 하나.
+ * 호스트가 짧게 사는 주소를 만들고(로그인 없이 열리는 폰 화면 — ProjectPhoneView 를 그린다), 폰이 보낸 것을 그대로 넘겨 준다.
+ * 블록랩은 넘겨받은 것을 믿지 않고 스스로 따진다 (모양 · 이 프로젝트의 칸 · 범위 · 첫 폰 한 대 · 잦기 — src/track/projects/phone.ts).
+ */
+export type PhoneLink = {
+  /** 폰이 열 주소. QR 로 보여 준다. 학생을 알아볼 수 있는 것을 담지 않는다 */
+  url: string;
+  /** 주소가 끝나는 때 (ms, Date.now() 기준). 블록랩은 길어도 10분 뒤에는 스스로 닫는다 */
+  expiresAt: number;
+  /** 폰이 보낸 것을 듣는다. 돌려주는 함수를 부르면 그만 듣는다 */
+  subscribe(listener: (message: unknown) => void): () => void;
+  /** 화면 → 폰 (선택): 움직이는 부품이 켜졌는지 ({ o: 0 | 1 }) 만 보낸다 */
+  send?(state: { o: 0 | 1 }): void;
+  /** 닫는다. 그 뒤로는 주소가 쓸모없어야 한다 */
+  close(): void;
+};
+export type PhoneHost = {
+  /** 이 프로젝트(mix-… id)를 조작할 주소를 새로 만든다. 만들 수 없으면(선생님이 꺼 둠 등) 이유를 담아 reject */
+  open(chapterId: string): Promise<PhoneLink>;
+};
 export type HostProps = {
   /** 반 기본 보드가 있으면 학생이 이 탭에서 고른 값만 우선한다. */
   defaultBoard?: BoardId;
@@ -70,10 +94,17 @@ export type HostProps = {
    */
   mediapipePath?: string;
   /**
+   * 브라우저 MicroPython 파일 폴더 (lib-v1.43.0, 선택): micropython.mjs · micropython.wasm · pysim-worker.js. 기본 "/blocklab/micropython/".
+   * 호스트는 dist-lib/micropython/ 의 파일을 같은 출처의 이 주소에서 서빙한다 (자율 프로젝트의 「내 코드로 움직이기」 가 쓴다)
+   */
+  micropythonPath?: string;
+  /**
    * 실시간 함께 보기 · 고치기 (lib-v1.38.0, 선택). 학생 단계 편집기가 지금 모습을 내보내고 선생님 명령(짚어 주기 · 함께 고치기)을 받는다.
    * 없으면 아무 일도 하지 않는다
    */
   live?: LiveHost;
+  /** 폰으로 조작하기 (lib-v1.43.0, 선택). 없으면 「폰으로 조작」 단추를 그리지 않는다 */
+  phone?: PhoneHost;
 };
 
 const HostContext = createContext<HostProps | null>(null);
@@ -90,6 +121,7 @@ export function BlocklabProvider({ children, ...host }: HostProps & { children: 
   // 자식 편집기의 useEffect(Blockly.inject)가 이 Provider 의 effect 보다 먼저 돌므로 그리는 동안 정한다 (같은 값을 다시 넣는 것뿐)
   if (host.blocklyMediaPath !== undefined) setBlocklyMediaPath(host.blocklyMediaPath);
   if (host.mediapipePath !== undefined) setMediapipePath(host.mediapipePath);
+  if (host.micropythonPath !== undefined) setPysimPath(host.micropythonPath);
   const scope = host.user?.id + ":" + host.defaultBoard;
   const content = host.defaultBoard
     ? <ClassBoard key={scope} storageKey={"blocklab:board:" + scope} initial={host.defaultBoard}>{children}</ClassBoard>

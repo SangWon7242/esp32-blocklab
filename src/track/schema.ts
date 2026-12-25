@@ -104,6 +104,8 @@ export const RuleSchema = z.union([
 export type Rule = z.infer<typeof RuleSchema>;
 
 const base = {
+  /** 단계 배지에 보일 이름 (선택, lib-v1.43.0). 없으면 유형 이름 — 자율 프로젝트의 「예측과 견주기」 · 「우리말 설계」 처럼 같은 유형을 다른 일에 쓸 때 */
+  label: z.string().min(1).max(12).optional(),
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "단계 id 는 영어 소문자·숫자·- 만"),
   title: z.string().min(1),
   minutes: z.number().positive().optional(),
@@ -373,7 +375,8 @@ export type Part = z.infer<typeof PartSchema>;
 export const ChapterId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "챕터 id 는 영어 소문자·숫자·- 만 (예: 18-servo)");
 
 /** 트랙: 센서 트랙(모듈 하나, 개념 하나) / 교과 융합 트랙(센서 묶기 → 교과·SDG 문제) / 피지컬 AI 트랙(AI 가 보고 판단해 보드가 움직인다) / 체험 트랙(처음 온 학생 1:1 체험 50분) */
-export const TrackId = z.enum(["sensor", "fusion", "physical", "trial"]);
+/** project 는 학생이 부품을 골라 만드는 자율 프로젝트 (content 폴더가 아니라 src/track/projects 가 만든다) */
+export const TrackId = z.enum(["sensor", "fusion", "physical", "trial", "project"]);
 export type TrackId = z.infer<typeof TrackId>;
 
 export const ChapterSchema = z.object({

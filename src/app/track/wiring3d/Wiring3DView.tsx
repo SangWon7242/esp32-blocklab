@@ -3,12 +3,12 @@ import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Armchair, Cable, ShieldAlert, TriangleAlert, ChevronLeft, Map as MapIcon, ChevronRight, CircuitBoard, Eye, Hand, ListOrdered, Loader2, LocateFixed, Minus, Play, Plus, RotateCcw, RotateCw, Route, Square, Sun, Thermometer, Volume2, VolumeX, X as XIcon, Zap } from "lucide-react";
+import { Armchair, Cable, Droplets, ShieldAlert, TriangleAlert, ChevronLeft, Map as MapIcon, ChevronRight, CircuitBoard, Eye, Hand, ListOrdered, Loader2, LocateFixed, Minus, Play, Plus, RotateCcw, RotateCw, Route, Square, Sun, Thermometer, Volume2, VolumeX, X as XIcon, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { behaviorFor } from "@/track/sim/behaviors";
 import { readDevices, type Device } from "@/track/sim/circuit";
-import { defaultInputs, Simulator } from "@/track/sim/engine";
+import { defaultInputs, Simulator, type Behavior, type Inputs } from "@/track/sim/engine";
 import { JUMPER_5V_NOTICE } from "@/track/board";
 import { chapterSafety } from "@/track/safety";
 import { SAFETY_TONE, SafetyBody } from "../SafetyNotice";
@@ -20,7 +20,7 @@ import { withGlbExpansion } from "./expansionGlb";
 import { makeLayout, siteLayout } from "./layout";
 import { OledZoom } from "./OledZoom";
 import { PinoutDialog } from "./PinoutDialog";
-import { dioramaRoom } from "./diorama";
+import { dioramaRoom, siteFrame } from "./diorama";
 import { Schematic, schematicRows } from "./Schematic";
 import { anchorsOf, RoomLight, Scene3DView } from "./Scene";
 import { createViewerStore, saveFlowPref, useViewer, useViewerApi, ViewerContext, type ViewerState } from "./store";
@@ -36,6 +36,12 @@ import { FlowCard } from "./FlowCard";
 const LED_COLORS = [["빨강", "#e03131"], ["노랑", "#f5b800"], ["초록", "#2f9e44"], ["파랑", "#1c7ed6"], ["흰색", "#f1f3f5"]] as const;
 const OHMS = [["220Ω", 1], ["1kΩ", 0.5], ["10kΩ", 0.14]] as const;
 const ink = "border-[#0f2239]/80";
+
+/**
+ * 바깥(실물 보드)에서 오는 값. 값이 올 때마다 듣는 쪽에 「세상을 이렇게 고쳐라」 를 넘긴다 (자율 프로젝트의 실물 따라가기).
+ * 값이 처음 오면 시뮬레이션이 스스로 돌기 시작한다. 같은 객체를 계속 넘겨야 한다 (바뀌면 다시 듣는다).
+ */
+export type LiveFeed = { subscribe(listener: (apply: (inputs: Inputs) => void) => void): () => void };
 
 type Props = {
   scene: Scene3D;
@@ -54,6 +60,13 @@ type Props = {
   /** 작업대: 3D 가 부모 칸을 꽉 채우고 연결 목록은 infoContainer 로 보낸다 */
   stage?: boolean;
   infoContainer?: HTMLElement | null;
+  /**
+   * 배선 장면 없이 현장 모형만 돌릴 때 (자율 프로젝트): 장치와 동작을 직접 준다.
+   * 이때 scene 은 빈 장면(@/track/wiring3d 의 EMPTY_SCENE)이고, 회로 보기 · 조립 순서 · 연결 목록은 없다.
+   */
+  rig?: { devices?: Device[]; behavior: Behavior; start?: "site" | "circuit"; live?: LiveFeed };
+  /** 실행 단추에 적을 말. 안 주면 「완성 예시 실행」 (자율 프로젝트가 편집기의 내 코드로 돌릴 때 「내 코드 실행」) */
+  runLabel?: string;
 };
 
 export function Wiring3DView(props: Props) {
@@ -84,7 +97,7 @@ function glbScene(s: Scene3D): Scene3D {
 /** 보드를 바꾼 뒤 새 보드 실물 모델을 기다리는 가장 긴 시간: 넘으면 손으로 그린 보드부터 (느린 망) */
 const MODEL_WAIT_MS = 2500;
 
-function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, large, toolbar, stage, infoContainer }: Props) {
+function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, large, toolbar, stage, infoContainer, rig, runLabel = "완성 예시 실행" }: Props) {
   // 기본 보드는 실물 모델 DevKit 으로(devkitGlb.tsx), 확장 보드는 실물 조립 모델로(expansionGlb.tsx)
   // 같은 장면이면 같은 객체(보드를 바꿨다 돌아와도) — 확장 보드 모델의 옮긴 기하 캐시가 보드 객체로 찾는다
   const scene = useMemo(() => glbScene(sceneIn), [sceneIn]);
@@ -101,19 +114,27 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
   const gate = sceneKey !== firstKey && waitOver !== sceneKey;
   // 융합 챕터: 현장 보기(가전 · 가구에 단 모듈로 시뮬레이션)가 먼저, 회로 보기는 배선만
   const room = dioramaRoom(chapterId);
-  const [mode, setMode] = useState<"site" | "circuit">(room ? "site" : "circuit");
+  const startMode = room ? rig?.start ?? "site" : "circuit";
+  const [mode, setMode] = useState<"site" | "circuit">(startMode);
   const [modeFor, setModeFor] = useState(chapterId);
-  if (modeFor !== chapterId) { setModeFor(chapterId); setMode(room ? "site" : "circuit"); }
+  if (modeFor !== chapterId) { setModeFor(chapterId); setMode(startMode); }
   const site = mode === "site" && Boolean(room);
-  const L = useMemo(() => (site && room ? siteLayout(room) : makeLayout(scene)), [scene, site, room]);
+  // 자율 프로젝트의 현장: 진짜 장소처럼 벽 · 하늘까지 화면에 담고, 빛도 낮 · 밤을 따른다 (다른 챕터는 그대로)
+  const frame = siteFrame(chapterId);
+  const real = site && Boolean(frame);
+  const L = useMemo(() => {
+    if (!site || !room) return makeLayout(scene);
+    const base = siteLayout(room);
+    return frame ? { ...base, height: frame.height, focus: new THREE.Vector3(0, frame.focusY, 0) } : base;
+  }, [scene, site, room, frame]);
   const anchors = useMemo(() => (site ? [] : anchorsOf(scene, L)), [scene, L, site]);
   const set = useViewer((s) => s.set);
-  const behavior = behaviorFor(chapterId);
+  const behavior = rig ? rig.behavior : behaviorFor(chapterId);
   // 장면이 바뀌면 시뮬레이션 · 조립 순서도 새로 (새 장면을 처음 그리기 전에 — 이전 장면의 고른 부품 · 빛이 한 번이라도 그려지지 않게)
   useLayoutEffect(() => {
-    const devices = readDevices(scene);
-    set({ sim: new Simulator(devices, behavior, defaultInputs()), devices, running: false, selected: null, hover: null, picked: null, preview: null, flowFocus: null, flowStep: null, phone: null, ledColor: {}, dim: 1, readings: [], serial: [], assembly: buildAssembly(scene), step: null, chapterId: chapterId ?? null, oledZoom: null });
-  }, [scene, behavior, set, chapterId]);
+    const devices = rig?.devices ?? readDevices(scene);
+    set({ sim: new Simulator(devices, behavior, defaultInputs()), devices, running: false, selected: null, hover: null, picked: null, preview: null, flowFocus: null, flowStep: null, phone: null, ledColor: {}, dim: 1, readings: [], serial: [], assembly: scene.boards.length ? buildAssembly(scene) : null, step: null, chapterId: chapterId ?? null, oledZoom: null });
+  }, [scene, behavior, set, chapterId, rig]);
   const devices = useViewer((s) => s.devices);
   const has = (k: Device["kind"]) => devices.some((d) => d.kind === k);
   const running = useViewer((s) => s.running);
@@ -161,6 +182,17 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
     set({ running: on, readings: [], serial: [], ...(on ? { step: null } : {}) });
     invalidate();
   };
+  const runRef = useRef(run);
+  runRef.current = run;
+  const live = rig?.live;
+  const viewer = useViewerApi();
+  useEffect(() => live?.subscribe((apply) => {
+    const s = viewer.getState();
+    if (!s.sim) return;
+    if (!s.running) runRef.current(true);
+    apply(s.sim.inputs);
+    s.invalidate();
+  }), [live, viewer]);
 
   // 조립 순서: 켜면 처음(보드 놓기)부터. 실행 · 고른 부품은 멈춘다
   const goStep = (n: number | null) => {
@@ -214,7 +246,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
         gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.05 }}
         camera={{ zoom: 1, position: [0, 600, 600], near: -10000, far: 10000 }}
         style={{ position: "absolute", inset: 0, touchAction: "none" }}
-        aria-label={`3D 배선 보기: ${scene.rows.map((r) => `${r.part} → ${r.to}`).join(", ")}`}
+        aria-label={!scene.rows.length ? "프로젝트 현장 모형" : `3D 배선 보기: ${scene.rows.map((r) => `${r.part} → ${r.to}`).join(", ")}`}
       >
         {/* 주변 빛(PMREM)은 캔버스마다 한 번 — 장면을 바꿔도 다시 만들지 않는다 */}
         <RoomLight />
@@ -222,7 +254,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
         {!pending && (
           <Suspense key={sceneKey} fallback={<ModelWait />}>
             {gate && !site && boardModelUrls(scene).map((url) => <ModelGate key={url} url={url} />)}
-            <Scene3DView key={site ? "site" : "circuit"} scene={scene} L={L} anchors={anchors} cardsRoom={!site && Boolean(stage || large)} site={site} />
+            <Scene3DView key={site ? "site" : "circuit"} scene={scene} L={L} anchors={anchors} cardsRoom={!site && Boolean(stage || large)} site={site} real={real} />
           </Suspense>
         )}
         <DrawnProbe host={boxRef} />
@@ -262,13 +294,13 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
       </div>
 
       {/* 위: 실행 · 소리 · (크게 보기) */}
-      <div className={cn("absolute top-2 right-2 left-2 z-10 flex items-center gap-1 overflow-x-auto [&>*]:shrink-0", stage && "lg:right-40")}>
+      <div className={cn("absolute top-2 right-2 left-2 z-10 flex items-center gap-1 overflow-x-auto [&>*]:shrink-0", stage && !rig && "lg:right-40")}>
         {behavior && (
-          <Button type="button" size="sm" variant="outline" className={cn("h-8", running ? "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white" : "bg-background/95")} aria-pressed={running} data-testid="wiring-3d-run" onClick={() => run(!running)} title={running ? "멈춤 (스페이스)" : "완성 예시 실행 (스페이스)"}>
-            {running ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{running ? "멈춤" : "완성 예시 실행"}
+          <Button type="button" size="sm" variant="outline" className={cn("h-8", running ? "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white" : "bg-background/95")} aria-pressed={running} data-testid="wiring-3d-run" onClick={() => run(!running)} title={running ? "멈춤 (스페이스)" : `${runLabel} (스페이스)`}>
+            {running ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{running ? "멈춤" : runLabel}
           </Button>
         )}
-        {room && (
+        {room && scene.boards.length > 0 && (
           <div className="inline-flex h-8 items-center rounded-lg border bg-background/95 p-[3px]" role="group" aria-label="보는 방법">
             {([["site", "현장", Armchair], ["circuit", "회로", Cable]] as const).map(([id, name, Icon]) => (
               <button key={id} type="button" aria-pressed={mode === id} data-testid={`wiring-3d-mode-${id}`}
@@ -336,8 +368,8 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
       )}
       {!site && flow && step === null && !(safety && safetyOpen) && <FlowCard scene={scene} />}
       {step !== null && assembly && <StepCard step={step} go={goStep} safety={step === 0 ? safety : null} safetyOk={safetyOk} onSafetyOk={setSafetyOk} />}
-      {step === null && <Controls has={has} />}
-      {behavior && <SerialMonitor />}
+      {step === null && <Controls has={has} site={site} follow={real} />}
+      {behavior && <SerialMonitor slim={!stage && !large} label={runLabel} />}
       <Phone />
 
       {hasSchematic && schematic && step === null && (
@@ -372,7 +404,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
     </div>
   );
 
-  const info = <InfoPanel scene={scene} />;
+  const info = scene.rows.length ? <InfoPanel scene={scene} /> : null;
   if (stage) return <>{canvas}{infoContainer && createPortal(info, infoContainer)}</>;
   return (
     <div className={cn("grid gap-3", large && "lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start")}>
@@ -545,13 +577,23 @@ function PartCard() {
 }
 
 /** 3D 로 바로 만지기 어려운 입력 (주변 밝기 · 온도 · 습도) 은 작은 조절판으로 */
-function Controls({ has }: { has: (k: Device["kind"]) => boolean }) {
+function Controls({ has, site, follow = false }: { has: (k: Device["kind"]) => boolean; site: boolean; /** 모형에서 바꾼 값(하늘을 눌러 밤으로 · 온도계 누르기)을 막대가 따라간다 */ follow?: boolean }) {
   const sim = useViewer((s) => s.sim);
   const invalidate = useViewer((s) => s.invalidate);
   const [, bump] = useState(0);
+  useEffect(() => {
+    if (!follow || !sim) return;
+    let seen = "";
+    const id = window.setInterval(() => {
+      const now = `${Math.round(sim.inputs.light * 100)}|${sim.inputs.temp}|${sim.inputs.humidity}`;
+      if (now !== seen) { seen = now; bump((n) => n + 1); }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [follow, sim]);
   if (!sim) return null;
-  const light = has("photo"), dht = has("dht");
-  if (!light && !dht) return null;
+  // 흙 · 물통은 현장 보기에서 화분 · 물통을 직접 만지므로, 조절판은 회로 보기에서만
+  const light = has("photo"), dht = has("dht"), soil = !site && has("soil"), water = !site && has("water");
+  if (!light && !dht && !soil && !water) return null;
   const i = sim.inputs;
   const slider = (label: string, icon: ReactNode, value: number, min: number, max: number, unit: string, onChange: (v: number) => void) => (
     <label className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#0f2239]">
@@ -566,6 +608,9 @@ function Controls({ has }: { has: (k: Device["kind"]) => boolean }) {
       {light && <p className="-mt-1 flex items-center gap-1 text-[0.7rem] break-keep text-[#5b6168]"><Hand className="size-3" />빛 센서를 누르면 손으로 가려요</p>}
       {dht && slider("온도", <Thermometer className="size-3.5 text-red-500" />, i.temp, 0, 45, "°C", (v) => { i.temp = v; })}
       {dht && slider("습도", <span className="w-3.5 text-center text-[0.65rem] font-bold text-sky-500">%</span>, i.humidity, 10, 95, "%", (v) => { i.humidity = v; })}
+      {soil && slider("흙", <Droplets className="size-3.5 text-amber-700" />, Math.round(i.soil * 100), 0, 100, "%", (v) => { i.soil = v / 100; })}
+      {soil && <p className="-mt-1 text-[0.7rem] break-keep text-[#5b6168]">흙의 촉촉함이에요. 0 쪽으로 밀면 흙이 말라요</p>}
+      {water && slider("물통", <Droplets className="size-3.5 text-sky-500" />, Math.round(i.water * 100), 0, 100, "%", (v) => { i.water = v / 100; })}
     </div>
   );
 }
@@ -587,14 +632,26 @@ function ArmButtons({ sim }: { sim: Simulator }) {
 }
 
 /** 시리얼 모니터: 실행 중에 보드가 읽은 센서 값과 print() 줄 */
-function SerialMonitor() {
+function SerialMonitor({ slim = false, label }: { /** 코드 옆의 작은 보기: 모형을 가리지 않게 한 줄로 (가장 최근 값 하나) */ slim?: boolean; /** 무엇을 돌리는 중인지 (실행 단추의 말) */ label: string }) {
   const running = useViewer((s) => s.running);
   const readings = useViewer((s) => s.readings);
   const serial = useViewer((s) => s.serial);
   if (!running) return null;
+  if (slim) {
+    return (
+      <div className={cn("absolute bottom-14 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1.5 overflow-hidden rounded-lg border bg-[#fffcf8]/97 px-2 py-1 text-xs whitespace-nowrap shadow-[0_2px_0_rgba(15,34,57,0.18)]", ink)} data-testid="wiring-3d-serial">
+        <span className="size-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+        {readings.length > 0 ? (
+          <dl className="flex min-w-0 items-center gap-x-1.5 overflow-hidden">
+            {readings.map(([k, v], n) => <div key={k} className={cn("flex shrink-0 items-center gap-1.5", n > 0 && "border-l border-neutral-300 pl-1.5")}><dt className="text-[#5b6168]">{k}</dt><dd className="font-mono font-semibold text-[#0f2239]">{v}</dd></div>)}
+          </dl>
+        ) : <span className="truncate font-mono text-[#0f2239]">{serial[serial.length - 1] || "실행 중"}</span>}
+      </div>
+    );
+  }
   return (
     <div className={cn("absolute bottom-14 left-2 z-10 w-64 overflow-hidden rounded-xl border bg-[#fffcf8]/97 shadow-[0_3px_0_rgba(15,34,57,0.18)]", ink)} data-testid="wiring-3d-serial">
-      <p className="flex items-center gap-1.5 border-b border-neutral-200 px-2.5 py-1 text-xs font-bold text-[#0f2239]"><span className="size-2 animate-pulse rounded-full bg-emerald-500" />시리얼 모니터 · 완성 예시 실행 중</p>
+      <p className="flex items-center gap-1.5 border-b border-neutral-200 px-2.5 py-1 text-xs font-bold text-[#0f2239]"><span className="size-2 animate-pulse rounded-full bg-emerald-500" />시리얼 모니터 · {label} 중</p>
       {readings.length > 0 && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 border-b border-neutral-200 px-2.5 py-1.5 text-xs">
           {readings.map(([k, v]) => <div key={k} className="contents"><dt className="text-[#5b6168]">{k}</dt><dd className="text-right font-mono font-semibold text-[#0f2239]">{v}</dd></div>)}

@@ -13,8 +13,9 @@ export const TRACKS: readonly { id: TrackId; name: string; description: string }
   { id: "trial", name: "체험 트랙", description: "처음 만나는 친구를 위한 50분 체험이에요. 불을 켜고, 신호등을 만들고, 버튼으로 움직여 봐요." },
 ];
 
-export const TRACK_NAME: Record<TrackId, string> = { sensor: "센서 트랙", fusion: "교과 융합 트랙", physical: "피지컬 AI 트랙", trial: "체험 트랙" };
+export const TRACK_NAME: Record<TrackId, string> = { sensor: "센서 트랙", fusion: "교과 융합 트랙", physical: "피지컬 AI 트랙", trial: "체험 트랙", project: "자율 프로젝트" };
 
+/** 수업 목록의 탭이 되는 트랙인가 (자율 프로젝트는 탭이 아니라 따로 고르는 화면이 있다) */
 export function isTrackId(v: unknown): v is TrackId {
   return v === "sensor" || v === "fusion" || v === "physical" || v === "trial";
 }

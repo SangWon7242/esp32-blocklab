@@ -70,6 +70,9 @@ export type Scene3D = {
   rows: { colors: string[]; part: string; to: string }[];
 };
 
+/** 배선 장면 없이 현장 모형만 돌릴 때 쓰는 빈 장면 (자율 프로젝트) */
+export const EMPTY_SCENE: Scene3D = { board: "devkit", height: 0, title: "", boards: [], breadboards: [], parts: [], wires: [], rows: [] };
+
 const scenes = import.meta.glob<Scene3D>("/content/chapters/*/images/*.3d.json", { import: "default" });
 
 const REF = /^images\/[\w.-]+\.svg$/;

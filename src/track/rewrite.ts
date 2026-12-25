@@ -247,6 +247,29 @@ function buildStep(chapter: Chapter, reflect: StepOf<"reflect">, level: Exclude<
   };
 }
 
+/** 자율 프로젝트 id 머리 (src/track/projects/recipe.ts 의 PROJECT_PREFIX 와 같다 — 서로 물리지 않게 여기에는 글자로 둔다) */
+const PROJECT_ID = /^mix-/;
+
+/**
+ * 덧붙이는 단계(다시 쓰기 · 고장 찾기)가 들어갈 자리. 보통은 성찰 바로 앞.
+ * 자율 프로젝트(PRIMM)는 「살펴보기」 의 디버깅 바로 뒤 — 주어진 코드를 파고드는 일이라 「만들기」 앞에 온다
+ * (먼저 붙은 덧붙임 단계가 있으면 그 뒤).
+ */
+export function extraStepPlace(chapter: Chapter, extraIds: readonly string[]): { partIndex: number; at: number } | null {
+  if (PROJECT_ID.test(chapter.id)) {
+    const partIndex = chapter.parts.findIndex((p) => p.steps.some((s) => s.type === "debug"));
+    if (partIndex >= 0) {
+      const steps = chapter.parts[partIndex].steps;
+      let at = steps.findIndex((s) => s.type === "debug") + 1;
+      while (at < steps.length && extraIds.includes(steps[at].id)) at++;
+      return { partIndex, at };
+    }
+  }
+  const partIndex = chapter.parts.findIndex((p) => p.steps.some((s) => s.type === "reflect"));
+  if (partIndex < 0) return null;
+  return { partIndex, at: chapter.parts[partIndex].steps.findIndex((s) => s.type === "reflect") };
+}
+
 /**
  * 챕터에 「코드로 다시 쓰기」 단계를 붙인 챕터 (성찰 바로 앞, 같은 부 안). off 거나 성찰이 없으면 그대로.
  * 이미 성찰까지 마친 학생에게는 건너뛸 수 있는 단계로 붙여(optional) 마친 챕터가 다시 열리지 않게 한다.
@@ -263,7 +286,8 @@ export function withRewrite<C extends Chapter & { files: Readonly<Record<string,
   if (target === undefined) return chapter;
   const optional = records?.[reflect.id]?.status === "done" && records?.[REWRITE_STEP_ID]?.status !== "done";
   const step = buildStep(chapter, reflect, level, optional);
-  const parts = chapter.parts.map((p, i) => (i === partIndex ? { ...p, steps: [...p.steps.slice(0, at), step, ...p.steps.slice(at)] } : p));
+  const place = extraStepPlace(chapter, []) ?? { partIndex, at };
+  const parts = chapter.parts.map((p, i) => (i === place.partIndex ? { ...p, steps: [...p.steps.slice(0, place.at), step, ...p.steps.slice(place.at)] } : p));
   const start = level === "blank" ? blankCode(target) : directCode(target);
   return { ...chapter, parts, files: { ...chapter.files, [REWRITE_START_FILE]: start } };
 }

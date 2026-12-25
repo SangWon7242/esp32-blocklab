@@ -89,3 +89,8 @@ export {
 export const LIB_VERSION: string = typeof __LIB_VERSION__ === "string" ? __LIB_VERSION__ : "0.0.0-dev";
 
 export { withBugHunt, makeBugHunts, bugHuntDiff, BUG_HUNT_STEP_ID } from "@/track/bugHunt";
+
+/* 자율 프로젝트 (lib-v1.43.0): 학생이 고른 부품 조합이 만드는 챕터. getChapter("mix-…") 로 열리고 loadChapters() 목록에는 없다 */
+export { PROJECT_PREFIX, isProjectId } from "@/track/projects/recipe";
+/* 폰으로 조작하기 (lib-v1.43.0): 호스트 서버가 폰이 보낸 것을 넘겨주기 전에 거를 때 쓴다 (checkPhoneMessage) */
+export { PHONE_MINUTES, RATE_MAX as PHONE_RATE_MAX, checkPhoneMessage, parsePhoneState, type PhoneMessage, type PhoneState } from "@/track/projects/phone";

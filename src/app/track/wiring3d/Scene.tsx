@@ -6,6 +6,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { Pt, Scene3D } from "@/track/wiring3d";
 import { Board, Breadboard } from "./board";
 import { Diorama } from "./diorama";
+import { SiteLight } from "./diorama/realism/look";
 import { StepMarks, StepShow } from "./assemblyView";
 import { HoverMarks, SelectionRing } from "./kit";
 import { BB_H, DEVKIT_TOP, EX_PIN, HEADER_H, PCB_H, type Layout } from "./layout";
@@ -230,7 +231,7 @@ function SimDriver({ blueLed }: { blueLed: THREE.MeshStandardMaterial }) {
   return null;
 }
 
-export function Scene3DView({ scene, L, anchors, cardsRoom, site = false }: { scene: Scene3D; L: Layout; anchors: Anchor[]; cardsRoom: boolean; site?: boolean }) {
+export function Scene3DView({ scene, L, anchors, cardsRoom, site = false, real = false }: { scene: Scene3D; L: Layout; anchors: Anchor[]; cardsRoom: boolean; site?: boolean; /** 자율 프로젝트의 현장 보기: 진짜 장소처럼 보이는 빛(낮 · 밤) */ real?: boolean }) {
   const api = useViewerApi();
   const { invalidate } = useThree();
   useEffect(() => {
@@ -252,10 +253,12 @@ export function Scene3DView({ scene, L, anchors, cardsRoom, site = false }: { sc
   const irPart = scene.parts.find((p): p is Extract<typeof p, { type: "irrx" }> => p.type === "irrx");
   return (
     <>
+      {real ? <SiteLight size={L.size} /> : <>
       <hemisphereLight args={["#ffffff", "#d8cfbf", 0.55]} />
       <directionalLight position={[-r * 0.5, r * 1.1, r * 0.35]} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.6} shadow-radius={6}
         shadow-camera-left={-r} shadow-camera-right={r} shadow-camera-top={r} shadow-camera-bottom={-r} shadow-camera-near={1} shadow-camera-far={r * 4} />
       <directionalLight position={[r * 0.8, r * 0.6, -r * 0.4]} intensity={0.45} color="#e7eefc" />
+      </>}
       <Floor r={r} />
       <PanFloor r={r} />
       <Rig L={L} cardsRoom={cardsRoom && anchors.length <= (L.diorama ? 4 : 6)} />

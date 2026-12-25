@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { AiReviewCard } from "@/app/track/steps/AiCheck";
 import { GuideBody } from "@/app/track/GuideBody";
 import { ReviewBadge } from "@/app/track/ReviewBadge";
-import { STEP_TYPE_LABEL } from "@/app/track/stepMeta";
+import { stepLabel } from "@/app/track/stepMeta";
 import { StepTypeIcon } from "@/app/track/StepTypeIcon";
 import { appCheckOptions, checkAppHtml, designItems, gradeAppReadCheck, stripCodeFence, type AppInput } from "@/track/appCheck";
 import {
@@ -86,7 +86,7 @@ function StepReview({ chapter, step, index, record }: { chapter: LoadedChapter; 
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2 text-sm">
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold" aria-hidden>{index}</span>
-          <Badge variant="secondary" className="font-normal"><StepTypeIcon type={step.type} />{STEP_TYPE_LABEL[step.type]}</Badge>
+          <Badge variant="secondary" className="font-normal"><StepTypeIcon type={step.type} />{stepLabel(step)}</Badge>
           {step.optional && <Badge variant="outline" className="font-normal">선택</Badge>}
           <span className="font-medium">{step.title}</span>
           <span className="ml-auto flex items-center gap-2 text-xs font-normal text-muted-foreground">

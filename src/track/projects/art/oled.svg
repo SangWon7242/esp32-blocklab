@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 120 136" aria-hidden="true" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="0" y="12" width="108" height="112" rx="7" fill="#1c4fd6" stroke="currentColor"/>
+  <rect x="9" y="60" width="90" height="54" rx="3" fill="#0b1f4d" stroke="none"/><path d="M20 78 h44 M20 94 h64" stroke="#74c0fc" stroke-width="3"/>
+  <path d="M24 12 V0" stroke="#adb5bd" stroke-width="3"/><text x="24" y="18" transform="rotate(-90 24 18)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">GND</text>
+  <path d="M44 12 V0" stroke="#adb5bd" stroke-width="3"/><text x="44" y="18" transform="rotate(-90 44 18)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
+  <path d="M64 12 V0" stroke="#adb5bd" stroke-width="3"/><text x="64" y="18" transform="rotate(-90 64 18)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SCL</text>
+  <path d="M84 12 V0" stroke="#adb5bd" stroke-width="3"/><text x="84" y="18" transform="rotate(-90 84 18)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SDA</text>
+</svg>

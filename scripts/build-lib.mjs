@@ -7,6 +7,7 @@
  *   3. public/lib/*.py                    → lib/ (보드에 올리는 라이브러리. 호스트가 /lib/<이름> 으로 서빙해야 한다 — src/device/libs.ts)
  *      public/blocklab/firmware/         → firmware/ (MicroPython 펌웨어 .bin, lib-v1.13.0. 「펌웨어 설치」가 /blocklab/firmware/ 로 부른다)
  *      public/blocklab/fonts/            → fonts/ (코드 글꼴 D2Coding woff2 + OFL.txt, lib-v1.0.5. style.css 가 /blocklab/fonts/ 로 부른다 — 호스트가 그 주소에서 서빙)
+ *      public/blocklab/micropython/      → micropython/ (화면 속 보드의 인터프리터 + 워커, src/pysim. 화면이 /blocklab/micropython/ 으로 부른다)
  *   4. package.json                       → 이름·version·exports
  *   5. scripts/lib-smoke.mjs              → window 없는 Node 에서 import 해 순수 API 를 부른다
  *      scripts/lib-types-check.mjs        → zod 없는 폴더에서 d.ts 를 tsc 로 읽어 StepRecord 등이 any 가 아닌지, 원래 zod 타입과 같은지
@@ -51,6 +52,7 @@ for (const r of stripZodFromDts(zodFiles)) {
 }
 writeFileSync(path.join(out, "index.d.ts"), 'export * from "./types/lib/index";\n');
 writeFileSync(path.join(out, "core.d.ts"), 'export * from "./types/lib/core";\n');
+writeFileSync(path.join(out, "phone.d.ts"), 'export * from "./types/lib/phone";\n');
 
 // 3. 보드 라이브러리
 cpSync(path.join(root, "public/lib"), path.join(out, "lib"), { recursive: true, filter: (src) => !src.endsWith("README.md") });
@@ -60,6 +62,11 @@ cpSync(path.join(root, "public/blocklab/fonts"), path.join(out, "fonts"), { recu
 cpSync(path.join(root, "public/blocklab/models"), path.join(out, "models"), { recursive: true });
 // MicroPython 펌웨어 (lib-v1.13.0): 「펌웨어 설치」 창이 /blocklab/firmware/<파일> 을 받는다 — 호스트가 /blocklab/firmware/ 로 서빙
 cpSync(path.join(root, "public/blocklab/firmware"), path.join(out, "firmware"), { recursive: true, filter: (src) => !src.endsWith("README.md") });
+
+// 화면 속 보드의 인터프리터 (src/pysim): MicroPython WebAssembly(MIT) + 워커. 화면이 진짜 코드로 시뮬레이션을 처음 돌릴 때 <BASE_URL>blocklab/micropython/ 에서 받는다
+// — 호스트가 /blocklab/micropython/ 으로 서빙 (같은 출처, 워커 · wasm 을 막지 않는 CSP). 옛 파일이면 여기서 멈춘다 (node scripts/pysim-assets.mjs)
+run(process.execPath, [path.join(root, "scripts/pysim-assets.mjs"), "--check"]);
+cpSync(path.join(root, "public/blocklab/micropython"), path.join(out, "micropython"), { recursive: true });
 
 // 4. package.json
 const libPkg = {
@@ -74,6 +81,8 @@ const libPkg = {
     ".": { types: "./index.d.ts", default: "./index.js" },
     // 서버 입구 (lib-v1.0.2): React·DOM·Blockly·CodeMirror·CSS 없음 — Next 라우트 핸들러가 정적으로 import 한다
     "./core": { types: "./core.d.ts", import: "./core.js", default: "./core.js" },
+    // 폰 화면 입구 (lib-v1.43.0): 로그인 없는 폰이 여는 화면 — 수업 콘텐츠 · 편집기 · 3D 가 실리지 않는다
+    "./phone": { types: "./phone.d.ts", import: "./phone.js", default: "./phone.js" },
     "./style.css": "./style.css",
     "./package.json": "./package.json",
   },

@@ -38,9 +38,9 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     chunkSizeWarningLimit: 3000,
-    // 입구 둘: index(화면+순수) · core(서버용 순수, lib-v1.0.2). 둘이 함께 쓰는 모듈(콘텐츠·판정·파서)은 같은 chunks/ 조각을 공유한다
+    // 입구 셋: index(화면+순수) · core(서버용 순수, lib-v1.0.2) · phone(로그인 없는 폰 화면만, lib-v1.43.0 — 수업 콘텐츠가 실리지 않는다). 둘이 함께 쓰는 모듈(콘텐츠·판정·파서)은 같은 chunks/ 조각을 공유한다
     lib: {
-      entry: { index: path.resolve(import.meta.dirname, "src/lib/index.ts"), core: path.resolve(import.meta.dirname, "src/lib/core.ts") },
+      entry: { index: path.resolve(import.meta.dirname, "src/lib/index.ts"), core: path.resolve(import.meta.dirname, "src/lib/core.ts"), phone: path.resolve(import.meta.dirname, "src/lib/phone.ts") },
       formats: ["es"],
       fileName: (_format, name) => `${name}.js`,
       cssFileName: "style",

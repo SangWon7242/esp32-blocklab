@@ -30,11 +30,14 @@ import { PAGE_GUTTER } from "./layout";
 import { MaterialChips } from "./Materials";
 import { useChapterRecords, useProgress } from "./progressState";
 import { ReviewBadge } from "./ReviewBadge";
-import { STEP_TYPE_LABEL } from "./stepMeta";
+import { stepLabel } from "./stepMeta";
 import { StepTypeIcon } from "./StepTypeIcon";
 import { SubmitCard } from "./SubmitCard";
 import { WhyCards } from "./WhyCards";
 import { DraftBadge, PrerequisiteList, Sessions, SubjectChips } from "./TrackMeta";
+import { isProjectId } from "@/track/projects/recipe";
+import { ProjectStage } from "./projects/ProjectStage";
+import { ProjectWiring } from "./projects/ProjectWiring";
 
 const STATE_ICON: Record<StepState, typeof Lock> = { locked: Lock, open: Circle, awaiting: Hourglass, done: CheckCircle2 };
 const STATE_LABEL: Record<StepState, string> = { locked: "잠김", open: "열림", awaiting: "확인 대기", done: "완료" };
@@ -99,6 +102,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   }, [chapter, nav]);
   if (!chapter || !progress || !records) return null;
 
+  const project = isProjectId(chapter.id);
   const steps = allSteps(chapter);
   const states = stepStates(chapter, records, teacherMode || review, { explainGate });
   const done = steps.filter((s) => states[s.id] === "done").length;
@@ -113,11 +117,13 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
           {/* 호스트 끼움 자리 (lib-v1.1.1): 허브의 학생 메뉴 단추 등. 있으면 「챕터 목록」 의 왼쪽 당김(-ml-3)을 푼다 */}
           {slots.headerStart && <div className="-ml-1 flex shrink-0 items-center" data-slot="blocklab-header-start">{slots.headerStart}</div>}
           <Button variant="ghost" asChild className={cn("h-11 px-3 text-sm", !slots.headerStart && "-ml-3")}>
-            <HostLink to={withQuery(nav.href.track(), { track: chapter.track })}><ArrowLeft className="size-4" />챕터 목록</HostLink>
+            {project
+              ? <HostLink to={nav.href.projects?.() ?? nav.href.track()}><ArrowLeft className="size-4" />{nav.href.projects ? "부품 다시 고르기" : "챕터 목록"}</HostLink>
+              : <HostLink to={withQuery(nav.href.track(), { track: chapter.track })}><ArrowLeft className="size-4" />챕터 목록</HostLink>}
           </Button>
           <div className="flex flex-wrap items-center gap-1.5" data-testid="chapter-track">
             <Badge variant="secondary">{TRACK_NAME[chapter.track]}</Badge>
-            <Badge className="font-semibold">{chapter.label}</Badge>
+            {!project && <Badge className="font-semibold">{chapter.label}</Badge>}
             {chapter.status === "draft" && <DraftBadge />}
             {review && <ReviewBadge />}
             {teacherMode && !review && <Badge variant="outline">교사 모드 — 모든 단계가 열려 있어요</Badge>}
@@ -159,7 +165,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               <Progress value={(done / steps.length) * 100} className="h-2" aria-label="진행률" />
               <span className="shrink-0 tabular-nums">{done} / {steps.length} 완료</span>
             </div>
-            {chapter.wiring && <Button variant="outline" className="lg:hidden" onClick={() => document.getElementById("chapter-workbench")?.scrollIntoView({ block: "center" })}>배선 보기</Button>}
+            {(chapter.wiring || project) && <Button variant="outline" className="lg:hidden" onClick={() => document.getElementById("chapter-workbench")?.scrollIntoView({ block: "center" })}>배선 보기</Button>}
             <Button asChild className="h-11 px-5 text-base" data-testid="chapter-start">
               <HostLink to={nav.href.step(chapter.id, resume.id)}>{review ? "기록 보기" : done > 0 ? "이어서 하기" : "시작하기"} <ArrowRight className="size-4" /></HostLink>
             </Button>
@@ -204,6 +210,8 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
                 </div>
               )}
             </div>
+          ) : project ? (
+            <ProjectStage chapterId={chapter.id} />
           ) : chapter.cover ? (
             <div className="flex items-center justify-center p-6 lg:absolute lg:inset-0 lg:p-10">
               <Illustration chapterId={chapter.id} image={chapter.cover} className="w-full max-w-xl rounded-xl border bg-white p-4 text-neutral-900 shadow-sm" />
@@ -218,7 +226,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
             {([
               ["steps", "단계", ListOrdered, true],
               ["intro", "소개", Target, true],
-              ["wiring", "배선", Cable, Boolean(chapter.wiring)],
+              ["wiring", "배선", Cable, Boolean(chapter.wiring) || project],
               ["principle", "원리", Lightbulb, Boolean(chapter.principle || chapter.why?.length)],
             ] as const).filter((t) => t[3]).map(([id, name, Icon]) => (
               <button
@@ -265,6 +273,11 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
                 {jumper && <JumperNotice text={jumper} />}
                 <div ref={setInfoBox} />
                 {!(has3d && view === "3d" && scene) && <p className="text-base leading-relaxed break-keep">{figureCaption(chapter.wiring, board)}</p>}
+              </div>
+            )}
+            {project && (
+              <div id="chapter-panel-wiring" role="tabpanel" aria-labelledby="chapter-tab-wiring" hidden={panel !== "wiring"} className="min-w-0 px-4 py-4 lg:px-5" data-testid="chapter-wiring-info">
+                <ProjectWiring chapterId={chapter.id} />
               </div>
             )}
             {(chapter.principle || chapter.why?.length) && (
@@ -316,7 +329,7 @@ function StepCard({ chapterId, step, n, state, resume }: { chapterId: string; st
       <span className="min-w-0 flex-1">
         <span className="block text-base leading-snug font-medium break-keep md:text-md md:leading-snug">{step.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1"><StepTypeIcon type={step.type} className="size-3.5" />{STEP_TYPE_LABEL[step.type]}</span>
+          <span className="flex items-center gap-1"><StepTypeIcon type={step.type} className="size-3.5" />{stepLabel(step)}</span>
           {step.minutes && <span className="flex items-center gap-1"><Clock className="size-3.5" />{step.minutes}분</span>}
           {step.optional && <Badge variant="outline" className="font-normal">선택</Badge>}
         </span>
