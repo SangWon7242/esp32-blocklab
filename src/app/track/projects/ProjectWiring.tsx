@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Maximize2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { getChapter } from "@/track/content";
@@ -80,7 +82,26 @@ export function ProjectWiringSim({ chapterId }: { chapterId: string }) {
   if (!supported) return null;
   return (
     <div data-testid="project-wiring-sim">
-      <ProjectSim chapterId={chapterId} follow compact onUnsupported={() => setSupported(false)} />
+      <ProjectSim
+        chapterId={chapterId}
+        follow
+        compact
+        onUnsupported={() => setSupported(false)}
+        toolbar={
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button type="button" size="sm" variant="outline" className="h-8 bg-background/90" data-testid="project-sim-zoom">
+                <Maximize2 className="size-3.5" />크게 보기
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[min(80rem,calc(100vw-4rem))]" data-testid="project-sim-dialog">
+              <DialogTitle>3D 모형 크게 보기</DialogTitle>
+              <DialogDescription className="sr-only">고른 부품이 보드에 이어진 모습을 크게 보여 줍니다. 보드에서 코드를 실행하는 동안에는 실물을 따라 움직여요. Esc 를 누르면 닫혀요.</DialogDescription>
+              <ProjectSim chapterId={chapterId} follow />
+            </DialogContent>
+          </Dialog>
+        }
+      />
     </div>
   );
 }

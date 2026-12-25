@@ -111,17 +111,40 @@ export class TelemetryFilter {
  * 지금 듣고 있는 쪽 (화면에 모형이 떠 있는 동안). 실행하는 쪽(useDevice)이 이것을 보고 준비 코드를 보낸다.
  * onFrame: 값 한 줄이 올 때마다 · onEnd: 그 실행이 끝났을 때 (멈춤 · 오류 포함)
  */
-export type TelemetrySession = { exprs: readonly string[]; onFrame(frame: TelemetryFrame): void; onEnd?(): void };
+export type TelemetrySession = {
+  exprs: readonly string[];
+  onFrame(frame: TelemetryFrame): void;
+  onEnd?(): void;
+  /** 가짜 보드(보드 없이 연습)일 때 보드 대신 값을 지어내는 함수 (t 초). 없으면 가짜 보드에서는 아무것도 보내지 않는다 */
+  demo?(t: number): TelemetryFrame;
+};
 
-let session: TelemetrySession | null = null;
+/** 가짜 보드 시연의 길이 · 간격 (밀리초) */
+export const DEMO_MS = 12_000;
+export const DEMO_TICK_MS = 150;
 
-/** 듣기 시작한다. 돌려주는 함수를 부르면 그만 듣는다 (그사이 다른 쪽이 듣기 시작했으면 그대로 둔다) */
+const sessions = new Set<TelemetrySession>();
+const key = (s: TelemetrySession) => s.exprs.join("\n");
+
+/** 듣기 시작한다. 돌려주는 함수를 부르면 그만 듣는다. 여럿이 함께 들을 수 있다 (작은 모형 + 크게 보기 창) */
 export function listenTelemetry(next: TelemetrySession): () => void {
-  session = next;
-  return () => { if (session === next) session = null; };
+  sessions.add(next);
+  return () => { sessions.delete(next); };
 }
 
-/** 지금 세션 (없으면 null) */
+/**
+ * 지금 듣는 쪽들을 하나로 묶은 세션 (없으면 null). 식은 가장 먼저 듣기 시작한 쪽의 것을 쓰고,
+ * 값 줄은 같은 식을 듣는 모두에게 — 실행 도중에 듣기 시작한 쪽(크게 보기 창을 연 경우)에게도 — 넘긴다.
+ */
 export function telemetrySession(): TelemetrySession | null {
-  return session;
+  const first = sessions.values().next().value;
+  if (!first) return null;
+  const k = key(first);
+  const same = () => [...sessions].filter((s) => key(s) === k);
+  return {
+    exprs: first.exprs,
+    onFrame: (frame) => { for (const s of same()) s.onFrame(frame); },
+    onEnd: () => { for (const s of same()) s.onEnd?.(); },
+    ...(first.demo ? { demo: first.demo } : {}),
+  };
 }

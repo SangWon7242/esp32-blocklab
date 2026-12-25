@@ -60,14 +60,25 @@ describe("telemetryPrologue", () => {
 });
 
 describe("listenTelemetry", () => {
-  it("그만 듣기는 자기 세션만 지운다", () => {
-    const a = { exprs: ["a"], onFrame() {} };
-    const b = { exprs: ["b"], onFrame() {} };
-    const stopA = listenTelemetry(a);
-    const stopB = listenTelemetry(b);
+  it("듣는 쪽이 없으면 세션이 없다", () => {
+    expect(telemetrySession()).toBeNull();
+  });
+
+  it("같은 식을 듣는 모두에게 값을 넘긴다 — 실행 도중에 듣기 시작한 쪽에게도", () => {
+    const got: string[] = [];
+    const stopA = listenTelemetry({ exprs: ["d"], onFrame: () => got.push("a"), onEnd: () => got.push("a-end") });
+    const run = telemetrySession()!;
+    expect(run.exprs).toEqual(["d"]);
+    const stopB = listenTelemetry({ exprs: ["d"], onFrame: () => got.push("b") });
+    const stopC = listenTelemetry({ exprs: ["x"], onFrame: () => got.push("c") });
+    run.onFrame(["1"]);
+    expect(got).toEqual(["a", "b"]);
     stopA();
-    expect(telemetrySession()).toBe(b);
+    run.onFrame(["2"]);
+    run.onEnd?.();
+    expect(got).toEqual(["a", "b", "b"]);
     stopB();
+    stopC();
     expect(telemetrySession()).toBeNull();
   });
 });

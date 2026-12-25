@@ -64,6 +64,7 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
         for (const listener of listeners.current) listener((inputs) => { real.current = plan.apply(frame, inputs); });
       },
       onEnd() { real.current = null; setFollowing(false); },
+      demo: (t) => plan.demo(t),
     });
     return () => { stop(); real.current = null; setFollowing(false); };
   }, [follow, recipe, scene]);

@@ -52,6 +52,18 @@ const OUTPUT_REAL: Record<string, OutputReal> = {
   rgb: { expr: "red.duty()", on: (v) => v > 0 },
 };
 
+/** 가짜 보드 시연에 쓰는 값: [평소, 조건이 맞을 때] (기본 기준 숫자에 맞춘 값) */
+const INPUT_DEMO: Record<string, readonly [number, number]> = {
+  ultrasonic: [40, 6], light: [600, 3300], soil: [2600, 700], water: [2500, 200], dht: [24, 30], pir: [0, 1],
+  flame: [300, 3000], tilt: [0, 1], obstacle: [1, 0], button: [1, 0], knob: [800, 3200],
+};
+/** [꺼짐, 켜짐] */
+const OUTPUT_DEMO: Record<string, readonly [number, number]> = {
+  led: [0, 1], boardled: [0, 1], buzzer: [0, 1], relay: [0, 1], fan: [0, 1], servo: [1638, 8118], rgb: [0, 1000],
+};
+/** 시연 한 바퀴 (초): 평소 → 조건이 맞음 → 평소 */
+export const DEMO_PERIOD = 6;
+
 export type RealPlan = {
   /** 보드에서 주기적으로 계산할 파이썬 식 (없으면 이 조합은 따라갈 것이 없다) */
   exprs: string[];
@@ -60,6 +72,11 @@ export type RealPlan = {
    * 돌려주는 값: 실물의 움직이는 부품이 켜졌는지 (읽을 수 있는 부품이 없거나 값이 비었으면 null — 규칙대로 움직이게 둔다)
    */
   apply(frame: readonly (string | null)[], inputs: Inputs): boolean | null;
+  /**
+   * 가짜 보드 시연: 보드가 t 초에 보냈을 법한 한 줄. 알아채는 값이 평소 ↔ 조건 사이를 천천히 오가고,
+   * 움직이는 부품은 만든 코드의 규칙대로 켜지고 꺼진다. 보드 없이 「실물 따라가기」 가 어떻게 보이는지 미리 볼 때 쓴다.
+   */
+  demo(t: number): (string | null)[];
 };
 
 /** part: 부품 id → 시뮬레이션 장치의 부품 번호 (장면의 index) */
@@ -85,6 +102,23 @@ export function realPlan(r: Recipe, part: Readonly<Record<string, number>>, o: P
         if (v !== null) on = on === true || real.on(v);
       });
       return on;
+    },
+    demo(t) {
+      // 0 → 1 → 0 세모 물결을 부드럽게
+      const w = 1 - Math.abs(((t % DEMO_PERIOD) / DEMO_PERIOD) * 2 - 1);
+      const k = w * w * (3 - 2 * w);
+      const values = ins.map(({ m }) => {
+        const [idle, hit] = INPUT_DEMO[m.id];
+        const v = idle + (hit - idle) * k;
+        return Number.isInteger(idle) && Number.isInteger(hit) && Math.abs(hit - idle) === 1 ? Math.round(v) : Math.round(v * 10) / 10;
+      });
+      // 읽지 않는 부품(박수 · 카드)은 물결의 위쪽 절반에서 조건이 맞은 것으로 친다
+      const hits = r.inputs.map((m) => {
+        const at = ins.findIndex((x) => x.m === m);
+        return at < 0 ? k > 0.5 : m.sim.hit(values[at], thresholdOf(m, o));
+      });
+      const on = r.op === "or" ? hits.some(Boolean) : hits.every(Boolean);
+      return [...values.map(String), ...outs.map(({ m }) => String(OUTPUT_DEMO[m.id][on ? 1 : 0]))];
     },
   };
 }

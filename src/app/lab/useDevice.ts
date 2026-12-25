@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DeviceError, type DeviceStatus, type RunError } from "@/device";
-import { TELEMETRY_STOP, TelemetryFilter, telemetryPrologue, telemetrySession, type TelemetrySession } from "@/device/telemetry";
+import { DEMO_MS, DEMO_TICK_MS, TELEMETRY_STOP, TelemetryFilter, telemetryPrologue, telemetrySession, type TelemetrySession } from "@/device/telemetry";
 import {
   appendDeviceRow, appendDeviceText, EMPTY_DEVICE_CONSOLE, tracebackRow, type DeviceConsole, type DeviceKind, type DeviceRow,
 } from "./deviceConsole";
@@ -67,6 +67,8 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
   const runOutput = useRef("");
   /** 실물 따라가기를 듣는 실행 동안만 (자율 프로젝트의 모형이 화면에 있을 때) */
   const teleRef = useRef<{ filter: TelemetryFilter; session: TelemetrySession } | null>(null);
+  /** 가짜 보드 시연을 멈춘다 (멈춤 단추) */
+  const demoStop = useRef(false);
 
   /**
    * 보드 stdout 은 작은 조각으로 아주 자주 오므로(sleep 없는 print 반복) 조각마다 다시 그리지 않고 모았다가
@@ -193,13 +195,25 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
       push("system", "실행을 시작했어요");
       runOutput.current = "";
       // 실물 따라가기: 모형이 듣고 있으면 보드가 값을 보내 주도록 준비 코드를 먼저 조용히 실행한다 (학생 코드는 그대로 — 줄 번호가 밀리지 않는다)
-      const session = deviceFake ? null : telemetrySession();
-      if (session && session.exprs.length) {
+      const live = telemetrySession();
+      const session = live && live.exprs.length ? live : null;
+      if (session && !deviceFake) {
         teleRef.current = { filter: new TelemetryFilter(), session };
         await device.run(telemetryPrologue(session.exprs), { quiet: true }).catch(() => undefined);
       }
       const result = await device.run(code);
       flushStdout();
+      // 가짜 보드: 진짜 부품이 없으므로, 부품을 움직인 것처럼 값을 지어내 모형이 따라가는 모습을 잠깐 보여 준다
+      if (session?.demo && deviceFake && result.ok && !result.stopped) {
+        push("system", "가짜 보드예요. 진짜 부품을 움직인 것처럼 값을 보내 볼게요");
+        demoStop.current = false;
+        const started = performance.now();
+        while (!demoStop.current && mounted.current && performance.now() - started < DEMO_MS) {
+          session.onFrame(session.demo((performance.now() - started) / 1000));
+          await new Promise((r) => setTimeout(r, DEMO_TICK_MS));
+        }
+        session.onEnd?.();
+      }
       if (result.stopped) push("system", "실행을 멈췄어요");
       else if (result.ok || !result.error) push("system", "실행이 끝났어요");
       else {
@@ -244,6 +258,7 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
   }, [device, push, report]);
 
   const stop = useCallback(async () => {
+    demoStop.current = true;
     try {
       await device.stop();
     } catch (e) {

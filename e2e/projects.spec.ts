@@ -81,3 +81,26 @@ test("실행 단계: 편집기 옆 「부품과 배선」 에 3D 모형과 핀 �
   await expect(kit.getByTestId("project-follow")).toHaveAttribute("data-following", "false");
   await expect(kit.getByTestId("project-pin-table")).toContainText("14번");
 });
+
+test("실물 따라가기: 가짜 보드로 실행하면 편집기 옆 3D 모형이 보드 값을 따라 움직인다", async ({ page }) => {
+  await enable3D(page);
+  await page.addInitScript(() => localStorage.setItem("esp32-blocklab:settings", JSON.stringify({ teacherMode: true, fakeBoard: true })));
+  await page.goto("/#/track/mix-ultrasonic-led-servo/run");
+  const kit = page.getByTestId("step-kit");
+  await kit.getByRole("button", { name: /부품과 배선/ }).click();
+  const view = kit.getByTestId("project-wiring-sim").getByTestId("wiring-3d");
+  await expect(view).toBeVisible({ timeout: 30_000 });
+  const follow = kit.getByTestId("project-follow");
+  await expect(follow).toHaveAttribute("data-following", "false");
+
+  await page.getByRole("button", { name: "보드 연결" }).first().click();
+  await page.getByRole("button", { name: /내 코드로 보드 실행/ }).first().click();
+  // 보드(가짜)가 값을 보내기 시작하면 모형이 스스로 돌기 시작하고, 따라가는 중이라고 알린다
+  await expect(follow).toHaveAttribute("data-following", "true", { timeout: 15_000 });
+  await expect(view.getByTestId("wiring-3d-run")).toHaveAttribute("aria-pressed", "true");
+  const serial = view.getByTestId("wiring-3d-serial");
+  // 보드가 보낸 거리(40 → 6 → 40cm)가 모형의 초음파 센서 값으로 들어온다
+  await expect.poll(async () => parseFloat((await serial.locator("dd").first().innerText()).trim()), { timeout: 10_000 }).toBeLessThan(12);
+  // 시연이 끝나면 따라가기를 멈춘다
+  await expect(follow).toHaveAttribute("data-following", "false", { timeout: 20_000 });
+});

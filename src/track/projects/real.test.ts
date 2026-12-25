@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readDevices } from "../sim/circuit";
 import { defaultInputs, Simulator } from "../sim/engine";
-import { parseProjectId } from "./recipe";
-import { realPlan } from "./real";
+import { allRecipes, parseProjectId } from "./recipe";
+import { DEMO_PERIOD, realPlan } from "./real";
 import { projectScene } from "./scene";
 import { projectBehavior } from "./sim";
 
@@ -60,6 +60,19 @@ describe("실물 따라가기", () => {
       const adc = 4095 - 4095 * (lux / (lux + 0.25)) * 1.25;
       light.plan.apply([String(Math.round(adc)), "0"], k);
       expect(k.light).toBeCloseTo(lux, 1);
+    }
+  });
+
+  it("가짜 보드 시연: 평소에는 꺼지고 물결의 꼭대기에서 켜진다 (모든 조합)", () => {
+    for (const r of allRecipes()) {
+      const plan = realPlan(r, projectScene(r).index);
+      if (!plan.exprs.length) continue;
+      const idle = plan.demo(0), peak = plan.demo(DEMO_PERIOD / 2);
+      expect(idle).toHaveLength(plan.exprs.length);
+      const readable = plan.apply(idle, defaultInputs());
+      if (readable === null) continue; // 화면(OLED)만 있는 조합: 켜짐을 읽을 부품이 없다
+      expect(readable, r.id).toBe(false);
+      expect(plan.apply(peak, defaultInputs()), r.id).toBe(true);
     }
   });
 
