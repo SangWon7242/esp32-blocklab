@@ -373,7 +373,8 @@ export type Part = z.infer<typeof PartSchema>;
 export const ChapterId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "챕터 id 는 영어 소문자·숫자·- 만 (예: 18-servo)");
 
 /** 트랙: 센서 트랙(모듈 하나, 개념 하나) / 교과 융합 트랙(센서 묶기 → 교과·SDG 문제) / 피지컬 AI 트랙(AI 가 보고 판단해 보드가 움직인다) / 체험 트랙(처음 온 학생 1:1 체험 50분) */
-export const TrackId = z.enum(["sensor", "fusion", "physical", "trial"]);
+/** project 는 학생이 부품을 골라 만드는 자율 프로젝트 (content 폴더가 아니라 src/track/projects 가 만든다) */
+export const TrackId = z.enum(["sensor", "fusion", "physical", "trial", "project"]);
 export type TrackId = z.infer<typeof TrackId>;
 
 export const ChapterSchema = z.object({

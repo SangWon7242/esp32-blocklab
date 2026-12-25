@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Part } from "../kit";
 import type { Layout } from "../layout";
 import { useViewer } from "../store";
@@ -18,6 +18,7 @@ import { PARCEL_ROOM, ParcelBox } from "./parcel";
 import { MIRROR_ROOM, MirrorRoom, SORTER_ROOM, SorterRoom, VOTE_ROOM, VoteRoom } from "./aiwork";
 import { CLAP_ROOM, ClapStage, COMFORT_ROOM, ComfortRoom } from "./numberlab";
 import { RHYTHM_ROOM, RhythmArcade } from "./rhythm";
+import { ProjectSite, projectRoomFor } from "./project";
 
 /*
  * 현장 모형 (융합 · 피지컬 AI 트랙): 회로 옆에 「실제로 설치하면 이런 모습」을 작게 줄여 놓는다.
@@ -65,9 +66,16 @@ const SPECS: Record<string, Spec> = {
 const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exec(chapterId)?.[1] : undefined);
 
 /** 레이아웃이 비워 둘 현장 모형 자리 (없으면 undefined) */
+/** 자율 프로젝트("mix-…"): 고른 부품으로 짠 현장 모형 */
+function projectSpec(chapterId: string | null | undefined): Spec | undefined {
+  const room = projectRoomFor(chapterId);
+  if (!room || !chapterId) return undefined;
+  return { room, name: "프로젝트 모형", text: "알아채는 부품을 직접 만져 보세요. 「완성 예시 실행」 을 누르면 움직이는 부품이 따라 움직여요.", view: () => <ProjectSite chapterId={chapterId} /> };
+}
+
 export function dioramaRoom(chapterId: string | null | undefined): { w: number; d: number } | undefined {
   const n = num(chapterId);
-  return n ? SPECS[n]?.room : undefined;
+  return n ? SPECS[n]?.room : projectRoomFor(chapterId);
 }
 
 /** 초음파 센서 앞에서 끄는 물체 */
@@ -85,7 +93,8 @@ export function Diorama({ L }: { L: Layout }) {
   const chapterId = useViewer((s) => s.chapterId);
   const step = useViewer((s) => s.step);
   const n = num(chapterId);
-  const spec = n ? SPECS[n] : undefined;
+  const project = useMemo(() => (n ? undefined : projectSpec(chapterId)), [n, chapterId]);
+  const spec = n ? SPECS[n] : project;
   if (!spec || !L.diorama || step !== null) return null;
   const { at } = L.diorama;
   return (

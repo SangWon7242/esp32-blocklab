@@ -32,6 +32,8 @@ export type Navigator = {
     chapter(id: string): string;
     step(id: string, step: string): string;
     lab(): string;
+    /** 자율 프로젝트: 부품 고르는 화면 (선택). 없으면 그 화면으로 가는 링크가 숨는다 */
+    projects?(): string;
     /** 블록 사전 화면 (선택). 호스트에 사전이 없으면 비워 두면 "블록 사전에서 보기" 링크가 숨는다 */
     docs?(block: string): string;
   };

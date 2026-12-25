@@ -60,6 +60,7 @@ const CARD_GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
  * 초안(draft) 챕터는 교사 모드에서만 "초안" 배지와 함께 보인다 (찾기도 같다).
  */
 export function TrackPage({ track: fromHost, onTrackChange }: Props = {}) {
+  const { nav } = useHost();
   const progress = useProgress();
   const { teacherMode } = useSettings();
   const chapters = loadChapters();
@@ -91,7 +92,14 @@ export function TrackPage({ track: fromHost, onTrackChange }: Props = {}) {
               챕터를 골라 단계를 차례대로 풀어 갑니다. 챕터 안에서는 앞 단계를 끝내야 다음 단계가 열려요.
             </p>
           </div>
-          <SearchBox value={query} onChange={setQuery} className="w-full lg:w-[26rem] lg:shrink-0" />
+          <div className="flex w-full flex-wrap items-center gap-3 lg:w-auto lg:shrink-0 lg:flex-nowrap">
+            {nav.href.projects && (
+              <Button asChild variant="outline" className="h-11 shrink-0 px-4 text-base" data-testid="open-projects">
+                <HostLink to={nav.href.projects()}>자율 프로젝트 <ArrowRight className="size-4" /></HostLink>
+              </Button>
+            )}
+            <SearchBox value={query} onChange={setQuery} className="min-w-0 flex-1 lg:w-[26rem] lg:flex-none" />
+          </div>
         </div>
       </header>
 

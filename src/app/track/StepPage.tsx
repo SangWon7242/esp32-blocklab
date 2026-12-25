@@ -32,6 +32,8 @@ import { JUDGE_LABEL, JudgeActionContext } from "./judgeAction";
 import { useGuideCollapsed } from "./guidePanel";
 import { GuideSlotContext } from "./guideSlot";
 import { WiringFigure } from "./WiringFigure";
+import { isProjectId } from "@/track/projects/recipe";
+import { ProjectWiring, ProjectWiringSim } from "./projects/ProjectWiring";
 import { Illustration } from "./Illustration";
 import { MaterialChips } from "./Materials";
 import { saveStepRecord, useChapterRecords } from "./progressState";
@@ -368,10 +370,12 @@ function StepGuide({
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="max-h-[50dvh] space-y-4 overflow-y-auto px-3 pt-1 pb-3">
+            {isProjectId(chapter.id) && <ProjectWiringSim chapterId={chapter.id} />}
             {chapter.materials && <MaterialChips chapterId={chapter.id} materials={chapter.materials} board={board} />}
             {chapter.wiring && (
               <WiringFigure chapterId={chapter.id} image={chapter.wiring.image} caption={figureCaption(chapter.wiring, board)} className="rounded-md bg-muted/30 p-2" />
             )}
+            {isProjectId(chapter.id) && <ProjectWiring chapterId={chapter.id} />}
           </CollapsibleContent>
         </Collapsible>
       )}

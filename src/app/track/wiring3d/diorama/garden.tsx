@@ -60,7 +60,7 @@ function useTag(w = 220, h = 64) {
 const POT_X = -52, POT_Z = -6, TOP = 40; // 화분대 윗면 높이
 const POT_H = 40, POT_R = 30, SOIL_Y = TOP + 3 + POT_H + 0.4; // 흙 윗면 (화분 테두리 바로 아래)
 
-function PotPlant() {
+function PotPlant({ sensor = true }: { sensor?: boolean }) {
   const api = useViewerApi();
   const soilMat = useMemo(() => toonOwn({ color: DRY.clone(), roughness: 0.95 }), []);
   const leafMat = useMemo(() => toonOwn({ color: LEAF_OK.clone(), roughness: 0.6 }), []);
@@ -116,12 +116,14 @@ function PotPlant() {
         </group>
       </group>
       {/* 토양 수분 센서: 두 갈래 다리가 흙에 박혀 있고 머리의 하얀 꽂이에서 선이 나간다 */}
+      {sensor && (
       <group position={[-15, SOIL_Y - TOP, 15]} rotation={[0, 0.5, 0]} scale={1.5}>
         <Box size={[16, 16, 1.6]} at={[0, 9, 0]} mat={toon("#1c5fa8")} />
         {[-4.5, 4.5].map((x) => <Box key={x} size={[3.4, 12, 1.7]} at={[x, -2, 0]} mat={toon("#d4a72c", { metal: 0.9, rough: 0.3 })} />)}
         <Box size={[10, 5, 5]} at={[0, 19, 0]} mat={toon("#f1f3f5")} />
         {["#212529", "#e03131", "#f59f00"].map((c, k) => <Box key={c} size={[2, 3, 2]} at={[-3 + k * 3, 22.5, 0]} mat={toon(c)} cast={false} />)}
       </group>
+      )}
       <sprite material={tag.mat} position={[-34, 150, 0]} scale={[64, 19, 1]} renderOrder={7} raycast={() => null} />
     </group>
   );
@@ -131,7 +133,7 @@ function PotPlant() {
 
 const TANK_X = 58, TANK_Z = -14, TANK = { w: 54, h: 58, d: 44 };
 
-function TankPump() {
+function TankPump({ pump: withPump = true, sensor = true }: { pump?: boolean; sensor?: boolean }) {
   const api = useViewerApi();
   const water = useRef<THREE.Mesh>(null);
   const pump = useRef<THREE.Group>(null);
@@ -188,7 +190,7 @@ function TankPump() {
   });
   return (
     <group>
-      <Part id="site-tank" label="물통" text="물통을 누르면 물을 비우고, 다시 누르면 가득 채워요. 물이 없으면 펌프가 돌아도 물이 나오지 않아요." card={false} lift={false}>
+      <Part id="site-tank" label="물통" text={withPump ? "물통을 누르면 물을 비우고, 다시 누르면 가득 채워요. 물이 없으면 펌프가 돌아도 물이 나오지 않아요." : "물통을 누르면 물을 비우고, 다시 누르면 가득 채워요."} card={false} lift={false}>
         <group position={[TANK_X, 0, TANK_Z]} onClick={toggle}>
           {/* 투명한 통 · 바닥 */}
           <Box size={[TANK.w, 3, TANK.d]} at={[0, TOP + 1.5, 0]} mat={toonOwn({ color: "#d0ebff", transparent: true, opacity: 0.5 })} />
@@ -199,6 +201,7 @@ function TankPump() {
         <mesh ref={water} position={[TANK_X, TOP + 30, TANK_Z]} material={waterMat} raycast={() => null}><boxGeometry args={[TANK.w - 4, TANK.h - 6, TANK.d - 4]} /></mesh>
       </Part>
       {/* 펌프: 물통 바닥의 작은 검은 통 */}
+      {withPump && (
       <Part id="site-pump" label="미니 워터 펌프" text="릴레이가 붙으면 5V 전기를 받아 돌면서 물통의 물을 호스로 밀어 올려요." card={false} lift={false}>
         <group ref={pump}>
           <Cyl r={7} h={14} at={[TANK_X - 10, TOP + 10, TANK_Z]} mat={toon("#2b2b30")} seg={18} />
@@ -206,10 +209,12 @@ function TankPump() {
         </group>
         <Tube points={hose} radius={1.9} mat={toonOwn({ color: "#f1f3f5", transparent: true, opacity: 0.9, roughness: 0.3 })} />
       </Part>
+      )}
       <group ref={drops}>
         {[0, 1, 2, 3].map((k) => <mesh key={k} material={dropMat} visible={false} raycast={() => null}><sphereGeometry args={[1.8, 10, 8]} /></mesh>)}
       </group>
       {/* 수위 센서: 물통 앞 벽 안쪽에 세워 꽂은 빨간 줄무늬 판 */}
+      {sensor && (
       <Part id="site-water" label="수위 센서" text="물에 잠긴 줄무늬가 많을수록 값이 커져요. 물이 바닥나면 펌프를 멈추고 알려 줘요." card={false} lift={false}>
         <group position={[TANK_X + 14, TOP + TANK.h - 18, TANK_Z + TANK.d / 2 - 4]}>
           <Box size={[16, 44, 1.6]} at={[0, 0, 0]} mat={toon("#d6336c")} />
@@ -217,6 +222,7 @@ function TankPump() {
           <Box size={[10, 5, 5]} at={[0, 23, 0]} mat={toon("#f1f3f5")} />
         </group>
       </Part>
+      )}
       <sprite material={tag.mat} position={[TANK_X, TOP + TANK.h + 50, TANK_Z]} scale={[64, 19, 1]} renderOrder={7} raycast={() => null} />
     </group>
   );
@@ -224,7 +230,8 @@ function TankPump() {
 
 /* ── 화분 지킴이 상자: 보드 · OLED · 릴레이 ── */
 
-function Controller() {
+/** 릴레이 모듈: 파란 판 · 파란 릴레이 · 나사 단자 · 빨간 LED (붙으면 불이 켜지고 흰 막대가 움직인다) */
+function RelayModule({ at }: { at: [number, number, number] }) {
   const api = useViewerApi();
   const led = useMemo(() => toonOwn({ color: "#ffe3e3", emissive: "#ff2d2d", emissiveIntensity: 0 }), []);
   useEffect(() => () => led.dispose(), [led]);
@@ -235,23 +242,28 @@ function Controller() {
     led.emissiveIntensity = on ? 2.4 : 0;
     if (arm.current) arm.current.position.x = on ? 2 : -2;
   });
+  return (
+    <Part id="site-relay" label="릴레이 모듈" text="보드가 신호를 보내면 안의 스위치가 철컥 붙어서 펌프에 5V 전기가 흘러요. 붙어 있는 동안 빨간 불이 켜져요." card={false} lift={false}>
+      <group position={at}>
+        <Box size={[26, 2, 34]} at={[0, 1, 0]} mat={toon("#1c5fa8")} />
+        <Box size={[18, 15, 16]} at={[0, 9.5, -4]} mat={toon("#2f6fdb")} />
+        <Box size={[20, 7, 8]} at={[0, 5.5, 11]} mat={toon("#1971c2")} />
+        {[-6, 0, 6].map((x) => <Cyl key={x} r={1.8} h={1} at={[x, 9.4, 11]} mat={toon("#ced4da", { metal: 0.8, rough: 0.3 })} seg={10} />)}
+        <Ball r={1.6} at={[-9, 2.6, -14]} mat={led} />
+        <mesh ref={arm} position={[-2, 17.4, -4]} material={toon("#ffffff", { outline: false })}><boxGeometry args={[6, 0.4, 1.4]} /></mesh>
+      </group>
+    </Part>
+  );
+}
+
+function Controller() {
   const X = -2, Z = 38;
   return (
     <group position={[X, TOP, Z]}>
       {/* 보드 상자 (흰 상자, 앞에 OLED) */}
       <Box size={[58, 26, 30]} at={[0, 13, 0]} mat={toon("#f8f9fa")} />
       <LiveOled w={34} h={17} at={[0, 15, 15.4]} />
-      {/* 릴레이 모듈: 파란 판 · 파란 릴레이 · 나사 단자 · 빨간 LED */}
-      <Part id="site-relay" label="릴레이 모듈" text="보드가 신호를 보내면 안의 스위치가 철컥 붙어서 펌프에 5V 전기가 흘러요. 붙어 있는 동안 빨간 불이 켜져요." card={false} lift={false}>
-        <group position={[46, 0, 2]}>
-          <Box size={[26, 2, 34]} at={[0, 1, 0]} mat={toon("#1c5fa8")} />
-          <Box size={[18, 15, 16]} at={[0, 9.5, -4]} mat={toon("#2f6fdb")} />
-          <Box size={[20, 7, 8]} at={[0, 5.5, 11]} mat={toon("#1971c2")} />
-          {[-6, 0, 6].map((x) => <Cyl key={x} r={1.8} h={1} at={[x, 9.4, 11]} mat={toon("#ced4da", { metal: 0.8, rough: 0.3 })} seg={10} />)}
-          <Ball r={1.6} at={[-9, 2.6, -14]} mat={led} />
-          <mesh ref={arm} position={[-2, 17.4, -4]} material={toon("#ffffff", { outline: false })}><boxGeometry args={[6, 0.4, 1.4]} /></mesh>
-        </group>
-      </Part>
+      <RelayModule at={[46, 0, 2]} />
     </group>
   );
 }
@@ -287,6 +299,17 @@ function Sun() {
   );
 }
 
+/** 화분대 (나무 선반). w 는 선반 폭, x 는 가운데 */
+function Stand({ w = 210, x = 0 }: { w?: number; x?: number }) {
+  return (
+    <group position={[x, 0, 0]}>
+      <Box size={[w, 6, 120]} at={[0, TOP - 3, -6]} mat={toon(WOOD)} />
+      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[7, TOP - 6, 7]} at={[a * (w / 2 - 9), (TOP - 6) / 2 + 2, -6 + b * 52]} mat={toon(WOOD_DARK)} />)}
+      <Box size={[w - 14, 4, 108]} at={[0, 14, -6]} mat={toon(WOOD_DARK)} />
+    </group>
+  );
+}
+
 /* ── 베란다: 바닥 타일 · 창문 벽 · 화분대 ── */
 
 function Veranda() {
@@ -303,10 +326,7 @@ function Veranda() {
       <Box size={[156, 5, 6]} at={[-20, 169, -d / 2 + 10]} mat={frame} />
       <Box size={[160, 5, 12]} at={[-20, 86, -d / 2 + 12]} mat={frame} />
       {[-98, -20, 58].map((x) => <Box key={x} size={[5, 82, 6]} at={[x, 128, -d / 2 + 10]} mat={frame} />)}
-      {/* 화분대 (나무 선반) */}
-      <Box size={[210, 6, 120]} at={[0, TOP - 3, -6]} mat={toon(WOOD)} />
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[7, TOP - 6, 7]} at={[a * 96, (TOP - 6) / 2 + 2, -6 + b * 52]} mat={toon(WOOD_DARK)} />)}
-      <Box size={[196, 4, 108]} at={[0, 14, -6]} mat={toon(WOOD_DARK)} />
+      <Stand />
     </group>
   );
 }
@@ -338,6 +358,55 @@ export function SmartPlant() {
       <Wires />
       <Sun />
       <Sign w={60} h={14} at={[96, 150, -PLANT_ROOM.d / 2 + 9]} paint={(g, cw, ch) => { g.fillStyle = "#ebfbee"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#2b8a3e"; g.font = `700 ${Math.round(ch * 0.58)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("스마트 화분", cw / 2, ch / 2 + 1); }} />
+    </group>
+  );
+}
+
+/** 물뿌리개: 누르면 흙에 물을 준다 (펌프가 없는 프로젝트에서 흙을 다시 적실 때) */
+function WateringCan({ at }: { at: [number, number, number] }) {
+  const api = useViewerApi();
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 4) return;
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.soil = Math.min(1, soilOf(s) + 0.35);
+    s.invalidate();
+  };
+  const body = toon("#4dabf7");
+  return (
+    <group position={at} onClick={click}>
+      <Part id="site-can" label="물뿌리개" text="누르면 화분에 물을 줘서 흙이 촉촉해져요." card={false} lift={false}>
+        <Cyl r={11} h={20} at={[0, 10, 0]} mat={body} seg={18} />
+        <Cyl r={2.2} h={22} at={[-15, 16, 0]} rot={[0, 0, 0.9]} mat={body} seg={10} />
+        <Cyl r={4.5} h={2} at={[-24, 23, 0]} rot={[0, 0, 0.9]} mat={toon("#1c7ed6")} seg={12} />
+        <mesh position={[11, 12, 0]} rotation={[0, 0, 0]} material={body} castShadow><torusGeometry args={[7, 1.6, 8, 16, Math.PI]} /></mesh>
+      </Part>
+    </group>
+  );
+}
+
+/** 화분 모형의 폭: 물통까지 있으면 넓은 화분대, 화분만이면 좁은 화분대 */
+export const plantBenchWidth = (tank: boolean) => (tank ? 230 : 130);
+
+/**
+ * 자율 프로젝트의 화분 모형 (베란다 벽 없이 화분대만): 가운데 바닥이 원점.
+ *   soil  — 흙에 토양 수분 센서를 꽂는다
+ *   tank  — 물통을 놓는다 (level 이면 수위 센서도)
+ *   pump  — 릴레이 · 펌프 · 호스 (물통이 함께 놓인다)
+ * 펌프가 없으면 물뿌리개로 흙을 적신다. 해를 누르고 있으면 흙이 마른다.
+ */
+export function PlantBench({ soil = false, level = false, pump = false }: { soil?: boolean; level?: boolean; pump?: boolean }) {
+  const tank = level || pump;
+  // 화분만이면 화분이 가운데에 오게 옮긴다
+  const dx = tank ? 0 : -POT_X;
+  return (
+    <group position={[dx, 0, 0]}>
+      <Stand w={tank ? 210 : 110} x={tank ? 0 : POT_X} />
+      <PotPlant sensor={soil} />
+      {tank && <TankPump pump={pump} sensor={level} />}
+      {pump && <group position={[-2, TOP, 38]}><RelayModule at={[46, 0, 2]} /></group>}
+      {!pump && <WateringCan at={[POT_X + 44, TOP, POT_Z + 34]} />}
+      <Sun />
     </group>
   );
 }

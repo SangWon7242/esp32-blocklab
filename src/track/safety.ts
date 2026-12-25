@@ -8,6 +8,8 @@
  *   - 서보 · 초음파 · 릴레이 · 확장 보드 점퍼 5V → five-volt     (주의)
  * LED · 버튼 · 센서만 쓰는 챕터는 경고가 없다.
  */
+import { parseProjectId, recipeModules } from "./projects/recipe";
+
 export type HazardId = "power" | "blade" | "water" | "five-volt";
 export type SafetyLevel = "danger" | "caution";
 
@@ -85,9 +87,19 @@ export interface ChapterSafety {
   readonly basics: readonly string[];
 }
 
+const HAZARD_ORDER: readonly HazardId[] = ["power", "blade", "water", "five-volt"];
+
+function projectHazards(chapterId: string | null | undefined): readonly HazardId[] {
+  const recipe = chapterId ? parseProjectId(chapterId) : null;
+  if (!recipe) return [];
+  const found = new Set(recipeModules(recipe).flatMap((m) => m.hazards ?? []));
+  return HAZARD_ORDER.filter((id) => found.has(id));
+}
+
 /** 그 챕터의 조립 안전 안내. 위험이 없으면 null */
 export function chapterSafety(chapterId: string | null | undefined): ChapterSafety | null {
-  const ids = chapterId && Object.hasOwn(CHAPTER_HAZARDS, chapterId) ? CHAPTER_HAZARDS[chapterId]! : [];
+  // 자율 프로젝트(mix-…)는 고른 부품에서 정해진다
+  const ids = chapterId && Object.hasOwn(CHAPTER_HAZARDS, chapterId) ? CHAPTER_HAZARDS[chapterId]! : projectHazards(chapterId);
   if (!ids.length) return null;
   const hazards = ids.map((id) => HAZARDS[id]);
   // 위험이 하나라도 있으면 빨강, 주의뿐이면 노랑. 위험한 것부터 보인다

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DeviceError, type DeviceStatus, type RunError } from "@/device";
+import { TELEMETRY_STOP, TelemetryFilter, telemetryPrologue, telemetrySession, type TelemetrySession } from "@/device/telemetry";
 import {
   appendDeviceRow, appendDeviceText, EMPTY_DEVICE_CONSOLE, tracebackRow, type DeviceConsole, type DeviceKind, type DeviceRow,
 } from "./deviceConsole";
@@ -64,6 +65,8 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
   optsRef.current = { getProgram, onErrorLine, showConsole, onRunEnd };
   /** 지금 실행의 stdout (끝날 때 onRunEnd 로 넘긴다) */
   const runOutput = useRef("");
+  /** 실물 따라가기를 듣는 실행 동안만 (자율 프로젝트의 모형이 화면에 있을 때) */
+  const teleRef = useRef<{ filter: TelemetryFilter; session: TelemetrySession } | null>(null);
 
   /**
    * 보드 stdout 은 작은 조각으로 아주 자주 오므로(sleep 없는 print 반복) 조각마다 다시 그리지 않고 모았다가
@@ -101,8 +104,17 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
     const release = sharedDevices().hold(deviceFake);
     const offStatus = device.onStatus(setStatus);
     const offOutput = device.onOutput((e) => {
-      if (e.kind === "stdout" && taskRef.current === "run") runOutput.current += e.text;
-      push(e.kind, e.text);
+      let text = e.text;
+      // 실물 따라가기: 보드가 보낸 값 줄은 모형에 넘기고 콘솔 · 실행 출력에는 넣지 않는다
+      const tele = teleRef.current;
+      if (e.kind === "stdout" && tele) {
+        const r = tele.filter.push(text);
+        for (const frame of r.frames) tele.session.onFrame(frame);
+        text = r.text;
+        if (!text) return;
+      }
+      if (e.kind === "stdout" && taskRef.current === "run") runOutput.current += text;
+      push(e.kind, text);
       // 장치 쪽 안내는 지금은 "보드 연결이 끊겼어요" 뿐이다 (뽑힘)
       if (e.kind === "system") toast.error(e.text);
     });
@@ -180,6 +192,12 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
       await syncLibs(device, program, (text) => push("system", text));
       push("system", "실행을 시작했어요");
       runOutput.current = "";
+      // 실물 따라가기: 모형이 듣고 있으면 보드가 값을 보내 주도록 준비 코드를 먼저 조용히 실행한다 (학생 코드는 그대로 — 줄 번호가 밀리지 않는다)
+      const session = deviceFake ? null : telemetrySession();
+      if (session && session.exprs.length) {
+        teleRef.current = { filter: new TelemetryFilter(), session };
+        await device.run(telemetryPrologue(session.exprs), { quiet: true }).catch(() => undefined);
+      }
       const result = await device.run(code);
       flushStdout();
       if (result.stopped) push("system", "실행을 멈췄어요");
@@ -196,10 +214,19 @@ export function useDevice({ fake, getProgram, onErrorLine, showConsole, onRunEnd
     } catch (e) {
       report(e);
     } finally {
+      const tele = teleRef.current;
+      if (tele) {
+        // 값 보내기를 끈다 (다음 명령의 출력에 섞이지 않게). 보드가 뽑혔으면 조용히 넘어간다
+        await device.run(TELEMETRY_STOP, { quiet: true }).catch(() => undefined);
+        teleRef.current = null;
+        const rest = tele.filter.flush();
+        if (rest) push("stdout", rest);
+        tele.session.onEnd?.();
+      }
       end();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [device, flushStdout, push, pushRow, report]);
+  }, [device, deviceFake, flushStdout, push, pushRow, report]);
 
   const save = useCallback(async () => {
     const program = begin("save");

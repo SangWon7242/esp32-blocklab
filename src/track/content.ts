@@ -2,6 +2,7 @@ import { parse } from "yaml";
 import { ChapterSchema, type Chapter, type Rule } from "./schema";
 import { allSteps } from "./gating";
 import { chapterImageRefs } from "./imageRefs";
+import { getProjectChapter } from "./projects/chapter";
 
 /** 검사를 마친 챕터 + 같은 폴더의 코드 파일 (이름 → 글) */
 export type LoadedChapter = Chapter & { files: Record<string, string> };
@@ -133,6 +134,7 @@ export function loadChapters(): LoadedChapter[] {
   return cache;
 }
 
+/** 수업 하나. 자율 프로젝트(mix-…)는 폴더가 아니라 조합 규칙이 만든다 — 목록(loadChapters)에는 없고 여기서만 나온다 */
 export function getChapter(id: string): LoadedChapter | undefined {
-  return loadChapters().find((c) => c.id === id);
+  return loadChapters().find((c) => c.id === id) ?? getProjectChapter(id);
 }

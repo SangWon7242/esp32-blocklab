@@ -89,3 +89,6 @@ export {
 export const LIB_VERSION: string = typeof __LIB_VERSION__ === "string" ? __LIB_VERSION__ : "0.0.0-dev";
 
 export { withBugHunt, makeBugHunts, bugHuntDiff, BUG_HUNT_STEP_ID } from "@/track/bugHunt";
+
+/* 자율 프로젝트 (lib-v1.43.0): 학생이 고른 부품 조합이 만드는 챕터. getChapter("mix-…") 로 열리고 loadChapters() 목록에는 없다 */
+export { PROJECT_PREFIX, isProjectId } from "@/track/projects/recipe";
