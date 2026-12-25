@@ -30,14 +30,18 @@ export type CodeOptions = {
   shout?: boolean;
   /** 켜 두는 시간 (pulse) */
   hold?: number;
-  /** 고장: 첫 입력의 조건을 거꾸로 */
-  flip?: boolean;
+  /** 조건을 거꾸로: true 면 첫 입력, 숫자면 그 차례(0부터)의 입력 (디버깅의 고장 · 바꿔 보기의 「거꾸로 장치」) */
+  flip?: boolean | number;
+  /** 조건 줄 끝 주석(「# 가까이 오면」)을 이 말로 바꾼다 (거꾸로 장치의 정답 코드) */
+  when?: string;
   /** 고장: 조건 안 첫 줄의 들여쓰기를 뺀다 */
   dedent?: boolean;
   /** 고장: 그 부품의 그 핀을 다른 번호로 */
   wrongPin?: { module: string; role: string; pin: number };
-  /** 고장: 반복 사이 쉬는 시간 */
+  /** 반복 사이 쉬는 시간 (디버깅의 고장 · 바꿔 보기의 숫자 바꾸기) */
   sleep?: number;
+  /** 뼈대만: 반복 안에 값을 읽는 줄과 쉬는 줄만 두고 조건 · 동작은 비운다 (만들기의 시작 코드) */
+  bare?: boolean;
 };
 
 export type LineCard = { from: number; to?: number; text: string; given?: boolean };
@@ -45,8 +49,8 @@ export type LineCard = { from: number; to?: number; text: string; given?: boolea
 export type Built = {
   code: string;
   cards: LineCard[];
-  /** 줄 번호(1부터): 조건 줄 · 조건 안 첫 줄 · 반복 끝의 쉬는 줄 */
-  at: { cond: number; firstOn: number; sleep: number };
+  /** 줄 번호(1부터): 조건 줄 · 조건 안 첫 줄 · 켜 두는 줄(pulse 만) · 반복 끝의 쉬는 줄. 뼈대(bare)에서는 쉬는 줄만 뜻이 있다 */
+  at: { cond: number; firstOn: number; hold: number | null; sleep: number };
   /** 조건 식 (주석 없이) */
   cond: string;
 };
@@ -65,7 +69,8 @@ export function whenText(r: Recipe): string {
 export const wordsOf = (r: Recipe): [string, string] => r.inputs[0].words;
 
 export function condExpr(r: Recipe, o?: CodeOptions): string {
-  const parts = r.inputs.map((i, k) => (o?.flip && k === 0 ? i.flipped(thresholdOf(i, o)) : i.test(thresholdOf(i, o))));
+  const flipAt = o?.flip === true ? 0 : typeof o?.flip === "number" ? o.flip : -1;
+  const parts = r.inputs.map((i, k) => (k === flipAt ? i.flipped(thresholdOf(i, o)) : i.test(thresholdOf(i, o))));
   return parts.join(` ${r.op} `);
 }
 
@@ -122,16 +127,27 @@ export function buildCode(r: Recipe, o: CodeOptions = {}): Built {
   const shows = r.inputs.filter((i) => i.style === "level" && i.show).map((i) => i.show);
   if (shows.length) emit({ code: [`print(${shows.join(", ")})`], card: "지금 값을 창에 찍어요" }, I);
   const cond = condExpr(r, o);
+  const sleepOf = () => {
+    const sec = o.sleep ?? intervalOf(r);
+    emit({ code: [sleepLine(sec)], card: `${sec}초 쉬었다가 다시 확인해요` }, I);
+  };
+  if (o.bare) {
+    const at = out.length + 1;
+    sleepOf();
+    return { code: out.join("\n") + "\n", cards, at: { cond: at, firstOn: at, hold: null, sleep: at }, cond };
+  }
   const condAt = out.length + 1;
-  emit({ code: [`if ${cond}:  # ${whenText(r)}`], card: `${whenText(r)}(${condExpr(r, { thresholds: o.thresholds })}) 아래 줄들을 해요` }, I);
+  emit({ code: [`if ${cond}:  # ${o.when ?? whenText(r)}`], card: `${whenText(r)}(${condExpr(r, { thresholds: o.thresholds })}) 아래 줄들을 해요` }, I);
   const firstOn = out.length + 1;
   // 고장(dedent): 조건 안 첫 줄만 들여쓰기를 뺀다
   let first = true;
   const inIf = (lines: string[]) => lines.map((line) => { const pad = o.dedent && first ? I : II; first = false; return pad + line; });
   if (o.shout) emit({ code: inIf([`print("${r.inputs[0].phrase.shout}")`]), card: "조건이 맞았다고 창에 알려요" });
   for (const x of r.outputs) emit({ code: inIf(x.on(pinsOf(x), onWord)), card: x.phrase.onCard });
+  let holdAt: number | null = null;
   if (r.pulse) {
     const hold = o.hold ?? HOLD;
+    holdAt = out.length + 1;
     emit({ code: [`time.sleep(${hold})`], card: `${hold}초 동안 그대로 둬요` }, II);
     r.outputs.forEach((x, k) => emit({ code: x.off(pinsOf(x), offWord), card: k === 0 ? `시간이 지나면 다시 ${x.phrase.offCard}` : `그리고 ${x.phrase.offCard}` }, II));
   } else {
@@ -141,8 +157,7 @@ export function buildCode(r: Recipe, o: CodeOptions = {}): Built {
     });
   }
   const sleepAt = out.length + 1;
-  const sec = o.sleep ?? intervalOf(r);
-  emit({ code: [sleepLine(sec)], card: `${sec}초 쉬었다가 다시 확인해요` }, I);
+  sleepOf();
 
-  return { code: out.join("\n") + "\n", cards, at: { cond: condAt, firstOn, sleep: sleepAt }, cond };
+  return { code: out.join("\n") + "\n", cards, at: { cond: condAt, firstOn, hold: holdAt, sleep: sleepAt }, cond };
 }
