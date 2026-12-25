@@ -343,3 +343,19 @@ describe("자율 프로젝트: 덧붙이는 단계의 자리와 배지 이름", 
     expect(steps.find((s) => s.id === "design")?.label).toBe("우리말 설계");
   });
 });
+
+describe("챕터 기억 상한", () => {
+  it("요즘 쓴 id 는 같은 객체, 상한을 넘게 지으면 오래된 것은 새로 짓는다", async () => {
+    const { CHAPTER_CACHE_MAX, getProjectChapter } = await import("./chapter");
+    const first = getProjectChapter(ALL[0].id);
+    expect(getProjectChapter(ALL[0].id)).toBe(first);
+    // 계속 쓰는 것은 다른 것을 많이 지어도 남는다
+    for (const r of ALL.slice(1, CHAPTER_CACHE_MAX)) getProjectChapter(r.id);
+    expect(getProjectChapter(ALL[0].id)).toBe(first);
+    // 안 쓰는 동안 상한보다 많이 지으면 버려진다 (내용은 같다)
+    for (const r of ALL.slice(1, CHAPTER_CACHE_MAX + 2)) getProjectChapter(r.id);
+    const again = getProjectChapter(ALL[0].id);
+    expect(again).not.toBe(first);
+    expect(again).toEqual(first);
+  });
+});

@@ -455,13 +455,23 @@ export function projectBlurb(r: Recipe): string {
   return `${whenText(r)} ${seen}.`;
 }
 
-const cache = new Map<string, ProjectChapter | null>();
+/** 지어 둔 챕터를 기억하는 개수: 조합이 1800가지가 넘어 다 기억하면 메모리가 커진다. 넘으면 가장 오래 안 쓴 것부터 버린다 */
+export const CHAPTER_CACHE_MAX = 24;
+const cache = new Map<string, ProjectChapter>();
 
-/** 프로젝트 id → 챕터 (같은 id 면 같은 객체). 프로젝트 id 가 아니면 undefined */
+/** 프로젝트 id → 챕터 (요즘 쓴 id 면 같은 객체). 프로젝트 id 가 아니면 undefined */
 export function getProjectChapter(id: string): ProjectChapter | undefined {
-  if (!cache.has(id)) {
-    const recipe = parseProjectId(id);
-    cache.set(id, recipe ? build(recipe) : null);
+  const hit = cache.get(id);
+  if (hit) {
+    // 방금 쓴 것을 맨 뒤로 (Map 은 넣은 차례를 지킨다)
+    cache.delete(id);
+    cache.set(id, hit);
+    return hit;
   }
-  return cache.get(id) ?? undefined;
+  const recipe = parseProjectId(id);
+  if (!recipe) return undefined;
+  const made = build(recipe);
+  cache.set(id, made);
+  if (cache.size > CHAPTER_CACHE_MAX) cache.delete(cache.keys().next().value!);
+  return made;
 }

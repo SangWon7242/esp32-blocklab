@@ -65,6 +65,8 @@ type Props = {
    * 이때 scene 은 빈 장면(@/track/wiring3d 의 EMPTY_SCENE)이고, 회로 보기 · 조립 순서 · 연결 목록은 없다.
    */
   rig?: { devices?: Device[]; behavior: Behavior; start?: "site" | "circuit"; live?: LiveFeed };
+  /** 실행 단추에 적을 말. 안 주면 「완성 예시 실행」 (자율 프로젝트가 편집기의 내 코드로 돌릴 때 「내 코드 실행」) */
+  runLabel?: string;
 };
 
 export function Wiring3DView(props: Props) {
@@ -95,7 +97,7 @@ function glbScene(s: Scene3D): Scene3D {
 /** 보드를 바꾼 뒤 새 보드 실물 모델을 기다리는 가장 긴 시간: 넘으면 손으로 그린 보드부터 (느린 망) */
 const MODEL_WAIT_MS = 2500;
 
-function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, large, toolbar, stage, infoContainer, rig }: Props) {
+function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, large, toolbar, stage, infoContainer, rig, runLabel = "완성 예시 실행" }: Props) {
   // 기본 보드는 실물 모델 DevKit 으로(devkitGlb.tsx), 확장 보드는 실물 조립 모델로(expansionGlb.tsx)
   // 같은 장면이면 같은 객체(보드를 바꿨다 돌아와도) — 확장 보드 모델의 옮긴 기하 캐시가 보드 객체로 찾는다
   const scene = useMemo(() => glbScene(sceneIn), [sceneIn]);
@@ -294,8 +296,8 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
       {/* 위: 실행 · 소리 · (크게 보기) */}
       <div className={cn("absolute top-2 right-2 left-2 z-10 flex items-center gap-1 overflow-x-auto [&>*]:shrink-0", stage && !rig && "lg:right-40")}>
         {behavior && (
-          <Button type="button" size="sm" variant="outline" className={cn("h-8", running ? "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white" : "bg-background/95")} aria-pressed={running} data-testid="wiring-3d-run" onClick={() => run(!running)} title={running ? "멈춤 (스페이스)" : "완성 예시 실행 (스페이스)"}>
-            {running ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{running ? "멈춤" : "완성 예시 실행"}
+          <Button type="button" size="sm" variant="outline" className={cn("h-8", running ? "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white" : "bg-background/95")} aria-pressed={running} data-testid="wiring-3d-run" onClick={() => run(!running)} title={running ? "멈춤 (스페이스)" : `${runLabel} (스페이스)`}>
+            {running ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{running ? "멈춤" : runLabel}
           </Button>
         )}
         {room && scene.boards.length > 0 && (
@@ -367,7 +369,7 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
       {!site && flow && step === null && !(safety && safetyOpen) && <FlowCard scene={scene} />}
       {step !== null && assembly && <StepCard step={step} go={goStep} safety={step === 0 ? safety : null} safetyOk={safetyOk} onSafetyOk={setSafetyOk} />}
       {step === null && <Controls has={has} site={site} follow={real} />}
-      {behavior && <SerialMonitor slim={!stage && !large} />}
+      {behavior && <SerialMonitor slim={!stage && !large} label={runLabel} />}
       <Phone />
 
       {hasSchematic && schematic && step === null && (
@@ -630,7 +632,7 @@ function ArmButtons({ sim }: { sim: Simulator }) {
 }
 
 /** 시리얼 모니터: 실행 중에 보드가 읽은 센서 값과 print() 줄 */
-function SerialMonitor({ slim = false }: { /** 코드 옆의 작은 보기: 모형을 가리지 않게 한 줄로 (가장 최근 값 하나) */ slim?: boolean }) {
+function SerialMonitor({ slim = false, label }: { /** 코드 옆의 작은 보기: 모형을 가리지 않게 한 줄로 (가장 최근 값 하나) */ slim?: boolean; /** 무엇을 돌리는 중인지 (실행 단추의 말) */ label: string }) {
   const running = useViewer((s) => s.running);
   const readings = useViewer((s) => s.readings);
   const serial = useViewer((s) => s.serial);
@@ -649,7 +651,7 @@ function SerialMonitor({ slim = false }: { /** 코드 옆의 작은 보기: 모�
   }
   return (
     <div className={cn("absolute bottom-14 left-2 z-10 w-64 overflow-hidden rounded-xl border bg-[#fffcf8]/97 shadow-[0_3px_0_rgba(15,34,57,0.18)]", ink)} data-testid="wiring-3d-serial">
-      <p className="flex items-center gap-1.5 border-b border-neutral-200 px-2.5 py-1 text-xs font-bold text-[#0f2239]"><span className="size-2 animate-pulse rounded-full bg-emerald-500" />시리얼 모니터 · 완성 예시 실행 중</p>
+      <p className="flex items-center gap-1.5 border-b border-neutral-200 px-2.5 py-1 text-xs font-bold text-[#0f2239]"><span className="size-2 animate-pulse rounded-full bg-emerald-500" />시리얼 모니터 · {label} 중</p>
       {readings.length > 0 && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 border-b border-neutral-200 px-2.5 py-1.5 text-xs">
           {readings.map(([k, v]) => <div key={k} className="contents"><dt className="text-[#5b6168]">{k}</dt><dd className="text-right font-mono font-semibold text-[#0f2239]">{v}</dd></div>)}

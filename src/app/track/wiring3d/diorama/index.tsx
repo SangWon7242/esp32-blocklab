@@ -70,7 +70,7 @@ const num = (chapterId: string | null | undefined) => (chapterId ? /^(\d+)-/.exe
 function projectSpec(chapterId: string | null | undefined): Spec | undefined {
   const room = projectRoomFor(chapterId);
   if (!room || !chapterId) return undefined;
-  return { room, name: "프로젝트 모형", text: "알아채는 부품을 직접 만져 보세요. 「완성 예시 실행」 을 누르면 움직이는 부품이 따라 움직여요.", view: () => <ProjectSite chapterId={chapterId} /> };
+  return { room, name: "프로젝트 모형", text: "알아채는 부품을 직접 만져 보세요. 실행 단추를 누르면 움직이는 부품이 따라 움직여요.", view: () => <ProjectSite chapterId={chapterId} /> };
 }
 
 export function dioramaRoom(chapterId: string | null | undefined): { w: number; d: number } | undefined {

@@ -87,6 +87,8 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
   /** 안내 줄에 코드가 쓴 핀 값을 적어 둔다 (data-out="26:1 …", 화면 시험이 본다). 다시 그리지 않게 DOM 에 바로 */
   const sourceEl = useRef<HTMLParagraphElement>(null);
   const out = useRef<Record<number, number>>({});
+  // 내 코드로 돌 때 폰에 알릴 「켜졌어요」: 움직이는 부품의 핀 가운데 하나라도 1 이면 켜진 것 (서보 · 화면처럼 0 · 1 을 쓰지 않는 부품은 알 수 없다)
+  const outPins = useMemo(() => (recipe ? recipe.outputs.flatMap((x) => Object.values(recipe.pins.get(x.id) ?? {})) : []), [recipe]);
   const made = useMemo(() => {
     if (!recipe) return null;
     const example = projectBehavior(recipe, { thresholds, real: () => real.current, onSet });
@@ -104,13 +106,14 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
       onWrite: (pin, value) => {
         if (out.current[pin] === value) return;
         out.current[pin] = value;
+        if (outPins.includes(pin)) onSet(outPins.some((p) => out.current[p] === 1));
         sourceEl.current?.setAttribute("data-out", Object.entries(out.current).map(([k, v]) => `${k}:${v}`).join(" "));
       },
     });
     // 보드에서 코드를 실행하는 동안에는 실물이 이긴다 (실물 따라가기)
     const behavior: Behavior = (b) => (real.current !== null ? example(b) : mine(b));
     return { rig: { behavior, start: "circuit" as const, live }, mine };
-  }, [recipe, thresholds, live, onSet, hasCode]);
+  }, [recipe, thresholds, live, onSet, hasCode, outPins]);
   const mine = made?.mine ?? null;
   useEffect(() => {
     setPy({ state: "idle" });
@@ -164,7 +167,7 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
       {!stage && sourceNote}
       {!stage && bar}
       <Suspense fallback={<p className={stage ? "absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground" : "flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"}><Loader2 className="size-4 animate-spin" />모형을 준비하고 있어요</p>}>
-        <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={<>{toolbar}{phone.node}</>} onUnsupported={onUnsupported} />
+        <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={<>{toolbar}{phone.node}</>} onUnsupported={onUnsupported} runLabel={byCode ? "내 코드 실행" : undefined} />
       </Suspense>
       {stage && bar}
     </>
