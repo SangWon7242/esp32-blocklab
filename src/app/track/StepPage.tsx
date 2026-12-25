@@ -37,7 +37,7 @@ import { ProjectWiring, ProjectWiringSim } from "./projects/ProjectWiring";
 import { Illustration } from "./Illustration";
 import { MaterialChips } from "./Materials";
 import { saveStepRecord, useChapterRecords } from "./progressState";
-import { STEP_TYPE_GUIDE, STEP_TYPE_LABEL } from "./stepMeta";
+import { STEP_TYPE_GUIDE, stepLabel } from "./stepMeta";
 import { StepTypeIcon } from "./StepTypeIcon";
 import { LockedNextButton } from "./TeacherUnlock";
 import { AppStep } from "./steps/AppStep";
@@ -381,7 +381,7 @@ function StepGuide({
       )}
       {partTitle && <p className="text-sm text-muted-foreground">{partTitle}</p>}
       <div className="mt-1 flex flex-wrap items-center gap-2">
-        <Badge variant="secondary"><StepTypeIcon type={step.type} />{STEP_TYPE_LABEL[step.type]}</Badge>
+        <Badge variant="secondary"><StepTypeIcon type={step.type} />{stepLabel(step)}</Badge>
         {step.optional && <Badge variant="outline">선택</Badge>}
         {/* 설명 관문: 판정은 통과, 교사 확인만 남음 (좁은 화면에서도 보이는 자리) */}
         {awaiting && <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400"><Hourglass />확인 대기</Badge>}

@@ -30,7 +30,7 @@ import { PAGE_GUTTER } from "./layout";
 import { MaterialChips } from "./Materials";
 import { useChapterRecords, useProgress } from "./progressState";
 import { ReviewBadge } from "./ReviewBadge";
-import { STEP_TYPE_LABEL } from "./stepMeta";
+import { stepLabel } from "./stepMeta";
 import { StepTypeIcon } from "./StepTypeIcon";
 import { SubmitCard } from "./SubmitCard";
 import { WhyCards } from "./WhyCards";
@@ -329,7 +329,7 @@ function StepCard({ chapterId, step, n, state, resume }: { chapterId: string; st
       <span className="min-w-0 flex-1">
         <span className="block text-base leading-snug font-medium break-keep md:text-md md:leading-snug">{step.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1"><StepTypeIcon type={step.type} className="size-3.5" />{STEP_TYPE_LABEL[step.type]}</span>
+          <span className="flex items-center gap-1"><StepTypeIcon type={step.type} className="size-3.5" />{stepLabel(step)}</span>
           {step.minutes && <span className="flex items-center gap-1"><Clock className="size-3.5" />{step.minutes}분</span>}
           {step.optional && <Badge variant="outline" className="font-normal">선택</Badge>}
         </span>

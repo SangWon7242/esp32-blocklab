@@ -104,6 +104,8 @@ export const RuleSchema = z.union([
 export type Rule = z.infer<typeof RuleSchema>;
 
 const base = {
+  /** 단계 배지에 보일 이름 (선택, lib-v1.43.0). 없으면 유형 이름 — 자율 프로젝트의 「예측과 견주기」 · 「우리말 설계」 처럼 같은 유형을 다른 일에 쓸 때 */
+  label: z.string().min(1).max(12).optional(),
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "단계 id 는 영어 소문자·숫자·- 만"),
   title: z.string().min(1),
   minutes: z.number().positive().optional(),

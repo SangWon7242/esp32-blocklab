@@ -357,7 +357,7 @@ function build(r: Recipe): ProjectChapter {
           codeNotes: final.cards.filter((c) => !c.given).slice(0, 8).map((c) => ({ line: c.from, note: c.text })),
         },
         {
-          id: "compare", type: "problem", title: "예측과 견주기 — 무엇이 같고 달랐나요?", minutes: 3,
+          id: "compare", type: "problem", label: "견주기", title: "예측과 견주기 — 무엇이 같고 달랐나요?", minutes: 3,
           body: "방금 본 것을 **예측하기에서 적은 답**과 견줘요. 예측이 기억나지 않으면 단계 목록에서 예측하기를 다시 열어 봐도 좋아요.\n\n예측은 맞히려고 하는 게 아니에요. 예측과 실제가 **달랐던 곳**이 바로 코드를 더 살펴볼 곳이에요.",
           todo: ["예측과 같았던 것 적기", "예측과 달랐던 것 적기", "그 일이 일어나는 까닭을 코드에서 찾아 적기"],
           questions: [
@@ -405,7 +405,7 @@ function build(r: Recipe): ProjectChapter {
           },
         },
         {
-          id: "design", type: "problem", title: "우리말 설계 — 코드 전에 우리말로", minutes: 4,
+          id: "design", type: "problem", label: "우리말 설계", title: "우리말 설계 — 코드 전에 우리말로", minutes: 4,
           body: `코드를 쓰기 전에 **우리말로 먼저** 설계해요. 영어와 코드는 아직 금지!\n\n세 칸 보드의 "알아야 할 것"은 **재기**, "정해야 할 것"은 **숫자**, "해야 할 것"은 **켜기 · 끄기**가 돼요. 활동 칸의 세 물음이 그대로 코드의 뼈대예요.${r.op ? `\n\n조건이 두 개면 **그리고(and)** 나 **또는(or)** 로 이어요. 그리고는 둘 다 맞을 때만, 또는은 하나만 맞아도 움직여요.` : ""}\n\n다음 단계에서 이 설계를 코드로 옮겨요. 그때 쓸 **번역표**예요.\n\n${table}\n\n설계를 종이에도 옮겨 적어 두면 코드를 쓸 때 보기 좋아요.`,
           todo: ["세 물음에 우리말로 답하기", "번역표에서 내 설계에 쓸 코드 찾아보기", "짝에게 내 설계를 읽어 주기"],
           questions: [

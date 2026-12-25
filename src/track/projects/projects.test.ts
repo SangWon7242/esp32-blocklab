@@ -123,10 +123,10 @@ describe("수업 목록과의 관계", () => {
     for (const m of [...INPUTS, ...OUTPUTS]) expect(ids, m.id).toContain(m.lesson);
   });
 
-  it("다시 쓰기 · 고장 찾기 단계가 성찰 앞에 붙는다", () => {
+  it("다시 쓰기 · 고장 찾기 단계가 디버깅 뒤(살펴보기)에 붙는다", () => {
     const base = getChapter("mix-soil-relay")!;
     const ids = allSteps(withBugHunt(withRewrite(base, "blank"), "blank")).map((s) => s.id);
-    expect(ids).toEqual(["predict", "run", "compare", "investigate", "debug", "modify1", "modify2", "modify3", "problem", "analysis", "design", "make", "rewrite", "bughunt", "reflect"]);
+    expect(ids).toEqual(["predict", "run", "compare", "investigate", "debug", "rewrite", "bughunt", "modify1", "modify2", "modify3", "problem", "analysis", "design", "make", "reflect"]);
   });
 });
 
@@ -320,5 +320,26 @@ describe.each(ALL.map((r) => [r.id] as const))("%s", (id) => {
       expect(broken.length).toBe(lines.length);
       expect(broken.filter((l, i) => l !== lines[i]), s.title).toHaveLength(1);
     }
+  });
+});
+
+describe("자율 프로젝트: 덧붙이는 단계의 자리와 배지 이름", () => {
+  it("다시 쓰기 · 고장 찾기는 살펴보기의 디버깅 바로 뒤, 만들기 앞에 온다 (붙이는 차례와 상관없이 다시 쓰기 → 고장 찾기)", async () => {
+    const { withRewrite } = await import("../rewrite");
+    const { withBugHunt } = await import("../bugHunt");
+    const base = getProjectChapter("mix-ultrasonic-led-servo")!;
+    for (const built of [withBugHunt(withRewrite(base, "blank"), "blank"), withRewrite(withBugHunt(base, "blank"), "blank")]) {
+      const ids = built.parts.flatMap((p) => p.steps.map((s) => s.id));
+      const at = ids.indexOf("debug");
+      expect(ids.slice(at, at + 3)).toEqual(["debug", "rewrite", "bughunt"]);
+      expect(ids.indexOf("bughunt")).toBeLessThan(ids.indexOf("make"));
+      expect(built.parts[2].steps.map((s) => s.id)).toContain("rewrite");
+    }
+  });
+
+  it("견주기 · 우리말 설계는 배지 이름을 따로 가진다", () => {
+    const steps = getProjectChapter("mix-soil-relay")!.parts.flatMap((p) => p.steps);
+    expect(steps.find((s) => s.id === "compare")?.label).toBe("견주기");
+    expect(steps.find((s) => s.id === "design")?.label).toBe("우리말 설계");
   });
 });

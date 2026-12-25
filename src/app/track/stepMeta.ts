@@ -16,6 +16,9 @@ export const STEP_TYPE_LABEL: Record<StepType, string> = {
   app: "앱 만들기",
 };
 
+/** 단계 배지 글자: 단계가 따로 정한 이름(label)이 있으면 그것, 없으면 유형 이름 */
+export const stepLabel = (step: { type: StepType; label?: string }): string => step.label ?? STEP_TYPE_LABEL[step.type];
+
 /** 단계 유형 아이콘 (배지 앞). 없는 유형은 글만 */
 export const STEP_TYPE_ICON: Partial<Record<StepType, LucideIcon>> = {
   app: Smartphone,
