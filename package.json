@@ -12,6 +12,10 @@
       "types": "./dist-lib/core.d.ts",
       "default": "./dist-lib/core.js"
     },
+    "./phone": {
+      "types": "./dist-lib/phone.d.ts",
+      "default": "./dist-lib/phone.js"
+    },
     "./style.css": "./dist-lib/style.css",
     "./package.json": "./package.json"
   },

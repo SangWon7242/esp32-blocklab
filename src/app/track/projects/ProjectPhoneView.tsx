@@ -17,15 +17,32 @@ export type ProjectPhoneViewProps = {
   state?: unknown;
   /** 연결이 끝났다 (시간이 지났거나 화면에서 끊음) */
   ended?: boolean;
+  /** 이 폰의 이름표. 안 주면 탭에 남겨 둔 것을 쓴다 (새로 고쳐도 같은 폰으로 알아보게) */
+  device?: string;
 };
+
+const DEVICE_KEY = "esp32-blocklab:phone-device";
+
+/** 이 탭의 이름표: 새로 고쳐도 같다 (화면은 처음 이어진 폰 한 대만 받는다). 저장소를 못 쓰면 그때그때 새로 */
+function tabDevice(): string {
+  try {
+    const kept = sessionStorage.getItem(DEVICE_KEY);
+    if (kept && /^[a-z0-9]{8,32}$/.test(kept)) return kept;
+    const made = newPhoneDevice();
+    sessionStorage.setItem(DEVICE_KEY, made);
+    return made;
+  } catch {
+    return newPhoneDevice();
+  }
+}
 
 /** 밀어서 보내는 값은 이 간격(ms)보다 자주 보내지 않는다 */
 const SLIDE_MS = 80;
 
-export function ProjectPhoneView({ chapterId, send, state, ended }: ProjectPhoneViewProps) {
+export function ProjectPhoneView({ chapterId, send, state, ended, device: given }: ProjectPhoneViewProps) {
   const recipe = useMemo(() => parseProjectId(chapterId), [chapterId]);
   const controls = useMemo(() => (recipe ? phoneControls(recipe) : []), [recipe]);
-  const [device] = useState(() => newPhoneDevice());
+  const [device] = useState(() => given ?? tabDevice());
   const sendRef = useRef(send);
   sendRef.current = send;
   // 이어지자마자 처음 값을 보낸다: 화면이 폰을 알아보고, 폰과 모형의 값이 같아진다

@@ -52,6 +52,7 @@ for (const r of stripZodFromDts(zodFiles)) {
 }
 writeFileSync(path.join(out, "index.d.ts"), 'export * from "./types/lib/index";\n');
 writeFileSync(path.join(out, "core.d.ts"), 'export * from "./types/lib/core";\n');
+writeFileSync(path.join(out, "phone.d.ts"), 'export * from "./types/lib/phone";\n');
 
 // 3. 보드 라이브러리
 cpSync(path.join(root, "public/lib"), path.join(out, "lib"), { recursive: true, filter: (src) => !src.endsWith("README.md") });
@@ -80,6 +81,8 @@ const libPkg = {
     ".": { types: "./index.d.ts", default: "./index.js" },
     // 서버 입구 (lib-v1.0.2): React·DOM·Blockly·CodeMirror·CSS 없음 — Next 라우트 핸들러가 정적으로 import 한다
     "./core": { types: "./core.d.ts", import: "./core.js", default: "./core.js" },
+    // 폰 화면 입구 (lib-v1.43.0): 로그인 없는 폰이 여는 화면 — 수업 콘텐츠 · 편집기 · 3D 가 실리지 않는다
+    "./phone": { types: "./phone.d.ts", import: "./phone.js", default: "./phone.js" },
     "./style.css": "./style.css",
     "./package.json": "./package.json",
   },

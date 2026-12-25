@@ -151,9 +151,14 @@ export function parsePhoneState(raw: unknown): PhoneState | null {
 
 /** 폰 이름표를 새로 짓는다 */
 export function newPhoneDevice(): string {
-  const bytes = new Uint8Array(12);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => (b % 36).toString(36)).join("");
+  // 36으로 나눈 나머지가 고르게 나오도록 252(36×7) 이상은 버린다
+  let out = "";
+  while (out.length < 12) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    for (const b of bytes) if (b < 252 && out.length < 12) out += (b % 36).toString(36);
+  }
+  return out;
 }
 
 /** 주소가 살아 있는 시간 (분). 호스트는 이보다 길게 주지 않는다 */

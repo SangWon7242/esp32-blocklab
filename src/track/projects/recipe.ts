@@ -53,11 +53,13 @@ function make(inputs: InputModule[], picked: OutputModule[], op: Op | null): Rec
 
 export const isProjectId = (id: string | null | undefined): id is string => typeof id === "string" && id.startsWith(PROJECT_PREFIX) && parseProjectId(id) !== null;
 
-const cache = new Map<string, Recipe | null>();
+/** 맞는 id 만 기억한다 (조합 수만큼만 찬다). 틀린 id 까지 기억하면 서버에서 아무 글자나 넘겨 메모리를 채울 수 있다 */
+const cache = new Map<string, Recipe>();
 
-/** id → 조합. 모르는 부품 · 순서가 다른 id · 만들 수 없는 조합은 null */
+/** id → 조합 (같은 id 면 같은 객체). 모르는 부품 · 순서가 다른 id · 만들 수 없는 조합은 null */
 export function parseProjectId(id: string): Recipe | null {
-  if (cache.has(id)) return cache.get(id)!;
+  const hit = cache.get(id);
+  if (hit) return hit;
   let recipe: Recipe | null = null;
   if (id.startsWith(PROJECT_PREFIX) && id.length <= 80) {
     const tokens = id.slice(PROJECT_PREFIX.length).split("-");
@@ -67,7 +69,7 @@ export function parseProjectId(id: string): Recipe | null {
     const made = new Set(ids).size === ids.length ? make(order(INPUTS, ids), order(OUTPUTS, ids), op) : null;
     recipe = made && made.id === id ? made : null;
   }
-  cache.set(id, recipe);
+  if (recipe) cache.set(id, recipe);
   return recipe;
 }
 
