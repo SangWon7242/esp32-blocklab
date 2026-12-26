@@ -317,8 +317,8 @@ export function ClimateRoom() {
     <group>
       <Corner w={240} d={200} h={170} />
       {/* 창문 */}
-      <Box size={[80, 60, 3]} at={[-60, 110, wallFront(200) + 2]} mat={toon("#a5d8ff")} />
-      <Box size={[84, 4, 6]} at={[-60, 78, wallFront(200) + 3]} mat={toon("#868e96")} />
+      <Box size={[62, 60, 3]} at={[-72, 110, wallFront(200) + 2]} mat={toon("#a5d8ff")} />
+      <Box size={[66, 4, 6]} at={[-72, 78, wallFront(200) + 3]} mat={toon("#868e96")} />
       {/* 벽걸이 선풍기 */}
       <group position={[70, 130, -84]}>
         <Box size={[16, 16, 12]} at={[0, 0, -2]} mat={toon("#f1f3f5")} />

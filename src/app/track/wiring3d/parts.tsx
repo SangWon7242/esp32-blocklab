@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { Device } from "@/track/sim/circuit";
 import { CARDS } from "@/track/sim/engine";
 import type { Part3D, Pt } from "@/track/wiring3d";
+import { CarModel, toyCarMats } from "./carModel";
 import { Ball, Box, Cyl, Decal, onPlane, Part, Tube, useDrag } from "./kit";
 import { BB_H, type Layout } from "./layout";
 import { canvasTexture, COLOR, glowTexture, noOutline, toon, toonOwn } from "./materials";
@@ -768,15 +769,11 @@ function SonarDrawn({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number
   );
 }
 
+/** 장난감 차 (앞이 −x, 길이 100) */
 function ToyCar() {
   return (
-    <group>
-      <Box size={[96, 22, 58]} at={[0, 21, 0]} mat={toon("#e03131")} />
-      <Box size={[60, 20, 50]} at={[0, 42, 4]} mat={toon("#e03131")} />
-      <Box size={[52, 14, 2]} at={[0, 44, -21.2]} mat={toon("#a5d8ff")} />
-      {[[-30, -28], [30, -28], [-30, 28], [30, 28]].map(([x, z]) => <Cyl key={`${x}${z}`} r={11} h={8} at={[x, 11, z]} rot={[Math.PI / 2, 0, 0]} mat={toon(COLOR.plastic)} seg={20} />)}
-      <Box size={[10, 6, 2]} at={[-30, 24, -29.2]} mat={toon("#fff3bf", { emissive: "#ffd43b", emissiveIntensity: 0.6 })} />
-      <Box size={[10, 6, 2]} at={[30, 24, -29.2]} mat={toon("#fff3bf", { emissive: "#ffd43b", emissiveIntensity: 0.6 })} />
+    <group rotation={[0, Math.PI, 0]} scale={100 / 380}>
+      <CarModel mats={toyCarMats("#e03131")} />
     </group>
   );
 }

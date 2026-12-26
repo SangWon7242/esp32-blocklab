@@ -23,7 +23,7 @@ export const AI_DESK_ROOM = { w: 260, d: 220 };
 
 const TOP = 60;
 
-const LAPTOP = { at: [-48, TOP, -8] as V3, s: 0.5 };
+const LAPTOP = { at: [-48, TOP, -8] as V3, s: 0.42 };
 const STAND = { at: [72, TOP, 28] as V3, s: 0.8 };
 /** 카드를 들어 올리는 자리 (웹캠 앞, 장면 좌표) */
 const HOLD: V3 = [-48, TOP + 62, -6];

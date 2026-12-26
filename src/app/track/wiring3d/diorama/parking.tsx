@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { CarModel, toyCarMats } from "../carModel";
 import { Box, Cyl, Part } from "../kit";
 import { noOutline, toon, toonOwn } from "../materials";
 import { useViewerApi } from "../store";
@@ -20,16 +21,11 @@ const WALL_Z = -80; // 끝 벽 앞면
 const SPOT1_X = -70, SPOT2_X = 10; // 칸 가운데
 const SPOT_W = 70, SPOT_D = 120;
 
-/** 장난감 차: 앞(-z)이 원점, 뒤로(+z) 길이 L */
-function ToyCar({ color, L = 44 }: { color: string; L?: number }) {
-  const tire = toon("#212529");
+/** 장난감 차: 앞(-z)이 원점, 뒤로(+z) 길이 60 */
+function ToyCar({ color }: { color: string }) {
   return (
-    <group>
-      <Box size={[30, 12, L]} at={[0, 10, L / 2]} mat={toon(color)} />
-      <Box size={[24, 10, L * 0.5]} at={[0, 21, L * 0.55]} mat={toon("#dee2e6")} />
-      {[-1, 1].flatMap((sx) => [0.22, 0.78].map((k) => (
-        <Cyl key={`${sx}${k}`} r={5} h={4} at={[sx * 15, 5, L * k]} rot={[0, 0, Math.PI / 2]} mat={tire} seg={16} />
-      )))}
+    <group position={[0, 0, 30]} rotation={[0, Math.PI / 2, 0]} scale={60 / 380}>
+      <CarModel mats={toyCarMats(color)} />
     </group>
   );
 }
@@ -130,7 +126,7 @@ export function ParkingLot() {
       </group>
       <ClickCar />
       {/* 입구 안내판: 숫자 화면 + RGB 등 */}
-      <Cyl r={2.5} h={64} at={[100, 32, 70]} mat={toon("#495057")} seg={12} />
+      <Cyl r={2.5} h={54} at={[100, 27, 70]} mat={toon("#495057")} seg={12} />
       <Box size={[66, 42, 4]} at={[100, 74, 70]} mat={toon("#f8f9fa")} />
       <Sign w={50} h={10} at={[100, 88, 72.2]} paint={(g, cw, ch) => { g.fillStyle = "#212529"; g.font = `700 ${Math.round(ch * 0.75)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("빈자리", cw / 2, ch / 2 + 1); }} />
       <LiveTm w={42} h={17} at={[92, 70, 72.2]} />

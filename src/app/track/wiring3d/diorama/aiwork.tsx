@@ -109,7 +109,7 @@ export function VoteRoom() {
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 사람의 머리와 두 손을 찾아, 높이 세 숫자를 보드에 on_body 로 보내요." card={false} lift={false}>
         <AiLaptop
           at={[-70, 50, -16]}
-          s={0.32}
+          s={0.27}
           signature={(st) => `${JSON.stringify(bodyOf(st))}|${tmOf(st)}`}
           paint={(g, _w, _h, st) => {
             const b = bodyOf(st);
@@ -188,7 +188,7 @@ export function MirrorRoom() {
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 손 높이를 재서 보드에 on_hand 로 보내요." card={false} lift={false}>
         <AiLaptop
           at={[-80, 50, -36]}
-          s={0.32}
+          s={0.27}
           signature={(st) => `${bodyOf(st).right}|${bodyOf(st).left}|${Math.round(servoAngle(st, -1))}`}
           paint={(g, _w, _h, st) => {
             const b = bodyOf(st);
@@ -378,7 +378,7 @@ export function SorterRoom() {
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠 아래에 놓인 물건을 내가 가르친 사진들과 견주어, 가장 가까운 물건 이름을 보드에 on_card 로 보내요." card={false} lift={false}>
         <AiLaptop
           at={[-60, 50, -12]}
-          s={0.36}
+          s={0.28}
           signature={(st) => st.sim?.inputs.aiCard ?? "none"}
           paint={(g, _w, _h, st) => {
             const id = st.sim?.inputs.aiCard ?? "none";

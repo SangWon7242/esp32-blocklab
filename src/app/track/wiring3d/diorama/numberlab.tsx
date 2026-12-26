@@ -51,7 +51,7 @@ function ComfortLaptop({ at }: { at: V3 }) {
   return (
     <AiLaptop
       at={at}
-      s={0.42}
+      s={0.32}
       title="숫자로 가르치기"
       signature={sig}
       paint={(g, _w, _h, st) => {
@@ -119,7 +119,9 @@ function CeilingLight({ at }: { at: V3 }) {
   });
   return (
     <group position={at}>
+      {/* 벽에서 뻗은 팔에 매단다 (천장은 그리지 않는다) */}
       <Cyl r={1} h={24} at={[0, 12, 0]} mat={toon("#495057")} />
+      <Box size={[3, 3, at[2] - wallFront(COMFORT_ROOM.d)]} at={[0, 24, (wallFront(COMFORT_ROOM.d) - at[2]) / 2]} mat={toon("#495057")} />
       <Ball r={16} at={[0, 0, 0]} mat={shade} half scale={[1, -1, 1]} />
       <sprite material={halo} position={[0, -8, 0]} scale={[80, 80, 1]} raycast={() => null} />
     </group>
@@ -136,7 +138,7 @@ export function ComfortRoom() {
         <WallFan />
       </Part>
       <Part id="site-light" label="천장 조명" text="보드의 RGB LED(27 · 25 · 26)와 같은 색이에요. 쾌적은 초록, 덥다는 빨강, 어두우면 하얀 조명." card={false} lift={false}>
-        <CeilingLight at={[-75, 150, 45]} />
+        <CeilingLight at={[70, 138, -40]} />
       </Part>
       <Desk w={110} d={70} top={46} />
       <Part id="site-laptop" label="노트북 · 숫자로 가르치기" text="보드가 보낸 숫자(온도 · 습도 · 빛)와 AI 가 정한 이름이 보여요. 조절판으로 온도와 빛을 바꿔 보세요." card={false} lift={false}>
@@ -176,7 +178,7 @@ function useLabelPulse(name: string, hold = 0.6) {
 function ClapHands({ at }: { at: V3 }) {
   const press = useLabelPulse("박수");
   return (
-    <group position={at} scale={1.9} onClick={press}>
+    <group position={at} scale={1.4} onClick={press}>
       {[-6, 6].map((x, k) => <mesh key={x} position={[x * 0.6, 12, 0]} rotation={[0, 0, k ? -0.4 : 0.4]} scale={[0.5, 1.2, 1]} material={toon("#f2c9a0")} castShadow><sphereGeometry args={[8, 16, 12]} /></mesh>)}
     </group>
   );
@@ -185,7 +187,7 @@ function ClapHands({ at }: { at: V3 }) {
 function Whistle({ at }: { at: V3 }) {
   const press = useLabelPulse("휘파람");
   return (
-    <group position={at} scale={1.9} onClick={press}>
+    <group position={at} scale={1.4} onClick={press}>
       <Cyl r={5} h={18} at={[0, 6, 0]} rot={[0, 0, Math.PI / 2]} mat={toon("#ced4da")} />
       <Box size={[6, 8, 8]} at={[10, 8, 0]} mat={toon("#adb5bd")} />
       <Cyl r={1.2} h={10} at={[-4, 14, 0]} mat={toon("#e03131")} />
@@ -218,7 +220,7 @@ function ClapLaptop({ at }: { at: V3 }) {
   return (
     <AiLaptop
       at={at}
-      s={0.42}
+      s={0.32}
       title="AI 귀"
       signature={(st) => `${st.sim?.inputs.aiLabel ?? ""}|${lastLine(st, "AI 가 들은 소리:")}`}
       paint={(g, _w, _h, st) => {

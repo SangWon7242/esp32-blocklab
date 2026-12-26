@@ -42,7 +42,8 @@ const LAMPS: ReadonlyArray<{ part: string; pin: number; color: string }> = [
   { part: "Lamp_green", pin: 16, color: "#3ddc6a" },
 ];
 
-function TrafficLight({ at, s }: { at: V3; s: number }) {
+/** lift: 기둥만 이만큼(모델 mm) 늘려 머리를 올린다 */
+function TrafficLight({ at, s, lift }: { at: V3; s: number; lift: number }) {
   const parts = useModelParts(TRAFFIC_URL);
   const api = useViewerApi();
   useFrame(() => {
@@ -59,7 +60,7 @@ function TrafficLight({ at, s }: { at: V3; s: number }) {
   });
   return (
     <group position={at} rotation={Z_UP_TO_Y_UP} scale={s}>
-      {[...parts.values()].map((m) => <primitive key={m.uuid} object={m} />)}
+      {[...parts].map(([name, m]) => <primitive key={m.uuid} object={m} {...(name === "Pole" ? { scale: [1, 1, 1 + lift / 236] } : { position: [0, 0, lift] })} />)}
     </group>
   );
 }
@@ -85,13 +86,13 @@ export function ArmSignal() {
       <Box size={[SIGNAL_ROOM.w, 1, 70]} at={[0, 4.5, -70]} mat={toon("#5c636e")} />
       {[-100, -60, -20, 20, 60, 100].map((x) => <Box key={x} size={[22, 1.2, 60]} at={[x, 5.2, -70]} mat={toon("#f8f9fa")} />)}
       <Part id="site-traffic" label="신호등" text="보드의 빨강(13) · 노랑(14) · 초록(16) LED 와 같이 빛나요. 실행을 누르고 사람의 팔을 눌러 보세요." card={false} lift={false}>
-        <TrafficLight at={[100, 4, -20]} s={0.5} />
+        <TrafficLight at={[100, 4, -20]} s={0.38} lift={110} />
       </Part>
       <SmallTable at={[-70, 4, 10]} />
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 사람의 머리와 두 손을 찾아, 높이 세 숫자를 보드에 on_body 로 보내요." card={false} lift={false}>
         <AiLaptop
           at={[-70, 50, 4]}
-          s={0.32}
+          s={0.27}
           signature={(st) => `${JSON.stringify(bodyOf(st))}|${SIGNAL_TEXT(st)}`}
           paint={(g, _w, _h, st) => {
             const b = bodyOf(st);
@@ -177,7 +178,7 @@ export function AirStage() {
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 손 높이를 재서 보드에 on_hand 로 보내요." card={false} lift={false}>
         <AiLaptop
           at={[-80, 50, -36]}
-          s={0.32}
+          s={0.27}
           signature={(st) => `${bodyOf(st).right}|${bodyOf(st).left}|${toneOf(st)}`}
           paint={(g, _w, _h, st) => {
             const b = bodyOf(st);
