@@ -50,6 +50,11 @@ export type WorldDef = {
    * — 모자라는 만큼은 화각을 넓혀 채운다.
    */
   pullBack?: number;
+  /**
+   * 게임 월드: 화면 왼쪽 위의 칸(미션 · 조작기)이 경기장을 가리지 않게 장면을 남은 자리에 맞추고, 방향키를 게임이 쓴다 (카메라는 WASD).
+   * 「다음 미션」 도 새 판으로 시작한다.
+   */
+  game?: boolean;
   /** 걸어 다닐 수 있는 바닥 (x · z 범위) — 카메라가 이 밖으로 나가지 않는다 */
   bounds: { min: [number, number]; max: [number, number] };
   /** 그림자가 덮을 반지름 */
@@ -87,6 +92,13 @@ export function useTick(fn: (s: ViewerState, dt: number, w: WorldRuntime) => voi
  */
 export function setInput(s: ViewerState, fn: (inputs: Inputs) => void) {
   if (s.sim && !s.world?.real) fn(s.sim.inputs);
+}
+
+/** 게임 월드의 큰 안내 (화면 위 가운데). again 이면 「다시 하기」 단추를 함께 낸다. 비우면 사라진다 */
+export function setBanner(s: ViewerState, title = "", sub = "", again = false) {
+  setFact(s, "banner", title);
+  setFact(s, "bannerSub", sub);
+  setFact(s, "bannerAgain", again);
 }
 
 /** 사실 알리기 (미션 · 디버깅 패널이 본다) */

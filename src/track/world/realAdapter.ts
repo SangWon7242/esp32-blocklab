@@ -210,7 +210,10 @@ export class RealDeviceAdapter {
           else if (d.kind === "joystick") {
             const j = inputs.joy[d.part] ?? { x: 0, y: 0, pressed: false };
             const v = Math.max(-1, Math.min(1, (item.value - 2048) / 2047));
-            inputs.joy[d.part] = d.x === item.pin ? { ...j, x: v } : { ...j, y: v };
+            const axis = d.x === item.pin ? "x" : "y";
+            inputs.joy[d.part] = { ...j, [axis]: v };
+            // 축마다 따로 적는다: 코드가 X 만 읽으면 Y 는 잰 적이 없는 처음 값이다 (주행 월드가 가린다)
+            this.measured.add(`joystick-${d.part}:${axis}`);
           }
           else continue;
           seen(d);

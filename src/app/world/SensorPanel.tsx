@@ -1,3 +1,5 @@
+import { TiltControl } from "./TiltControl";
+import { JoystickPad } from "./JoystickPad";
 import { useEffect, useRef, useState } from "react";
 import type { StoreApi } from "zustand";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -27,9 +29,11 @@ type Props = {
   store: StoreApi<ViewerState>; devices: Device[]; real: boolean;
   /** 실제 보드 모드: 이번 실행에서 실물 값이 온 장치 (`종류-부품 번호`). 여기에 없는 것은 「측정 전」 으로 적는다 — 처음 값을 잰 값처럼 보이지 않게 */
   measured?: ReadonlySet<string>;
+  /** 게임 월드: 조이스틱 · 기울기를 큰 조작기로 낸다 */
+  game?: boolean;
 };
 
-export function SensorPanel({ store, devices, real, measured }: Props) {
+export function SensorPanel({ store, devices, real, measured, game }: Props) {
   const [open, setOpen] = useState(true);
   const [, tick] = useState(0);
   /** 잠깐 켠 것을 끄는 예약 (장치마다 하나) */
@@ -67,7 +71,7 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
     <Slider value={[value]} min={min} max={max} step={max > 10 ? 1 : 0.01} disabled={real} onValueChange={([v]) => onChange(v)} aria-label={label} className="w-28" />
   );
   return (
-    <section className="pointer-events-auto w-[min(17rem,100%)] shrink-0 rounded-lg border border-black/10 bg-white/92 px-3.5 py-2.5 text-sm text-[#1d2733] shadow-sm backdrop-blur-sm" aria-label="가상 센서" data-testid="world-sensors">
+    <section className={`pointer-events-auto w-[min(17rem,100%)] shrink-0 rounded-lg border border-black/10 bg-white/92 px-3.5 py-2.5 text-sm text-[#1d2733] shadow-sm backdrop-blur-sm ${game?"max-sm:fixed max-sm:bottom-14 max-sm:right-2 max-sm:w-44":""}`} aria-label="가상 센서" data-testid="world-sensors">
       <button type="button" className="flex w-full items-center justify-between gap-2 text-left font-semibold" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         {real ? "실물 센서가 잰 값" : "가상 센서"}
         {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
@@ -101,7 +105,7 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
                     </button>
                   </div>
                 );
-              case "joystick": return <div key={key}>{(["x","y"] as const).map(axis=>
+              case "joystick": if (game) return <JoystickPad key={key} part={d.part} real={real}/>; return <div key={key}>{(["x","y"] as const).map(axis=>
                 <div className={row} key={axis}>{label} {axis.toUpperCase()}
                   {slider(inputs.joy[d.part]?.[axis]??0,1,v=>set(i=>{(i.joy[d.part]??={x:0,y:0,pressed:false})[axis]=v;}),label+axis,-1)}
                 </div>)}</div>;
@@ -122,7 +126,7 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
               case "pir": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.motion} disabled={real} onCheckedChange={(v) => set((i) => { i.motion = v; })} aria-label={label} /></div>;
               case "flame": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.flame} disabled={real} onCheckedChange={(v) => set((i) => { i.flame = v; })} aria-label={label} /></div>;
               case "obstacle": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.obstacle[d.part] === true} disabled={real} onCheckedChange={(v) => set((i) => { i.obstacle[d.part] = v; })} aria-label={label} /></div>;
-              case "tilt": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.tilted[d.part] === true} disabled={real} onCheckedChange={(v) => set((i) => { i.tilted[d.part] = v; })} aria-label={label} /></div>;
+              case "tilt": if (game) return <TiltControl key={key} part={d.part} real={real} />; return <div key={key}><div className={row}><span>{label}</span><Switch checked={inputs.tilted[d.part] === true} disabled={real} onCheckedChange={(v) => set((i) => { i.tilted[d.part] = v; })} aria-label={label} /></div></div>;
               case "sound":
                 return <div key={key} className={row}><span>{label}</span><button type="button" disabled={real} onClick={() => pulse(key, (i) => { i.sound = 1; }, (i) => { i.sound = 0; }, 300)} className="h-8 rounded-md border border-black/15 px-3 outline-none focus-visible:ring-2 focus-visible:ring-[#1d2733]/50 disabled:opacity-60">박수 치기</button></div>;
               case "rfid":

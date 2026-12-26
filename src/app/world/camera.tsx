@@ -36,7 +36,7 @@ function poseOf(shot: CameraShot): Pose {
 export function CameraController({ def, active }: { def: WorldDef; active: boolean }) {
   const api = useViewerApi();
   const { gl, camera } = useThree();
-  const st = useRef({ ...poseOf(def.shots[0]), goal: poseOf(def.shots[0]), shot: 0, keys: new Set<string>(), base: poseOf(def.shots[0]).dist, fit: 1, wide: 1, fov: 0, begun: false });
+  const st = useRef({ ...poseOf(def.shots[0]), goal: poseOf(def.shots[0]), shot: 0, keys: new Set<string>(), base: poseOf(def.shots[0]).dist, fit: 1, wide: 1, fov: 0, begun: false, view: "" });
   const size = useThree((t) => t.size);
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -51,6 +51,7 @@ export function CameraController({ def, active }: { def: WorldDef; active: boole
     const down = (e: KeyboardEvent) => {
       if (!activeRef.current || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (def.game && k.startsWith("Arrow")) return;
       if (["w", "a", "s", "d", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) s.keys.add(k);
       else if (k === "r" && !e.repeat) go(0);
       else if (k === "v" && !e.repeat) go(s.shot + 1);
@@ -127,7 +128,12 @@ export function CameraController({ def, active }: { def: WorldDef; active: boole
   useFrame((_, raw) => {
     const s = st.current, dt = Math.min(raw, 0.05), g = s.goal;
     // 화면 비율이 바뀌면 (처음 · 창 크기 · 폰을 돌림) 물러서는 만큼을 다시 맞춘다. 처음에는 미끄러지지 않고 바로 그 자리에서 시작한다
-    const fit = fitOf(size.width / Math.max(1, size.height), def.pullBack ?? 1.5);
+    // 게임 월드: 왼쪽 위의 칸이 덮는 폭을 뺀 자리의 한가운데에 경기장이 오게 화면을 옆으로 민다 (누르는 자리도 함께 옮겨진다)
+    const inset = def.game && size.width >= 1024 ? 372 : 0;
+    const view = `${size.width}x${size.height}`;
+    if (inset && s.view !== view && camera instanceof THREE.PerspectiveCamera) { s.view = view; camera.setViewOffset(size.width, size.height, -inset / 2, 0, size.width, size.height); }
+    else if (!inset && s.view && camera instanceof THREE.PerspectiveCamera) { s.view = ""; camera.clearViewOffset(); }
+    const fit = fitOf((size.width - inset) / Math.max(1, size.height), def.pullBack ?? 1.5);
     if (fit.dist !== s.fit) {
       const k = fit.dist / s.fit;
       g.dist *= k; s.base *= k;
