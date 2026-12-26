@@ -6,6 +6,7 @@ import dhtPy from "./py/dht.py?raw";
 import ssd1306Py from "./py/ssd1306.py?raw";
 import mfrc522Py from "./py/mfrc522_i2c.py?raw";
 import rfidPy from "./py/blocklab_rfid.py?raw";
+import mpu6050Py from "./py/mpu6050.py?raw";
 
 /*
  * 인터프리터를 돌리는 쪽 (워커 안). MicroPython(WebAssembly)에 가짜 machine · time … 을 넣고 학생 코드를 돌린다.
@@ -34,6 +35,7 @@ const FILES: Record<string, string> = {
   "ssd1306.py": ssd1306Py,
   "mfrc522_i2c.py": mfrc522Py,
   "blocklab_rfid.py": rfidPy,
+  "mpu6050.py": mpu6050Py,
 };
 
 /** 학생 코드보다 먼저: 가짜 모듈 폴더를 맨 앞에 두고, 이미 불려 있던 진짜 time 을 치운다 */

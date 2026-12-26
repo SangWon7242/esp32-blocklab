@@ -1,6 +1,6 @@
 import type { WireItem, WireLine } from "@/device/worldLink";
 import type { Device } from "../sim/circuit";
-import type { Behavior, Inputs } from "../sim/engine";
+import { tiltAngle, type Behavior, type Inputs } from "../sim/engine";
 import type { DeviceStateStore } from "./deviceState";
 import { deviceId, echoCm, NATURE_OF, servoSignalAngle, UNIT_OF, WORLD_PROTOCOL, type WorldEvent, type WorldEventKind } from "./events";
 
@@ -135,6 +135,13 @@ export class RealDeviceAdapter {
   private apply(item: WireItem, inputs: Inputs | null, emit: (kind: WorldEventKind, module: string, pin: number | null, value: WorldEvent["value"], unit?: string, extra?: WorldEvent["extra"]) => void) {
     const m = this.mirror;
     if (item.k === "t") { m.oled = item.text.split("\n"); emit("display_text", "oled", null, item.text); return; }
+    if (item.k === "g") {
+      const d = this.devices.find((x) => x.kind === "gyro");
+      const t = { pitch: item.pitch, roll: item.roll };
+      if (inputs && d) { inputs.gyro[d.part] = t; this.measured.add(`gyro-${d.part}`); }
+      emit("tilt_angle", "gyro", null, tiltAngle(t), undefined, t);
+      return;
+    }
     const at = this.byPin.get(item.pin) ?? [];
     const first = at[0];
     // 실물 값을 제자리에 놓은 입력 장치를 적어 둔다 (센서 칸이 「잰 값」 과 「아직 재지 않은 처음 값」 을 가린다).

@@ -65,6 +65,7 @@ export const MODULE: Record<string, { name: string; text: string }> = {
   ultrasonic: { name: "초음파 센서", text: "귀에 안 들리는 소리를 쏘고 메아리가 돌아오는 시간을 재서 거리를 알아내요." },
   oled: { name: "OLED 화면", text: "작은 점들이 빛나서 글자와 그림을 보여 주는 화면이에요." },
   rfid: { name: "RFID 모듈", text: "카드를 가까이 대면 카드마다 다른 번호를 읽어요." },
+  mpu6050: { name: "자이로 센서", text: "지구가 당기는 쪽을 느껴 몇 도 기울었는지 알려 줘요. 여덟 핀 가운데 VCC · GND · SCL · SDA 네 개만 써요. 누르면 눕고, 위아래로 끌면 원하는 만큼 기울어요." },
   dht: { name: "온습도 센서", text: "주변의 온도와 습도를 재요." },
   pir: { name: "PIR 센서", text: "사람 몸에서 나오는 열의 움직임을 느껴요." },
   sound: { name: "소리 센서", text: "소리가 크면 값이 커지는 작은 마이크예요." },

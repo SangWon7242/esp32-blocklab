@@ -56,6 +56,7 @@ export function worldPrologue(session: string, code: string): PrologueResult {
     "_bw_d = {}", // 핀 → DHT
     "_bw_n = {}", // 핀 → NeoPixel
     "_bw_x = [None, 0]", // OLED 글 · 새 글인지
+    "_bw_g = []", // 자이로 센서 모듈 (마지막에 만든 것 하나)
     "_bw_l = {}", // 지난번에 보낸 값
     "_bw_q = [0, 0, 0, 0]", // 차례 · 틱 · 닫았는지 (닫은 뒤에는 타이머가 늦게 부른 것을 받지 않는다) · 장부에 적지 못한 횟수
     "_bw_t = None",
@@ -70,6 +71,7 @@ export function worldPrologue(session: string, code: string): PrologueResult {
     "    for n, r in _bw_r:",
     "        _bws.modules[n] = r",
     "    _bw_r.clear()",
+    "    _bw_g.clear()",
     "    for d in (_bw_p, _bw_w, _bw_a, _bw_c, _bw_i, _bw_e, _bw_d, _bw_n, _bw_l, _bw_u):",
     "        d.clear()",
     // 비상 정지 뒤의 안전 상태: 네오픽셀을 끄고, PWM 을 끄고(서보 · 모터 · 부저 신호가 멈춘다),
@@ -310,6 +312,12 @@ export function worldPrologue(session: string, code: string): PrologueResult {
     "            if full or L.get(k) != v:",
     "                L[k] = v",
     "                o.append(k + '=' + v)",
+    // 자이로: 센서를 따로 읽지 않는다 (타이머가 I2C 에 끼어들면 학생 코드의 읽기가 깨진다). 드라이버가 적어 둔 마지막 각도만 본다
+    "        for g in _bw_g:",
+    "            v = g.last",
+    "            if v and (full or L.get('g') != v):",
+    "                L['g'] = v",
+    "                o.append('g=' + str(v[0]) + ',' + str(v[1]))",
     "        if _bw_x[1] or (full and _bw_x[0] is not None):",
     "            _bw_x[1] = 0",
     "            o.append('t=' + _bw_esc(_bw_x[0][:60]))",
@@ -350,6 +358,15 @@ export function worldPrologue(session: string, code: string): PrologueResult {
     "                _bw_n[n] = o",
     "                _bw_use(n)",
     "        _bw_put('neopixel', _bwx, {'NeoPixel': _bw_np})",
+    "    except ImportError:",
+    "        pass",
+  );
+  if (uses("mpu6050")) optional.push(
+    "    try:",
+    "        import mpu6050 as _bwg",
+    "        def _bw_gy(o, a, k):",
+    "            _bw_g[:] = [o]",
+    "        _bw_put('mpu6050', _bwg, {'MPU6050': _bw_gy})",
     "    except ImportError:",
     "        pass",
   );
@@ -462,7 +479,7 @@ export function worldOff(token: string): string {
     "except Exception:",
     "    pass",
     "_bw_k = 1",
-    "for _bw_j in ('machine', 'dht', 'neopixel', 'ssd1306'):",
+    "for _bw_j in ('machine', 'dht', 'neopixel', 'ssd1306', 'mpu6050'):",
     "    _bw_m = _bws.modules.get(_bw_j)",
     "    if type(_bw_m).__name__ == '_BwM':",
     "        try:",

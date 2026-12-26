@@ -1,4 +1,4 @@
-/* pysim-worker: src/pysim/worker.ts 를 묶은 것 (scripts/pysim-assets.mjs). 손으로 고치지 않는다. src:0296fdc2085f1fe0 */
+/* pysim-worker: src/pysim/worker.ts 를 묶은 것 (scripts/pysim-assets.mjs). 손으로 고치지 않는다. src:c2dbcb5effc1dfce */
 //#region src/pysim/py/__pysim__.py?raw
 var __pysim___default = "# 블록랩 화면 속 보드의 속 일 (학생 코드가 직접 쓰지 않는다).\n# 바꿔 쓴 코드가 줄마다 `__pysim__.s() and await __pysim__.w()` 를 부른다:\n#   s() 는 줄 수를 세다가, 쉬었거나(d) 줄이 꽤 지났으면 바깥(화면)에 물어 \"기다려야 하나\" 를 돌려준다\n#   w() 는 화면 속 시간이 코드 시간을 따라올 때까지 기다린다 (그동안 센서 값도 새로 받는다)\nimport _pysim as _h\n\nn = 0\nd = True\n\n\ndef s():\n    global n, d\n    n += 1\n    if d or n >= 40:\n        k = n\n        n = 0\n        d = False\n        return _h.due(k)\n    return False\n\n\nw = _h.wait\n\n\ndef watch(key):\n    global d\n    _h.watch(key)\n    d = True\n\n\ndef get(key, default):\n    v = _h.get(key)\n    if v is None:\n        watch(key)\n        return default\n    return v\n\n\ndef slept(sec):\n    global d\n    _h.sleep(sec)\n    d = True\n";
 //#endregion
@@ -20,6 +20,9 @@ var mfrc522_i2c_default = "# 화면 속 보드의 카드 리더기 (mfrc522_i2c 
 //#region src/pysim/py/blocklab_rfid.py?raw
 var blocklab_rfid_default = "# 블록랩 RFID 도우미 (보드에 올리는 public/lib/blocklab_rfid.py 와 같은 함수)\n\n\ndef card_present(reader):\n    return reader.PICC_IsNewCardPresent() and reader.PICC_ReadCardSerial()\n\n\ndef card_uid(reader):\n    return reader.uid.uidByte[0:reader.uid.size]\n";
 //#endregion
+//#region src/pysim/py/mpu6050.py?raw
+var mpu6050_default = "# 화면 속 보드의 자이로 센서 모듈 (MPU6050). 화면에서 기울인 각도를 그대로 읽는다 (public/lib/mpu6050.py 와 같은 이름).\nfrom math import acos, cos, degrees, radians, sqrt\nimport __pysim__ as _p\nimport _pysim as _h\n\n\nclass MPU6050:\n    def __init__(self, i2c, addr=0x68):\n        self.i2c = i2c\n        self.addr = addr\n        self.last = None\n        self._spin = None\n        _p.watch(\"gyro\")\n\n    def _read(self):\n        v = _p.get(\"gyro\", \"0,0\")\n        if v == \"x\":\n            # 센서가 이어져 있지 않으면 실물처럼 대답을 못 받는다\n            raise OSError(19)\n        p, r = v.split(\",\")\n        self.last = (round(float(p)), round(float(r)))\n        return float(p), float(r)\n\n    def tilt(self):\n        p, r = self._read()\n        return round(degrees(acos(max(-1, min(1, cos(radians(p)) * cos(radians(r)))))))\n\n    def pitch(self):\n        self._read()\n        return self.last[0]\n\n    def roll(self):\n        self._read()\n        return self.last[1]\n\n    def spin(self):\n        p, r = self._read()\n        t = _h.now()\n        was = self._spin\n        if was is None or t - was[0] > 1:\n            self._spin = (t, p, r, 0)\n        elif t - was[0] >= 0.02:\n            self._spin = (t, p, r, round(sqrt((p - was[1]) ** 2 + (r - was[2]) ** 2) / (t - was[0])))\n        return self._spin[3]\n";
+//#endregion
 //#region src/pysim/runtime.ts
 /** 줄 하나가 걸리는 시간 (초). 실물 ESP32 의 MicroPython 과 비슷하게 */
 var STEP = 2e-5;
@@ -36,7 +39,8 @@ var FILES = {
 	"dht.py": dht_default,
 	"ssd1306.py": ssd1306_default,
 	"mfrc522_i2c.py": mfrc522_i2c_default,
-	"blocklab_rfid.py": blocklab_rfid_default
+	"blocklab_rfid.py": blocklab_rfid_default,
+	"mpu6050.py": mpu6050_default
 };
 /** 학생 코드보다 먼저: 가짜 모듈 폴더를 맨 앞에 두고, 이미 불려 있던 진짜 time 을 치운다 */
 var PRELUDE = [

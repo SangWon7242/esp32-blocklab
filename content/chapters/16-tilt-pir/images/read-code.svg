@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="inherit">
-  <title>코드 읽기: 코드 창을 돋보기로 보며 숫자 찾기, if 줄에 0 이나 1 을 넣어 보기, 줄 번호 누르기</title>
+  <title>코드 읽기: 코드 창을 돋보기로 보며 숫자 찾기, if 줄에 숫자를 넣어 보기, 줄 번호 누르기</title>
   <!-- 코드 창 -->
   <rect x="48" y="28" width="380" height="308" rx="12" fill="var(--card)"/>
   <path d="M48 58 H428"/>
@@ -43,7 +43,7 @@
     <text x="488" y="110" font-size="16" font-weight="700">숫자 찾기</text>
     <text x="488" y="132" font-size="14" opacity="0.75">괄호 안과 주석을 봐요</text>
     <text x="488" y="186" font-size="16" font-weight="700">값 넣어 보기</text>
-    <text x="488" y="208" font-size="14" opacity="0.75">if 줄에 0 이나 1 을 넣어요</text>
+    <text x="488" y="208" font-size="14" opacity="0.75">if 줄에 숫자를 넣어요</text>
     <text x="488" y="262" font-size="16" font-weight="700">줄 번호 누르기</text>
     <text x="488" y="284" font-size="14" opacity="0.75">줄 앞 회색 숫자</text>
   </g>

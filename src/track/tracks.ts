@@ -30,7 +30,7 @@ export const PLANNED_CHAPTERS: Readonly<Record<string, { label: string; title: s
   "13-clap-dial": { label: "S10", title: "박수 스위치와 다이얼" },
   "14-light-sensor": { label: "S11", title: "밝기 센서" },
   "15-temp-humidity": { label: "S12", title: "온습도 센서" },
-  "16-tilt-pir": { label: "S13", title: "기울기·사람 감지" },
+  "16-tilt-pir": { label: "S13", title: "자이로·사람 감지" },
   "17-ultrasonic": { label: "S14", title: "초음파 거리" },
   "18-servo": { label: "S15", title: "서보 모터" },
   "19-joystick": { label: "S16", title: "조이스틱" },

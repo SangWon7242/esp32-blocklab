@@ -235,7 +235,7 @@ export const INPUTS: readonly InputModule[] = [
     sim: { value: (b, p) => b.adc(p.pin), hit: (v, th) => v >= th },
   },
   {
-    id: "tilt", role: "input", name: "기울기 스위치", lesson: "16-tilt-pir", style: "level", power: null, also: [["반대쪽 다리", "GND"], ["10kΩ 저항", "핀 쪽 다리 ↔ 3.3V"]],
+    id: "tilt", role: "input", name: "기울기 스위치", lesson: "32-smart-cane", style: "level", power: null, also: [["반대쪽 다리", "GND"], ["10kΩ 저항", "핀 쪽 다리 ↔ 3.3V"]],
     needs: [{ role: "pin", kind: "digital", prefer: [14, 27], part: "한쪽 다리" }], machine: ["Pin"], extras: ["10kΩ 저항과 브레드보드"],
     setup: (p) => [{ code: [`tilt = Pin(${p.pin}, Pin.IN)  # 기울기 스위치: 기울면 1`], card: `${p.pin}번 핀의 기울기 스위치를 tilt 라는 이름으로 준비해요` }],
     show: "tilt.value()", test: () => "tilt.value() == 1", flipped: () => "tilt.value() == 0", interval: 0.1,

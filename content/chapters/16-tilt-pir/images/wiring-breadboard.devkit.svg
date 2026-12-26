@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 877" role="img" aria-labelledby="wtpk-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title id="wtpk-title">기본 보드(ESP32 DevKit 38핀) 기울기와 사람 감지 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 + 줄, GND → − 줄. 10kΩ 저항은 9번 줄과 13번 줄 사이, 9번 줄 → + 줄, 13번 줄 ← D14, 틸트 스위치는 13번 줄과 15번 줄 사이, 15번 줄 → − 줄. 능동 부저 + 다리 23번 줄 ← D25, − 다리 25번 줄 → − 줄. LED: D26 → 16번 줄 → 220Ω 저항 → 20번 줄 긴 다리(+), 짧은 다리(−) 21번 줄 → − 줄. PIR 센서 모듈 V → + 줄, G → − 줄, S → 보드 바깥으로 돌아 D23</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1073" role="img" aria-labelledby="wtpk-title" font-family="inherit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="wtpk-title">기본 보드(ESP32 DevKit 38핀) 기울기와 사람 감지 배선도: 브레드보드는 보드 위. 3V3 → 보드 바깥으로 돌아 + 줄, GND → − 줄. 자이로 센서 모듈(GY-521)의 VCC 는 보드 바깥으로 돌아 + 줄, GND 는 아래 줄 GND, SCL 은 D22, SDA 는 D21 에. 능동 부저 + 다리 23번 줄 ← D25, − 다리 25번 줄 → − 줄. LED: D26 → 16번 줄 → 220Ω 저항 → 20번 줄 긴 다리(+), 짧은 다리(−) 21번 줄 → − 줄. PIR 센서 모듈 V → + 줄, G → − 줄, S → 보드 바깥으로 돌아 D23</title>
   <rect x="112" y="386.2" width="418" height="142" rx="9" fill="#161618" stroke="#000000"/>
   <rect x="96" y="439.2" width="34" height="36" rx="6" stroke="#868e96" fill="#cfd4da"/>
   <rect x="98" y="450.2" width="6" height="14" rx="3" fill="#1b1b1f"/>
@@ -97,7 +97,7 @@
   <g opacity="0.45"><circle cx="212" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="212" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="1"><circle cx="234" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="234" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="0.45"><circle cx="256" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="256" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
-  <g opacity="1"><circle cx="278" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="278" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
+  <g opacity="0.45"><circle cx="278" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="278" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="0.45"><circle cx="300" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="300" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="1"><circle cx="322" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="322" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="1"><circle cx="344" cy="398.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="344" cy="398.2" r="3" fill="#3f434a" stroke="none"/></g>
@@ -121,18 +121,15 @@
   <g opacity="0.45"><circle cx="322" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="322" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="0.45"><circle cx="344" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="344" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="0.45"><circle cx="366" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="366" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
-  <g opacity="0.45"><circle cx="388" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="388" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
-  <g opacity="0.45"><circle cx="410" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="410" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
+  <g opacity="1"><circle cx="388" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="388" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
+  <g opacity="1"><circle cx="410" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="410" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="0.45"><circle cx="432" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="432" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="0.45"><circle cx="454" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="454" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
-  <g opacity="0.45"><circle cx="476" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="476" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
+  <g opacity="1"><circle cx="476" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="476" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
   <g opacity="1"><circle cx="498" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="498" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
-  <g opacity="0.45"><circle cx="520" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="520" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
+  <g opacity="1"><circle cx="520" cy="516.2" r="7" fill="#c9cdd2" stroke="#6b7280" stroke-width="1"/><circle cx="520" cy="516.2" r="3" fill="#3f434a" stroke="none"/></g>
   <rect x="16.2" y="8" width="526.6" height="350.2" rx="6" fill="#f1f3f5" stroke="#adb5bd"/>
   <rect x="20.2" y="163.65" width="518.6" height="32" rx="2" fill="#dee2e6" stroke="none"/>
-  <rect x="165" y="196.65" width="14" height="78" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
-  <rect x="229" y="196.65" width="14" height="78" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
-  <rect x="261" y="196.65" width="14" height="78" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
   <rect x="389" y="196.65" width="14" height="78" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
   <rect x="421" y="196.65" width="14" height="78" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
   <rect x="277" y="196.65" width="14" height="78" rx="4" fill="#ffd43b" fill-opacity="0.35" stroke="none"/>
@@ -235,8 +232,6 @@
   <text x="492" y="285.48" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">29</text>
   <text x="508" y="79.5" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">30</text>
   <text x="508" y="285.48" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#495057" stroke="none">30</text>
-  <path d="M236 235.65 L172 235.65" stroke="#868e96" stroke-width="2.5"/><rect x="189" y="229.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="195" y="229.65" width="3" height="12" fill="#8b5a2b" stroke="none"/><rect x="201" y="229.65" width="3" height="12" fill="#212529" stroke="none"/><rect x="207" y="229.65" width="3" height="12" fill="#f76707" stroke="none"/><text x="204" y="220.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">10kΩ</text>
-  <path d="M236 179.65 L236 203.65" stroke="#868e96" stroke-width="2.5"/><path d="M268 179.65 L268 203.65" stroke="#868e96" stroke-width="2.5"/><rect x="243" y="163.65" width="18" height="30" rx="8" fill="#343a40" stroke="#343a40" stroke-width="2"/><circle cx="252" cy="184.65" r="4" fill="#ced4da" stroke="none"/>
   <path d="M396 177.65 L396 203.65" stroke="#868e96" stroke-width="2.5"/><path d="M428 177.65 L428 203.65" stroke="#868e96" stroke-width="2.5"/><circle cx="412" cy="177.65" r="17" fill="#212529" stroke="#343a40" stroke-width="2"/><circle cx="412" cy="177.65" r="4" fill="#495057" stroke="none"/><circle cx="412" cy="177.65" r="11" fill="none" stroke="#f8f9fa" stroke-width="2"/><text x="396" y="193.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#c92a2a" stroke="none">+</text>
   <path d="M284 235.65 L348 235.65" stroke="#868e96" stroke-width="2.5"/><rect x="301" y="229.65" width="30" height="12" rx="5" fill="#e9c891" stroke="#a07d4a"/><rect x="307" y="229.65" width="3" height="12" fill="#e03131" stroke="none"/><rect x="313" y="229.65" width="3" height="12" fill="#e03131" stroke="none"/><rect x="319" y="229.65" width="3" height="12" fill="#8b5a2b" stroke="none"/><text x="316" y="220.65" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#343a40" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">220Ω</text>
   <path d="M348 179.65 L348 203.65" stroke="#868e96" stroke-width="2.5"/><path d="M364 179.65 L364 203.65" stroke="#868e96" stroke-width="2.5"/><path d="M348 179.65 H364" stroke="#868e96" stroke-width="2.5"/><circle cx="356" cy="173.65" r="14" fill="#e03131" stroke="#343a40" stroke-width="2"/><circle cx="351" cy="168.65" r="4" fill="#ffffff" fill-opacity="0.7" stroke="none"/><text x="357" y="193.65" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#c92a2a" stroke="#f1f3f5" stroke-width="3" paint-order="stroke">+</text>
@@ -246,8 +241,17 @@
   <path d="M590 270 V282" stroke="#adb5bd" stroke-width="3"/><text x="590" y="264" transform="rotate(-90 590 264)" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">V</text>
   <path d="M610 270 V282" stroke="#adb5bd" stroke-width="3"/><text x="610" y="264" transform="rotate(-90 610 264)" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">S</text>
   <text x="590" y="184" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">PIR 센서</text>
-  <path d="M278 398.2 C278 332.92499999999995 236 332.92499999999995 236 267.65" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M278 398.2 C278 332.92499999999995 236 332.92499999999995 236 267.65" stroke="#2f9e44" stroke-width="4"/>
-  <rect x="272" y="390.2" width="12" height="16" rx="2" fill="#212529" stroke="#2f9e44" stroke-width="2.5"/><rect x="232" y="258.65" width="8" height="12" rx="1.5" fill="#212529" stroke="#2f9e44" stroke-width="2"/><rect x="234.5" y="265.65" width="3" height="5" fill="#ced4da" stroke="none"/>
+  <rect x="442" y="610.2" width="168" height="126" rx="7" fill="#1d4f91" stroke="currentColor"/>
+  <rect x="508" y="668.2" width="34" height="34" rx="2" fill="#17181b" stroke="none"/><circle cx="512.5" cy="672.7" r="1.8" fill="#868e96" stroke="none"/><circle cx="464" cy="716.2" r="11" fill="var(--card)" stroke="#dbe4ff" stroke-width="1.5"/><circle cx="588" cy="716.2" r="11" fill="var(--card)" stroke="#dbe4ff" stroke-width="1.5"/><g fill="none" stroke="#ffffff" stroke-width="2"><path d="M466 666.2 v28 m-4 -5 l4 5 l4 -5"/><path d="M558 692.2 h28 m-5 -4 l5 4 l-5 4"/></g><text x="476" y="692.2" font-size="12" font-weight="700" fill="#ffffff" stroke="none">X</text><text x="568" y="684.2" font-size="12" font-weight="700" fill="#ffffff" stroke="none">Y</text>
+  <path d="M456 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="456" y="616.2" transform="rotate(-90 456 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">INT</text>
+  <path d="M476 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="476" y="616.2" transform="rotate(-90 476 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">AD0</text>
+  <path d="M496 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="496" y="616.2" transform="rotate(-90 496 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">XCL</text>
+  <path d="M516 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="516" y="616.2" transform="rotate(-90 516 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">XDA</text>
+  <path d="M536 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="536" y="616.2" transform="rotate(-90 536 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SDA</text>
+  <path d="M556 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="556" y="616.2" transform="rotate(-90 556 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">SCL</text>
+  <path d="M576 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="576" y="616.2" transform="rotate(-90 576 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">GND</text>
+  <path d="M596 610.2 V598.2" stroke="#adb5bd" stroke-width="3"/><text x="596" y="616.2" transform="rotate(-90 596 616.2)" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" stroke="none">VCC</text>
+  <text x="430" y="678.2" text-anchor="end" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">자이로 센서</text>
   <path d="M322 398.2 C322 332.92499999999995 284 332.92499999999995 284 267.65" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M322 398.2 C322 332.92499999999995 284 332.92499999999995 284 267.65" stroke="#f59f00" stroke-width="4"/>
   <rect x="316" y="390.2" width="12" height="16" rx="2" fill="#212529" stroke="#f59f00" stroke-width="2.5"/><rect x="280" y="258.65" width="8" height="12" rx="1.5" fill="#212529" stroke="#f59f00" stroke-width="2"/><rect x="282.5" y="265.65" width="3" height="5" fill="#ced4da" stroke="none"/>
   <path d="M344 398.2 L344 372.2 L396 372.2 L396 267.65" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M344 398.2 L344 372.2 L396 372.2 L396 267.65" stroke="#f76707" stroke-width="4"/>
@@ -256,10 +260,6 @@
   <rect x="228" y="390.2" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/><rect x="160" y="320.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#343a40" stroke-width="2"/><rect x="162.5" y="327.89" width="3" height="5" fill="#ced4da" stroke="none"/>
   <path d="M520 398.2 L520 420.2 L8 420.2 L8 313.89 L116 313.89" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M520 398.2 L520 420.2 L8 420.2 L8 313.89 L116 313.89" stroke="#e03131" stroke-width="4"/>
   <rect x="514" y="390.2" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/><rect x="112" y="304.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#e03131" stroke-width="2"/><rect x="114.5" y="311.89" width="3" height="5" fill="#ced4da" stroke="none"/>
-  <path d="M172 267.65 L196 313.89" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M172 267.65 L196 313.89" stroke="#e03131" stroke-width="4"/>
-  <rect x="168" y="258.65" width="8" height="12" rx="1.5" fill="#212529" stroke="#e03131" stroke-width="2"/><rect x="170.5" y="265.65" width="3" height="5" fill="#ced4da" stroke="none"/><rect x="192" y="304.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#e03131" stroke-width="2"/><rect x="194.5" y="311.89" width="3" height="5" fill="#ced4da" stroke="none"/>
-  <path d="M268 267.65 C268 298.77 276 298.77 276 329.89" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M268 267.65 C268 298.77 276 298.77 276 329.89" stroke="#343a40" stroke-width="4"/>
-  <rect x="264" y="258.65" width="8" height="12" rx="1.5" fill="#212529" stroke="#343a40" stroke-width="2"/><rect x="266.5" y="265.65" width="3" height="5" fill="#ced4da" stroke="none"/><rect x="272" y="320.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#343a40" stroke-width="2"/><rect x="274.5" y="327.89" width="3" height="5" fill="#ced4da" stroke="none"/>
   <path d="M428 267.65 C428 298.77 436 298.77 436 329.89" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M428 267.65 C428 298.77 436 298.77 436 329.89" stroke="#343a40" stroke-width="4"/>
   <rect x="424" y="258.65" width="8" height="12" rx="1.5" fill="#212529" stroke="#343a40" stroke-width="2"/><rect x="426.5" y="265.65" width="3" height="5" fill="#ced4da" stroke="none"/><rect x="432" y="320.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#343a40" stroke-width="2"/><rect x="434.5" y="327.89" width="3" height="5" fill="#ced4da" stroke="none"/>
   <path d="M364 267.65 C364 298.77 372 298.77 372 329.89" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M364 267.65 C364 298.77 372 298.77 372 329.89" stroke="#343a40" stroke-width="4"/>
@@ -270,6 +270,14 @@
   <rect x="584" y="274" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/><rect x="496" y="304.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#e03131" stroke-width="2"/><rect x="498.5" y="311.89" width="3" height="5" fill="#ced4da" stroke="none"/>
   <path d="M610 282 L610 546.2 L498 546.2 L498 516.2" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M610 282 L610 546.2 L498 546.2 L498 516.2" stroke="#1971c2" stroke-width="4"/>
   <rect x="604" y="274" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/><rect x="492" y="508.20000000000005" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/>
+  <path d="M596 598.2 L596 372.2 L468 372.2 L468 313.89" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M596 598.2 L596 372.2 L468 372.2 L468 313.89" stroke="#e03131" stroke-width="4"/>
+  <rect x="590" y="590.2" width="12" height="16" rx="2" fill="#212529" stroke="#e03131" stroke-width="2.5"/><rect x="464" y="304.89" width="8" height="12" rx="1.5" fill="#212529" stroke="#e03131" stroke-width="2"/><rect x="466.5" y="311.89" width="3" height="5" fill="#ced4da" stroke="none"/>
+  <path d="M576 598.2 L576 584.2 L388 584.2 L388 516.2" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M576 598.2 L576 584.2 L388 584.2 L388 516.2" stroke="#343a40" stroke-width="4"/>
+  <rect x="570" y="590.2" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/><rect x="382" y="508.20000000000005" width="12" height="16" rx="2" fill="#212529" stroke="#343a40" stroke-width="2.5"/>
+  <path d="M556 598.2 L556 562.2 L476 562.2 L476 516.2" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M556 598.2 L556 562.2 L476 562.2 L476 516.2" stroke="#7048e8" stroke-width="4"/>
+  <rect x="550" y="590.2" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/><rect x="470" y="508.20000000000005" width="12" height="16" rx="2" fill="#212529" stroke="#7048e8" stroke-width="2.5"/>
+  <path d="M536 598.2 L536 573.2 L410 573.2 L410 516.2" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9"/><path d="M536 598.2 L536 573.2 L410 573.2 L410 516.2" stroke="#1971c2" stroke-width="4"/>
+  <rect x="530" y="590.2" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/><rect x="404" y="508.20000000000005" width="12" height="16" rx="2" fill="#212529" stroke="#1971c2" stroke-width="2.5"/>
   <text x="92" y="457.2" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="currentColor" stroke="none">USB-C</text>
   <text x="166" y="492.7" dominant-baseline="central" font-size="10" font-weight="700" fill="#f8f9fa" stroke="none">Boot</text>
   <text x="166" y="422.7" dominant-baseline="central" font-size="10" font-weight="700" fill="#f8f9fa" stroke="none">EN</text>
@@ -280,7 +288,7 @@
   <text x="212" y="410.2" transform="rotate(-90 212 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">13</text>
   <text x="234" y="410.2" transform="rotate(-90 234 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">GND</text>
   <text x="256" y="410.2" transform="rotate(-90 256 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">12</text>
-  <text x="278" y="410.2" transform="rotate(-90 278 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">14</text>
+  <text x="278" y="410.2" transform="rotate(-90 278 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">14</text>
   <text x="300" y="410.2" transform="rotate(-90 300 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">27</text>
   <text x="322" y="410.2" transform="rotate(-90 322 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">26</text>
   <text x="344" y="410.2" transform="rotate(-90 344 410.2)" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">25</text>
@@ -304,58 +312,57 @@
   <text x="322" y="504.20000000000005" transform="rotate(-90 322 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">5</text>
   <text x="344" y="504.20000000000005" transform="rotate(-90 344 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">18</text>
   <text x="366" y="504.20000000000005" transform="rotate(-90 366 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">19</text>
-  <text x="388" y="504.20000000000005" transform="rotate(-90 388 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">GND</text>
-  <text x="410" y="504.20000000000005" transform="rotate(-90 410 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">21</text>
+  <text x="388" y="504.20000000000005" transform="rotate(-90 388 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">GND</text>
+  <text x="410" y="504.20000000000005" transform="rotate(-90 410 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">21</text>
   <text x="432" y="504.20000000000005" transform="rotate(-90 432 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">RX</text>
   <text x="454" y="504.20000000000005" transform="rotate(-90 454 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">TX</text>
-  <text x="476" y="504.20000000000005" transform="rotate(-90 476 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">22</text>
+  <text x="476" y="504.20000000000005" transform="rotate(-90 476 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">22</text>
   <text x="498" y="504.20000000000005" transform="rotate(-90 498 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">23</text>
-  <text x="520" y="504.20000000000005" transform="rotate(-90 520 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="0.55">GND</text>
-  <rect x="268" y="388.2" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
+  <text x="520" y="504.20000000000005" transform="rotate(-90 520 504.20000000000005)" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="#1d1d1f" stroke-width="4" paint-order="stroke" opacity="1">GND</text>
   <rect x="334" y="388.2" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
   <rect x="312" y="388.2" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
   <rect x="224" y="388.2" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
   <rect x="510" y="388.2" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
   <rect x="488" y="506.20000000000005" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
-  <path d="M20 562.2 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="20" y="580.2" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 3V3 · GND 는 + − 줄로 나눠 써요</text>
-  <rect x="16" y="600.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 606.2 h24" stroke="#e03131" stroke-width="5"/>
-  <text x="54" y="606.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">3V3(위 줄 끝)</tspan> → + 줄</text>
-  <rect x="16" y="624.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 630.2 h24" stroke="#343a40" stroke-width="5"/>
-  <text x="54" y="630.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">GND</tspan> → − 줄</text>
-  <rect x="16" y="648.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 654.2 h24" stroke="#1971c2" stroke-width="5"/>
-  <text x="54" y="654.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">PIR S</tspan> → D23 (보드 바깥으로 돌아 아래 줄)</text>
-  <rect x="16" y="669.2" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 675.2 h24" stroke="#e03131" stroke-width="4"/>
-  <path d="M20 681.2 h24" stroke="#343a40" stroke-width="4"/>
-  <text x="54" y="678.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">PIR V · G</tspan> → + 줄 · − 줄</text>
-  <rect x="16" y="696.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 702.2 h24" stroke="#2f9e44" stroke-width="5"/>
-  <text x="54" y="702.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D14</tspan> → 13번 줄 (틸트 스위치와 10kΩ 사이)</text>
-  <rect x="16" y="717.2" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 723.2 h24" stroke="#e03131" stroke-width="4"/>
-  <path d="M20 729.2 h24" stroke="#343a40" stroke-width="4"/>
-  <text x="54" y="726.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">10kΩ 9번 줄 · 틸트 15번 줄</tspan> → + 줄 · − 줄</text>
-  <rect x="16" y="744.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 750.2 h24" stroke="#f76707" stroke-width="5"/>
-  <text x="54" y="750.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D25</tspan> → 23번 줄 부저 + 다리 (− 다리 25번 줄 → − 줄)</text>
-  <rect x="16" y="768.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 774.2 h24" stroke="#f59f00" stroke-width="5"/>
-  <text x="54" y="774.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D26</tspan> → 16번 줄 → 220Ω → 20번 줄 LED 긴 다리</text>
-  <rect x="16" y="792.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
-  <path d="M20 798.2 h24" stroke="#343a40" stroke-width="5"/>
-  <text x="54" y="798.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">LED 짧은 다리 21번 줄</tspan> → − 줄</text>
-  <rect x="20" y="820.2" width="16" height="16" rx="3" fill="none" stroke="#ffd43b" stroke-width="3"/><text x="44" y="828.2" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">이번에 꽂는 핀 (흐린 핀은 안 써요)</text>
+  <rect x="400" y="506.20000000000005" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
+  <rect x="466" y="506.20000000000005" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
+  <rect x="378" y="506.20000000000005" width="20" height="20" rx="4" fill="none" stroke="#ffd43b" stroke-width="3"/>
+  <path d="M20 758.2 H620" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+  <text x="20" y="776.2" dominant-baseline="central" font-size="15" font-weight="700" fill="currentColor" stroke="none">이렇게 꽂아요 — 3V3 은 + 줄로 나눠 써요</text>
+  <rect x="16" y="796.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 802.2 h24" stroke="#e03131" stroke-width="5"/>
+  <text x="54" y="802.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">3V3(위 줄 끝)</tspan> → + 줄</text>
+  <rect x="16" y="820.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 826.2 h24" stroke="#343a40" stroke-width="5"/>
+  <text x="54" y="826.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">GND</tspan> → − 줄</text>
+  <rect x="16" y="844.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 850.2 h24" stroke="#1971c2" stroke-width="5"/>
+  <text x="54" y="850.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">PIR S</tspan> → D23 (보드 바깥으로 돌아 아래 줄)</text>
+  <rect x="16" y="865.2" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 871.2 h24" stroke="#e03131" stroke-width="4"/>
+  <path d="M20 877.2 h24" stroke="#343a40" stroke-width="4"/>
+  <text x="54" y="874.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">PIR V · G</tspan> → + 줄 · − 줄</text>
+  <rect x="16" y="889.2" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 895.2 h24" stroke="#e03131" stroke-width="4"/>
+  <path d="M20 901.2 h24" stroke="#343a40" stroke-width="4"/>
+  <text x="54" y="898.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">자이로 VCC · GND</tspan> → + 줄 · 아래 줄 GND</text>
+  <rect x="16" y="913.2" width="32" height="18" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 919.2 h24" stroke="#7048e8" stroke-width="4"/>
+  <path d="M20 925.2 h24" stroke="#1971c2" stroke-width="4"/>
+  <text x="54" y="922.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">자이로 SCL · SDA</tspan> → D22 · D21</text>
+  <rect x="16" y="940.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 946.2 h24" stroke="#f76707" stroke-width="5"/>
+  <text x="54" y="946.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D25</tspan> → 23번 줄 부저 + 다리 (− 다리 25번 줄 → − 줄)</text>
+  <rect x="16" y="964.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 970.2 h24" stroke="#f59f00" stroke-width="5"/>
+  <text x="54" y="970.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">D26</tspan> → 16번 줄 → 220Ω → 20번 줄 LED 긴 다리</text>
+  <rect x="16" y="988.2" width="32" height="12" rx="4" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1"/>
+  <path d="M20 994.2 h24" stroke="#343a40" stroke-width="5"/>
+  <text x="54" y="994.2" dominant-baseline="central" font-size="14" fill="currentColor" stroke="none"><tspan font-weight="700">LED 짧은 다리 21번 줄</tspan> → − 줄</text>
+  <rect x="20" y="1016.2" width="16" height="16" rx="3" fill="none" stroke="#ffd43b" stroke-width="3"/><text x="44" y="1024.2" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">이번에 꽂는 핀 (흐린 핀은 안 써요)</text>
   <g data-flow="signal">
-  <polygon points="177.9,279 187.9,286.4 178.2,291.5" fill="#e03131" stroke="#ffffff" stroke-width="1.6"/>
-  <polygon points="275.3,313 267.5,303.2 278.2,300.9" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="435.3,313 427.5,303.2 438.2,300.9" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="371.3,313 363.5,303.2 374.2,300.9" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
-  <polygon points="246.4,314.9 236.8,307 246.9,302.5" fill="#0ca678" stroke="#ffffff" stroke-width="1.6"/>
-  <polygon points="274.5,369.2 265.9,360.2 276.4,356.9" fill="#0ca678" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="312.7,351.1 322,359.3 311.9,363.6" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="287,296.3 295.4,305.6 284.8,308.6" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="379.8,372.2 368.6,377.7 368.6,366.7" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
@@ -370,11 +377,16 @@
   <polygon points="590,306.7 595.5,317.9 584.5,317.9" fill="#e03131" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="610,410.9 604.5,399.7 615.5,399.7" fill="#0ca678" stroke="#ffffff" stroke-width="1.6"/>
   <polygon points="566.6,546.2 577.8,540.7 577.8,551.7" fill="#0ca678" stroke="#ffffff" stroke-width="1.6"/>
-  <circle cx="184" cy="290.8" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="184" y="291.3" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text>
-  <circle cx="272" cy="298.8" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="272" y="299.3" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text>
+  <polygon points="540.4,372.2 529.2,377.7 529.2,366.7" fill="#e03131" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="596,498 590.5,486.8 601.5,486.8" fill="#e03131" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="502,584.2 513.2,578.7 513.2,589.7" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="383.2,584.2 394.4,578.7 394.4,589.7" fill="#495057" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="485.6,562.2 474.4,567.7 474.4,556.7" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="556.9,562.2 545.7,567.7 545.7,556.7" fill="#1c7ed6" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="491.6,573.2 502.8,567.7 502.8,578.7" fill="#0ca678" stroke="#ffffff" stroke-width="1.6"/>
+  <polygon points="410,563.3 415.5,574.5 404.5,574.5" fill="#0ca678" stroke="#ffffff" stroke-width="1.6"/>
   <circle cx="432" cy="298.8" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="432" y="299.3" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text>
   <circle cx="368" cy="298.8" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="368" y="299.3" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text>
-  <circle cx="257" cy="332.9" r="8.5" fill="#0ca678" stroke="#ffffff" stroke-width="2"/><text x="257" y="333.4" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text>
   <circle cx="303" cy="332.9" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="303" y="333.4" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text>
   <circle cx="396" cy="359" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="396" y="359.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text>
   <circle cx="199" cy="364" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="199" y="364.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text>
@@ -382,6 +394,10 @@
   <circle cx="559" cy="329.9" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="559" y="330.4" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text>
   <circle cx="570.7" cy="313.9" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="570.7" y="314.4" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text>
   <circle cx="610" cy="485.1" r="8.5" fill="#0ca678" stroke="#ffffff" stroke-width="2"/><text x="610" y="485.6" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text>
+  <circle cx="596" cy="392.1" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="596" y="392.6" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text>
+  <circle cx="455" cy="584.2" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="455" y="584.7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text>
+  <circle cx="511" cy="562.2" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="511" y="562.7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text>
+  <circle cx="473.6" cy="573.2" r="8.5" fill="#0ca678" stroke="#ffffff" stroke-width="2"/><text x="473.6" y="573.7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text>
   </g>
-  <g data-flow="legend"><text x="16" y="861" dominant-baseline="central" font-size="13" font-weight="700" fill="currentColor" stroke="none">신호 흐름</text><circle cx="96" cy="861" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="96" y="861.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text><text x="109" y="861" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">전원</text><text x="152" y="861" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="177" cy="861" r="8.5" fill="#0ca678" stroke="#ffffff" stroke-width="2"/><text x="177" y="861.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text><text x="190" y="861" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">부품 → ESP32</text><text x="291.2" y="861" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="316.2" cy="861" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="316.2" y="861.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text><text x="329.2" y="861" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">ESP32 → 부품</text><text x="430.4" y="861" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="455.4" cy="861" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="455.4" y="861.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text><text x="468.4" y="861" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">GND 로 돌아옴</text></g>
+  <g data-flow="legend"><text x="16" y="1057" dominant-baseline="central" font-size="13" font-weight="700" fill="currentColor" stroke="none">신호 흐름</text><circle cx="96" cy="1057" r="8.5" fill="#e03131" stroke="#ffffff" stroke-width="2"/><text x="96" y="1057.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">1</text><text x="109" y="1057" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">전원</text><text x="152" y="1057" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="177" cy="1057" r="8.5" fill="#0ca678" stroke="#ffffff" stroke-width="2"/><text x="177" y="1057.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">2</text><text x="190" y="1057" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">부품 → ESP32</text><text x="291.2" y="1057" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="316.2" cy="1057" r="8.5" fill="#1c7ed6" stroke="#ffffff" stroke-width="2"/><text x="316.2" y="1057.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">3</text><text x="329.2" y="1057" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">ESP32 → 부품</text><text x="430.4" y="1057" text-anchor="middle" dominant-baseline="central" font-size="13" fill="currentColor" fill-opacity="0.45" stroke="none">→</text><circle cx="455.4" cy="1057" r="8.5" fill="#495057" stroke="#ffffff" stroke-width="2"/><text x="455.4" y="1057.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#ffffff" stroke="none">4</text><text x="468.4" y="1057" dominant-baseline="central" font-size="13" fill="currentColor" stroke="none">GND 로 돌아옴</text></g>
 </svg>

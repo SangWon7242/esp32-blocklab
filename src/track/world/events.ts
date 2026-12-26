@@ -12,7 +12,7 @@ export const WORLD_PROTOCOL = 1;
 
 export type WorldEventKind =
   | "digital_input" | "digital_output" | "analog_input" | "pwm_output" | "servo_angle"
-  | "ultrasonic_distance" | "temperature" | "humidity" | "rgb_color" | "buzzer" | "display_text"
+  | "ultrasonic_distance" | "temperature" | "humidity" | "tilt_angle" | "rgb_color" | "buzzer" | "display_text"
   | "ai_detection" | "device_connected" | "device_disconnected" | "runtime_error";
 
 export type WorldSource = "real" | "virtual";
@@ -44,19 +44,19 @@ export type WorldEvent = {
 };
 
 export const NATURE_OF: Record<WorldEventKind, WorldNature> = {
-  digital_input: "measured", analog_input: "measured", ultrasonic_distance: "measured", temperature: "measured", humidity: "measured", ai_detection: "measured",
+  digital_input: "measured", analog_input: "measured", ultrasonic_distance: "measured", temperature: "measured", humidity: "measured", tilt_angle: "measured", ai_detection: "measured",
   digital_output: "commanded", pwm_output: "commanded", servo_angle: "commanded", rgb_color: "commanded", buzzer: "commanded", display_text: "commanded",
   device_connected: "status", device_disconnected: "status", runtime_error: "status",
 };
 
 export const UNIT_OF: Partial<Record<WorldEventKind, string>> = {
-  servo_angle: "도", ultrasonic_distance: "cm", temperature: "℃", humidity: "%", buzzer: "Hz",
+  servo_angle: "도", tilt_angle: "도", ultrasonic_distance: "cm", temperature: "℃", humidity: "%", buzzer: "Hz",
 };
 
 /** 화면에 적을 이름 */
 export const KIND_NAME: Record<WorldEventKind, string> = {
   digital_input: "디지털 입력", digital_output: "디지털 출력", analog_input: "아날로그 입력", pwm_output: "PWM 출력", servo_angle: "서보 각도",
-  ultrasonic_distance: "초음파 거리", temperature: "온도", humidity: "습도", rgb_color: "RGB 색", buzzer: "부저", display_text: "화면 글자",
+  ultrasonic_distance: "초음파 거리", temperature: "온도", humidity: "습도", tilt_angle: "기울어진 각도", rgb_color: "RGB 색", buzzer: "부저", display_text: "화면 글자",
   ai_detection: "AI 인식", device_connected: "보드 연결", device_disconnected: "보드 끊김", runtime_error: "실행 오류",
 };
 

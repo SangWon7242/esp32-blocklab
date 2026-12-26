@@ -178,6 +178,8 @@ export type Device =
   | { kind: "oled"; part: number }
   | { kind: "rfid"; part: number }
   | { kind: "dht"; part: number; pin: number }
+  /** 자이로 센서 모듈 MPU6050 (I2C) */
+  | { kind: "gyro"; part: number }
   | { kind: "pir"; part: number; pin: number }
   | { kind: "sound"; part: number; pin: number }
   | { kind: "flame"; part: number; pin: number }
@@ -283,6 +285,7 @@ export function readDevices(scene: Scene3D, circuit: Circuit = readCircuit(scene
           case "ultrasonic": out.push({ kind: "ultrasonic", part, trig: pin("Trig"), echo: pin("Echo") }); break;
           case "oled": out.push({ kind: "oled", part }); break;
           case "rfid": out.push({ kind: "rfid", part }); break;
+          case "mpu6050": out.push({ kind: "gyro", part }); break;
           case "dht": if (s !== undefined) out.push({ kind: "dht", part, pin: s }); break;
           case "pir": if (s !== undefined) out.push({ kind: "pir", part, pin: s }); break;
           case "sound": if (s !== undefined) out.push({ kind: "sound", part, pin: s }); break;

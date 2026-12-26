@@ -1,8 +1,8 @@
 import { num, type Mission } from "./mission";
 
 /*
- * 기울기 비행 게임의 규칙 (화면을 모른다 — 장면은 worlds/Flight.tsx).
- * 기울기 스위치는 「섰다 / 기울었다」 둘만 안다. 기울이면 비행기가 떠오르고, 세우면 내려온다.
+ * 자이로 비행 게임의 규칙 (화면을 모른다 — 장면은 worlds/Flight.tsx).
+ * 센서의 앞을 들면 떠오르고 숙이면 내려온다. 많이 기울일수록 빨리 바뀌고, 평평하면 그 높이로 난다.
  * 링을 지나고 별을 모으고, 바위 · 먹구름 · 몬스터를 피해 활주로까지 간다. 비행기는 늘 앞으로 날고 높이만 바뀐다.
  */
 export const RINGS = 10;
@@ -67,13 +67,18 @@ export type FlightState = ReturnType<typeof startFlight>;
 export const flightOver = (g: FlightState) => !g.lives || g.x >= FINISH;
 export const flightSpeed = (g: FlightState) => (g.running ? 112 + 38 * (g.x / FINISH) : 0);
 
-export function fly(g: FlightState, tilted: boolean, dt: number) {
+/** 손떨림으로 보고 넘기는 각도 · 가장 빨리 오르내리는 각도 · 이륙하는 각도 (도) */
+export const STILL = 4, FULL = 30, TAKEOFF = 8;
+/** 앞뒤 기울기(도) → 오르내리는 빠르기 */
+export const climbOf = (pitch: number) => Math.sign(pitch) * 104 * Math.max(0, Math.min(1, (Math.abs(pitch) - STILL) / (FULL - STILL)));
+
+export function fly(g: FlightState, pitch: number, dt: number) {
   if (flightOver(g)) { g.running = false; return; }
-  if (tilted) g.running = true;
+  if (pitch > TAKEOFF) g.running = true;
   if (!g.running || dt <= 0) return;
   g.time += dt;
   g.safe = Math.max(0, g.safe - dt);
-  g.vy += ((tilted ? 104 : -88) - g.vy) * Math.min(1, dt * 4.2);
+  g.vy += (climbOf(pitch) - g.vy) * Math.min(1, dt * 4.2);
   g.y += g.vy * dt;
   if (g.y < LOW || g.y > HIGH) { g.y = Math.max(LOW, Math.min(HIGH, g.y)); g.vy = 0; }
   const from = g.x;
@@ -97,10 +102,10 @@ export const flightMissions: Mission[] = [
   {
     id: "rings",
     title: "링을 지나 활주로까지",
-    goal: "기울이면 떠오르고 세우면 내려와요. 노란 링을 지나며 활주로까지 날아가요.",
+    goal: "앞을 들면 떠오르고 숙이면 내려와요. 노란 링을 지나며 활주로까지 날아가요.",
     success: `세 번 부딪히기 전에 링을 ${RING_GOAL}개 이상 지나 도착해요.`,
-    hints: ["계속 기울이지 말고, 기울였다 세웠다를 짧게 되풀이하면 높이를 지킬 수 있어요.", "지금 링이 아니라 그다음 링의 높이를 보고 미리 움직여요."],
-    explain: "기울기 스위치는 0 과 1, 두 가지만 알려 줘요. 그 두 값을 '떠오르기' 와 '내려오기' 에 이었어요.",
+    hints: ["원하는 높이가 되면 센서를 평평하게 되돌려요. 그러면 그 높이로 똑바로 날아요.", "지금 링이 아니라 그다음 링의 높이를 보고 미리 움직여요."],
+    explain: "자이로 센서 모듈은 몇 도 기울었는지까지 알려 줘요. 그래서 조금 기울이면 천천히, 많이 기울이면 빨리 오르내리게 할 수 있어요.",
     check({ facts }) {
       const n = num(facts, "rings");
       if (num(facts, "lives", 3) <= 0) return { progress: n / RING_GOAL, failed: "세 번 부딪혔어요. 바위 · 먹구름 · 몬스터를 조금 더 일찍 피해요." };
@@ -114,7 +119,7 @@ export const flightMissions: Mission[] = [
     goal: `몬스터와 장애물을 모두 피하면서 별을 ${STAR_GOAL}개 이상 모아요. 하늘길은 판마다 달라져요.`,
     success: `한 번도 부딪히지 않고 별을 ${STAR_GOAL}개 이상 모아 도착해요.`,
     hints: ["별은 링과 링을 잇는 길에 놓여 있어요. 별을 따라가면 장애물도 피하게 돼요.", "몬스터는 오르내려요. 지나갈 때의 높이를 보고 길을 잡아요."],
-    explain: "실물 스위치는 속의 구슬이 흔들려 값이 잠깐 오락가락하기도 해요. 그래서 잠깐 기다렸다가 다시 읽는 코드가 쓸모 있어요.",
+    explain: `가만히 들고 있어도 손은 조금씩 떨려요. 그래서 ${STILL}도보다 작은 기울기는 평평한 것으로 보고 똑바로 날게 했어요.`,
     check({ facts }) {
       const n = num(facts, "stars");
       if (num(facts, "lives", 3) < 3) return { progress: 0, failed: "부딪혔어요. 새 하늘길에서 다시 도전해요." };

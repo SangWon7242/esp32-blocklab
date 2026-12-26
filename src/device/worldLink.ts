@@ -23,6 +23,7 @@
  *   a34=2710       ADC 0~4095 (잰 값)             c4=312         터치 패드 값 (잰 값)
  *   u12=870        메아리 시간 µs (잰 값, 음수는 못 들음)  h27=24,45   온도 · 습도 (잰 값)
  *   n5=255,0,0     네오픽셀 첫 칸 (명령)           t=AUTO%0ADOOR  OLED 글 (명령, 줄바꿈은 %0A)
+ *   g=30,-5        자이로 센서 모듈의 앞뒤 · 옆 기울기 (잰 값, 도. 학생 코드가 마지막으로 읽은 것)
  *
  * 이 층은 값의 뜻을 모른다 (어느 핀이 어느 부품인지는 src/track/world/realAdapter.ts 가 안다). React · DOM 도 모른다.
  */
@@ -53,6 +54,7 @@ export type WireItem =
   | { k: "u"; pin: number; us: number }
   | { k: "h"; pin: number; temp: number; humidity: number }
   | { k: "n"; pin: number; rgb: [number, number, number] }
+  | { k: "g"; pitch: number; roll: number }
   | { k: "t"; text: string };
 
 export type WireLine = { v: number; session: string; seq: number; boardMs: number; items: WireItem[] };
@@ -72,6 +74,10 @@ function parseItem(raw: string): WireItem | null {
   if (eq < 1) return null;
   const key = raw.slice(0, eq), val = raw.slice(eq + 1);
   if (key === "t") { const text = unescapeText(val); return text === null ? null : { k: "t", text: text.slice(0, 200) }; }
+  if (key === "g") {
+    const [pitch, roll, ...more] = val.split(",").map(int);
+    return pitch != null && roll != null && !more.length && Math.abs(pitch) <= 90 && Math.abs(roll) <= 180 ? { k: "g", pitch, roll } : null;
+  }
   const k = key[0], pin = pinOf(key.slice(1));
   if (pin === null) return null;
   const parts = val.split(",");

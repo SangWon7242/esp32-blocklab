@@ -252,7 +252,7 @@ test("조이스틱 주행장: 방향키로 달리고, 실제 보드에서는 코
   await stop();
 });
 
-test("구름 섬 비행: 기울이면 떠오르고 세우면 내려오며, 실제 보드에서는 잰 값이 와야 난다", async ({ page }) => {
+test("구름 섬 비행: 앞을 들면 떠오르고 평평하면 높이를 지키며 숙이면 내려온다. 실제 보드에서는 잰 각도로 난다", async ({ page }) => {
   test.setTimeout(90_000);
   await setup(page);
   await page.goto("/#/world/16-tilt-pir");
@@ -260,18 +260,24 @@ test("구름 섬 비행: 기울이면 떠오르고 세우면 내려오며, 실�
   const fact = factOf(page);
   await expect(page.getByTestId("world-banner")).toContainText("이륙");
   expect(await fact("far")).toBe(0);
-  await page.keyboard.down("Space");
-  await expect(page.getByTestId("tilt-hold")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("gyro-pad")).toBeVisible();
+  await page.keyboard.down("ArrowUp");
   await expect.poll(() => fact("height"), { timeout: 15_000 }).toBeGreaterThan(110);
-  await page.keyboard.up("Space");
+  await page.keyboard.up("ArrowUp");
+  // 평평하게 두면 그 높이에서 난다
+  let last = -1;
+  await expect.poll(async () => { const h = Number(await fact("height")), moved = Math.abs(h - last); last = h; return moved; }, { timeout: 10_000, intervals: [500] }).toBeLessThan(1);
+  expect(last).toBeGreaterThan(100);
+  await page.keyboard.down("ArrowDown");
   await expect.poll(() => fact("height"), { timeout: 15_000 }).toBeLessThan(60);
+  await page.keyboard.up("ArrowDown");
   // 손을 놓고 있으면 끝까지 갈 수 없다: 다시 하기가 나오고, 누르면 새 판이다
   await expect(page.getByTestId("world-again")).toBeVisible({ timeout: 60_000 });
   await page.getByTestId("world-again").click();
   await expect.poll(() => fact("far")).toBe(0);
   expect(await fact("lives")).toBe(3);
 
-  const stop = await feedBoard(page, "fly12345", "i14=1");
+  const stop = await feedBoard(page, "fly12345", "g=20,0");
   await expect.poll(() => fact("far"), { timeout: 15_000 }).toBeGreaterThan(20);
   await stop();
 });

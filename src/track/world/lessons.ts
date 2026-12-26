@@ -13,7 +13,7 @@ export const lessons = {
   "13-clap-dial": { title: "박수 조명 무대", goal: "박수로 켜고 손잡이로 조명 밝기를 바꿔요.", target: "light", theme: "stage" },
   "14-light-sensor": { title: "해 질 녘 산책로", goal: "주변 밝기를 바꾸며 조명 출력을 조절해요.", target: "light", theme: "garden" },
   "15-temp-humidity": { title: "기상 관측소", goal: "온도와 습도를 바꿔 경고등을 켰다가 꺼요.", target: "toggle", theme: "garden" },
-  "16-tilt-pir": { title: "구름 섬 비행", goal: "기울기 스위치를 움직여 경보음을 울려요.", target: "sound", theme: "garden" },
+  "16-tilt-pir": { title: "구름 섬 비행", goal: "센서를 45도보다 많이 기울여 경보음을 울려요.", target: "sound", theme: "garden" },
   "17-ultrasonic": { title: "후진 주차 연습장", goal: "앞 물체까지 거리를 줄였다 늘려 경고등을 바꿔요.", target: "toggle", theme: "road" },
   "18-servo": { title: "항구 회전 크레인", goal: "손잡이로 크레인 팔을 30도 이상 움직여요.", target: "angle", theme: "water" },
   "19-joystick": { title: "조이스틱 주행장", goal: "조이스틱을 양쪽으로 밀어 관제탑 안테나를 30도 이상 돌려요.", target: "angle", theme: "town" },

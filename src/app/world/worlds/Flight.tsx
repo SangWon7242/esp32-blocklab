@@ -2,11 +2,13 @@ import { useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import type { Group } from "three";
 import { FINISH, flightOver, flightSpeed, fly, heightOf, RING, startFlight, type FlightState, type Hazard } from "@/track/world/flight";
+import type { Tilt } from "@/track/sim/engine";
 import { newRun, setBanner, setFact, unmeasured, useTick } from "../api";
 import { At, Ball, Box, Cloud, Cyl, Ground, Slab, Tree, ease, mat, useOwnMat } from "../kit";
 import { Star } from "./star";
 
 /*
+ * 비행기의 자세는 센서의 앞뒤 · 옆 기울기 그대로다 (오르내리는 것은 앞뒤 기울기만 정한다).
  * 비행기는 화면 안 제자리에서 높이만 바뀌고, 하늘길이 다가온다 (x = 물건의 자리 - 날아간 거리).
  * 섬 · 구름은 지나간 것을 앞으로 다시 보내 끝없이 이어진다. 멀리 있는 것일수록 천천히 지나간다.
  */
@@ -14,8 +16,8 @@ const AHEAD = 620, BEHIND = -470;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const loop = (x: number, from: number, span: number) => from + ((((x - from) % span) + span) % span);
 
-function Plane({ x, game, lamp }: { x: number; game: { current: FlightState }; lamp: ReturnType<typeof useOwnMat> }) {
-  const body = useRef<Group>(null), prop = useRef<Group>(null), clock = useRef(0);
+function Plane({ x, game, pose, lamp }: { x: number; game: { current: FlightState }; pose: { current: Tilt }; lamp: ReturnType<typeof useOwnMat> }) {
+  const body = useRef<Group>(null), prop = useRef<Group>(null), clock = useRef(0), bank = useRef(0);
   useTick((s, dt) => {
     const g = game.current, p = body.current;
     if (s.running) clock.current += dt;
@@ -23,8 +25,9 @@ function Plane({ x, game, lamp }: { x: number; game: { current: FlightState }; l
     if (!p) return;
     const idle = g.running ? 0 : Math.sin(clock.current * 2.2) * 4;
     p.position.y = g.y + idle;
-    p.rotation.z = ease(p.rotation.z, g.running ? g.vy * 0.0052 : 0, dt, 9);
-    p.rotation.x = g.safe ? Math.sin(g.safe * 22) * 0.5 : 0;
+    p.rotation.z = ease(p.rotation.z, (pose.current.pitch * Math.PI) / 180, dt, 12);
+    bank.current = ease(bank.current, (-pose.current.roll * Math.PI) / 180, dt, 12);
+    p.rotation.x = bank.current + (g.safe ? Math.sin(g.safe * 22) * 0.5 : 0);
     p.visible = !g.safe || Math.floor(g.safe * 12) % 3 !== 0;
   });
   const red = mat("#e8553a"), cream = mat("#fff3dc"), dark = mat("#2b3a4c");
@@ -116,7 +119,10 @@ function Island({ big }: { big: boolean }) {
 
 const MONSTERS = ["#8d5bd6", "#2f9e8f", "#d6568c"];
 
+const LEVEL: Tilt = { pitch: 0, roll: 0 };
+
 export function Flight() {
+  const pose = useRef(LEVEL);
   const seen = useRef({ run: -1 }), game = useRef(startFlight()), clock = useRef(0), pop = useRef<number[]>([]);
   const [course, show] = useState(game.current.course);
   const rings = useRef<(Group | null)[]>([]), stars = useRef<(Group | null)[]>([]), hazards = useRef<(Group | null)[]>([]);
@@ -131,9 +137,11 @@ export function Flight() {
       show(game.current.course);
     }
     const g = game.current;
-    const tilt = s.devices.find((d) => d.kind === "tilt"), led = s.devices.find((d) => d.kind === "led");
-    const live = Boolean(s.running && s.sim && tilt && !unmeasured(s, tilt));
-    if (live && s.sim && tilt) fly(g, s.sim.inputs.tilted[tilt.part] === true, dt);
+    const gyro = s.devices.find((d) => d.kind === "gyro"), led = s.devices.find((d) => d.kind === "led");
+    const live = Boolean(s.running && s.sim && gyro && !unmeasured(s, gyro));
+    const tilt = (live && gyro && s.sim?.inputs.gyro[gyro.part]) || LEVEL;
+    if (live) fly(g, tilt.pitch, dt);
+    pose.current = flightOver(g) ? LEVEL : tilt;
     const over = flightOver(g), won = over && g.lives > 0;
     // 날개 끝 등은 코드가 켠 LED 그대로다
     lamp.emissiveIntensity = s.running && led && s.sim?.outputs.pins[led.pin] ? 2.8 : 0;
@@ -181,7 +189,7 @@ export function Flight() {
     const score = `링 ${g.passed.size} / ${g.course.rings.length} · 별 ${g.got.size} / ${g.course.stars.length}`;
     if (won) setBanner(s, "활주로 도착!", score, true);
     else if (over) setBanner(s, "세 번 부딪혔어요", score, true);
-    else if (!g.running) setBanner(s, "기울이면 이륙!", !live && w.real ? "보드의 기울기 값을 기다리고 있어요" : "기울이면 떠오르고, 세우면 내려와요");
+    else if (!g.running) setBanner(s, "앞을 들면 이륙!", !live && w.real ? "보드의 기울기 값을 기다리고 있어요" : "들면 떠오르고, 숙이면 내려와요");
     else if (g.safe) setBanner(s, "쿵!", `남은 기회 ${g.lives}번`);
     else setBanner(s);
   });
@@ -193,7 +201,7 @@ export function Flight() {
       </group>
       {range(5).map((i) => <group key={i} ref={(g) => { near.current[i] = g; }} position={[0, -5, -150 - (i % 2) * 130]}><Island big={i % 2 === 0} /></group>)}
       {range(9).map((i) => <group key={i} ref={(g) => { far.current[i] = g; }}><Cloud at={[0, 190 + (i % 3) * 95, -620 - (i % 2) * 160]} s={0.8 + (i % 3) * 0.3} drift={0} /></group>)}
-      <Plane x={home} game={game} lamp={lamp} />
+      <Plane x={home} game={game} pose={pose} lamp={lamp} />
       {course.rings.map((_, i) => (
         <group key={i} ref={(g) => { rings.current[i] = g; }} rotation={[0, 0.95, 0]} visible={false}>
           <mesh material={mat("#ffc51f", { emissive: "#ff9d00", glow: 0.4 })} castShadow><torusGeometry args={[RING + 4, 4, 12, 40]} /></mesh>

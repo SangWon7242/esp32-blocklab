@@ -1,4 +1,4 @@
-import { TiltControl } from "./TiltControl";
+import { GyroPad } from "./GyroPad";
 import { JoystickPad } from "./JoystickPad";
 import { useEffect, useRef, useState } from "react";
 import type { StoreApi } from "zustand";
@@ -16,10 +16,10 @@ import type { ViewerState } from "../track/wiring3d/store";
 
 type Kind = Device["kind"];
 /** 이 칸이 다룰 수 있는 종류 */
-const HANDLED: Kind[] = ["joystick", "keypad", "irrx", "button", "touch", "pot", "photo", "ultrasonic", "pir", "sound", "flame", "obstacle", "tilt", "dht", "soil", "water", "rfid"];
+const HANDLED: Kind[] = ["joystick", "keypad", "irrx", "button", "touch", "pot", "photo", "ultrasonic", "pir", "sound", "flame", "obstacle", "tilt", "gyro", "dht", "soil", "water", "rfid"];
 const NAME: Partial<Record<Kind, string>> = {
   joystick: "조이스틱", keypad: "키패드", irrx: "리모컨", button: "버튼", touch: "터치", pot: "손잡이", photo: "주변 밝기", ultrasonic: "앞 물체까지 거리", pir: "사람 움직임", sound: "소리", flame: "불꽃",
-  obstacle: "앞에 물건", tilt: "기울이기", dht: "온도 · 습도", soil: "흙의 촉촉함", water: "물통의 물", rfid: "카드",
+  obstacle: "앞에 물건", tilt: "기울이기", gyro: "기울기", dht: "온도 · 습도", soil: "흙의 촉촉함", water: "물통의 물", rfid: "카드",
 };
 
 export const sensorPanelDevices = (devices: readonly Device[], drives: readonly Kind[] = []) =>
@@ -126,7 +126,12 @@ export function SensorPanel({ store, devices, real, measured, game }: Props) {
               case "pir": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.motion} disabled={real} onCheckedChange={(v) => set((i) => { i.motion = v; })} aria-label={label} /></div>;
               case "flame": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.flame} disabled={real} onCheckedChange={(v) => set((i) => { i.flame = v; })} aria-label={label} /></div>;
               case "obstacle": return <div key={key} className={row}><span>{label}</span><Switch checked={inputs.obstacle[d.part] === true} disabled={real} onCheckedChange={(v) => set((i) => { i.obstacle[d.part] = v; })} aria-label={label} /></div>;
-              case "tilt": if (game) return <TiltControl key={key} part={d.part} real={real} />; return <div key={key}><div className={row}><span>{label}</span><Switch checked={inputs.tilted[d.part] === true} disabled={real} onCheckedChange={(v) => set((i) => { i.tilted[d.part] = v; })} aria-label={label} /></div></div>;
+              case "gyro": if (game) return <GyroPad key={key} part={d.part} real={real} />; return <div key={key}>{([["pitch", "앞뒤"], ["roll", "옆"]] as const).map(([axis, name]) => {
+                const t = inputs.gyro[d.part] ?? { pitch: 0, roll: 0 };
+                return <div className={row} key={axis}><span>{name} {label} <span className="font-mono text-xs tabular-nums">{Math.round(t[axis])}도</span></span>
+                  {slider(t[axis], 90, (v) => set((i) => { i.gyro[d.part] = { ...(i.gyro[d.part] ?? { pitch: 0, roll: 0 }), [axis]: v }; }), `${name} ${label}`, -90)}</div>;
+              })}</div>;
+              case "tilt": return <div key={key}><div className={row}><span>{label}</span><Switch checked={inputs.tilted[d.part] === true} disabled={real} onCheckedChange={(v) => set((i) => { i.tilted[d.part] = v; })} aria-label={label} /></div></div>;
               case "sound":
                 return <div key={key} className={row}><span>{label}</span><button type="button" disabled={real} onClick={() => pulse(key, (i) => { i.sound = 1; }, (i) => { i.sound = 0; }, 300)} className="h-8 rounded-md border border-black/15 px-3 outline-none focus-visible:ring-2 focus-visible:ring-[#1d2733]/50 disabled:opacity-60">박수 치기</button></div>;
               case "rfid":

@@ -1,40 +1,53 @@
 import { describe, expect, it } from "vitest";
 import { MissionEngine } from "./mission";
-import { courseOf, flightMissions, flightOver, fly, HIGH, LOW, RINGS, STARS, startFlight, type FlightState } from "./flight";
+import { climbOf, courseOf, flightMissions, flightOver, fly, HIGH, LOW, RINGS, STARS, startFlight, type FlightState } from "./flight";
 
 const DT = 1 / 60;
-const play = (g: FlightState, tilt: (g: FlightState) => boolean, sec = 60) => { for (let t = 0; t < sec; t += DT) fly(g, tilt(g), DT); return g; };
+const play = (g: FlightState, pitch: (g: FlightState) => number, sec = 60) => { for (let t = 0; t < sec; t += DT) fly(g, pitch(g), DT); return g; };
 /** 링을 잇는 길을 보고 모는 조종사. late 는 늦게 알아채는 초, every 는 다시 판단하는 간격 */
 const pilot = (late = 0, every = 0) => {
-  let last = -1, hold = true;
+  let last = -1, hold = 20;
   return (g: FlightState) => {
     if (g.running && g.time - last < every) return hold;
     last = g.time;
     const at = g.x + 130 * (0.22 - late), rings = g.course.rings;
     const i = rings.findIndex((r) => r.x > at), b = rings[i < 0 ? RINGS - 1 : i], a = i > 0 ? rings[i - 1] : { x: 0, y: 70 };
     const want = i < 0 ? b.y : a.y + ((b.y - a.y) * (at - a.x)) / (b.x - a.x);
-    return (hold = !g.running || g.y + g.vy * 0.2 < want);
+    return (hold = !g.running ? 20 : Math.max(-30, Math.min(30, (want - g.y - g.vy * 0.2) * 1.8)));
   };
 };
 const facts = (g: FlightState) => ({ rings: g.passed.size, stars: g.got.size, lives: g.lives, finished: flightOver(g) && g.lives > 0 });
 const seeds = Array.from({ length: 80 }, (_, i) => i + 1);
 
-describe("기울기 비행", () => {
-  it("처음 기울일 때까지 기다린다", () => {
-    expect(play(startFlight(), () => false, 5)).toMatchObject({ x: 0, y: 70, running: false });
+describe("자이로 비행", () => {
+  it("앞을 들 때까지 기다린다 (손떨림으로는 떠나지 않는다)", () => {
+    expect(play(startFlight(), () => 5, 5)).toMatchObject({ x: 0, y: 70, running: false });
   });
-  it("기울이면 떠오르고 세우면 내려오며, 하늘과 땅을 벗어나지 않는다", () => {
+  it("앞을 들면 떠오르고 숙이면 내려오며, 하늘과 땅을 벗어나지 않는다", () => {
     const g = startFlight();
-    play(g, () => true, 0.6);
+    play(g, () => 30, 0.6);
     expect(g.y).toBeGreaterThan(85);
     const high = g.y;
-    play(g, () => false, 1);
+    play(g, () => -30, 1);
     expect(g.y).toBeLessThan(high);
-    for (const tilt of [true, false]) {
+    for (const pitch of [60, -60]) {
       const s = startFlight();
-      fly(s, true, DT);
-      for (let i = 0; i < 1500; i++) { fly(s, tilt, DT); expect(s.y).toBeGreaterThanOrEqual(LOW); expect(s.y).toBeLessThanOrEqual(HIGH); }
+      fly(s, 20, DT);
+      for (let i = 0; i < 1500; i++) { fly(s, pitch, DT); expect(s.y).toBeGreaterThanOrEqual(LOW); expect(s.y).toBeLessThanOrEqual(HIGH); }
     }
+  });
+  it("많이 기울일수록 빨리 바뀌고, 평평하면 그 높이로 난다", () => {
+    expect([0, 3, -4].map((p) => Math.abs(climbOf(p)))).toEqual([0, 0, 0]);
+    expect(climbOf(12)).toBeGreaterThan(0);
+    expect(climbOf(20)).toBeGreaterThan(climbOf(12));
+    expect(climbOf(-20)).toBe(-climbOf(20));
+    expect(climbOf(80)).toBe(climbOf(30));
+    const g = startFlight();
+    play(g, () => 30, 0.6);
+    play(g, () => 0, 1.5);
+    const y = g.y;
+    play(g, () => 2, 2);
+    expect(Math.abs(g.y - y)).toBeLessThan(1);
   });
   it("어느 판이든 길을 잘 따라가면 링과 별을 모두 얻고 부딪히지 않는다", () => {
     for (const seed of seeds) {
@@ -46,21 +59,21 @@ describe("기울기 비행", () => {
     const won = seeds.filter((seed) => { const g = play(startFlight(seed), pilot(0.12, 0.25)); return g.lives > 0 && g.passed.size >= 7; });
     expect(won.length).toBeGreaterThan(seeds.length * 0.8);
   });
-  it("계속 기울이거나 세워 두기만 해서는 어느 판도 미션을 마칠 수 없다", () => {
-    for (const seed of seeds) for (const tilt of [() => true, (g: FlightState) => !g.running]) {
-      const g = play(startFlight(seed), tilt);
+  it("한 자세로만 있어서는 어느 판도 미션을 마칠 수 없다", () => {
+    for (const seed of seeds) for (const pitch of [30, 0, -30]) {
+      const g = play(startFlight(seed), (f) => (f.running ? pitch : 20));
       expect(g.passed.size).toBeLessThan(7);
     }
   });
   it("부딪히면 기회를 하나 잃고, 잠깐은 다시 잃지 않는다", () => {
     const g = startFlight();
-    fly(g, true, DT);
+    fly(g, 20, DT);
     const h = g.course.hazards[0];
     g.x = h.x - 1; g.y = LOW;
-    fly(g, false, DT);
+    fly(g, 0, DT);
     expect(g.lives).toBe(2);
     g.hit.clear();
-    fly(g, false, DT);
+    fly(g, 0, DT);
     expect(g.lives).toBe(2);
   });
   it("하늘길은 판마다 다르고 같은 판 번호면 같다", () => {
