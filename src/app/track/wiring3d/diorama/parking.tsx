@@ -69,12 +69,17 @@ function ClickCar() {
   const z = useRef(40);
   const toggle = () => {
     parked.current = !parked.current;
+    const s = api.getState(), part = partOf(s, "obstacle");
+    if (s.sim && !s.world?.real && part !== undefined) s.sim.inputs.obstacle[part] = parked.current;
     api.getState().invalidate();
   };
   useFrame((_, dt) => {
     const s = api.getState();
     const part = partOf(s, "obstacle");
-    if (s.sim && part !== undefined) s.sim.inputs.obstacle[part] = parked.current;
+    if (s.sim && part !== undefined) {
+      if (s.world) parked.current = !!s.sim.inputs.obstacle[part];
+      else s.sim.inputs.obstacle[part] = parked.current;
+    }
     const goal = parked.current ? WALL_Z + 8 : 40;
     const before = z.current;
     z.current = ease(z.current, goal, dt, 4);

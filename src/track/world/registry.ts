@@ -1,3 +1,4 @@
+import { lessons, isLesson, type LessonId } from "./lessons";
 import { parseProjectId } from "../projects/recipe";
 
 /*
@@ -7,7 +8,7 @@ import { parseProjectId } from "../projects/recipe";
  * 새 월드를 더할 때: ① worlds/ 에 장면 ② worlds/index.ts 에 불러오기 ③ 여기에 챕터 연결.
  */
 
-export type WorldId = "lighthouse" | "store-door" | "classroom-blind" | "parking-gate" | "fire-alarm";
+export type WorldId = LessonId | "lighthouse" | "store-door" | "classroom-blind" | "parking-gate" | "fire-alarm";
 
 const BY_CHAPTER: Record<string, WorldId> = {
   "01": "lighthouse",
@@ -24,6 +25,7 @@ const GATE_INPUTS = ["ultrasonic", "obstacle", "rfid", "button", "touch"];
 export function worldFor(chapterId: string | null | undefined): WorldId | null {
   if (!chapterId) return null;
   const n = /^(\d+)-/.exec(chapterId)?.[1];
+  if (isLesson(chapterId)) return chapterId;
   if (n) return BY_CHAPTER[n] ?? null;
   const r = parseProjectId(chapterId);
   if (!r) return null;
@@ -67,4 +69,7 @@ export function worldKind(chapterId: string | null | undefined): WorldKind {
 }
 
 /** 전용 월드가 있는 챕터 번호들 (지원 현황표 · 시험) */
-export const WORLD_CHAPTERS: Readonly<Record<string, WorldId>> = BY_CHAPTER;
+export const WORLD_CHAPTERS: Readonly<Record<string, WorldId>> = {
+  ...BY_CHAPTER,
+  ...Object.fromEntries(Object.keys(lessons).filter(isLesson).map(id => [id.slice(0, 2), id])),
+};

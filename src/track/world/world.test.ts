@@ -442,7 +442,7 @@ describe("등록부", () => {
     expect(worldFor("mix-ultrasonic-servo")).toBe("parking-gate");
     expect(worldFor("mix-flame-buzzer-servo")).toBe("fire-alarm");
     expect(worldFor("mix-button-led")).toBeNull();
-    expect(worldFor("02-breathing-led")).toBeNull();
+    expect(worldFor("02-breathing-led")).toBe("02-breathing-led");
     expect(worldFor("mix-nope")).toBeNull();
   });
 

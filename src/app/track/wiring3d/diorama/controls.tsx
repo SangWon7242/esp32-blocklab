@@ -180,9 +180,15 @@ export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, l
   }, () => { grab.current = null; });
   useFrame(() => {
     const s = api.getState();
-    const d = Math.max(2, (pos.current - sensor) / perCm);
+    let d = Math.max(2, (pos.current - sensor) / perCm);
     const part = s.devices.find((x) => x.kind === "ultrasonic" && (trig === undefined || x.trig === trig))?.part;
-    if (s.sim && part !== undefined) s.sim.inputs.distance[part] = Math.round(d * 10) / 10;
+    if (s.sim && part !== undefined) {
+      const value = s.sim.inputs.distance[part];
+      if (s.world && grab.current === null && value !== undefined) {
+        d = value;
+        pos.current = THREE.MathUtils.clamp(sensor + d * perCm, min, max);
+      } else if (!s.world?.real) s.sim.inputs.distance[part] = Math.round(d * 10) / 10;
+    }
     if (g.current) { if (axis === "x") g.current.position.x = pos.current; else g.current.position.z = pos.current; }
     const text = `${d.toFixed(1)} cm`;
     if (tag.text !== text) {
@@ -267,8 +273,12 @@ export function Walker({ center, R, start, children }: { center: V3; R: number; 
   });
   useFrame(() => {
     const s = api.getState();
-    const inside = new THREE.Vector2(pos.current.x - C.x, pos.current.z - C.z).length() < R;
-    if (s.sim && s.sim.inputs.motion !== inside) { s.sim.inputs.motion = inside; s.invalidate(); }
+    let inside = new THREE.Vector2(pos.current.x - C.x, pos.current.z - C.z).length() < R;
+    if (s.world && s.sim && !s.dragging && s.sim.inputs.motion !== inside) {
+      inside = s.sim.inputs.motion;
+      pos.current.set(inside ? C.x : C.x + R + 10, 0, C.z);
+    }
+    if (!s.world?.real && s.sim && s.sim.inputs.motion !== inside) { s.sim.inputs.motion = inside; s.invalidate(); }
     mat.color.set(inside ? "#f08c00" : "#2f9e44");
     mat.opacity = inside ? 0.18 : 0.1;
     g.current?.position.copy(pos.current);
@@ -323,7 +333,7 @@ export function Clap({ at }: { at: V3 }) {
   useFrame((_, dt) => {
     const s = api.getState();
     const v = s.sim?.inputs.sound ?? 0;
-    if (s.sim && v > 0) { s.sim.inputs.sound = Math.max(0, v - dt * 2.2); s.invalidate(); }
+    if (!s.world?.real && s.sim && v > 0) { s.sim.inputs.sound = Math.max(0, v - dt * 2.2); s.invalidate(); }
     rings.current?.children.forEach((m, k) => { m.visible = v > 0.05; m.scale.setScalar(4 + (1 - v) * 20 + k * 6); });
   });
   return (

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /*
  * 체험 월드 (전체 화면 3D 체험):
  *   - 수업 화면 위에 덮어 열고, 나오면 하던 자리(편집기 · 보드 연결) 그대로
- *   - 관련 있는 장면이 있는 수업만 전용 월드, 없으면 그 수업의 현장 모형 (단추 이름도 그렇게 — 회로뿐이면 단추가 없다)
+ *   - 모든 정규 수업과 체험 수업에서 장면과 미션을 연다
  *   - 실제 보드가 보낸 줄만 따라 움직이고, 끊기면 끊겼다고 알린다
  *   - 좁은 화면에서도 단추가 화면 안에 있다
  */
@@ -26,6 +26,7 @@ async function setup(page: Page, settings: Record<string, unknown> = {}) {
 const world = (page: Page) => page.getByTestId("world");
 
 test("챕터 화면: 「체험 월드」 를 누르면 화면을 덮어 열리고 ESC 로 닫힌다", async ({ page }) => {
+  test.slow();
   await setup(page);
   await page.goto("/#/track/01-led");
   await page.getByTestId("world-start").click();
@@ -42,29 +43,23 @@ test("챕터 화면: 「체험 월드」 를 누르면 화면을 덮어 열리�
   await expect(page.getByTestId("chapter-start")).toBeVisible();
 });
 
-test("단추의 이름은 열리는 것과 같다: 전용 월드 · 현장 모형 · (회로뿐이면) 단추 없음", async ({ page }) => {
+test("회로와 현장 모형 수업에서 체험 월드를 열고 닫는다", async ({ page }) => {
   test.setTimeout(90_000);
   await setup(page);
   // 전용 월드
   await page.goto("/#/track/10-auto-door");
   await expect(page.getByTestId("world-start")).toHaveAttribute("data-kind", "world");
   await expect(page.getByTestId("world-start")).toContainText("체험 월드");
-  // 회로뿐인 수업: 열어도 브레드보드만 보이므로 단추를 내지 않는다 (회로 3D 는 배선 그림의 「크게 보기」 에 있다)
-  await page.goto("/#/track/03-traffic-light");
-  await expect(page.getByTestId("chapter-start")).toBeVisible();
-  await expect(page.getByTestId("world-start")).toHaveCount(0);
-  // 현장 모형만 있는 수업: 「현장 모형」 — 열면 현장부터, 완성 예시가 바로 돈다
-  await page.goto("/#/track/40-crosswalk");
-  await expect(page.getByTestId("world-start")).toHaveAttribute("data-kind", "site");
-  await expect(page.getByTestId("world-start")).toContainText("현장 모형");
-  await page.getByTestId("world-start").click();
-  await expect(world(page)).toHaveAttribute("data-world", "legacy");
-  await expect(page.getByTestId("world-title")).toHaveText("보행자 신호등");
-  await expect(world(page)).toContainText("현장 모형");
-  await expect(world(page).getByRole("button", { name: "현장" })).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
-  await expect(world(page).getByTestId("wiring-3d-run")).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
-  await page.keyboard.press("Escape");
-  await expect(world(page)).toHaveCount(0);
+  for (const id of ["03-traffic-light","40-crosswalk"]) {
+    await page.goto("/#/track/"+id);
+    await expect(page.getByTestId("world-start")).toHaveAttribute("data-kind", "world");
+    await page.getByTestId("world-start").click();
+    await expect(world(page)).toHaveAttribute("data-world", id, { timeout: 30_000 });
+    await expect(world(page)).toHaveAttribute("data-running","true",{timeout:30000});
+    await expect(world(page).getByTestId("world-mission")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(world(page)).toHaveCount(0);
+  }
 });
 
 test("단계 화면: 편집기를 덮어 열고, 내 코드 · 실제 보드 모드를 고른 뒤 나와도 편집기가 그대로", async ({ page }) => {
@@ -174,7 +169,7 @@ test("관련 있는 장면이 있는 수업만 전용 월드로, 없으면 그 �
     // 흙이 마르면 물 주는 펌프 · 흙으로 서보: 차단기 · 화재와 관련이 없다 → 그 프로젝트의 현장 모형
     ["mix-soil-relay", "legacy"],
     ["mix-soil-servo", "legacy"],
-    ["03-traffic-light", "legacy"],
+    ["03-traffic-light", "03-traffic-light"],
   ];
   for (const [chapter, expected] of cases) {
     await page.goto(`/#/world/${chapter}`);
