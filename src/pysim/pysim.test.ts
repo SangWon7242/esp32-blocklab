@@ -297,3 +297,34 @@ describe("정적 파일", () => {
     expect(staleAssets()).toEqual([]);
   });
 });
+
+describe("자이로 센서 모듈", () => {
+  const SETUP = "from machine import Pin, SoftI2C\nimport mpu6050\nimport time\ni2c = SoftI2C(scl=Pin(22), sda=Pin(21))\ngyro = mpu6050.MPU6050(i2c)\n";
+
+  it("기울기를 바꾸면 어느 쪽이든 커지는 각도와 앞뒤 · 옆 값을 준다", async () => {
+    const { py, sim } = pySim(`${SETUP}while True:\n    print(gyro.tilt(), gyro.pitch(), gyro.roll())\n    time.sleep(0.1)\n`, [{ kind: "gyro", part: 1 }]);
+    await runPy(sim, py, 0.3);
+    expect(sim.outputs.serial.at(-1)).toBe("0 0 0");
+    sim.inputs.gyro[1] = { pitch: -50, roll: 0 };
+    await runPy(sim, py, 0.3);
+    expect(sim.outputs.serial.at(-1)).toBe("50 -50 0");
+    sim.inputs.gyro[1] = { pitch: 0, roll: 70 };
+    await runPy(sim, py, 0.3);
+    expect(sim.outputs.serial.at(-1)).toBe("70 0 70");
+  });
+
+  it("도는 동안만 빠르기가 크고, 기운 채 멈추면 0 이다", async () => {
+    const { py, sim } = pySim(`${SETUP}while True:\n    print(gyro.spin())\n    time.sleep(0.05)\n`, [{ kind: "gyro", part: 1 }]);
+    for (let i = 0; i < 12; i++) { sim.inputs.gyro[1] = { pitch: i * 5, roll: 0 }; await runPy(sim, py, 0.05); }
+    expect(Number(sim.outputs.serial.at(-1))).toBeGreaterThan(50);
+    await runPy(sim, py, 0.5);
+    expect(sim.outputs.serial.at(-1)).toBe("0");
+  });
+
+  it("센서가 배선에 없으면 실물처럼 OSError 로 멈춘다", async () => {
+    const { py, sim } = pySim(`${SETUP}print(gyro.tilt())\n`);
+    await runPy(sim, py, 0.3);
+    expect(sim.outputs.serial.join("\n")).not.toMatch(/^\d+$/m);
+    expect(py.error()?.message).toContain("OSError");
+  });
+});

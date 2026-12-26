@@ -167,6 +167,12 @@ export function pyBehavior(code: string | (() => string), opts: PyOptions = {}):
     const list = devices();
     for (const key of s.watch) {
       if (key === "card") { snap.card = b.card() ?? ""; continue; }
+      if (key === "gyro") {
+        if (list && !list.some((x) => x.kind === "gyro")) { snap.gyro = "x"; continue; }
+        const v = b.gyro();
+        snap.gyro = `${v.pitch},${v.roll}`;
+        continue;
+      }
       const pin = Number(key.slice(1));
       switch (key[0]) {
         case "d": snap[key] = b.read(pin); break;

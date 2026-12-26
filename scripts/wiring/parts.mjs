@@ -64,6 +64,21 @@ export const oled = (x, y, opt = {}) => {
   });
 };
 
+/**
+ * 자이로 센서 모듈 GY-521(MPU6050, I2C). 핀 여덟 개 중 VCC · GND · SCL · SDA 넷만 쓴다.
+ * 실물 순서: 핀을 위로 두면 왼→오 INT AD0 XCL XDA SDA SCL GND VCC, X 화살표는 핀 반대쪽 · Y 화살표는 VCC 쪽을 가리킨다.
+ */
+export const gyro = (x, y, opt = {}) =>
+  module({
+    kind: "mpu6050",
+    x, y, w: 168, h: 126, color: "#1d4f91", pins: ["INT", "AD0", "XCL", "XDA", "SDA", "SCL", "GND", "VCC"], side: "top", firstPin: 14,
+    title: opt.title ?? "자이로 센서", titleAt: opt.titleAt,
+    decor: (x, y) => `<rect x="${x + 66}" y="${y + 58}" width="34" height="34" rx="2" fill="#17181b" stroke="none"/><circle cx="${x + 70.5}" cy="${y + 62.5}" r="1.8" fill="#868e96" stroke="none"/>`
+      + [x + 22, x + 146].map((cx) => `<circle cx="${cx}" cy="${y + 106}" r="11" fill="var(--card)" stroke="#dbe4ff" stroke-width="1.5"/>`).join("")
+      + `<g fill="none" stroke="#ffffff" stroke-width="2"><path d="M${x + 24} ${y + 56} v28 m-4 -5 l4 5 l4 -5"/><path d="M${x + 116} ${y + 82} h28 m-5 -4 l5 4 l-5 4"/></g>`
+      + `<text x="${x + 34}" y="${y + 82}" font-size="12" font-weight="700" fill="#ffffff" stroke="none">X</text><text x="${x + 126}" y="${y + 74}" font-size="12" font-weight="700" fill="#ffffff" stroke="none">Y</text>`,
+  });
+
 /** RFID RC522 (I2C, 핀 GND VCC SDA SCL) */
 export const rfid = (x, y, opt = {}) =>
   module({

@@ -1,5 +1,5 @@
 import type { Device } from "../sim/circuit";
-import { soilAdc, waterAdc, type Simulator } from "../sim/engine";
+import { soilAdc, tiltAngle, waterAdc, type Simulator } from "../sim/engine";
 import type { DeviceStateStore } from "./deviceState";
 import { deviceId, NATURE_OF, UNIT_OF, WORLD_PROTOCOL, type WorldEvent, type WorldEventKind } from "./events";
 
@@ -41,6 +41,7 @@ export function observeSim(sim: Simulator, devices: readonly Device[]): Sample[]
         break;
       case "button": out.push({ kind: "digital_input", module: "button", pin: d.pin, value: i.pressed[d.part] ? (d.activeLow ? 0 : 1) : d.activeLow ? 1 : 0 }); break;
       case "tilt": out.push({ kind: "digital_input", module: "tilt", pin: d.pin, value: !i.tilted[d.part] ? (d.activeLow ? 0 : 1) : d.activeLow ? 1 : 0 }); break;
+      case "gyro": out.push({ kind: "tilt_angle", module: "gyro", pin: null, value: tiltAngle(i.gyro[d.part] ?? { pitch: 0, roll: 0 }) }); break;
       case "pir": out.push({ kind: "digital_input", module: "pir", pin: d.pin, value: i.motion ? 1 : 0 }); break;
       case "obstacle": out.push({ kind: "digital_input", module: "obstacle", pin: d.pin, value: i.obstacle[d.part] ? 0 : 1 }); break;
       case "touch": out.push({ kind: "analog_input", module: "touch", pin: d.pin, value: i.pressed[d.part] ? 100 : 600 }); break;

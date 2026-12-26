@@ -375,8 +375,36 @@ describe("보드에서 돌려 보기 (MicroPython)", () => {
     expect(find(r.lines.flatMap((l) => l.items), "t")).toEqual({ k: "t", text: "DOOR OPEN\n12 cm" });
   });
 
+  it("자이로 센서: 학생 코드가 읽은 각도만 보낸다 (타이머가 센서를 따로 읽지 않는다)", async () => {
+    const code = "import mpu6050\ngyro = mpu6050.MPU6050(None)\n";
+    const out: string[] = [];
+    const mp = await loadMicroPython((l) => out.push(l));
+    mp.runPython(FAKE_MACHINE);
+    mp.runPython([
+      "class _G:",
+      "    reads = 0",
+      "    def __init__(self, i2c, addr=0x68):",
+      "        self.last = None",
+      "    def tilt(self):",
+      "        _G.reads += 1",
+      "        self.last = (30, -5)",
+      "        return 30",
+      "class _S:",
+      "    MPU6050 = _G",
+      "sys.modules['mpu6050'] = _S()",
+    ].join("\n"));
+    mp.runPython(worldPrologue("abc123", code).code!);
+    const f = new WorldLinkFilter();
+    f.expectReady("abc123");
+    const step = (py: string) => { out.length = 0; mp.runPython(py); return f.push(out.map((l) => `${l}\n`).join("")); };
+    expect(find(step(`${code}_bw_tick(None)`).lines.flatMap((l) => l.items), "g")).toBeUndefined();
+    const r = step("gyro.tilt()\n_bw_tick(None)\n_bw_tick(None)\nprint(_G.reads)");
+    expect(r.text).toBe("1\n");
+    expect(r.lines.flatMap((l) => l.items).filter((x) => x.k === "g")).toEqual([{ k: "g", pitch: 30, roll: -5 }]);
+  });
+
   it("준비 코드는 한 번에 보낼 만한 크기다", async () => {
-    const b = await board("import dht\nimport ssd1306\nimport neopixel\nfrom machine import Pin\n");
+    const b = await board("import dht\nimport ssd1306\nimport neopixel\nimport mpu6050\nfrom machine import Pin\n");
     // 256바이트씩 10ms 간격으로 보낸다: 9000자면 0.4초 안쪽이다
     expect(b.proLength).toBeLessThan(10000);
   });

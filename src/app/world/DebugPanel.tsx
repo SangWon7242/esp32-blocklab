@@ -13,7 +13,7 @@ import type { RunMode } from "./runtime";
 
 /** 부품 이름 (배선의 종류 → 화면 글) */
 const MODULE: Record<string, string> = {
-  led: "LED", rgb: "RGB LED", button: "버튼", touch: "터치", tilt: "기울기", buzzer: "부저", pot: "손잡이", photo: "빛 센서", servo: "서보",
+  led: "LED", rgb: "RGB LED", button: "버튼", touch: "터치", tilt: "기울기", gyro: "자이로 센서", buzzer: "부저", pot: "손잡이", photo: "빛 센서", servo: "서보",
   ultrasonic: "초음파", oled: "OLED", dht: "온습도", pir: "사람 감지", sound: "소리", flame: "불꽃", soil: "토양 수분", water: "수위", relay: "릴레이",
   joystick: "조이스틱", fan: "팬", obstacle: "장애물", neopixel: "네오픽셀", pin: "핀",
 };

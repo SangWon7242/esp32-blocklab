@@ -25,6 +25,8 @@ export type Inputs = {
   motion: boolean;
   /** 기울인 틸트 스위치 */
   tilted: Record<number, boolean>;
+  /** 부품 번호 → 자이로 센서 모듈의 앞뒤 · 옆 기울기 (도, 평평하면 0 · 0) */
+  gyro: Record<number, Tilt>;
   /** 소리 크기 0~1 (박수를 치면 잠깐 커진다) */
   sound: number;
   /** 불꽃이 가까이 있는지 */
@@ -52,8 +54,14 @@ export type Inputs = {
   aiLabel: string;
 };
 
+/** 모듈의 자세: 앞뒤(X 화살표 쪽을 들면 +) · 옆(Y 화살표 쪽을 들면 +) 기울기, 도 */
+export type Tilt = { pitch: number; roll: number };
+const RAD = Math.PI / 180;
+/** 평평한 자세에서 기울어진 각도 0~180 (mpu6050.py 의 tilt() 와 같다) */
+export const tiltAngle = (t: Tilt) => Math.round(Math.acos(Math.max(-1, Math.min(1, Math.cos(t.pitch * RAD) * Math.cos(t.roll * RAD)))) / RAD);
+
 export const defaultInputs = (): Inputs => ({
-  pressed: {}, knob: {}, joy: {}, light: 0.75, covered: {}, distance: {}, motion: false, tilted: {},
+  pressed: {}, knob: {}, joy: {}, light: 0.75, covered: {}, distance: {}, motion: false, tilted: {}, gyro: {},
   sound: 0, flame: false, obstacle: {}, temp: 24, humidity: 45, soil: 0.3, water: 0.8, card: null, keys: [], ir: [], web: [], aiCard: "none",
   body: { head: 70, left: 30, right: 30 }, aiLabel: "",
 });
@@ -106,6 +114,8 @@ export type Board = {
   distance: (trig?: number) => number;
   /** 온습도 (dht.temperature(), dht.humidity()) */
   dht: () => { temp: number; humidity: number };
+  /** 자이로 센서 모듈: 앞뒤 · 옆 기울기와 기울어진 각도 (gyro.pitch() · gyro.roll() · gyro.tilt()) */
+  gyro: () => Tilt & { tilt: number };
   /** RFID 카드 번호 (없으면 null) */
   card: () => string | null;
   /** 키패드에서 새로 누른 키 (없으면 null) */
@@ -262,6 +272,13 @@ export class Simulator {
         note("온도", `${sim.inputs.temp} °C`);
         note("습도", `${sim.inputs.humidity} %`);
         return { temp: sim.inputs.temp, humidity: sim.inputs.humidity };
+      },
+      gyro: () => {
+        const d = sim.find("gyro");
+        const t = (d && sim.inputs.gyro[d.part]) ?? { pitch: 0, roll: 0 };
+        const v = { pitch: Math.round(t.pitch), roll: Math.round(t.roll), tilt: tiltAngle(t) };
+        note("기울어진 각도", `${v.tilt}도`);
+        return v;
       },
       card: () => { note("카드", sim.inputs.card ?? "없음"); return sim.inputs.card; },
       key: () => sim.inputs.keys.shift() ?? null,

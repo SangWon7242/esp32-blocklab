@@ -1,13 +1,16 @@
-from machine import Pin
+from machine import Pin, SoftI2C
+import mpu6050
 import time
 
-tilt = Pin(14, Pin.IN)
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+gyro = mpu6050.MPU6050(i2c)
 led = Pin(26, Pin.OUT)
 buzzer = Pin(25, Pin.OUT)  # 능동 부저
 
 while True:
-    print(tilt.value())
-    if tilt.value() == 1:  # 넘어졌으면 삐삐 경보
+    angle = gyro.tilt()
+    print(angle)
+    if angle > 45:  # 넘어졌으면 삐삐 경보
         led.value(1)
         buzzer.value(1)
         time.sleep(0.2)

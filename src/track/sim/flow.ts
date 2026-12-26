@@ -50,7 +50,7 @@ const PART_NAME: Record<string, string> = {
 const PROP_NAME: Record<string, string> = { battery: "건전지", jack: "전원 플러그", pump: "펌프" };
 const LED_COLOR: Record<string, string> = { "#e03131": "빨강", "#2f9e44": "초록", "#fab005": "노랑", "#f59f00": "노랑", "#1c7ed6": "파랑", "#1971c2": "파랑" };
 const MODULE_NAME: Record<string, string> = {
-  dht: "온습도 센서", fan: "팬 모듈", flame: "불꽃 센서", joystick: "조이스틱", keypad: "키패드", ldr: "조도 센서 모듈", oled: "OLED 화면", pir: "인체 감지 센서",
+  dht: "온습도 센서", fan: "팬 모듈", flame: "불꽃 센서", joystick: "조이스틱", keypad: "키패드", ldr: "조도 센서 모듈", oled: "OLED 화면", mpu6050: "자이로 센서 모듈", pir: "인체 감지 센서",
   relay: "릴레이 모듈", rfid: "RFID 모듈", rgb: "RGB LED", rgbmod: "RGB LED 모듈", soil: "토양 수분 센서", sound: "소리 센서", tm1637: "숫자 화면", ultrasonic: "초음파 센서", water: "수위 센서", ir: "적외선 수신 모듈",
   irobstacle: "장애물 감지 센서",
 };
@@ -72,6 +72,8 @@ function modeOf(n: number, devices: Device[], farModulePins: string[]): "in" | "
     }
   }
   // 핀별 장치가 없는 모듈 (OLED · RFID · 키패드 · 숫자 화면): 핀 이름으로
+  // 자이로 센서: SDA 로 잰 값이 보드로 온다
+  if (farModulePins.includes("SDA") && devices.some((d) => d.kind === "gyro") && !devices.some((d) => d.kind === "oled")) return "in";
   if (farModulePins.some((p) => /^C\d$/.test(p) || p === "MISO" || p === "Echo")) return "in";
   return "out";
 }

@@ -1,3 +1,7 @@
+import { Flight } from "./Flight";
+import { flightMissions, RINGS, STARS } from "@/track/world/flight";
+import { DrivingRange } from "./DrivingRange";
+import { drivingMissions } from "@/track/world/drive";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import type { Group } from "three";
@@ -232,7 +236,7 @@ function Installation({ id }: { id: LessonId }) {
       <Cyl at={[0, 3, 0]} r={street ? 25 : 121} h={7} mat={mat(ink)} />
       {street && <Street traffic={traffic} />}
       {target === "angle" || target === "reverse" ? (
-        <Machine fan={target === "reverse"} antenna={id === "19-joystick"} />
+        <Machine fan={target === "reverse"} antenna={false} />
       ) : ["screen", "web", "digits", "pitch", "sound"].includes(target) ? (
         <Display target={target} />
       ) : (
@@ -276,24 +280,57 @@ export function lessonWorld(id: LessonId): WorldDef {
     room = dioramaRoom(id);
   const layout = room && siteLayout(room);
   const dusk = lesson.theme === "stage" || id === "02-breathing-led" || id === "14-light-sensor";
+  const flight = id === "16-tilt-pir";
+  const driving = id === "19-joystick";
+  const game = flight || driving;
   const y = room ? 46 : 73;
   return {
     id,
     title: lesson.title,
     about: lesson.goal,
-    look: { sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"], sun: [-3, 6, 4], fog: [560, 1550] },
-    radius: 1200,
+    look: { sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"], sun: [-3, 6, 4], fog: game ? [1500, 3600] : [560, 1550] },
+    radius: game ? 700 : 1200,
+    game,
+    pullBack: game ? 2.4 : undefined,
     bounds: { min: [-400, -235], max: [400, 390] },
-    shots: [
-      { id: "plaza", name: "광장", pos: [120, room ? 232 : 203, 440], look: [0, y, 0] },
-      { id: "front", name: "정면", pos: [0, y + 56, 320], look: [0, y, 0] },
-      { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },
-    ],
+    shots: flight
+      ? [
+          { id: "side", name: "옆에서", pos: [60, 165, 600], look: [60, 112, 0] },
+          { id: "chase", name: "뒤에서", pos: [-430, 220, 250], look: [40, 100, 0] },
+        ]
+      : driving
+        ? [
+            { id: "drive", name: "주행장", pos: [0, 540, 420], look: [0, 0, 6] },
+            { id: "map", name: "위에서", pos: [0, 640, 10], look: [0, 0, 0] },
+            { id: "stand", name: "관람석", pos: [0, 250, 475], look: [0, 10, 0] },
+          ]
+        : [
+            { id: "plaza", name: "광장", pos: [120, room ? 232 : 203, 440], look: [0, y, 0] },
+            { id: "front", name: "정면", pos: [0, y + 56, 320], look: [0, y, 0] },
+            { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },
+          ],
     missions: [],
-    deviceMissions: (devices) => [challenge(lesson, devices)],
+    deviceMissions: (devices) =>
+      flight
+        ? [...flightMissions, challenge(lesson, devices)]
+        : driving
+          ? [...drivingMissions, challenge(lesson, devices)]
+          : [challenge(lesson, devices)],
     readings(s) {
       const v = signal(s);
       if (!v) return [];
+      if (flight)
+        return [
+          ["링", `${s.world?.facts.rings ?? 0} / ${RINGS}`],
+          ["별", `${s.world?.facts.stars ?? 0} / ${STARS}`],
+          ["기회", String(s.world?.facts.lives ?? 3)],
+        ];
+      if (driving)
+        return [
+          ["주행 기록", Number(s.world?.facts.lapTime ?? 0).toFixed(1) + "초"],
+          ["최고 기록", s.world?.facts.best ? Number(s.world.facts.best).toFixed(1) + "초" : "—"],
+          ["서보 명령", v.angle === undefined ? "—" : Math.round(v.angle) + "°"],
+        ];
       if (v.angle !== undefined) return [["서보 명령", Math.round(v.angle) + "°"]];
       if (v.hz) return [["부저", v.hz + " Hz"]];
       if (s.devices.some((d) => d.kind === "fan")) return [["모터", v.fan ? (v.fan > 0 ? "정방향" : "역방향") : "정지"]];
@@ -303,8 +340,21 @@ export function lessonWorld(id: LessonId): WorldDef {
     Scene: function LessonScene() {
       return (
         <>
-          <District theme={lesson.theme} />
-          {layout ? <Site layout={layout} /> : <Installation id={id} />}
+          {!game && <District theme={lesson.theme} />}
+          {flight ? (
+            <Flight />
+          ) : driving ? (
+            <>
+              <DrivingRange />
+              <At at={[0, 0, 28]} s={0.56}>
+                <Machine fan={false} antenna />
+              </At>
+            </>
+          ) : layout ? (
+            <Site layout={layout} />
+          ) : (
+            <Installation id={id} />
+          )}
         </>
       );
     },

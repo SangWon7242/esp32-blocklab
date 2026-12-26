@@ -7,7 +7,7 @@
 
 /**
  * 코드가 읽을 수 있는 값 (열쇠 → 값). 열쇠는 워커가 「이 값을 볼래요」 라고 알린 것만 담는다.
- *   d14 디지털 · a34 아날로그 · t4 터치 · u13 초음파 거리(cm, trig 핀) · ue13 그 센서의 echo 핀 · h13 온습도("24,45") · card 카드 번호
+ *   d14 디지털 · a34 아날로그 · t4 터치 · u13 초음파 거리(cm, trig 핀) · ue13 그 센서의 echo 핀 · h13 온습도("24,45") · card 카드 번호 · gyro 앞뒤 · 옆 기울기("30,-5")
  * 그 핀에 부품이 없으면 u · h 는 null · "x" (실물처럼 대답이 없다)
  */
 export type Snapshot = Record<string, number | string | null>;

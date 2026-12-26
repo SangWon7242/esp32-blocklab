@@ -17,6 +17,7 @@ for (const board of ["plus", "devkit", "expansion"] as const) {
           i.knob[d.part] = x;
           i.pressed[d.part] = !!x;
           i.tilted[d.part] = !!x;
+          i.gyro[d.part] = { pitch: x ? 60 : 0, roll: 0 };
           i.obstacle[d.part] = !!x;
           i.joy[d.part] = { x: x ? 1 : -1, y: 0, pressed: false };
           i.distance[d.part] = x ? 5 : 100;

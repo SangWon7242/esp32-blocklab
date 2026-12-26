@@ -6,7 +6,7 @@ ESP32 에 함께 올려야 하는 장치 라이브러리 파일입니다. 블록
 
 ## 출처
 
-`blocklab_net.py`·`blocklab_rfid.py` 는 블록랩이 직접 만든 도우미 모음입니다 (아래 표). 나머지는 Keyestudio KS5020 키트 자료의 `Library.zip` 안 `Library/MicroPython_Library/` 폴더를 내려받은 그대로(줄 끝 CRLF 포함) 옮겼습니다.
+`blocklab_net.py`·`blocklab_rfid.py`·`mpu6050.py` 는 블록랩이 직접 만들었습니다 (아래 표). 나머지는 Keyestudio KS5020 키트 자료의 `Library.zip` 안 `Library/MicroPython_Library/` 폴더를 내려받은 그대로(줄 끝 CRLF 포함) 옮겼습니다.
 
 - https://docs.keyestudio.com/projects/KS5020/en/latest/_downloads/aa55cec3f54bf29d6d697256c354e3bd/Library.zip
 - 가져온 날: 2026-10-14
@@ -18,6 +18,7 @@ ESP32 에 함께 올려야 하는 장치 라이브러리 파일입니다. 블록
 | `ssd1306.py` | OLED (`esp_oled_setup`) | SSD1306 OLED 드라이버 (`import ssd1306`) |
 | `gfx.py` | — | 도형 그리기 도우미. 지금 블록은 쓰지 않지만 같은 묶음이라 함께 둡니다 |
 | `tm1637.py` | 숫자 화면 TM1637 (`dev_tm_setup`) | 4자리 7세그먼트 숫자 화면 드라이버 (`import tm1637`) — `number` · `numbers` · `show` · `brightness` · `write` |
+| `mpu6050.py` | 자이로 센서 MPU6050 (`dev_gyro_setup`) | 기울기 · 도는 빠르기 읽기 (`import mpu6050`) — `tilt` · `pitch` · `roll` · `spin` |
 | `lcd128_32.py` | LCD 128×32 (`dev_lcd_setup`) | LCD 드라이버 (`from lcd128_32 import lcd128_32`) |
 | `lcd128_32_fonts.py` | LCD 128×32 (`dev_lcd_setup`) | LCD 글꼴 (`import lcd128_32_fonts`) |
 | `mfrc522_i2c.py` | RFID (`dev_rfid_setup`) | MFRC522 RFID 리더 (I2C) (`from mfrc522_i2c import mfrc522`) |
@@ -32,6 +33,7 @@ ESP32 에 함께 올려야 하는 장치 라이브러리 파일입니다. 블록
 
 - `blocklab_net.py`·`blocklab_rfid.py`: 블록랩 저장소의 코드입니다. 함수 이름 목록은 `src/devices/specs/net.ts`(NET_LIB_NAMES)·
   `src/devices/specs/input.ts`(RFID_LIB_NAMES)와 같아야 합니다 (`net.test.ts`·`input.test.ts` 가 확인합니다).
+- `mpu6050.py`: 블록랩 저장소의 코드입니다 (MPU-6050 데이터시트의 레지스터 번호만 보고 새로 씀).
 - `tm1637.py`: Mike Causer 의 micropython-tm1637(https://github.com/mcauser/micropython-tm1637, MIT 라이선스, 머리말에 전문) 드라이버를 옮겨 적은 것입니다(2026-12-09).
 - `gfx.py`: 파일 머리말에 MIT License 라고 적혀 있습니다 (Adafruit GFX 를 옮긴 것, Tony DiCola).
 - `ssd1306.py`: MicroPython 공식 저장소(micropython-lib, MIT 라이선스)의 SSD1306 드라이버입니다(2026-10-14 교체).

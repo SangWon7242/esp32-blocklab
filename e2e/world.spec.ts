@@ -210,3 +210,74 @@ for (const [width, height] of [[1366, 768], [1280, 720], [1024, 700], [390, 800]
     }
   });
 }
+
+type GameWorld = World & { link: { start(o: object): void; line(l: unknown): void }; parse(s: string): unknown };
+const factOf = (page: Page) => (id: string) => page.evaluate((k) => (window as unknown as { __world: World }).__world.runtime.facts[k], id);
+/** 실제 보드가 0.1초마다 보내는 줄을 흉내 낸다. 멈추는 함수를 돌려준다 */
+async function feedBoard(page: Page, session: string, items: string) {
+  await page.evaluate(() => (window as unknown as { __world: World }).__world.setMode("real"));
+  await expect(world(page)).toHaveAttribute("data-mode", "real");
+  await page.evaluate(([id, body]) => {
+    const w = window as unknown as { __world: GameWorld; __feed: number };
+    w.__world.link.start({ session: id, fake: false, linked: true });
+    let seq = 0;
+    w.__feed = window.setInterval(() => { seq += 1; w.__world.link.line(w.__world.parse(`1|${id}|${seq}|${100 * seq}|${body}`)); }, 100);
+  }, [session, items]);
+  return () => page.evaluate(() => window.clearInterval((window as unknown as { __feed: number }).__feed));
+}
+
+test("조이스틱 주행장: 방향키로 달리고, 실제 보드에서는 코드가 읽은 축만 따른다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await setup(page);
+  await page.goto("/#/world/19-joystick");
+  await expect(world(page)).toHaveAttribute("data-running", "true", { timeout: 30_000 });
+  const fact = factOf(page);
+  await expect(page.getByTestId("world-banner")).toContainText("출발");
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(() => fact("carX"), { timeout: 15_000 }).toBeGreaterThan(15);
+  await page.keyboard.up("ArrowRight");
+  await expect.poll(() => fact("carSpeed"), { timeout: 10_000 }).toBe(0);
+
+  // 보드가 X · Y 를 모두 보낸다: 위로 민 만큼 위로 간다. 값이 끊기면 선다
+  let stop = await feedBoard(page, "drive123", "a36=2048;a39=0");
+  await expect.poll(() => fact("carZ"), { timeout: 15_000 }).toBeLessThan(80);
+  await stop();
+  await expect(world(page)).toHaveAttribute("data-link", "stale", { timeout: 8000 });
+  await expect.poll(() => fact("carSpeed"), { timeout: 10_000 }).toBe(0);
+
+  // X 만 읽는 코드: 읽지 않은 Y 를 지어내지 않고, 핸들로 쓴다는 것을 알린다
+  stop = await feedBoard(page, "drive456", "a36=2048");
+  await expect(page.getByTestId("world-banner")).toContainText("X 만 읽어요", { timeout: 10_000 });
+  expect(await fact("carSpeed")).toBe(0);
+  await stop();
+});
+
+test("구름 섬 비행: 앞을 들면 떠오르고 평평하면 높이를 지키며 숙이면 내려온다. 실제 보드에서는 잰 각도로 난다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await setup(page);
+  await page.goto("/#/world/16-tilt-pir");
+  await expect(world(page)).toHaveAttribute("data-running", "true", { timeout: 30_000 });
+  const fact = factOf(page);
+  await expect(page.getByTestId("world-banner")).toContainText("이륙");
+  expect(await fact("far")).toBe(0);
+  await expect(page.getByTestId("gyro-pad")).toBeVisible();
+  await page.keyboard.down("ArrowUp");
+  await expect.poll(() => fact("height"), { timeout: 15_000 }).toBeGreaterThan(110);
+  await page.keyboard.up("ArrowUp");
+  // 평평하게 두면 그 높이에서 난다
+  let last = -1;
+  await expect.poll(async () => { const h = Number(await fact("height")), moved = Math.abs(h - last); last = h; return moved; }, { timeout: 10_000, intervals: [500] }).toBeLessThan(1);
+  expect(last).toBeGreaterThan(100);
+  await page.keyboard.down("ArrowDown");
+  await expect.poll(() => fact("height"), { timeout: 15_000 }).toBeLessThan(60);
+  await page.keyboard.up("ArrowDown");
+  // 손을 놓고 있으면 끝까지 갈 수 없다: 다시 하기가 나오고, 누르면 새 판이다
+  await expect(page.getByTestId("world-again")).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId("world-again").click();
+  await expect.poll(() => fact("far")).toBe(0);
+  expect(await fact("lives")).toBe(3);
+
+  const stop = await feedBoard(page, "fly12345", "g=20,0");
+  await expect.poll(() => fact("far"), { timeout: 15_000 }).toBeGreaterThan(20);
+  await stop();
+});

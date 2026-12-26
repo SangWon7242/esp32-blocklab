@@ -183,16 +183,19 @@ describe("11 · 12 · 13 · 14 · 15 · 16장 동작 (입력 → 출력)", () =>
 
   it("16장: 기울이면 LED 와 부저 경보, 3초 뒤부터 사람이 오면 복도 등이 켜지고 5초 뒤 꺼진다", () => {
     const sim = simFor("16-tilt-pir");
-    const tilt = device(sim, "tilt");
-    sim.inputs.tilted[tilt.part] = true;
+    const { part } = device(sim, "gyro");
+    // 어느 쪽으로 기울든 45도를 넘으면 울린다
+    sim.inputs.gyro[part] = { pitch: 0, roll: -70 };
     run(sim, 0.1);
     expect(sim.outputs.pins[26]).toBe(1);
     expect(sim.outputs.pins[25]).toBe(1);
     run(sim, 0.25);
     expect(sim.outputs.pins[25]).toBe(0);
-    sim.inputs.tilted[tilt.part] = false;
+    sim.inputs.gyro[part] = { pitch: 40, roll: 0 };
     run(sim, 0.2);
     expect(sim.outputs.pins[26]).toBe(0);
+    expect(sim.outputs.pins[25]).toBe(0);
+    expect(sim.outputs.serial.at(-1)).toBe("40");
     sim.inputs.motion = true;
     run(sim, 3);
     expect(sim.outputs.pins[26]).toBe(1);

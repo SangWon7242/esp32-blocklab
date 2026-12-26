@@ -113,9 +113,9 @@ export const knob = adcSensor("knob", "가변저항", "가변저항을", "knob",
 export const sound = adcSensor("sound", "소리 센서", "소리 센서를", "sound", 42, "#918a00");
 export const flame = adcSensor("flame", "불꽃 센서", "불꽃 센서를", "flame", 43, "#00935a");
 /** 토양 수분 센서: 흙에 꽂은 두 탐침 사이로 전기가 잘 통할수록(흙이 촉촉할수록) 값이 커진다 */
-export const soil = adcSensor("soil", "토양 수분 센서", "토양 수분 센서를", "soil", 48, "#0c7907");
+export const soil = adcSensor("soil", "토양 수분 센서", "토양 수분 센서를", "soil", 48, "#5c6c00");
 /** 수위 센서: 줄무늬 판이 물에 많이 잠길수록 값이 커진다 */
-export const water = adcSensor("water", "수위 센서", "수위 센서를", "water", 49, "#5c6c00");
+export const water = adcSensor("water", "수위 센서", "수위 센서를", "water", 49, "#20c982");
 
 /**
  * 불쾌지수 discomfort(t, h): 온도(℃) · 습도(%)로 기상청 불쾌지수를 셈한다 — 불쾌지수 블록의 도우미 (lib-v1.17.0).
@@ -173,6 +173,61 @@ export const dht11: DeviceSpec = {
       output: "Number",
       helpers: [DISCOMFORT],
       pattern: { kind: "call", name: "discomfort", args: [null, null] },
+    },
+  ],
+};
+
+/**
+ * 자이로 센서 모듈 MPU6050 (dev_gyro_setup). 이름 i2c/gyro 고정 (OLED 와 같은 I2C 두 선 22 · 21).
+ * 기울기는 가속도 센서(지구가 당기는 쪽)로, 도는 빠르기는 자이로 센서로 잰다 — 드라이버는 public/lib/mpu6050.py.
+ */
+export const gyro: DeviceSpec = {
+  id: "gyro", category: "sensor", label: "자이로 센서(MPU6050)", toolboxOrder: 47.5, colour: "#0c7907",
+  setup: {
+    blockType: "dev_gyro_setup", message: "자이로 센서 준비하기 (scl 핀 %1, sda 핀 %2)",
+    parts: [pinNo("SCL", 22, "bus"), pinNo("SDA", 21, "bus")],
+    tooltip: "i2c 와 gyro 를 만들어 자이로 센서 모듈(MPU6050)을 준비합니다.",
+    lines: (v) => [`i2c = SoftI2C(scl=Pin(${v.SCL}), sda=Pin(${v.SDA}))`, "gyro = mpu6050.MPU6050(i2c)"],
+    kind: "gyro",
+    provides: () => ["i2c", "gyro"],
+    pattern: {
+      lines: [
+        /^i2c\s*=\s*SoftI2C\(\s*scl\s*=\s*Pin\(\s*(\d+)\s*\)\s*,\s*sda\s*=\s*Pin\(\s*(\d+)\s*\)\s*\)$/,
+        /^gyro\s*=\s*mpu6050\.MPU6050\(\s*i2c\s*\)$/,
+      ],
+      fields: ([m]) => (validPins(m[1], m[2]) ? { SCL: m[1], SDA: m[2] } : null),
+    },
+    libFiles: ["mpu6050.py"],
+  },
+  actions: [],
+  values: [
+    {
+      blockType: "dev_gyro_tilt", message: "자이로 센서의 기울어진 각도 (0~180도)", parts: [],
+      tooltip: "gyro.tilt() — 평평하면 0, 어느 쪽으로든 기울일수록 커져요. 세우면 90, 뒤집으면 180 이에요.",
+      code: () => "gyro.tilt()",
+      output: "Number",
+      pattern: { kind: "method", name: "tilt", args: [], objName: "gyro" },
+    },
+    {
+      blockType: "dev_gyro_pitch", message: "자이로 센서의 앞뒤 기울기 (도)", parts: [],
+      tooltip: "gyro.pitch() — 기판에 찍힌 X 화살표 쪽을 들면 +, 내리면 - 예요 (-90~90).",
+      code: () => "gyro.pitch()",
+      output: "Number",
+      pattern: { kind: "method", name: "pitch", args: [], objName: "gyro" },
+    },
+    {
+      blockType: "dev_gyro_roll", message: "자이로 센서의 옆 기울기 (도)", parts: [],
+      tooltip: "gyro.roll() — 기판에 찍힌 Y 화살표 쪽을 들면 +, 내리면 - 예요 (-180~180).",
+      code: () => "gyro.roll()",
+      output: "Number",
+      pattern: { kind: "method", name: "roll", args: [], objName: "gyro" },
+    },
+    {
+      blockType: "dev_gyro_spin", message: "자이로 센서가 도는 빠르기 (1초에 몇 도)", parts: [],
+      tooltip: "gyro.spin() — 가만히 두면 0 근처, 빨리 돌릴수록 커져요.",
+      code: () => "gyro.spin()",
+      output: "Number",
+      pattern: { kind: "method", name: "spin", args: [], objName: "gyro" },
     },
   ],
 };

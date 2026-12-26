@@ -86,6 +86,7 @@ export const DEVICE_TERMS: readonly { name: string; aliases: readonly string[]; 
   { name: "장애물 감지 센서", aliases: ["적외선 장애물", "장애물 센서", "IR 장애물", "obstacle", "근접 센서"], code: /\bobstacle\w*\s*=\s*Pin\(/ },
   { name: "LED 8개 (74HC595)", aliases: ["74HC595", "시프트 레지스터", "shift register", "LED 막대", "2진수"], code: /\bshow_bits\s*\(|\bstcp\s*=\s*Pin\(/ },
   { name: "인체 감지 센서", aliases: ["PIR", "사람 감지", "인체감지"], code: /\bpir\s*=\s*Pin\(/ },
+  { name: "자이로 센서", aliases: ["자이로", "가속도 센서", "MPU6050", "GY-521", "gyro", "기울기 각도"], code: /\bmpu6050\b/ },
   { name: "기울기 스위치", aliases: ["틸트", "tilt"], code: /\btilt\s*=\s*Pin\(/ },
   { name: "DC 모터", aliases: ["선풍기", "팬", "fan", "motor"], code: /\b(?:fan|motor)\w*\s*=\s*(?:Pin|PWM)\(/ },
   { name: "버튼", aliases: ["button", "누름 버튼"], code: /\b(?:button|btn)\w*\s*=\s*Pin\(/ },

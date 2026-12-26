@@ -554,7 +554,7 @@ export function Module({ p, i, L }: P<"module">) {
   if (p.kind === "tm1637") return <Tm1637 p={p} i={i} L={L} zz={zz} name={name} text={info.text} />;
   return (
     <>
-      <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr", "irobstacle"].includes(p.kind)}
+      <Part id={`part${i}`} label={name} text={p.kind === "oled" ? `${info.text} 누르면 화면을 세워서 크게 볼 수 있어요.` : info.text} card={!["joystick", "keypad", "sound", "flame", "ldr", "irobstacle", "mpu6050"].includes(p.kind)}
         onPick={p.kind === "oled" ? () => { const s = api.getState(); s.set({ oledZoom: i, selected: null, hover: null }); s.invalidate(); } : undefined}>
         {p.kind === "ldr" ? <Ldr p={p} i={i} L={L} zz={zz} />
           : p.kind === "rgbmod" ? <RgbModule p={p} i={i} L={L} zz={zz} />
@@ -563,6 +563,7 @@ export function Module({ p, i, L }: P<"module">) {
           : p.kind === "sound" ? <SoundModule p={p} i={i} L={L} zz={zz} />
           : p.kind === "flame" ? <FlameModule p={p} i={i} L={L} zz={zz} />
           : p.kind === "irobstacle" ? <ObstacleModule p={p} i={i} L={L} zz={zz} />
+          : p.kind === "mpu6050" ? <GyroModule p={p} i={i} L={L} zz={zz} />
           : p.kind === "fan" ? <FanModule p={p} i={i} L={L} zz={zz} />
           : isGlbKind(p.kind) ? <GlbModule p={p} i={i} L={L} zz={zz} kind={p.kind} />
           : <ModuleDrawn p={p} i={i} L={L} zz={zz} />}
@@ -1264,6 +1265,51 @@ function ObstacleModule({ p, i, L, zz }: ModProps) {
         </group>
       )}
     </group>
+  );
+}
+
+/* ── 자이로 센서: 핀 쪽을 축으로 먼 쪽을 들어 올린다 (누르면 눕혔다 세우고, 위아래로 끌면 원하는 각도로) ── */
+
+function GyroModule({ p, i, L, zz }: ModProps) {
+  const api = useViewerApi();
+  const board = useRef<THREE.Group>(null);
+  const moved = useRef(0);
+  const f = fitModel(p, MODULE_GLB.mpu6050);
+  const c = f.at(0, 0), edgeZ = zz(f.edge);
+  const angle = () => api.getState().sim?.inputs.gyro[i]?.pitch ?? 0;
+  const lift = (pitch: number) => {
+    const s = api.getState();
+    if (s.sim) s.sim.inputs.gyro[i] = { pitch: THREE.MathUtils.clamp(pitch, 0, 90), roll: 0 };
+    s.invalidate();
+  };
+  const drag = useDrag((e) => {
+    if (e.type === "pointerdown") { moved.current = 0; return; }
+    moved.current += Math.abs(e.nativeEvent.movementY);
+    if (moved.current > 4) lift(angle() - e.nativeEvent.movementY * 0.6);
+  }, () => {
+    // 겹친 조각마다 손을 뗀 신호가 온다: 첫 번째만 누른 것으로 친다
+    if (moved.current <= 4) lift(angle() > 45 ? 0 : 70);
+    moved.current = Infinity;
+  });
+  useFrame(() => {
+    const g = board.current, t = api.getState().sim?.inputs.gyro[i];
+    if (!g) return;
+    const goalX = (Math.max(0, t?.pitch ?? 0) * Math.PI) / 180 * f.dir, d = goalX - g.rotation.x;
+    if (Math.abs(d) > 0.004) { g.rotation.x += d * 0.3; api.getState().invalidate(); } else g.rotation.x = goalX;
+  });
+  const drawn = <Box size={[p.w, 4, p.h]} at={[L.X(p.x + p.w / 2), 2, zz(p.y + p.h / 2) - edgeZ]} mat={toon(p.color)} />;
+  return (
+    <>
+      <ModuleBase p={p} L={L} zz={zz} lift={f.top - 2} />
+      <group ref={board} position={[0, 0, edgeZ]} {...drag}>
+        <GlbBoundary fallback={drawn}>
+          <Suspense fallback={drawn}>
+            <FlatGlbBody url={MODULE_GLB.mpu6050.url} x={L.X(c.x)} z={zz(c.y) - edgeZ} face={f.face} s={f.s} />
+          </Suspense>
+        </GlbBoundary>
+        <NameRow names={p.pins} L={L} y={f.top + 0.2} z={zz(f.edge - f.dir * 13) - edgeZ} d={10} />
+      </group>
+    </>
   );
 }
 

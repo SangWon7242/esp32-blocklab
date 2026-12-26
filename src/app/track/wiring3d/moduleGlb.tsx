@@ -175,6 +175,8 @@ export const MODULE_GLB = {
   soil: { url: `${BASE}soil_moisture_sensor.glb`, w: 26, h: 37.63, pcbTop: 1.6 },
   /** 수위 센서: 그림 76 × 110. 먼 쪽 은빛 줄무늬 */
   water: { url: `${BASE}water_level_sensor.glb`, w: 26, h: 37.63, pcbTop: 1.6 },
+  /** 자이로 센서 GY-521(MPU6050): 그림 168 × 126. 핀 여덟 개, 먼 쪽 두 모서리에 구멍. 모델의 +y 가 X 화살표, −x 가 Y 화살표 */
+  mpu6050: { url: `${BASE}mpu6050_gy521.glb`, w: 20.8, h: 15.6, pcbTop: 1.6 },
   /** PIR(HC-SR501): 그림 76 × 70. 돔 가운데 (0, 1.5), 꼭대기 z = 16.4 */
   pir: { url: `${BASE}pir_hc_sr501.glb`, w: 42, h: 38.7, pcbTop: 1.6 },
   /** DHT11: 그림 76 × 70. 하늘색 창살 상자 */

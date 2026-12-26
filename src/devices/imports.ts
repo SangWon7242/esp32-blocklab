@@ -9,6 +9,7 @@ const callsAny = (names: string[]) => new RegExp(String.raw`(?<![\w.])(?:${names
 export const IMPORT_RULES: ImportRule[] = [
   { when: /\bssd1306\./, line: "import ssd1306", rank: 1 },
   { when: /\btm1637\./, line: "import tm1637", rank: 1 },
+  { when: /\bmpu6050\./, line: "import mpu6050", rank: 1 },
   { when: /\btime\./, line: "import time", rank: 2 },
   { when: /\bdht\./, line: "import dht", rank: 3 },
   { when: /\bmath\./, line: "import math", rank: 3 },

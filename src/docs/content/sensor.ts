@@ -27,6 +27,7 @@ export const ULTRASONIC_SETUP = [
   "", "",
 ].join("\n");
 
+const GYRO_SETUP = "i2c = SoftI2C(scl=Pin(22), sda=Pin(21))\ngyro = mpu6050.MPU6050(i2c)";
 const DHT_SETUP = "dht11 = dht.DHT11(Pin(13))";
 
 const ADC_TIP = "아날로그로 읽을 수 있는 핀에만 연결해요. 36·39·34·35·32·33번 핀이 쓰기 좋아요.";
@@ -146,6 +147,31 @@ export const sensorContent: Record<string, BlockContent> = {
       code: `trig = Pin(13, Pin.OUT)\necho = Pin(12, Pin.IN)\nwhile True:\n    trig.value(1)\n    time.sleep_us(10)\n    trig.value(0)\n    t = time_pulse_us(echo, 1, 30000)\n    if t < 0:\n        print("no echo")\n    else:\n        print(t // 58)\n    time.sleep(0.5)`,
     },
     tips: ["먼저 trig 를 10마이크로초만 켰다 꺼서 소리를 쏜 다음에 재요.", "0 보다 작은 수가 계속 나오면 메아리를 못 듣는 거예요. echo 선과 저항, 5V 전원을 확인해요."],
+  },
+  dev_gyro_setup: {
+    concept: "자이로 센서 모듈(MPU6050)을 준비해요. 모듈에는 지구가 당기는 쪽을 느끼는 가속도 센서와 도는 빠르기를 느끼는 자이로 센서가 함께 들어 있어요. 선은 SCL · SDA 두 개로 값을 받고, 센서를 다루는 gyro 가 만들어져요. 보드에 mpu6050.py 라이브러리가 함께 올라가요.",
+    example: { title: "기울어진 각도 출력하기", code: `${GYRO_SETUP}\nwhile True:\n    print(gyro.tilt())\n    time.sleep(0.2)` },
+    tips: ["이름은 gyro 로 정해져 있어요.", "모듈의 핀 여덟 개 가운데 VCC · GND · SCL · SDA 네 개만 이어요.", "OSError 가 나오면 네 선이 제자리에 꽂혔는지 봐요."],
+  },
+  dev_gyro_tilt: {
+    concept: "모듈이 평평한 자세에서 몇 도 기울었는지 알려 줘요. 평평하면 0, 옆으로 세우면 90, 뒤집으면 180 이에요. 코드로는 gyro.tilt() 예요.",
+    example: { title: "45도보다 많이 기울면 LED 켜기", code: `led = Pin(26, Pin.OUT)\n${GYRO_SETUP}\nwhile True:\n    if gyro.tilt() > 45:\n        led.value(1)\n    else:\n        led.value(0)\n    time.sleep(0.1)` },
+    tips: ["어느 쪽으로 기울여도 커져요. 방향까지 알고 싶으면 앞뒤 · 옆 기울기 블록을 써요.", "가만히 두어도 1~2도는 흔들려요. 딱 0 인지 묻지 말고 기준보다 큰지 물어요."],
+  },
+  dev_gyro_pitch: {
+    concept: "모듈의 앞뒤 기울기를 알려 줘요. 기판에 찍힌 X 화살표 쪽을 들면 +, 내리면 - 예요 (-90~90). 코드로는 gyro.pitch() 예요.",
+    example: { title: "앞을 들었는지 내렸는지 출력하기", code: `${GYRO_SETUP}\nwhile True:\n    if gyro.pitch() > 20:\n        print("up")\n    elif gyro.pitch() < -20:\n        print("down")\n    time.sleep(0.2)` },
+    tips: ["모듈을 뒤집어 붙였으면 + 와 - 가 바뀌어 보일 수 있어요. 먼저 값을 출력해 확인해요."],
+  },
+  dev_gyro_roll: {
+    concept: "모듈의 옆 기울기를 알려 줘요. 기판에 찍힌 Y 화살표 쪽을 들면 +, 내리면 - 예요 (-180~180). 코드로는 gyro.roll() 예요.",
+    example: { title: "옆 기울기 출력하기", code: `${GYRO_SETUP}\nwhile True:\n    print(gyro.roll())\n    time.sleep(0.2)` },
+    tips: ["앞뒤 기울기와 함께 쓰면 어느 쪽으로 기울었는지 알 수 있어요."],
+  },
+  dev_gyro_spin: {
+    concept: "지금 1초에 몇 도나 도는 빠르기인지 알려 줘요. 가만히 두면 0 근처이고 빨리 돌릴수록 커져요. 코드로는 gyro.spin() 이에요.",
+    example: { title: "빨리 돌리면 LED 켜기", code: `led = Pin(26, Pin.OUT)\n${GYRO_SETUP}\nwhile True:\n    if gyro.spin() > 100:\n        led.value(1)\n    else:\n        led.value(0)\n    time.sleep(0.05)` },
+    tips: ["기울어져 있어도 멈춰 있으면 0 근처예요. 기울기가 아니라 움직임을 재는 값이에요."],
   },
   dev_dht_setup: {
     concept: "DHT11 온습도 센서를 핀 하나에 준비하고 이름을 붙여요. 한 선으로 센서와 신호를 주고받으며 온도와 습도를 함께 잽니다. 코드로는 dht11 = dht.DHT11(Pin(13)) 이에요.",

@@ -1,7 +1,7 @@
 import { useBuzzerSound } from "../track/wiring3d/useBuzzerSound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
-import { Bug, Camera, ChevronDown, ChevronUp, Code2, Lightbulb, OctagonX, Play, Plug, RotateCcw, Square, X } from "lucide-react";
+import { Bug, Camera, ChevronDown, ChevronUp, Code2, Lightbulb, OctagonX, Play, Plug, RotateCcw, Square, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getChapter } from "@/track/content";
@@ -40,14 +40,14 @@ export type WorldShellProps = { chapterId: string; onExit(): void };
 const MODE_NAME: Record<RunMode, string> = { example: "완성 예시", code: "내 코드", real: "실제 보드" };
 const BOARD_TEXT: Record<string, string> = { disconnected: "보드 연결 안 됨", connecting: "보드에 연결하는 중", connected: "보드 연결됨", running: "보드에서 실행 중", saving: "보드에 저장하는 중" };
 
-type Hud = { hint: string | null; readings: [string, string][]; mission: MissionState | null; shot: string };
+type Hud = { hint: string | null; readings: [string, string][]; mission: MissionState | null; shot: string; banner: string; bannerSub: string; again: boolean };
 const EMPTY_SNAP: DebugSnapshot = { entries: [], recent: [], now: 0, lines: 0, gaps: 0, fps: 0, quality: 0 };
 
 function SoundControl({ running }: { running: boolean }) {
   const [enabled, setEnabled] = useState(false);
   useBuzzerSound(enabled && running);
-  return <Button size="sm" variant="outline" className="bg-white" aria-pressed={enabled} onClick={()=>setEnabled(!enabled)}>
-    {enabled ? "소리 끄기" : "소리 켜기"}
+  return <Button size="sm" variant="outline" className="h-9 bg-white/92" aria-pressed={enabled} onClick={()=>setEnabled(!enabled)} aria-label={enabled ? "소리 끄기" : "소리 켜기"}>
+    {enabled ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}<span className="max-sm:hidden">{enabled ? "소리 끄기" : "소리 켜기"}</span>
   </Button>;
 }
 
@@ -92,7 +92,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
   const engine = useMemo(() => new MissionEngine(missionsFor(def?.deviceMissions?.(devices ?? []) ?? def?.missions ?? [], (devices ?? []).map((d) => d.kind))), [def, devices]);
   // 돌고 있는지는 뷰어 상태 하나만 본다 (화면 단추와 시뮬레이션이 어긋나지 않게)
   const running = useStore(store, (v) => v.running);
-  const [hud, setHud] = useState<Hud>({ hint: null, readings: [], mission: null, shot: "" });
+  const [hud, setHud] = useState<Hud>({ hint: null, readings: [], mission: null, shot: "", banner: "", bannerSub: "", again: false });
   const [snap, setSnap] = useState<DebugSnapshot>(EMPTY_SNAP);
   // 좁은 화면(폰)에서는 미션 카드가 장면의 절반을 가리므로 접어서 시작한다 (제목 줄을 누르면 펴진다)
   const [missionOpen, setMissionOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 640);
@@ -141,7 +141,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
   useEffect(() => {
     const id = window.setInterval(() => {
       const s = store.getState();
-      const next: Hud = { hint: runtime.hint, readings: def?.readings?.(s) ?? [], mission: engine.missions.length ? { ...engine.state, cleared: [...engine.state.cleared] } : null, shot: runtime.cam?.shot() ?? "" };
+      const next: Hud = { hint: runtime.hint, readings: def?.readings?.(s) ?? [], mission: engine.missions.length ? { ...engine.state, cleared: [...engine.state.cleared] } : null, shot: runtime.cam?.shot() ?? "", banner: String(runtime.facts.banner ?? ""), bannerSub: String(runtime.facts.bannerSub ?? ""), again: runtime.facts.bannerAgain === true };
       setHud((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
       if (debugRef.current) {
         setSnap({ entries: bridge.states.list(), recent: bridge.states.recent(8), now: performance.now(), lines: bridge.real?.lines ?? 0, gaps: bridge.real?.gaps ?? 0, fps: runtime.fps, quality: runtime.quality });
@@ -206,14 +206,14 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
                 </ol>
               )}
               <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {ms.status === "done" && ms.index < engine.missions.length - 1 && <Button size="sm" className="h-8" onClick={() => engine.next()} data-testid="world-mission-next">다음 미션</Button>}
+                {ms.status === "done" && ms.index < engine.missions.length - 1 && <Button size="sm" className="h-8" onClick={() => { engine.next(); if (def?.game) runtime.run += 1; }} data-testid="world-mission-next">다음 미션</Button>}
                 {(ms.status === "failed" || ms.status === "done") && <Button size="sm" variant="outline" className="h-8 bg-white" onClick={() => { engine.retry(); runtime.run += 1; }}><RotateCcw className="size-3.5" />다시 도전</Button>}
                 {ms.status !== "done" && ms.hints < mission.hints.length && <Button size="sm" variant="outline" className="h-8 bg-white" onClick={() => engine.hint()} data-testid="world-hint-more"><Lightbulb className="size-3.5" />힌트 {ms.hints + 1}</Button>}
               </div>
             </div>
           )}
         </div>
-        {devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} />}
+        {devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} game={def?.game} />}
         </div>
 
         {/* 위 오른쪽: 무엇으로 움직일지 · 보드 상태 · 실행 · 나가기 */}
@@ -252,6 +252,15 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
           )}
           <Button size="icon" variant="outline" className="size-9 bg-white/92" onClick={onExit} aria-label="체험 월드 나가기 (ESC)" title="나가기 (ESC)" data-testid="world-exit"><X className="size-4" /></Button>
         </div>
+
+        {/* 게임 월드: 출발 · 완주 · 끝 안내. 화면을 가리지 않게 위 가운데에 짧게 */}
+        {hud.banner && (isRunning || bridge.link.state === "live") && (
+          <div className={cn(panel, "pointer-events-none absolute top-16 left-1/2 w-max max-w-[min(20rem,calc(100%-1.5rem))] -translate-x-1/2 px-5 py-3 text-center max-lg:top-36", def?.game && "lg:left-[calc(50%+11.6rem)]")} data-testid="world-banner" role="status">
+            <p className="text-lg font-bold break-keep">{hud.banner}</p>
+            {hud.bannerSub && <p className="mt-0.5 text-sm break-keep text-[#4b5866]">{hud.bannerSub}</p>}
+            {hud.again && <Button size="sm" className="pointer-events-auto mt-2 h-9" onClick={() => { engine.retry(); runtime.run += 1; }} data-testid="world-again"><RotateCcw className="size-3.5" />다시 하기</Button>}
+          </div>
+        )}
 
         {/* 아래 왼쪽: 센서값과 상태 */}
         {hud.readings.length > 0 && (
