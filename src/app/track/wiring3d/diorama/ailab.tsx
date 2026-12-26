@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { noOutline } from "../materials";
+import { canvasTexture, noOutline } from "../materials";
 import { useViewerApi, type ViewerState } from "../store";
 
 /*
@@ -65,6 +65,19 @@ export type ScreenPaint = (g: CanvasRenderingContext2D, w: number, h: number, s:
  * 화면 가운데(모델 mm): 앞면 y ≈ 125, z ≈ 117, 18° 뒤로 젖힘. 화면 크기 276 × 184 mm
  */
 export function AiLaptop({ at, rotY = 0, s, signature, paint, title = "AI 눈" }: { at: V3; rotY?: number; s: number; signature: (st: ViewerState) => string; paint: ScreenPaint; title?: string }) {
+  const keys = useMemo(() => canvasTexture(532, 192, (g) => {
+    g.fillStyle = "#68737d";
+    g.fillRect(0, 0, 532, 192);
+    g.fillStyle = "#18222f";
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 14; col++) {
+        const space = row === 5 && col === 4;
+        g.fillRect(38 * col + 2, 32 * row + 2, space ? 224 : 34, 28);
+        if (space) col += 5;
+      }
+    }
+  }), []);
+  useEffect(() => () => keys.dispose(), [keys]);
   const parts = useModelParts(LAPTOP_URL);
   const api = useViewerApi();
   const canvas = useMemo(() => {
@@ -101,6 +114,14 @@ export function AiLaptop({ at, rotY = 0, s, signature, paint, title = "AI 눈" }
   return (
     <group position={at} rotation={[0, rotY, 0]}>
       <group rotation={Z_UP_TO_Y_UP} scale={s}>
+        <mesh position={[0, 30, 16.6]} receiveShadow>
+          <planeGeometry args={[266, 96]} />
+          <meshStandardMaterial map={keys} roughness={.6} />
+        </mesh>
+        <mesh position={[0, -61, 16.5]}>
+          <planeGeometry args={[100, 62]} />
+          <meshStandardMaterial color="#97a1ac" metalness={.32} />
+        </mesh>
         {[...parts.values()].map((m) => <primitive key={m.uuid} object={m} />)}
       </group>
       <mesh position={[0, 117.2 * s + 0.4, -125.1 * s + 0.6]} rotation={[-(18 * Math.PI) / 180, 0, 0]} material={mat}>

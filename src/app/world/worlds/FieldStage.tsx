@@ -254,23 +254,56 @@ function Studio({ id }: { id: FieldId }) {
     </>
   );
 }
+/** 분류 작업대 양옆의 원료 선반과 운반 통로. 가운데는 조작할 수 있게 비워 둔다. */
+function SortingDepot() {
+  return (
+    <>
+      <Ground r={1600} y={-2} color="#818f96" />
+      <Box at={[0, -5, 0]} size={[680, 9, 510]} mat={surface("concrete", { repeat: [4, 3] })} />
+      {pair.map(side => (
+        <At key={side} at={[side * 199, 0, -73]}>
+          <Slab size={[4, 465]} at={[side * 56, 68]} color="#eab04c" y={-.3} />
+          {pair.map(x => pair.map(z => (
+            <Box key={x + ":" + z} at={[x * 36, 63, z * 27]} size={[5, 127, 5]} mat={M.iron()} />
+          )))}
+          {[0, 1, 2].map(i => (
+            <At key={i} at={[0, 4 + 40 * i, 0]}>
+              <Block p={[0, 0, 0]} d={[78, 5, 57]} c="#e79538" />
+              <Block p={[0, 17, 0]} d={[59, 29, 43]} c={i === 1 ? "#487779" : "#bc9166"} />
+              <Block p={[0, 17, 0]} d={[6, 30, 44]} c="#d9c5a2" />
+              <Block p={[-17, 18, 22]} d={[14, 8, 1]} c={ivory} />
+            </At>
+          ))}
+        </At>
+      ))}
+      {pair.map(side => (
+        <Box key={side} at={[side * 139, 81, -124]} size={[7, 163, 8]} mat={M.iron()} />
+      ))}
+    </>
+  );
+}
+
 function Harbour({ id }: { id: FieldId }) {
   const sorting = id === "56-sorting-gate",
     port = id === "46-parking-spots" || id === "55-mirror-arm";
   return (
     <>
-      <Park sea={port} />
-      <Block p={[0, -5, 0]} d={[550, 9, 410]} c={port ? "#8699a8" : "#ddd2b3"} />
-      {pair.map((k) => (
-        <At key={k} at={[k * 176, 0, -24]}>
-          {seq(3).map((i) => (
-            <At key={i} at={[0, 16 + i * 33, 0]}>
-              <Block p={[0, 0, 0]} d={[46, 32, 54]} c={i === 1 ? teal : orange} />
-              <Block p={[0, 0, 0]} d={[8, 33, 55]} c={ivory} />
+      {sorting ? <SortingDepot /> : (
+        <>
+          <Park sea={port} />
+          <Block p={[0, -5, 0]} d={[550, 9, 410]} c={port ? "#8699a8" : "#ddd2b3"} />
+          {pair.map((k) => (
+            <At key={k} at={[k * 176, 0, -24]}>
+              {seq(3).map((i) => (
+                <At key={i} at={[0, 16 + i * 33, 0]}>
+                  <Block p={[0, 0, 0]} d={[46, 32, 54]} c={i === 1 ? teal : orange} />
+                  <Block p={[0, 0, 0]} d={[8, 33, 55]} c={ivory} />
+                </At>
+              ))}
             </At>
           ))}
-        </At>
-      ))}
+        </>
+      )}
       {sorting || id === "55-mirror-arm" ? (
         <At at={[0, 160, -124]}>
           <Box at={[0, 0, 0]} size={[279, 16, 15]} mat={M.iron()} />

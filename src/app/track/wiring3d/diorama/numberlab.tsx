@@ -140,7 +140,7 @@ export function ComfortRoom() {
       <Part id="site-light" label="천장 조명" text="보드의 RGB LED(27 · 25 · 26)와 같은 색이에요. 쾌적은 초록, 덥다는 빨강, 어두우면 하얀 조명." card={false} lift={false}>
         <CeilingLight at={[70, 138, -40]} />
       </Part>
-      <Desk w={110} d={70} top={46} />
+      <Desk w={116} d={100} top={46} />
       <Part id="site-laptop" label="노트북 · 숫자로 가르치기" text="보드가 보낸 숫자(온도 · 습도 · 빛)와 AI 가 정한 이름이 보여요. 조절판으로 온도와 빛을 바꿔 보세요." card={false} lift={false}>
         <ComfortLaptop at={[0, 46, 10]} />
       </Part>
@@ -247,7 +247,7 @@ export function ClapStage() {
       <Corner w={CLAP_ROOM.w} d={CLAP_ROOM.d} />
       <Desk w={200} d={120} top={50} />
       <Part id="site-laptop" label="노트북 · AI 의 귀" text="노트북 마이크가 소리를 숫자 다섯 개(소리 모양)로 바꿔 AI 가 이름을 정해요. 정하면 보드에 on_label 을 보내요." card={false} lift={false}>
-        <ClapLaptop at={[-45, 50, -15]} />
+        <ClapLaptop at={[-45, 50, 0]} />
       </Part>
       <Part id="site-clap" label="손뼉" text="누르면 짝! 손뼉을 쳐요. AI 가 「박수」 라고 알아들으면 LED 막대가 한 칸 올라가요." card={false} lift={false}>
         <ClapHands at={[55, 50, 35]} />
