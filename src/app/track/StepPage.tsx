@@ -32,6 +32,7 @@ import { JUDGE_LABEL, JudgeActionContext } from "./judgeAction";
 import { useGuideCollapsed } from "./guidePanel";
 import { GuideSlotContext } from "./guideSlot";
 import { WiringFigure } from "./WiringFigure";
+import { WorldLauncher } from "../world/WorldLauncher";
 import { isProjectId } from "@/track/projects/recipe";
 import { ProjectWiring, ProjectWiringSim } from "./projects/ProjectWiring";
 import { carriedStart } from "./steps/PinCarryNotice";
@@ -230,6 +231,8 @@ function StepBody({ chapter, step, index, steps, record, records, states, teache
         {/* 안내 칸을 접으면 제목을 위 줄에 남긴다 */}
         {guideCollapsed && <span className="hidden min-w-0 truncate text-base font-medium md:block">{step.title}</span>}
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+          {/* 체험 월드: 지금 화면 위에 덮어 연다 (편집기 · 보드 연결은 그대로) */}
+          {(chapter.wiring || isProjectId(chapter.id)) && <WorldLauncher chapterId={chapter.id} compact />}
           {/* 수업 보드 (배선이 있는 챕터만, 작은 모양): 챕터 화면의 고르는 칸과 같은 값 */}
           {/* 좁아도 고르는 칸은 줄이지 않는다(줄면 「기본」 단추가 잘린다). 모자라면 진행 막대가 먼저 준다 */}
           {boardSelect && <BoardSelect compact className="shrink-0" />}
