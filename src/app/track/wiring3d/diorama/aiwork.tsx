@@ -1,3 +1,5 @@
+import { binAt, samplePath, SLOPE } from "./sortingMotion";
+import { LabTable } from "./LabTable";
 import { M, surface } from "./realism/textures";
 import { Blob } from "./realism/look";
 import { servoTravel } from "./realism/mechanics";
@@ -5,18 +7,18 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { ArmsFigure } from "../figures";
-import { Ball, Box, Cyl, Part, useDrag } from "../kit";
+import { Box, Cyl, Part, useDrag } from "../kit";
 import { canvasTexture, glowTexture, noOutline, toon, toonOwn } from "../materials";
 import { useViewerApi, type ViewerState } from "../store";
-import { ease, rgbOf, servoAngle, simOut } from "./common";
-import { Plant, Sign } from "./pieces";
+import { rgbOf, servoAngle, simOut } from "./common";
+import { HideFromBehind, Plant, Sign } from "./pieces";
 import { AiLaptop, drawBar, type V3 } from "./ailab";
 
 /*
  * 피지컬 AI 현장 모형 (54 · 55 · 56장). 노트북 웹캠(AI 눈)이 본 것을 보드에 보내고, 보드가 움직이는 것을 작게 보여 준다.
  *   54 손 들기 투표 교실: 사람의 팔을 누르면 든다 · 내린다(on_body) → 투표판이 숫자 화면(TM1637)과 같은 「찬성:반대」 를 보인다
  *   55 따라 하는 로봇 팔: 사람을 위아래로 끌면 손 높이가 바뀐다(on_hand) → 책상 위 로봇 팔이 서보(4번) 각도대로 움직인다
- *   56 쓰레기 분류기: 물건(캔 · 종이 · 플라스틱)을 누르면 웹캠 아래로(on_card) → 갈림길 판이 서보 각도로 돌고, 등이 RGB 색으로 빛난다
+ *   56 쓰레기 분류기: 물건(캔 · 종이 · 플라스틱)을 누르면 시료 선택(on_card) → 갈림길 판이 서보 각도로 돌고, 등이 RGB 색으로 빛난다
  * 입력은 sim.inputs.body · sim.inputs.aiCard (51~53장과 같은 약속).
  */
 
@@ -25,16 +27,6 @@ export const MIRROR_ROOM = { w: 270, d: 230 };
 export const SORTER_ROOM = { w: 280, d: 230 };
 
 const bodyOf = (s: ViewerState) => s.sim?.inputs.body ?? { head: 70, left: 30, right: 30 };
-
-/** 노트북을 올려 둔 작은 탁자 */
-function Table({ at, top = 46, w = 86, d = 56 }: { at: V3; top?: number; w?: number; d?: number }) {
-  return (
-    <group position={at}>
-      <Box size={[w, 4, d]} at={[0, top - 2, 0]} mat={surface("desk",{bump:.2})} />
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[4, top - 4, 4]} at={[a * (w / 2 - 5), (top - 4) / 2, b * (d / 2 - 5)]} mat={toon("#b48a5f")} />)}
-    </group>
-  );
-}
 
 /** 시뮬레이션 출력으로 다시 그리는 세운 화면 (앞이 +z). signature 가 바뀔 때만 다시 그린다 */
 function LiveScreen({ w, h, at, rotY = 0, signature, paint }: { w: number; h: number; at: V3; rotY?: number; signature: (st: ViewerState) => string; paint: (g: CanvasRenderingContext2D, cw: number, ch: number, st: ViewerState) => void }) {
@@ -108,10 +100,10 @@ export function VoteRoom() {
       <Part id="site-board" label="투표판 (숫자 화면)" text="보드의 숫자 화면(TM1637)과 같은 「찬성:반대」 를 보여요. 실행을 누르고 사람의 팔을 눌러 손을 들었다 내려 보세요." card={false} lift={false}>
         <VoteBoard at={[90, 4, -60]} />
       </Part>
-      <Table at={[-70, 4, -10]} />
+      <LabTable at={[-70, 4, -10]} />
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 사람의 머리와 두 손을 찾아, 높이 세 숫자를 보드에 on_body 로 보내요." card={false} lift={false}>
         <AiLaptop
-          at={[-70, 50, -16]}
+          at={[-70, 50, -2]}
           s={0.27}
           signature={(st) => `${JSON.stringify(bodyOf(st))}|${tmOf(st)}`}
           paint={(g, _w, _h, st) => {
@@ -127,7 +119,7 @@ export function VoteRoom() {
         />
       </Part>
       <Part id="site-person" label="투표하는 사람" text="팔을 누르면 들었다 내렸다 해요. 오른손은 찬성, 왼손은 반대. 든 채로는 한 표만 세요." card={false} lift={false}>
-        <group position={[-30, 4, 80]} rotation={[0, Math.PI, 0]}>
+        <group position={[19, 4, 78]} rotation={[0, Math.PI + .68, 0]}>
           <ArmsFigure heights={() => bodyOf(api.getState())} onArm={toggle} shirt="#2f9e44" />
         </group>
       </Part>
@@ -187,14 +179,14 @@ export function MirrorRoom() {
   return (
     <group>
       <Box size={[MIRROR_ROOM.w, 4, MIRROR_ROOM.d]} at={[0, 2, 0]} mat={surface("floorboards",{repeat:[2,2]})} />
-      <Table at={[70, 4, -40]} w={110} d={70} />
+      <LabTable at={[70, 4, -40]} w={110} d={70} />
       <Part id="site-arm" label="로봇 팔 (서보)" text="보드의 서보(4번)와 같은 각도로 팔을 돌려요. 0도면 팔을 내리고, 180도면 위로 들어요." card={false} lift={false}>
         <RobotArm at={[86, 50, -44]} />
       </Part>
-      <Table at={[-80, 4, -30]} />
+      <LabTable at={[-80, 4, -30]} />
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 손 높이를 재서 보드에 on_hand 로 보내요." card={false} lift={false}>
         <AiLaptop
-          at={[-80, 50, -36]}
+          at={[-80, 50, -22]}
           s={0.27}
           signature={(st) => `${bodyOf(st).right}|${bodyOf(st).left}|${Math.round(servoAngle(st, -1))}`}
           paint={(g, _w, _h, st) => {
@@ -212,7 +204,7 @@ export function MirrorRoom() {
         />
       </Part>
       <Part id="site-person" label="따라 하게 할 사람" text="사람을 위아래로 끌면 손 높이가 바뀌어요. 위로 끌수록 로봇 팔도 위로 들려요." card={false} lift={false}>
-        <group position={[-20, 4, 72]} rotation={[0, Math.PI, 0]} {...drag}>
+        <group position={[12, 4, 69]} rotation={[0, Math.PI + .68, 0]} {...drag}>
           <ArmsFigure heights={() => bodyOf(api.getState())} shirt="#1c7ed6" />
           <mesh position={[0, 60, 0]} visible={false}><cylinderGeometry args={[28, 28, 130, 12]} /></mesh>
         </group>
@@ -230,35 +222,37 @@ const OBJECTS = [
   { id: "paper", name: "종이", color: "#1c7ed6" },
   { id: "plastic", name: "플라스틱", color: "#2f9e44" },
 ] as const;
-const objectName = (id: string) => OBJECTS.find((o) => o.id === id)?.name ?? "물건 없음";
-
-/** 웹캠 아래 자리 (장면 좌표) */
-const HOLD: V3 = [-60, 64, 12];
-const SHELF_X = [-110, -88, -66];
-const SHELF: V3 = [0, 50, 52];
+// 시료는 받침에 그대로 두고 선택된 자리만 밝힌다. 화면과 키보드를 가리지 않는다.
+const SLOTS = [-112, -78, -44];
 
 function TrashObject({ id }: { id: (typeof OBJECTS)[number]["id"] }) {
-  if (id === "can") {
-    return (
-      <group>
-        <Cyl r={6} h={20} at={[0, 10, 0]} mat={toon("#e03131")} />
-        <Cyl r={5.4} h={1.5} at={[0, 20.6, 0]} mat={toon("#ced4da")} />
-      </group>
-    );
-  }
-  if (id === "paper") return <Ball r={8} at={[0, 8, 0]} mat={toon("#f1f3f5")} scale={[1, 0.85, 1.1]} />;
+  if (id === "can") return (
+    <group>
+      <Cyl r={6} h={19} at={[0, 10, 0]} mat={M.plastic("#cc3736")} />
+      {[1, 19.5].map(y => <Cyl key={y} r={6.1} h={1.3} at={[0, y, 0]} mat={M.chrome()} />)}
+      <Cyl r={6.1} h={4} at={[0, 9, 0]} mat={M.plastic("#fff5dd")} />
+      <Box size={[3, .6, 5]} at={[0, 20.3, 1]} mat={M.iron()} />
+    </group>
+  );
+  if (id === "paper") return (
+    <mesh position={[0, 7, 0]} scale={[1, .92, 1.1]} castShadow>
+      <dodecahedronGeometry args={[8, 0]} />
+      <meshStandardMaterial flatShading color="#fff9e9" />
+    </mesh>
+  );
   return (
     <group>
-      <Cyl r={6} h={22} at={[0, 11, 0]} mat={toonOwn({ color: "#74c0fc", transparent: true, opacity: 0.75 })} />
-      <Cyl r={3.4} r2={2.6} h={4} at={[0, 24, 0]} mat={toon("#74c0fc")} />
-      <Cyl r={2.8} h={3} at={[0, 27, 0]} mat={toon("#2f9e44")} />
+      <Cyl r={6} h={18} at={[0, 9, 0]} mat={M.plastic("#8fcfea")} />
+      <Cyl r={6} r2={2.6} h={6} at={[0, 21, 0]} mat={M.plastic("#8fcfea")} />
+      <Cyl r={6.15} h={7} at={[0, 11, 0]} mat={M.plastic("#167765")} />
+      <Cyl r={2.9} h={3} at={[0, 25.5, 0]} mat={M.plastic("#176658")} />
     </group>
   );
 }
 
 function Objects() {
   const api = useViewerApi();
-  const refs = useRef<(THREE.Group | null)[]>([]);
+  const rings = useRef<(THREE.Mesh | null)[]>([]);
   const pick = (id: string) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     const s = api.getState();
@@ -266,40 +260,32 @@ function Objects() {
     s.sim.inputs.aiCard = s.sim.inputs.aiCard === id ? "none" : id;
     s.invalidate();
   };
-  useFrame((_, dt) => {
-    const s = api.getState();
-    const held = s.sim?.inputs.aiCard ?? "none";
-    let moving = false;
-    OBJECTS.forEach((o, i) => {
-      const g = refs.current[i];
-      if (!g) return;
-      const goal: V3 = o.id === held ? HOLD : [SHELF_X[i], SHELF[1], SHELF[2]];
-      const p = g.position;
-      const next = [ease(p.x, goal[0], dt), ease(p.y, goal[1], dt), ease(p.z, goal[2], dt)];
-      if (Math.abs(next[0] - p.x) + Math.abs(next[1] - p.y) + Math.abs(next[2] - p.z) > 0.01) moving = true;
-      p.set(next[0], next[1], next[2]);
+  useFrame(() => {
+    const held = api.getState().sim?.inputs.aiCard;
+    rings.current.forEach((ring, i) => {
+      if (ring) ring.visible = OBJECTS[i].id === held;
     });
-    if (moving) s.invalidate();
   });
   return (
     <group>
+      <Box size={[108, 2, 31]} at={[-78, 51, 39]} mat={M.rubber("#1c3440")} />
       {OBJECTS.map((o, i) => (
-        <group key={o.id} ref={(g) => { refs.current[i] = g; }} position={[SHELF_X[i], SHELF[1], SHELF[2]]} onPointerDown={pick(o.id)}>
+        <group key={o.id} position={[SLOTS[i], 53, 39]} onPointerDown={pick(o.id)}>
+          <Cyl r={12} h={1} at={[0, -.5, 0]} mat={M.plastic("#527177")} />
+          <mesh ref={m => { rings.current[i] = m; }} rotation={[-Math.PI / 2, 0, 0]} position={[0, .15, 0]}>
+            <ringGeometry args={[9, 12, 40]} />
+            <meshBasicMaterial color="#77ffdb" toneMapped={false} />
+          </mesh>
+          <Blob at={[0, 0, 0]} r={10} />
           <TrashObject id={o.id} />
-          <mesh position={[0, 12, 0]} visible={false}><boxGeometry args={[20, 28, 20]} /></mesh>
+          <mesh position={[0, 12, 0]} visible={false}><boxGeometry args={[24, 28, 24]} /></mesh>
         </group>
       ))}
     </group>
   );
 }
 
-/** 갈림길: 깔때기 아래 판이 서보 각도로 돈다. 0도 · 90도 · 180도 쪽에 통이 하나씩 */
-const GATE: V3 = [70, 4, -10];
-const BIN_R = 62;
-const binAt = (deg: number): V3 => {
-  const a = THREE.MathUtils.degToRad(deg);
-  return [-Math.cos(a) * BIN_R, 0, Math.sin(a) * BIN_R];
-};
+const GATE: V3 = [64, 4, 6];
 
 // 조명이 켜지고 판이 통 쪽으로 돌아간 다음 한 개를 흘려보낸다.
 // 실제 장치가 낙하를 측정한 값이 아니라 분류 결과를 보여 주는 모형이다.
@@ -319,14 +305,11 @@ function SortedSample() {
       g.children.forEach((child, k) => { child.visible = k === index; });
     }
     const t = last.current.elapsed += Math.min(dt, 0.05);
-    g.visible = index >= 0 && t < 1.65;
-    if (!g.visible) return;
-    const slide = THREE.MathUtils.smoothstep(t, 0.66, 1.38);
-    const [x, , z] = binAt(a);
-    const y = 46 + 72 * (1 - Math.min(1, t / 0.66) ** 2) - 40 * THREE.MathUtils.smoothstep(t, 1.38, 1.65);
-    g.position.set(x * slide, y, z * slide);
+    const path = samplePath(t, a);
+    g.visible = index >= 0 && path.visible;
+    if (g.visible) g.position.set(path.x, path.y, path.z);
   });
-  return <group ref={sample} visible={false}>{OBJECTS.map(o => <group key={o.id}><TrashObject id={o.id} /></group>)}</group>;
+  return <group ref={sample} scale={.68} visible={false}>{OBJECTS.map(o => <group key={o.id}><TrashObject id={o.id} /></group>)}</group>;
 }
 
 function Gate() {
@@ -347,17 +330,26 @@ function Gate() {
     <group position={GATE}>
       <SortedSample />
       <Blob at={[0,0,0]} r={40} rz={35}/>
-      <Cyl r={15} h={5} at={[0,2.5,-16]} mat={M.iron()}/>
-      <mesh position={[0,87,0]} rotation={[Math.PI/2,0,0]} material={M.chrome()}><torusGeometry args={[30,1.4,8,48]}/></mesh>
-      <mesh position={[0,74,0]} castShadow receiveShadow>
-        <cylinderGeometry args={[30,10,26,36,1,true]} />
-        <meshStandardMaterial color="#ccd3d9" roughness={.28} metalness={.65} side={THREE.DoubleSide} />
+      <Cyl r={19} h={5} at={[0, 2.5, 0]} mat={M.iron()} />
+      <Cyl r={7} h={32} at={[0, 21, 0]} mat={M.chrome()} />
+      <Cyl r={12} h={12} at={[0, 42, 0]} mat={M.plastic("#184f58")} />
+      <Cyl r={9} h={3} at={[0, 49.5, 0]} mat={M.chrome()} />
+      {/* 깔때기는 뒤쪽 지지대에 고정하고 서보는 판 아래로 내려 통로를 비운다. */}
+      <Box size={[8, 80, 8]} at={[0, 40, -33]} mat={M.iron()} />
+      <Box size={[27, 5, 20]} at={[0, 2.5, -33]} mat={M.iron()} />
+      <Box size={[8, 4, 16]} at={[0, 78, -26]} mat={M.iron()} />
+      <mesh position={[0, 92, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.chrome()}>
+        <torusGeometry args={[28, 1.5, 8, 48]} />
       </mesh>
-      <Box size={[6, 60, 6]} at={[0, 30, -16]} mat={toon("#495057")} />
-      <Box size={[22, 18, 14]} at={[0, 54, 0]} mat={toon("#1c7ed6")} />
-      <group ref={paddle} position={[0, 44, 0]}>
-        {[-1,1].map(side=><Box key={side} size={[52,5,1.4]} at={[26,4,side*9]} mat={M.chrome()}/>)}
-        <Box size={[52, 4, 18]} at={[26, 0, 0]} mat={toon("#f08c00")} />
+      <mesh position={[0, 78, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[28, 9, 28, 40, 1, true]} />
+        <meshStandardMaterial color="#c1d1d6" roughness={.31} metalness={.62} side={THREE.DoubleSide} />
+      </mesh>
+      <group ref={paddle} position={[0, 52, 0]}>
+        <group rotation={[0, 0, -Math.atan(SLOPE)]}>
+          {[-1, 1].map(side => <Box key={side} size={[47, 6, 1.5]} at={[23.5, 4, side * 9]} mat={M.chrome()} />)}
+          <Box size={[47, 4, 18]} at={[23.5, 0, 0]} mat={M.plastic("#ee9b2a")} />
+        </group>
       </group>
       {([0, 90, 180] as const).map((deg, i) => {
         const [x, , z] = binAt(deg);
@@ -365,13 +357,19 @@ function Gate() {
         return (
           <group key={deg} position={[x, 0, z]}>
             <Blob at={[0,0,0]} r={25}/>
-            <Cyl r={14} r2={16} h={30} at={[0, 15, 0]} mat={M.plastic(o.color)} />
-            <Cyl r={14.9} h={.6} at={[0,30.25,0]} mat={M.rubber("#182832")} />
-            <mesh position={[0,30.5,0]} rotation={[Math.PI/2,0,0]} material={M.plastic(o.color)}><torusGeometry args={[16,1.5,8,32]}/></mesh>
+            <mesh position={[0, 16, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[19, 16, 32, 40, 1, true]} />
+              <meshStandardMaterial color={o.color} side={THREE.DoubleSide} roughness={.42} />
+            </mesh>
+            <Cyl r={16} h={2} at={[0, 1, 0]} mat={M.rubber("#1b3037")} />
+            <mesh position={[0, 32, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.plastic(o.color)}>
+              <torusGeometry args={[19, 1.6, 8, 40]} />
+            </mesh>
+            <Box size={[35, 15, 4]} at={[0, 17, 17]} mat={M.plastic("#f7faf8")} />
             <Sign
-              w={40}
-              h={16}
-              at={[0, 16, 16]}
+              w={33}
+              h={14}
+              at={[0, 17, 19.2]}
               paint={(g, cw, ch) => {
                 g.fillStyle = "#ffffff";
                 g.fillRect(0, 0, cw, ch);
@@ -409,8 +407,11 @@ function SortLight({ at }: { at: V3 }) {
   return (
     <group position={at}>
       <Box size={[4, 60, 4]} at={[0, 30, 0]} mat={toon("#495057")} />
-      <Ball r={12} at={[0, 66, 0]} mat={shade} />
-      <sprite material={halo} position={[0, 66, 0]} scale={[90, 90, 1]} raycast={() => null} />
+      <Cyl r={12} h={4} at={[0, 2, 0]} mat={M.iron()} />
+      <Cyl r={9} h={6} at={[0, 59, 0]} mat={M.iron()} />
+      <Cyl r={8} h={19} at={[0, 71, 0]} mat={shade} />
+      <Cyl r={9} h={3} at={[0, 82, 0]} mat={M.iron()} />
+      <sprite material={halo} position={[0, 71, 0]} scale={[63, 63, 1]} raycast={() => null} />
     </group>
   );
 }
@@ -419,38 +420,74 @@ export function SorterRoom() {
   return (
     <group>
       <Box size={[SORTER_ROOM.w, 4, SORTER_ROOM.d]} at={[0, 2, 0]} mat={surface("concrete",{repeat:[2,2],bump:.28})} />
-      <Table at={[-80, 4, 20]} w={110} d={90} />
-      <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠 아래에 놓인 물건을 내가 가르친 사진들과 견주어, 가장 가까운 물건 이름을 보드에 on_card 로 보내요." card={false} lift={false}>
+      <HideFromBehind frontZ={-103}>
+        <Box size={[278, 111, 6]} at={[0, 59.5, -110]} mat={surface("stucco", { color: "#91a8ac" })} />
+        <Box size={[278, 36, 3]} at={[0, 22, -105.5]} mat={M.plastic("#26474e")} />
+        <Box size={[278, 3, 6]} at={[0, 41, -104]} mat={M.chrome()} />
+        <Box size={[278, 6, 10]} at={[0, 114, -108]} mat={M.iron()} />
+        {[-92, 0, 92].map(x => (
+          <group key={x} position={[x, 77, -105]}>
+            <Box size={[86, 56, 4]} at={[0, 0, 0]} mat={M.iron()} />
+            <Sign w={82} h={52} at={[0, 0, 2.2]} paint={(g, w, h) => {
+              const sky = g.createLinearGradient(0, 0, 0, h);
+              sky.addColorStop(0, "#93bfd5");
+              sky.addColorStop(.85, "#fff1d4");
+              g.fillStyle = sky;
+              g.fillRect(0, 0, w, h);
+              for (let i = 0; i < 12; i++) {
+                const height = 18 + 36 * Math.abs(Math.cos(i * 3.7 + x));
+                g.fillStyle = i % 2 ? "#96afbc" : "#a7bfcb";
+                g.fillRect(i * w / 12, h - height, w / 12 + 1, height);
+              }
+              g.fillStyle = "rgba(255,255,255,.17)";
+              g.transform(1, 0, -.52, 1, 0, 0);
+              g.fillRect(100, 0, 36, h);
+              g.fillRect(146, 0, 10, h);
+            }} />
+            <Box size={[2, 51, 2]} at={[0, 0, 3]} mat={M.iron()} />
+            <Box size={[82, 2, 2]} at={[0, 10, 3]} mat={M.iron()} />
+          </group>
+        ))}
+      </HideFromBehind>
+      {/* 바닥의 도색 선은 분류 장치의 작업 범위를 나타낸다. */}
+      {[-1, 1].map(side => (
+        <group key={side}>
+          <Box size={[2, .15, 181]} at={[63 + side * 74, 4.08, 0]} mat={M.plastic("#cea356")} cast={false} />
+          <Box size={[150, .15, 2]} at={[63, 4.08, side * 91]} mat={M.plastic("#cea356")} cast={false} />
+        </group>
+      ))}
+      <LabTable at={[-78, 4, -3]} w={118} d={122} />
+      <Box size={[104, 1, 72]} at={[-78, 50.5, -16]} mat={M.rubber("#223d44")} />
+      <Blob at={[-78, 51, -16]} r={52} rz={39} />
+      <Part id="site-laptop" label="노트북 · AI 눈" text="받침에서 선택한 물건을 내가 가르친 사진들과 견주어, 가장 가까운 물건 이름을 보드에 on_card 로 보내요." card={false} lift={false}>
         <AiLaptop
-          at={[-60, 50, -12]}
+          at={[-78, 51, -16]}
           s={0.28}
           signature={(st) => st.sim?.inputs.aiCard ?? "none"}
           paint={(g, _w, _h, st) => {
             const id = st.sim?.inputs.aiCard ?? "none";
-            g.fillStyle = "#adb5bd";
-            g.font = "20px sans-serif";
-            g.textAlign = "left";
-            g.fillText("AI 의 생각", 20, 86);
+            const item = OBJECTS.find(o => o.id === id);
+            g.fillStyle = item?.color ?? "#496375";
+            g.fillRect(20, 59, 344, 119);
             g.fillStyle = "#ffffff";
-            g.font = "bold 40px sans-serif";
-            g.fillText(objectName(id), 20, 140);
-            g.fillStyle = "#adb5bd";
-            g.font = "20px sans-serif";
-            g.fillText(`on_card("${id}")`, 20, 186);
-            g.fillText("보드로 보냈어요", 20, 214);
+            g.textAlign = "center";
+            g.font = "bold 56px sans-serif";
+            g.fillText(item?.name ?? "대기", 192, 139);
+            g.fillStyle = "#c6e7e6";
+            g.font = "26px monospace";
+            g.fillText(item ? `on_card("${id}")` : "시료를 선택하세요", 192, 225);
           }}
         />
       </Part>
-      <Part id="site-objects" label="분리수거할 물건" text="물건을 누르면 웹캠 아래로 옮겨요. 다시 누르면 내려놓아요 (물건 없음)." card={false} lift={false}>
+      <Part id="site-objects" label="분리수거할 물건" text="받침의 물건을 누르면 AI가 인식할 시료로 선택해요. 다시 누르면 선택을 해제해요." card={false} lift={false}>
         <Objects />
       </Part>
       <Part id="site-gate" label="갈림길 (서보)" text="보드의 서보(4번) 각도대로 판이 돌아 물건이 갈 통을 정해요. 캔 0도 · 종이 90도 · 플라스틱 180도." card={false} lift={false}>
         <Gate />
       </Part>
       <Part id="site-light" label="분류 등 (RGB)" text="보드의 RGB LED(27 · 25 · 26)와 같은 색으로 빛나요. 캔 빨강 · 종이 파랑 · 플라스틱 초록." card={false} lift={false}>
-        <SortLight at={[124, 4, -80]} />
+        <SortLight at={[115, 4, -46]} />
       </Part>
-      <Plant at={[-120, 4, 96]} s={1.1} />
     </group>
   );
 }

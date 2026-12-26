@@ -30,8 +30,9 @@ export function productShot(id: FieldId): CameraShot {
     case "61-parcel-box":
       return { ...view, pos: [-69, 151, 295], look: [-9, 48, 4] };
     case "55-mirror-arm":
-    case "56-sorting-gate":
       return { ...view, pos: [62, 184, 395], look: [0, 55, 0] };
+    case "56-sorting-gate":
+      return { ...view, pos: [32, 209, 409], look: [3, 52, 0] };
     case "08-access-control":
     case "09-oled-access":
       return { ...view, pos: [38, 130, 360], look: [0, 67, -15] };

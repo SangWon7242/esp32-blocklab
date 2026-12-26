@@ -1,3 +1,4 @@
+import { LabTable } from "./LabTable";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
@@ -23,16 +24,6 @@ const TRAFFIC_URL = modelUrl("traffic_light.glb");
 const SPEAKER_URL = modelUrl("speaker_box.glb");
 
 const bodyOf = (s: ViewerState) => s.sim?.inputs.body ?? { head: 70, left: 30, right: 30 };
-
-/** 노트북을 올려 둔 작은 탁자 */
-function SmallTable({ at, top = 46 }: { at: V3; top?: number }) {
-  return (
-    <group position={at}>
-      <Box size={[86, 4, 56]} at={[0, top - 2, 0]} mat={toon("#d6b48a")} />
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[4, top - 4, 4]} at={[a * 38, (top - 4) / 2, b * 23]} mat={toon("#b48a5f")} />)}
-    </group>
-  );
-}
 
 /* ───────────── 52장 팔 신호 건널목 ───────────── */
 
@@ -88,10 +79,10 @@ export function ArmSignal() {
       <Part id="site-traffic" label="신호등" text="보드의 빨강(13) · 노랑(14) · 초록(16) LED 와 같이 빛나요. 실행을 누르고 사람의 팔을 눌러 보세요." card={false} lift={false}>
         <TrafficLight at={[100, 4, -20]} s={0.38} lift={110} />
       </Part>
-      <SmallTable at={[-70, 4, 10]} />
+      <LabTable at={[-70, 4, 10]} />
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 사람의 머리와 두 손을 찾아, 높이 세 숫자를 보드에 on_body 로 보내요." card={false} lift={false}>
         <AiLaptop
-          at={[-70, 50, 4]}
+          at={[-70, 50, 18]}
           s={0.27}
           signature={(st) => `${JSON.stringify(bodyOf(st))}|${SIGNAL_TEXT(st)}`}
           paint={(g, _w, _h, st) => {
@@ -107,7 +98,7 @@ export function ArmSignal() {
         />
       </Part>
       <Part id="site-person" label="사람" text="팔을 누르면 들었다 내렸다 해요. 손이 머리보다 높으면 든 거예요." card={false} lift={false}>
-        <group position={[-70, 4, 92]} rotation={[0, Math.PI, 0]}>
+        <group position={[19, 4, 83]} rotation={[0, Math.PI + .68, 0]}>
           <ArmsFigure heights={() => bodyOf(api.getState())} onArm={toggle} />
         </group>
       </Part>
@@ -170,14 +161,14 @@ export function AirStage() {
   return (
     <group>
       <Box size={[STAGE_ROOM.w, 4, STAGE_ROOM.d]} at={[0, 2, 0]} mat={toon("#b9a58c")} />
-      <Box size={[200, 8, 110]} at={[40, 8, -40]} mat={toon("#6b4f3a")} />
+      <Box size={[148, 8, 110]} at={[50, 8, -40]} mat={toon("#6b4f3a")} />
       <Part id="site-speaker" label="스피커 (부저)" text="보드의 수동 부저(25번)가 울리는 동안 떨려요. 음이 높을수록 빛 색이 바뀌어요." card={false} lift={false}>
         <Speaker at={[96, 12, -50]} s={0.55} />
       </Part>
-      <SmallTable at={[-80, 4, -30]} />
+      <LabTable at={[-80, 4, -30]} />
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠으로 손 높이를 재서 보드에 on_hand 로 보내요." card={false} lift={false}>
         <AiLaptop
-          at={[-80, 50, -36]}
+          at={[-80, 50, -22]}
           s={0.27}
           signature={(st) => `${bodyOf(st).right}|${bodyOf(st).left}|${toneOf(st)}`}
           paint={(g, _w, _h, st) => {
@@ -194,7 +185,7 @@ export function AirStage() {
         />
       </Part>
       <Part id="site-player" label="연주하는 사람" text="사람을 위아래로 끌면 손 높이가 바뀌어요. 위로 끌수록 높은 음이에요." card={false} lift={false}>
-        <group position={[-10, 4, 70]} rotation={[0, Math.PI, 0]} {...drag}>
+        <group position={[9, 4, 70]} rotation={[0, Math.PI + .68, 0]} {...drag}>
           <ArmsFigure heights={() => bodyOf(api.getState())} />
           {/* 끌기 쉽게 사람 둘레에 보이지 않는 손잡이 */}
           <mesh position={[0, 60, 0]} visible={false}><cylinderGeometry args={[28, 28, 130, 12]} /></mesh>
