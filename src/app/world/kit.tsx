@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { CarModel, carHeight, type CarKind } from "../track/wiring3d/carModel";
 import { Ball, Box, Cyl } from "../track/wiring3d/kit";
 import { canvasTexture, glowTexture } from "../track/wiring3d/materials";
 
@@ -184,57 +185,40 @@ export function Person({ look = {}, gait, scale = 1 }: { look?: PersonLook; gait
 
 /* ── 자동차 ── */
 
-function carBody(len: number, h: number, w: number): THREE.BufferGeometry {
-  // 옆모습(앞이 +x): 범퍼 · 보닛 · 앞유리 · 지붕 · 뒷유리 · 트렁크
-  const L = len / 2, sh = new THREE.Shape();
-  sh.moveTo(-L, 28); sh.lineTo(-L, h * 0.52); sh.lineTo(-L * 0.78, h * 0.58); sh.lineTo(-L * 0.52, h); sh.lineTo(L * 0.22, h);
-  sh.lineTo(L * 0.52, h * 0.6); sh.lineTo(L * 0.96, h * 0.5); sh.lineTo(L, 30); sh.lineTo(-L, 28);
-  const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: true, bevelSize: 5, bevelThickness: 5, bevelSegments: 2 });
-  g.translate(0, 0, -w / 2);
-  return g;
-}
-
-export type CarLook = { color?: string; kind?: "car" | "van" | "truck"; roofBox?: string | null };
+export type CarLook = { color?: string; kind?: CarKind; roofBox?: string | null };
 
 /**
- * 자동차 (앞이 +x, 길이 380 · 폭 170 · 높이 140). wheels 를 주면 그 빠르기(cm/초)로 바퀴가 돈다.
- * lights 0~1: 전조등 밝기 (밤에 켠다).
+ * 자동차 (앞이 +x, 길이 380 · 폭 166 · 높이 138). speed 를 주면 그 빠르기(cm/초)로 바퀴가 돈다.
+ * lights 0~1: 전조등 밝기 (밤에 켠다). 모양은 carModel.tsx 하나를 나눠 쓴다.
  */
-export function Car({ look = {}, speed, lights = 0, len = 380 }: { look?: CarLook; speed?: RefObject<number>; lights?: number; len?: number }) {
+export function Car({ look = {}, speed, lights = 0 }: { look?: CarLook; speed?: RefObject<number>; lights?: number }) {
   const { color = PAL.red, kind = "car", roofBox = null } = look;
-  const h = kind === "car" ? 138 : 176, w = 166;
-  const body = useMemo(() => carBody(len, h, w), [len, h]);
-  useEffect(() => () => body.dispose(), [body]);
   const wheels = useRef<(THREE.Group | null)[]>([]);
   useFrame((_, raw) => {
     const v = speed?.current ?? 0;
     if (!v) return;
-    wheels.current.forEach((g) => { if (g) g.rotation.z -= (v / 30) * Math.min(raw, 0.05); });
+    wheels.current.forEach((g) => { if (g) g.rotation.z -= (v / 32) * Math.min(raw, 0.05); });
   });
-  const glass = mat("#2f4a63", { rough: 0.25, metal: 0.2 }), tire = mat("#22262b", { rough: 0.9 }), hub = mat("#cfd4da", { rough: 0.4, metal: 0.6 });
   // 밝기는 아래에서 바로 고친다 (재질의 열쇠에 넣으면 밝기가 바뀔 때마다 재질을 새로 짓는다)
   const lamp = useOwnMat("#fff6d8", { emissive: "#ffe9a8", glow: 0.2, rough: 0.3 });
   lamp.emissiveIntensity = 0.2 + lights * 2.4;
-  const L = len / 2;
+  const h = carHeight(kind);
   return (
-    <group>
-      <mesh geometry={body} material={mat(color, { rough: 0.45, metal: 0.15 })} castShadow receiveShadow />
-      {/* 옆 유리 · 앞뒤 유리 */}
-      {[-1, 1].map((sz) => <Box key={sz} size={[len * 0.5, h * 0.3, 3]} at={[-L * 0.15, h * 0.78, sz * (w / 2 + 4)]} mat={glass} cast={false} />)}
-      <Box size={[4, h * 0.28, w * 0.8]} at={[L * 0.37, h * 0.8, 0]} rot={[0, 0, -0.66]} mat={glass} cast={false} />
-      <Box size={[4, h * 0.28, w * 0.8]} at={[-L * 0.65, h * 0.8, 0]} rot={[0, 0, 0.55]} mat={glass} cast={false} />
-      {/* 등 */}
-      {[-1, 1].map((sz) => <Box key={sz} size={[6, 14, 34]} at={[L + 2, h * 0.42, sz * w * 0.3]} mat={lamp} cast={false} />)}
-      {[-1, 1].map((sz) => <Box key={sz} size={[6, 12, 30]} at={[-L - 2, h * 0.44, sz * w * 0.3]} mat={mat("#d9412f", { emissive: "#d9412f", glow: 0.5 })} cast={false} />)}
-      {roofBox && <Box size={[len * 0.34, 26, w * 0.7]} at={[-L * 0.15, h + 16, 0]} mat={mat(roofBox)} />}
-      {/* 바퀴 */}
-      {[-1, 1].flatMap((sz, a) => [-0.56, 0.6].map((kx, b) => (
-        <group key={`${sz}${kx}`} position={[L * kx, 32, sz * (w / 2 - 2)]} ref={(g) => { wheels.current[a * 2 + b] = g; }}>
-          <Cyl r={32} h={24} at={[0, 0, 0]} rot={[Math.PI / 2, 0, 0]} mat={tire} seg={18} />
-          <Cyl r={15} h={25} at={[0, 0, 0]} rot={[Math.PI / 2, 0, 0]} mat={hub} seg={6} />
-        </group>
-      )))}
-    </group>
+    <CarModel
+      kind={kind}
+      wheels={wheels}
+      mats={{
+        body: mat(color, { rough: 0.45, metal: 0.15 }), glass: mat("#2f4a63", { rough: 0.2, metal: 0.25 }), dark: mat("#2a2f36", { rough: 0.7 }),
+        tire: mat("#22262b", { rough: 0.9 }), hub: mat("#cfd4da", { rough: 0.4, metal: 0.6 }), head: lamp, tail: mat("#d9412f", { emissive: "#d9412f", glow: 0.5 }),
+      }}
+    >
+      {roofBox && (
+        <>
+          {[-62, -8].map((x) => <Box key={x} size={[5, 5, 118]} at={[x, h + 2, 0]} mat={mat("#2a2f36")} />)}
+          <Box size={[86, 22, 96]} at={[-35, h + 15, 0]} mat={mat(roofBox)} />
+        </>
+      )}
+    </CarModel>
   );
 }
 

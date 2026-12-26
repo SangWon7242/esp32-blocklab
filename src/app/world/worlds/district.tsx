@@ -1,7 +1,7 @@
 import { applications, everyday, type EverydayId } from "@/track/world/everyday";
 import { Garden, Desk, Sleep, Kitchen, Hall, Festival, LampPath } from "./everyday/spaces";
 import { Port, Chime, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
-import { Light, Motion } from "./everyday/kit";
+import { Motion } from "./everyday/kit";
 import { everydayReadings } from "./everyday/readings";
 import { Flight } from "./Flight";
 import { flightMissions, RINGS, STARS } from "@/track/world/flight";
@@ -9,7 +9,7 @@ import { DrivingRange } from "./DrivingRange";
 import { drivingMissions } from "@/track/world/drive";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
-import type { Group } from "three";
+import { DoubleSide, type Group } from "three";
 import { lessons, type Lesson, type LessonId } from "@/track/world/lessons";
 import { challenge, response } from "@/track/world/response";
 import { Diorama, dioramaRoom } from "../../track/wiring3d/diorama";
@@ -17,7 +17,7 @@ import { siteLayout } from "../../track/wiring3d/layout";
 import { useViewer, type ViewerState } from "../../track/wiring3d/store";
 import { newRun, setInput, useTick, useWorldApi, type WorldDef } from "../api";
 import { Interactable } from "../interact";
-import { At, Ball, Box, Bush, Car, Cloud, Cyl, Ground, Label, PAL, Slab, Tree, ease, mat } from "../kit";
+import { At, Ball, Box, Bush, Car, Cloud, Cyl, Glow, Ground, Label, PAL, Slab, Tree, ease, mat, useOwnMat } from "../kit";
 
 const ink = "#243854",
   cream = "#fff2d6",
@@ -90,6 +90,54 @@ function signal(s: ViewerState) {
   return s.running && s.sim ? response(s.devices, s.sim.outputs) : undefined;
 }
 
+const signalColors = ["#ff3025", "#ffbe00", "#16c455"];
+
+function SignalLens({ index }: { index: number }) {
+  const color = signalColors[index];
+  const bulb = useOwnMat(color, { emissive: color, rough: 0.35 });
+  const power = useRef(0);
+  useTick((s) => {
+    const v = (power.current = signal(s)?.leds[index] ?? 0);
+    // 꺼져도 유리에 제 색이 어둡게 남는다
+    bulb.color.set(color).multiplyScalar(0.22 + 0.78 * v);
+    bulb.emissiveIntensity = v * 1.8;
+  });
+  return (
+    <>
+      <Cyl at={[0, 0, 5]} rot={[Math.PI / 2, 0, 0]} r={4.6} h={1.6} mat={bulb} seg={24} />
+      {/* 햇빛 가리개 */}
+      <mesh
+        position={[0, 0, 8]}
+        rotation={[Math.PI / 2, 0, 0]}
+        material={mat("#1d2836", { side: DoubleSide })}
+        raycast={() => null}
+      >
+        <cylinderGeometry args={[5.4, 5.4, 6, 20, 1, true, Math.PI / 2, Math.PI]} />
+      </mesh>
+      <Glow at={[0, 0, 8]} size={30} color={color} power={power} />
+    </>
+  );
+}
+
+/** 길가 신호등. 옆을 지나는 차(길이 104 · 높이 38)에 맞춘 크기: 키 122, 머리 15 × 43 */
+function TrafficSignal() {
+  const iron = mat("#5b6673", { rough: 0.5, metal: 0.4 });
+  return (
+    <>
+      <Cyl at={[0, 3, 0]} r={6} r2={4.5} h={6} mat={iron} />
+      <Cyl at={[0, 61, 0]} r={2.2} h={118} mat={iron} seg={12} />
+      <group position={[0, 97, 4]}>
+        <Box size={[15, 43, 9]} at={[0, 0, 0]} mat={mat("#1d2836")} />
+        {range(3).map((i) => (
+          <At key={i} at={[0, 13.4 - i * 13.4, 0]}>
+            <SignalLens index={i} />
+          </At>
+        ))}
+      </group>
+    </>
+  );
+}
+
 function Crossing({ school }: { school: boolean }) {
   const car = useRef<Group>(null),
     speed = useRef(0),
@@ -115,15 +163,11 @@ function Crossing({ school }: { school: boolean }) {
         <Slab key={i} size={[55, 8]} at={[0, 44 + i * 14]} color={cream} y={1.2} />
       ))}
       <Slab size={[5, 103]} at={[-31, 84]} color={cream} y={1.1} />
-      <group ref={car} scale={0.275} position={[-202, 2, 84]}>
+      <group ref={car} scale={0.275} position={[-202, 0.6, 84]}>
         <Car speed={speed} look={{ color: school ? "#ff9422" : "#14a4ab", kind: school ? "car" : "van" }} />
       </group>
-      <At at={[48, 0, -37]}>
-        <Cyl at={[0, 50, 0]} r={6} h={100} mat={mat(ink)} />
-        <Box at={[0, 117, 0]} size={[44, 117, 24]} mat={mat(ink)} />
-        {["#ff3025", "#ffbe00", "#14ef88"].map((color, i) => (
-          <Light key={i} p={[0, 152 - i * 35, 13]} d={[28, 28, 28]} round color={color} read={(s) => signal(s)?.leds[i] ?? 0} />
-        ))}
+      <At at={[44, 0, 16]} rotY={-0.2}>
+        <TrafficSignal />
       </At>
     </>
   );
@@ -305,7 +349,7 @@ function Installation({ id }: { id: EverydayId }) {
     <>
       <Place id={id} />
       {knob && (
-        <At at={[88, 0, 112]}>
+        <At at={id === "27-led-bar" ? [-20, 0, 116] : id === "18-servo" ? [108, 5, 142] : [104, 0, 116]} s={0.72}>
           <Cyl r={25} h={29} at={[0, 15, 0]} mat={mat(ink)} />
           <Interactable
             virtual
@@ -329,8 +373,13 @@ function Installation({ id }: { id: EverydayId }) {
         </At>
       )}
       {buttons.map((d, i) => (
-        <At key={d.part} at={[(i - (buttons.length - 1) / 2) * 62 + (street ? 115 : 0), 0, street ? 0 : 114]} s={0.75}>
-          <Cyl at={[0, 24, 0]} r={18} h={48} mat={mat(cream)} />
+        <At
+          key={d.part}
+          at={street ? [70 + i * 26, 0, 18] : [(i - (buttons.length - 1) / 2) * 50, 0, 114]}
+          s={street ? 0.62 : 0.9}
+        >
+          <Cyl at={[0, 17, 0]} r={9} r2={7.5} h={34} mat={mat(cream)} />
+          <Cyl at={[0, 35, 0]} r={12.5} h={4} mat={mat(ink)} />
           <Interactable
             hint={d.kind === "touch" ? "터치하기" : "버튼 누르기"}
             virtual
@@ -340,9 +389,13 @@ function Installation({ id }: { id: EverydayId }) {
               })
             }
           >
-            <Cyl at={[0, 52, 0]} r={15} h={10} mat={mat(i ? PAL.blue : coral)} />
+            <Cyl at={[0, 40, 0]} r={9.5} h={7} mat={mat(i ? PAL.blue : coral)} />
+            {/* 작은 단추도 손가락으로 누르기 쉽게 둘레까지 받는다 */}
+            <mesh position={[0, 34, 0]} material={mat("#ffffff", { opacity: 0 })}>
+              <sphereGeometry args={[21, 12, 8]} />
+            </mesh>
           </Interactable>
-          <Label text={d.kind === "touch" ? "터치" : (names[d.pin] ?? "IO" + d.pin)} w={32} h={14} at={[0, 31, 18]} />
+          <Label text={d.kind === "touch" ? "터치" : (names[d.pin] ?? "IO" + d.pin)} w={25} h={11} at={[0, 21, 10]} />
         </At>
       ))}
     </>
@@ -358,12 +411,19 @@ export function lessonWorld(id: LessonId): WorldDef {
   const flight = id === "16-tilt-pir";
   const driving = id === "19-joystick";
   const game = flight || driving;
-  const y = room ? 46 : 73;
+  // 키 큰 현장(가로등 · 온실 이름표)은 조금 더 위를 보고, 건널목은 차와 신호등에 가까이 간다
+  const tall = id === "34-street-lamp" || id === "44-smart-plant";
+  const crossing = lesson.target === "traffic" && !room;
+  const y = id === "34-street-lamp" ? 92 : tall ? 74 : room ? 46 : crossing ? 52 : 73;
   return {
     id,
     title: context?.[0] ?? lesson.title,
     about: context?.[1] ?? lesson.goal,
-    look: { sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"], sun: [-3, 6, 4], fog: game ? [1500, 3600] : [560, 1550] },
+    look: {
+      sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
+      sun: [-3, 6, 4],
+      fog: game ? [1500, 3600] : [560, 1550],
+    },
     radius: game ? 700 : 1200,
     game,
     pullBack: game ? 2.4 : undefined,
@@ -383,7 +443,7 @@ export function lessonWorld(id: LessonId): WorldDef {
             {
               id: "plaza",
               name: context ? "현장" : "광장",
-              pos: [room ? 120 : 78, room ? 232 : 196, room ? 440 : 483],
+              pos: tall ? [135, 250, 500] : room ? [120, 232, 440] : crossing ? [66, 168, 410] : [78, 196, 483],
               look: [0, y, 0],
             },
             { id: "front", name: "정면", pos: [0, y + 56, 320], look: [0, y, 0] },

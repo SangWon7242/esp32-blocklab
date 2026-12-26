@@ -128,22 +128,25 @@ export function Crosswalk() {
       <Paving w={300} d={60} at={[0, 0, 105]} />
       {/* 보행자 신호등: 위 빨간 사람 · 아래 초록 사람 (RGB LED 와 같은 색) */}
       <Cyl r={3.4} h={120} at={[-70, 66, -95]} mat={toon("#3d454d")} seg={12} />
-      <Box size={[26, 54, 16]} at={[-70, 120, -88]} mat={toon("#2b3036")} />
-      {[[red, 133, "#ff3b30"], [green, 107, "#2fd158"]].map(([m, y, c], k) => (
-        <group key={k}>
-          <Box size={[20, 20, 2]} at={[-70, y as number, -79.4]} mat={m as THREE.Material} cast={false} />
-          <Sign w={16} h={16} at={[-70, y as number, -77.8]} px={96} paint={(g2, cw, ch) => {
-            g2.fillStyle = c as string; g2.globalAlpha = 0.95;
-            const x = cw / 2;
-            g2.beginPath(); g2.arc(x, ch * 0.2, ch * 0.1, 0, Math.PI * 2); g2.fill();
-            g2.lineWidth = cw * 0.1; g2.strokeStyle = c as string; g2.lineCap = "round";
-            g2.beginPath(); g2.moveTo(x, ch * 0.34); g2.lineTo(x, ch * 0.62);
-            if (k === 0) { g2.moveTo(x, ch * 0.62); g2.lineTo(x - cw * 0.1, ch * 0.88); g2.moveTo(x, ch * 0.62); g2.lineTo(x + cw * 0.1, ch * 0.88); g2.moveTo(x - cw * 0.16, ch * 0.42); g2.lineTo(x + cw * 0.16, ch * 0.42); }
-            else { g2.moveTo(x, ch * 0.62); g2.lineTo(x - cw * 0.2, ch * 0.88); g2.moveTo(x, ch * 0.62); g2.lineTo(x + cw * 0.18, ch * 0.86); g2.moveTo(x - cw * 0.18, ch * 0.5); g2.lineTo(x, ch * 0.38); g2.lineTo(x + cw * 0.2, ch * 0.46); }
-            g2.stroke();
-          }} />
-        </group>
-      ))}
+      {/* 머리는 사람 키에 맞춰 줄여 단다 */}
+      <group position={[-70, 112, -89]} scale={0.74}>
+        <Box size={[26, 54, 16]} at={[0, 0, 0]} mat={toon("#2b3036")} />
+        {[[red, 13, "#ff3b30"], [green, -13, "#2fd158"]].map(([m, y, c], k) => (
+          <group key={k}>
+            <Box size={[20, 20, 2]} at={[0, y as number, 8.6]} mat={m as THREE.Material} cast={false} />
+            <Sign w={16} h={16} at={[0, y as number, 10.2]} px={96} paint={(g2, cw, ch) => {
+              g2.fillStyle = c as string; g2.globalAlpha = 0.95;
+              const x = cw / 2;
+              g2.beginPath(); g2.arc(x, ch * 0.2, ch * 0.1, 0, Math.PI * 2); g2.fill();
+              g2.lineWidth = cw * 0.1; g2.strokeStyle = c as string; g2.lineCap = "round";
+              g2.beginPath(); g2.moveTo(x, ch * 0.34); g2.lineTo(x, ch * 0.62);
+              if (k === 0) { g2.moveTo(x, ch * 0.62); g2.lineTo(x - cw * 0.1, ch * 0.88); g2.moveTo(x, ch * 0.62); g2.lineTo(x + cw * 0.1, ch * 0.88); g2.moveTo(x - cw * 0.16, ch * 0.42); g2.lineTo(x + cw * 0.16, ch * 0.42); }
+              else { g2.moveTo(x, ch * 0.62); g2.lineTo(x - cw * 0.2, ch * 0.88); g2.moveTo(x, ch * 0.62); g2.lineTo(x + cw * 0.18, ch * 0.86); g2.moveTo(x - cw * 0.18, ch * 0.5); g2.lineTo(x, ch * 0.38); g2.lineTo(x + cw * 0.2, ch * 0.46); }
+              g2.stroke();
+            }} />
+          </group>
+        ))}
+      </group>
       {/* 차단기: 기둥 위 경첩에서 막대가 올라간다 (서보 0도 내림 → 90도 올림) */}
       <Box size={[14, 40, 14]} at={[36, 26, -82]} mat={toon("#f1f3f5")} />
       <group ref={arm} position={[36, 42, -73]}>
@@ -165,13 +168,13 @@ export function Crosswalk() {
         ))}
       </group>
       <group position={[0, 6, -100]}>
-        <Slider axis="x" sensor={-54 + 12} start={110} min={-54 + 12 + 6} max={140} label="보행자" text="신호등 쪽으로 끌어 보세요. 10cm 안에 오면 초록불이 켜지고 차단기가 올라가요." tagY={132}>
-          <group rotation={[0, -Math.PI / 2, 0]}><PersonFigure shirt="#e8590c" /></group>
+        <Slider axis="x" sensor={-54 + 12} start={110} min={-54 + 12 + 6} max={140} label="보행자" text="신호등 쪽으로 끌어 보세요. 10cm 안에 오면 초록불이 켜지고 차단기가 올라가요." tagY={108}>
+          <group rotation={[0, -Math.PI / 2, 0]} scale={0.8}><PersonFigure shirt="#e8590c" /></group>
         </Slider>
       </group>
       {/* 길 건너편에서 기다리는 사람 (눈에 보이는 장식, 끄는 사람은 회로의 초음파 앞에 있다) */}
       <group position={[110, 6, 112]} rotation={[0, Math.PI, 0]} scale={0.8}><PersonFigure shirt="#e8590c" /></group>
-      <Tree at={[125, 6, -105]} s={0.8} />
+      <Tree at={[-122, 6, -110]} s={0.8} />
     </group>
   );
 }

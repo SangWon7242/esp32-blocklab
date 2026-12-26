@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { At, Ball, Car, Cyl, Person, Slab, mat } from "../../kit";
+import { At, Ball, Box, Car, Cyl, Person, Slab, mat } from "../../kit";
 import { setInput, unmeasured, useWorldApi } from "../../api";
 import { Interactable } from "../../interact";
 import { Block, Light, Meter, Motion, Park, RGB, Room, Sign, gold, ink, ivory, orange, out, pair, seq, teal, wood } from "./kit";
@@ -151,7 +151,7 @@ export function Port() {
       <Sign p={[-117, 10, 124]} text="해솔 18호" w={87} h={19} />
       <Slab at={[106, 0]} size={[49, 53]} color={gold} y={5.4} />
       <Meter
-        p={[3, 33, 58]}
+        p={[34, 17, 150]}
         w={64}
         h={22}
         read={(s) => {
@@ -172,29 +172,41 @@ export function Ambulance() {
       ))}
       <Block p={[0, 74, -147]} d={[390, 152, 63]} c="#d0e1db" />
       <Sign p={[0, 127, -113]} w={190} h={28} c="#bd403a" text="119    응급 출동" />
-      <Block p={[-36, 65, 0]} d={[180, 95, 92]} c={ivory} />
-      <Block p={[85, 48, 0]} d={[75, 59, 89]} c={ivory} />
-      <Block p={[76, 80, 0]} d={[58, 34, 83]} c="#5e97b5" />
-      <Block p={[0, 38, 0]} d={[251, 12, 94]} c="#e9463c" />
-      <Block p={[-42, 79, 47]} d={[14, 46, 4]} c="#e9463c" />
-      <Block p={[-42, 79, 47]} d={[46, 14, 4]} c="#e9463c" />
+      <At at={[0, 0, 0]} s={0.66}>
+        <Car look={{ color: ivory, kind: "truck" }} />
+        {/* 옆면(위로 갈수록 안으로 기운다)에 붙인 빨간 띠와 십자 */}
+        {pair.map((z) => (
+          <group key={z}>
+            {(
+              [
+                [-78, 98, 196, 9],
+                [-78, 134, 46, 14],
+                [-78, 134, 14, 46],
+              ] as const
+            ).map(([x, y, w, h]) => (
+              <Box
+                key={w}
+                size={[w, h, 1.6]}
+                at={[x, y, z * (78 - (11.7 * (y - 86)) / 90)]}
+                rot={[z * -0.129, 0, 0]}
+                mat={mat("#e9463c")}
+                cast={false}
+              />
+            ))}
+          </group>
+        ))}
+      </At>
       {pair.map((k) => (
         <group key={k}>
           <Light
-            p={[k * 20, 120, 0]}
-            d={[37, 13, 52]}
+            p={[k * 18 - 32, 121, 0]}
+            d={[34, 11, 48]}
             color={k > 0 ? "#209dff" : "#ff2121"}
             read={(s) => {
               const hz = out(s)?.hz ?? 0;
               return hz && (k > 0 ? hz < 850 : hz >= 850) ? 1 : 0;
             }}
           />
-          {pair.map((z) => (
-            <At key={z} at={[k * 79, 22, z * 41]}>
-              <Cyl at={[0, 0, 0]} r={22} h={15} rot={[1.57, 0, 0]} mat={mat(ink)} />
-              <Cyl at={[0, 0, 0]} r={12} h={17} rot={[1.57, 0, 0]} mat={mat("#94a4a7")} />
-            </At>
-          ))}
         </group>
       ))}
     </>
@@ -237,9 +249,13 @@ export function Bike({ night = false }: { night?: boolean }) {
       )}
       {pair.map((k) => (
         <At key={k} at={[k * 74, 40, 0]}>
-          <Cyl at={[0, 0, 0]} r={39} h={10} rot={[1.57, 0, 0]} mat={mat(ink)} />
-          <Cyl at={[0, 0, 0]} r={33} h={11} rot={[1.57, 0, 0]} mat={mat("#aebfc6")} />
-          <Cyl at={[0, 0, 0]} r={8} h={15} rot={[1.57, 0, 0]} mat={mat(ink)} />
+          <mesh material={mat(ink)} castShadow>
+            <torusGeometry args={[35.5, 3.5, 8, 32]} />
+          </mesh>
+          {seq(5).map((i) => (
+            <Block key={i} p={[0, 0, 0]} d={[68, 1.6, 1.6]} angle={(i * Math.PI) / 5} c="#aebfc6" />
+          ))}
+          <Cyl at={[0, 0, 0]} r={5} h={13} rot={[1.57, 0, 0]} mat={mat(ink)} />
         </At>
       ))}
       <Block p={[-37, 41, 0]} d={[80, 8, 8]} c={gold} />

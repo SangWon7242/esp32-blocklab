@@ -50,7 +50,7 @@ export function SecretSafe() {
     <group>
       <Corner w={200} d={170} h={120} />
       <Desk w={170} d={110} top={TOP} />
-      <Sign w={50} h={13} at={[0, 100, wallFront(170) + 0.6]} paint={(g, cw, ch) => { g.fillStyle = "#fff4e6"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#d9480f"; g.font = `700 ${Math.round(ch * 0.62)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("카드 + 비밀번호", cw / 2, ch / 2 + 1); }} />
+      <Sign w={50} h={13} at={[62, 98, wallFront(170) + 0.6]} paint={(g, cw, ch) => { g.fillStyle = "#fff4e6"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#d9480f"; g.font = `700 ${Math.round(ch * 0.62)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("카드 + 비밀번호", cw / 2, ch / 2 + 1); }} />
       <group position={[0, TOP, 0]}>
         {/* 금고 몸통: 뒤 · 옆 · 위 · 아래 판 (앞은 문) */}
         <Box size={[SAFE.w, SAFE.h, 4]} at={[SAFE.x, SAFE.h / 2, SAFE.z - SAFE.d / 2 + 2]} mat={toon("#495057")} />

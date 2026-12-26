@@ -228,7 +228,7 @@ export function Kitchen({ digits }: { digits: boolean }) {
             <Ball key={i} at={[i * 46, 54, 11]} r={18} scale={[1.15, 0.8, 0.8]} mat={mat(gold)} />
           ))}
           <Light p={[109, 69, 6]} color="#ffb029" round read={(s) => (out(s)?.hz ? 1 : 0)} />
-          <Sign p={[-142, 146, -104]} text="오늘의 빵" w={92} h={30} c={wood} />
+          <Sign p={[-176, 150, -104]} text="오늘의 빵" w={92} h={30} c={wood} />
         </>
       ) : (
         <>
