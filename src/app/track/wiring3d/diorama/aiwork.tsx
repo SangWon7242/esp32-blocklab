@@ -1,3 +1,6 @@
+import { M, surface } from "./realism/textures";
+import { Blob } from "./realism/look";
+import { servoTravel } from "./realism/mechanics";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
@@ -27,7 +30,7 @@ const bodyOf = (s: ViewerState) => s.sim?.inputs.body ?? { head: 70, left: 30, r
 function Table({ at, top = 46, w = 86, d = 56 }: { at: V3; top?: number; w?: number; d?: number }) {
   return (
     <group position={at}>
-      <Box size={[w, 4, d]} at={[0, top - 2, 0]} mat={toon("#d6b48a")} />
+      <Box size={[w, 4, d]} at={[0, top - 2, 0]} mat={surface("desk",{bump:.2})} />
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[4, top - 4, 4]} at={[a * (w / 2 - 5), (top - 4) / 2, b * (d / 2 - 5)]} mat={toon("#b48a5f")} />)}
     </group>
   );
@@ -143,7 +146,7 @@ function RobotArm({ at }: { at: V3 }) {
   useFrame((_, dt) => {
     const st = api.getState();
     const goal = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(servoAngle(st, 0), 0, 180));
-    const next = ease(shown.current, goal, dt, 5);
+    const next = servoTravel(shown.current,goal,dt);
     const moving = Math.abs(next - shown.current) > 1e-4;
     shown.current = next;
     arm.current?.rotation.set(0, 0, next);
@@ -153,13 +156,17 @@ function RobotArm({ at }: { at: V3 }) {
   return (
     <group position={at}>
       <Box size={[44, 8, 40]} at={[0, 4, 0]} mat={dark} />
-      <Box size={[14, 54, 14]} at={[0, 35, 0]} mat={toon("#868e96")} />
+      {[-1,1].flatMap(x=>[-1,1].map(z=><Cyl key={x+":"+z} r={2.2} h={1.5} at={[16*x,8.5,14*z]} mat={M.chrome()} seg={6}/>))}
+      <Box size={[14, 54, 14]} at={[0, 35, 0]} mat={M.chrome()} />
       {/* 어깨 서보 (파란 SG90) */}
       <Box size={[22, 24, 14]} at={[0, 66, 4]} mat={toon("#1c7ed6")} />
       <Cyl r={4} h={6} at={[0, 70, 13]} rot={[Math.PI / 2, 0, 0]} mat={toon("#f8f9fa")} />
       <group position={[0, 70, 16]} ref={arm}>
         <Box size={[10, 44, 6]} at={[0, -20, 0]} mat={body} />
-        <Ball r={6} at={[0, 0, 0]} mat={body} />
+        <Cyl r={7} h={9} at={[0,0,0]} rot={[Math.PI/2,0,0]} mat={body}/>
+        <Cyl r={3.5} h={3} at={[0,0,5]} rot={[Math.PI/2,0,0]} mat={M.chrome()} seg={6}/>
+        {[11,19,27,35].map(y=><Cyl key={y} r={1.9} h={1} at={[0,-y,3.1]} rot={[Math.PI/2,0,0]} mat={M.iron()}/>)}
+        {[-1,1].map(k=><Box key={k} size={[3,9,6]} at={[k*6,-51,0]} mat={M.chrome()}/>)}
         <Box size={[16, 8, 8]} at={[0, -44, 0]} mat={dark} />
       </group>
     </group>
@@ -179,7 +186,7 @@ export function MirrorRoom() {
   }, () => { start.current = null; });
   return (
     <group>
-      <Box size={[MIRROR_ROOM.w, 4, MIRROR_ROOM.d]} at={[0, 2, 0]} mat={toon("#c9c2b6")} />
+      <Box size={[MIRROR_ROOM.w, 4, MIRROR_ROOM.d]} at={[0, 2, 0]} mat={surface("floorboards",{repeat:[2,2]})} />
       <Table at={[70, 4, -40]} w={110} d={70} />
       <Part id="site-arm" label="로봇 팔 (서보)" text="보드의 서보(4번)와 같은 각도로 팔을 돌려요. 0도면 팔을 내리고, 180도면 위로 들어요." card={false} lift={false}>
         <RobotArm at={[86, 50, -44]} />
@@ -329,7 +336,7 @@ function Gate() {
   useFrame((_, dt) => {
     const st = api.getState();
     const goal = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(servoAngle(st, 90), 0, 180));
-    const next = ease(shown.current, goal, dt, 5);
+    const next = servoTravel(shown.current,goal,dt);
     const moving = Math.abs(next - shown.current) > 1e-4;
     shown.current = next;
     // 판은 모형 +x 로 뻗어 있다. y 로 π + 각도 돌리면 (−cos, 0, sin) 쪽 = 그 각도의 통
@@ -339,10 +346,17 @@ function Gate() {
   return (
     <group position={GATE}>
       <SortedSample />
-      <Cyl r={30} r2={10} h={26} at={[0, 74, 0]} mat={toonOwn({ color: "#adb5bd", transparent: true, opacity: 0.85 })} seg={28} />
+      <Blob at={[0,0,0]} r={40} rz={35}/>
+      <Cyl r={15} h={5} at={[0,2.5,-16]} mat={M.iron()}/>
+      <mesh position={[0,87,0]} rotation={[Math.PI/2,0,0]} material={M.chrome()}><torusGeometry args={[30,1.4,8,48]}/></mesh>
+      <mesh position={[0,74,0]} castShadow receiveShadow>
+        <cylinderGeometry args={[30,10,26,36,1,true]} />
+        <meshStandardMaterial color="#ccd3d9" roughness={.28} metalness={.65} side={THREE.DoubleSide} />
+      </mesh>
       <Box size={[6, 60, 6]} at={[0, 30, -16]} mat={toon("#495057")} />
       <Box size={[22, 18, 14]} at={[0, 54, 0]} mat={toon("#1c7ed6")} />
       <group ref={paddle} position={[0, 44, 0]}>
+        {[-1,1].map(side=><Box key={side} size={[52,5,1.4]} at={[26,4,side*9]} mat={M.chrome()}/>)}
         <Box size={[52, 4, 18]} at={[26, 0, 0]} mat={toon("#f08c00")} />
       </group>
       {([0, 90, 180] as const).map((deg, i) => {
@@ -350,12 +364,14 @@ function Gate() {
         const o = OBJECTS[i];
         return (
           <group key={deg} position={[x, 0, z]}>
-            <Cyl r={16} r2={14} h={30} at={[0, 15, 0]} mat={toon(o.color)} />
+            <Blob at={[0,0,0]} r={25}/>
+            <Cyl r={14} r2={16} h={30} at={[0, 15, 0]} mat={M.plastic(o.color)} />
+            <Cyl r={14.9} h={.6} at={[0,30.25,0]} mat={M.rubber("#182832")} />
+            <mesh position={[0,30.5,0]} rotation={[Math.PI/2,0,0]} material={M.plastic(o.color)}><torusGeometry args={[16,1.5,8,32]}/></mesh>
             <Sign
               w={40}
               h={16}
-              at={[0, 40, 0]}
-              rotY={Math.atan2(-x, -z) + Math.PI}
+              at={[0, 16, 16]}
               paint={(g, cw, ch) => {
                 g.fillStyle = "#ffffff";
                 g.fillRect(0, 0, cw, ch);
@@ -363,7 +379,7 @@ function Gate() {
                 g.font = `bold ${Math.round(ch * 0.5)}px sans-serif`;
                 g.textAlign = "center";
                 g.textBaseline = "middle";
-                g.fillText(`${o.name} · ${deg}도`, cw / 2, ch / 2);
+                g.fillText(`${o.name} · ${deg}도`, cw / 2, ch / 2, cw * .94);
               }}
             />
           </group>
@@ -402,7 +418,7 @@ function SortLight({ at }: { at: V3 }) {
 export function SorterRoom() {
   return (
     <group>
-      <Box size={[SORTER_ROOM.w, 4, SORTER_ROOM.d]} at={[0, 2, 0]} mat={toon("#cfd8dc")} />
+      <Box size={[SORTER_ROOM.w, 4, SORTER_ROOM.d]} at={[0, 2, 0]} mat={surface("concrete",{repeat:[2,2],bump:.28})} />
       <Table at={[-80, 4, 20]} w={110} d={90} />
       <Part id="site-laptop" label="노트북 · AI 눈" text="웹캠 아래에 놓인 물건을 내가 가르친 사진들과 견주어, 가장 가까운 물건 이름을 보드에 on_card 로 보내요." card={false} lift={false}>
         <AiLaptop

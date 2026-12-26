@@ -1,5 +1,6 @@
 import { isField, fields, fieldMission } from "@/track/world/field";
-import { FieldStage, isArcade, status } from "./FieldStage";
+import { Workbench, productShot, focusFirst } from "./Workbench";
+import { isArcade, status } from "./FieldStage";
 import { applications, everyday, type EverydayId } from "@/track/world/everyday";
 import { Garden, Desk, Sleep, Kitchen, Hall, Festival, LampPath } from "./everyday/spaces";
 import { Port, Chime, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
@@ -386,7 +387,7 @@ export function lessonWorld(id: LessonId): WorldDef {
       sun: [-3, 6, 4],
       fog: game ? [1500, 3600] : [560, 1550],
     },
-    radius: game ? 700 : 1200,
+    radius: game ? 700 : field ? 485 : 1200,
     game,
     sidePanel: !!field,
     pullBack: game ? 2.4 : undefined,
@@ -403,6 +404,7 @@ export function lessonWorld(id: LessonId): WorldDef {
             { id: "stand", name: "관람석", pos: [0, 250, 475], look: [0, 10, 0] },
           ]
         : [
+            ...(field && focusFirst(field) ? [productShot(field)] : []),
             {
               id: "plaza",
               name: field || context ? "현장" : "광장",
@@ -419,6 +421,7 @@ export function lessonWorld(id: LessonId): WorldDef {
                         : [78, 196, 483],
               look: [0, arcade ? 123 : field ? 100 : y, 0],
             },
+            ...(field && !focusFirst(field) ? [productShot(field)] : []),
             { id: "front", name: "정면", pos: arcade ? [0, 190, 318] : [0, y + 56, 320], look: [0, arcade ? 162 : y, 0] },
             { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },
           ],
@@ -467,7 +470,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     Scene: function LessonScene() {
       return (
         <>
-          {field && <FieldStage id={field} />}
+          {field && room && <Workbench id={field} w={room.w} d={room.d} />}
           {flight ? (
             <Flight />
           ) : driving ? (

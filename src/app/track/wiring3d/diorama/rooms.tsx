@@ -1,3 +1,6 @@
+import { M, surface } from "./realism/textures";
+import { Blob } from "./realism/look";
+import { rotorSpeed } from "./realism/mechanics";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -11,13 +14,13 @@ import { HandFigure, PersonFigure } from "../figures";
 
 /* 방 · 책상 위 현장 모형: 무드등 · 선풍기 · 뿅망치 · 재난 알리미 · 교실 기후 · 병아리 집 · 게임기 · 지팡이 */
 
-const DESK = "#d6b48a", DESK_SIDE = "#b48a5f", WALL = "#eef1f4", FLOOR = "#cdb79a";
+const DESK_SIDE = "#b48a5f";
 
 /** 책상 (위가 y=top) */
 export function Desk({ w, d, top = 60 }: { w: number; d: number; top?: number }) {
   return (
     <group>
-      <Box size={[w, 6, d]} at={[0, top - 3, 0]} mat={toon(DESK)} />
+      <Box size={[w, 6, d]} at={[0, top - 3, 0]} mat={surface("desk",{rough:.51,bump:.16})} />
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[6, top - 6, 6]} at={[a * (w / 2 - 8), (top - 6) / 2, b * (d / 2 - 8)]} mat={toon(DESK_SIDE)} />)}
     </group>
   );
@@ -32,10 +35,10 @@ export const wallFront = (d: number) => -d / 2 + 8;
 export function Corner({ w, d, h = 160 }: { w: number; d: number; h?: number }) {
   return (
     <group>
-      <Box size={[w, 4, d]} at={[0, 2, 0]} mat={toon(FLOOR)} />
+      <Box size={[w, 4, d]} at={[0, 2, 0]} mat={surface("floorboards",{repeat:[2,2],bump:.23})} />
       {/* 뒤로 돌려 보면 벽을 감춰 벽에 건 칠판 · 게시판이 가려지지 않게 */}
       <HideFromBehind frontZ={wallFront(d)}>
-        <Box size={[w, h, 8]} at={[0, h / 2, -d / 2 + 4]} mat={toon(WALL)} />
+        <Box size={[w, h, 8]} at={[0, h / 2, -d / 2 + 4]} mat={surface("wallpaint",{repeat:[2,2],bump:.23})} />
         <Box size={[w, 8, 10]} at={[0, 8, -d / 2 + 6]} mat={toon("#ced4da")} />
       </HideFromBehind>
     </group>
@@ -68,6 +71,7 @@ export function useHaloMat(color: string) {
 export const MOOD_ROOM = { w: 220, d: 200 };
 export function MoodLamp() {
   const api = useViewerApi();
+  const spill = useRef<THREE.PointLight>(null);
   const shade = useMemo(() => toonOwn({ color: "#f8f9fa", transparent: true, opacity: 0.92, emissive: "#ffffff", emissiveIntensity: 0.05 }), []);
   const halo = useHaloMat("#ffffff");
   useEffect(() => () => shade.dispose(), [shade]);
@@ -79,15 +83,22 @@ export function MoodLamp() {
     shade.emissive.copy(lit > 0.01 ? c : new THREE.Color("#ffffff"));
     shade.emissiveIntensity = lit > 0.01 ? 0.4 + 1.4 * lit : 0.05;
     halo.color.copy(c);
-    halo.opacity = lit * 0.9;
+    halo.opacity = lit * 0.58;
+    if(spill.current) {
+      spill.current.color.copy(c);
+      spill.current.intensity = lit > 0 ? 14500 : 0;
+    }
     if (s.running) s.invalidate();
   });
   return (
     <group>
       <Corner w={220} d={200} />
-      {/* 침대 머리맡 탁자 · 무드등 */}
-      <Box size={[90, 56, 60]} at={[-10, 32, -40]} mat={toon("#a47148")} />
-      <Box size={[70, 3, 2]} at={[-10, 40, -9.5]} mat={toon("#7c5232")} />
+      <pointLight ref={spill} position={[-10,93,-40]} distance={188} intensity={0} />
+      <Blob at={[-10,4,-40]} r={74} rz={51}/>
+      <Blob at={[-10,60,-40]} r={29} rz={26}/>
+      <mesh position={[-10,68,-40]} rotation={[Math.PI/2,0,0]} material={M.chrome()}><torusGeometry args={[26,1,8,48]}/></mesh>
+      <Box size={[90, 56, 60]} at={[-10, 32, -40]} mat={surface("walnut",{rough:.48})} />
+      <Box size={[70, 3, 2]} at={[-10, 40, -9.5]} mat={M.iron()} />
       <Cyl r={16} r2={12} h={8} at={[-10, 64, -40]} mat={toon("#e9ecef")} seg={24} />
       <Ball r={26} at={[-10, 68, -40]} mat={shade} half />
       <sprite material={halo} position={[-10, 84, -40]} scale={[150, 150, 1]} raycast={() => null} />
@@ -125,8 +136,8 @@ export function DeskFan() {
     const s = api.getState();
     const d = deviceKind(s, "fan");
     const goal = d ? pinLevel(s, d.inP) - pinLevel(s, d.inM) : 0;
-    speed.current = ease(speed.current, goal, dt, 2.5);
-    if (blades.current) blades.current.rotation.z += speed.current * dt * 24;
+    speed.current = rotorSpeed(speed.current, goal, dt);
+    if (blades.current) blades.current.rotation.z += speed.current * Math.min(dt, .05) * 24;
     clock.current += dt;
     pings.current?.children.forEach((m, k) => {
       const ph = (clock.current * 1.4 + k / 3) % 1;
@@ -145,8 +156,12 @@ export function DeskFan() {
       <Corner w={240} d={220} />
       <Desk w={180} d={150} top={TOP} />
       <group position={[FX, TOP, -20]}>
-        {/* 받침 · 목 · 모터 */}
-        <Box size={[70, 10, 46]} at={[0, 5, 6]} mat={toon("#f1f3f5")} />
+        <Blob at={[0,0,6]} r={53} rz={34} opacity={0.46}/>
+        <Box size={[71,2,47]} at={[0,1,6]} mat={M.rubber("#243445")} />
+        <Cyl r={9} r2={6} h={9} at={[0,14,0]} mat={M.iron()} />
+        <Cyl r={14} h={25} at={[0,62,-10]} rot={[Math.PI/2,0,0]} mat={M.plastic("#253e52")} />
+        {[0,1,2,3].map(i=><Cyl key={i} r={14.4} h={1.4} at={[0,62,-19+i*3]} rot={[Math.PI/2,0,0]} mat={M.chrome()} />)}
+        <Box size={[70, 9, 46]} at={[0, 6, 6]} mat={toon("#f1f3f5")} />
         <Cyl r={4} h={46} at={[0, 32, 0]} mat={toon("#ced4da", { metal: 0.6, rough: 0.35 })} seg={12} />
         <Box size={[20, 20, 28]} at={[0, 62, -8]} mat={toon("#f1f3f5")} />
         {/* 날개 · 안전망 */}
@@ -159,9 +174,12 @@ export function DeskFan() {
               </group>
             ))}
           </group>
+          {[11,16,21,26,30].map(r=><mesh key={r} position={[0,0,5.6]} material={guard}><torusGeometry args={[r,.37,5,48]}/></mesh>)}
+          <Cyl r={7.5} h={3} at={[0,0,6.5]} rot={[Math.PI/2,0,0]} mat={M.iron()}/>
+          <Cyl r={5} h={1} at={[0,0,8]} rot={[Math.PI/2,0,0]} mat={M.chrome()}/>
           <mesh position={[0, 0, 5]} material={guard}><torusGeometry args={[32, 1.4, 8, 40]} /></mesh>
           <mesh position={[0, 0, -4]} material={guard}><torusGeometry args={[32, 1.4, 8, 40]} /></mesh>
-          {[0, 1, 2, 3, 4, 5].map((k) => <Box key={k} size={[1.2, 64, 1.2]} at={[0, 0, 5]} rot={[0, 0, (k * Math.PI) / 6]} mat={guard} cast={false} />)}
+          {[0, 1, 2, 3, 4, 5].map((k) => <Box key={k} size={[0.72, 64, 0.72]} at={[0, 0, 5]} rot={[0, 0, (k * Math.PI) / 6]} mat={guard} cast={false} />)}
         </group>
         {/* 초음파 센서: 안전망 바로 아래, 앞(+z)을 본다 */}
         <group position={[0, 24, SENSOR_Z + 20 - 6]}>
@@ -183,11 +201,11 @@ export function DeskFan() {
       </group>
       {/* 손: 선풍기 앞에서 센서 쪽으로 끌어 대 본다 */}
       <group position={[FX, TOP + 24 - 38, 0]}>
-        <Slider sensor={SENSOR_Z + TIP} start={110} min={SENSOR_Z + TIP + 6} max={150} label="손" text="선풍기 쪽으로 끌어 보세요. 손이 2~8cm 안에 들어오면 날개가 멈춰요." tagY={70}>
+        <Slider sensor={SENSOR_Z + TIP} start={110} min={SENSOR_Z + TIP + 6} max={150} label="손" text="선풍기 쪽으로 끌어 보세요. 손이 3~7cm에 들어오면 날개가 멈춰요." tagY={57} tagX={-30}>
           <group rotation={[0, Math.PI, 0]}><HandFigure /></group>
         </Slider>
       </group>
-      <Sign w={70} h={14} at={[70, 120, wallFront(220) + 0.6]} paint={(g, cw, ch) => { g.fillStyle = "#fff3bf"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#e8590c"; g.font = `700 ${Math.round(ch * 0.6)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("손이 가까우면 멈춰요", cw / 2, ch / 2 + 1); }} />
+      <Sign w={70} h={14} at={[58, 120, wallFront(220) + 0.6]} paint={(g, cw, ch) => { g.fillStyle = "#fff3bf"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#e8590c"; g.font = `700 ${Math.round(ch * 0.6)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("손이 가까우면 멈춰요", cw / 2, ch / 2 + 1); }} />
     </group>
   );
 }
@@ -305,8 +323,8 @@ export function ClimateRoom() {
   useFrame((_, dt) => {
     const s = api.getState();
     const d = deviceKind(s, "fan");
-    speed.current = ease(speed.current, d ? pinLevel(s, d.inP) - pinLevel(s, d.inM) : 0, dt, 2.5);
-    if (blades.current) blades.current.rotation.z += speed.current * dt * 24;
+    speed.current = rotorSpeed(speed.current, d ? pinLevel(s, d.inP) - pinLevel(s, d.inM) : 0, dt);
+    if (blades.current) blades.current.rotation.z += speed.current * Math.min(dt, .05) * 24;
     const [r, g, b] = rgbOf(s);
     const lit = Math.max(r, g, b);
     lamp.emissive.setRGB(r, g, b);

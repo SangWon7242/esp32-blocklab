@@ -68,7 +68,7 @@ function potGeometry() {
 
 let leafGeo: THREE.BufferGeometry | null = null;
 /** 잎 한 장: 끝이 뾰족하고 가운데가 접혀 있으며 끝으로 갈수록 휜다 (잎자루가 원점, +z 로 뻗는다) */
-function leafGeometry() {
+export function leafGeometry() {
   if (!leafGeo) {
     const L = 26, W = 6.4;
     const s = new THREE.Shape();
