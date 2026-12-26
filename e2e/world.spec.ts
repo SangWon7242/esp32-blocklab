@@ -281,3 +281,19 @@ test("구름 섬 비행: 앞을 들면 떠오르고 평평하면 높이를 지�
   await expect.poll(() => fact("far"), { timeout: 15_000 }).toBeGreaterThan(20);
   await stop();
 });
+
+test("실험 조작으로 분류 경로를 바꾸고 실제 보드 모드에서는 가상 입력을 숨긴다",async({page})=>{
+ test.slow();
+ await setup(page);
+ await page.goto("/#/track/56-sorting-gate");
+ await page.getByTestId("world-start").click();
+ const pad=page.getByTestId("field-pad");
+ await expect(pad).toBeVisible({timeout:30000});
+ for(const name of ["캔","종이","플라스틱"]){
+ await pad.getByRole("button",{name,exact:true}).click();
+ await expect(page.getByTestId("world-readings")).toContainText(name);
+ }
+ await expect(page.getByTestId("world-mission-status")).toHaveAttribute("data-status","done");
+ await page.evaluate(()=> (window as unknown as {__world:World}).__world.setMode("real"));
+ await expect(pad).toHaveCount(0);
+});

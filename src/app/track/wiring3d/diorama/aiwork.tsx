@@ -294,6 +294,34 @@ const binAt = (deg: number): V3 => {
   return [-Math.cos(a) * BIN_R, 0, Math.sin(a) * BIN_R];
 };
 
+// 조명이 켜지고 판이 통 쪽으로 돌아간 다음 한 개를 흘려보낸다.
+// 실제 장치가 낙하를 측정한 값이 아니라 분류 결과를 보여 주는 모형이다.
+function SortedSample() {
+  const api = useViewerApi();
+  const sample = useRef<THREE.Group>(null);
+  const last = useRef({ index: -1, elapsed: 0 });
+  useFrame((_, dt) => {
+    const g = sample.current;
+    if (!g) return;
+    const s = api.getState();
+    const a = servoAngle(s, -1);
+    const [r, green, b] = rgbOf(s);
+    const index = !s.world || !s.running ? -1 : a === 0 && r ? 0 : a === 90 && b ? 1 : a === 180 && green ? 2 : -1;
+    if (index !== last.current.index) {
+      last.current = { index, elapsed: 0 };
+      g.children.forEach((child, k) => { child.visible = k === index; });
+    }
+    const t = last.current.elapsed += Math.min(dt, 0.05);
+    g.visible = index >= 0 && t < 1.65;
+    if (!g.visible) return;
+    const slide = THREE.MathUtils.smoothstep(t, 0.66, 1.38);
+    const [x, , z] = binAt(a);
+    const y = 46 + 72 * (1 - Math.min(1, t / 0.66) ** 2) - 40 * THREE.MathUtils.smoothstep(t, 1.38, 1.65);
+    g.position.set(x * slide, y, z * slide);
+  });
+  return <group ref={sample} visible={false}>{OBJECTS.map(o => <group key={o.id}><TrashObject id={o.id} /></group>)}</group>;
+}
+
 function Gate() {
   const api = useViewerApi();
   const paddle = useRef<THREE.Group>(null);
@@ -310,6 +338,7 @@ function Gate() {
   });
   return (
     <group position={GATE}>
+      <SortedSample />
       <Cyl r={30} r2={10} h={26} at={[0, 74, 0]} mat={toonOwn({ color: "#adb5bd", transparent: true, opacity: 0.85 })} seg={28} />
       <Box size={[6, 60, 6]} at={[0, 30, -16]} mat={toon("#495057")} />
       <Box size={[22, 18, 14]} at={[0, 54, 0]} mat={toon("#1c7ed6")} />

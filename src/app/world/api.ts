@@ -55,6 +55,8 @@ export type WorldDef = {
    * 「다음 미션」 도 새 판으로 시작한다.
    */
   game?: boolean;
+  /** 넓은 화면에서 실험 조작 칸 옆으로 장면을 맞춘다. */
+  sidePanel?: boolean;
   /** 걸어 다닐 수 있는 바닥 (x · z 범위) — 카메라가 이 밖으로 나가지 않는다 */
   bounds: { min: [number, number]; max: [number, number] };
   /** 그림자가 덮을 반지름 */

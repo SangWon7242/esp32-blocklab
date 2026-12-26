@@ -1,3 +1,5 @@
+import { isField, fields, fieldMission } from "@/track/world/field";
+import { FieldStage, isArcade, status } from "./FieldStage";
 import { applications, everyday, type EverydayId } from "@/track/world/everyday";
 import { Garden, Desk, Sleep, Kitchen, Hall, Festival, LampPath } from "./everyday/spaces";
 import { Port, Chime, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
@@ -10,69 +12,20 @@ import { drivingMissions } from "@/track/world/drive";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import { DoubleSide, type Group } from "three";
-import { lessons, type Lesson, type LessonId } from "@/track/world/lessons";
+import { lessons, type LessonId } from "@/track/world/lessons";
 import { challenge, response } from "@/track/world/response";
 import { Diorama, dioramaRoom } from "../../track/wiring3d/diorama";
 import { siteLayout } from "../../track/wiring3d/layout";
 import { useViewer, type ViewerState } from "../../track/wiring3d/store";
 import { newRun, setInput, useTick, useWorldApi, type WorldDef } from "../api";
 import { Interactable } from "../interact";
-import { At, Ball, Box, Bush, Car, Cloud, Cyl, Glow, Ground, Label, PAL, Slab, Tree, ease, mat, useOwnMat } from "../kit";
+import { At, Ball, Box, Car, Cyl, Glow, Label, PAL, Slab, ease, mat, useOwnMat } from "../kit";
 
 const ink = "#243854",
   cream = "#fff2d6",
   coral = "#ef6546";
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-
-function District({ theme }: Pick<Lesson, "theme">) {
-  const coast = theme === "water" || theme === "road";
-  const urban = theme === "town" || theme === "road";
-  return (
-    <>
-      <Ground r={1800} color={coast ? "#53bcd4" : theme === "stage" ? "#596396" : "#89b975"} y={-5} />
-      <Slab size={[1100, 920]} at={[0, 190]} color={coast ? PAL.sand : PAL.grass} y={-2} />
-      <Slab size={[420, 360]} at={[0, 0]} color={theme === "stage" ? "#546188" : "#ebdbbc"} y={-0.5} />
-      <Slab size={[106, 400]} at={[0, 380]} color={PAL.path} />
-      {[-1, 1].map((side) => (
-        <group key={side}>
-          <Cloud at={[side * 400, 260, -540]} s={0.65} />
-          {range(4).map((i) => (
-            <At key={i} at={[side * (240 + (i % 2) * 54), 0, i * 130 - 186]}>
-              <Tree at={[0, 0, 0]} kind={urban ? "round" : "pine"} s={0.45 + (i % 2) * 0.25} />
-              <Bush at={[-side * 35, 0, 16]} s={0.48} />
-            </At>
-          ))}
-          {urban &&
-            range(3).map((i) => (
-              <At key={i} at={[side * (164 + i * 145), -8, -340 - (i % 2) * 75]}>
-                <Box size={[136, 152 + i * 42, 110]} at={[0, 76 + i * 21, 0]} mat={mat([cream, "#78aebd", "#ffb679"][i])} />
-                <Box size={[146, 12, 120]} at={[0, 154 + i * 42, 0]} mat={mat(i === 1 ? ink : coral)} />
-                {range(3).map((j) => (
-                  <Box key={j} size={[100, 20, 4]} at={[0, 60 + i * 40 + j * 32, 56]} mat={mat("#457194")} />
-                ))}
-              </At>
-            ))}
-          {theme === "stage" && (
-            <At at={[side * 132, 0, -68]}>
-              <Box size={[24, 180, 22]} at={[0, 90, 0]} mat={mat(ink)} />
-              {range(5).map((i) => (
-                <Ball key={i} at={[0, 30 + i * 30, 12]} r={8} mat={mat(cream, { emissive: "#ff9840", glow: 1 })} />
-              ))}
-            </At>
-          )}
-        </group>
-      ))}
-      {theme === "stage" && <Box at={[0, 184, -68]} size={[288, 10, 24]} mat={mat(ink)} />}
-      {range(10).map((i) => (
-        <At key={i} at={[i * 58 - 261, 0, -231]}>
-          <Cyl r={5} h={52} at={[0, 25, 0]} mat={mat(PAL.woodDark)} />
-          <Box size={[58, 8, 6]} at={[0, 38, 0]} mat={mat(PAL.wood)} />
-        </At>
-      ))}
-    </>
-  );
-}
 
 // 현장 모형의 포인터 조작은 가상 센서 전용이다.
 function Site({ layout }: { layout: ReturnType<typeof siteLayout> }) {
@@ -406,8 +359,17 @@ export function lessonWorld(id: LessonId): WorldDef {
   const lesson = lessons[id],
     room = dioramaRoom(id);
   const layout = room && siteLayout(room);
+  const field = isField(id) ? id : undefined;
+  const arcade = field && isArcade(field);
   const context = everyday(id) ? applications[id] : undefined;
-  const dusk = lesson.theme === "stage" || id === "02-breathing-led" || id === "14-light-sensor";
+  const dusk =
+    arcade ||
+    field === "34-street-lamp" ||
+    field === "08-access-control" ||
+    field === "37-mood-light" ||
+    lesson.theme === "stage" ||
+    id === "02-breathing-led" ||
+    id === "14-light-sensor";
   const flight = id === "16-tilt-pir";
   const driving = id === "19-joystick";
   const game = flight || driving;
@@ -417,8 +379,8 @@ export function lessonWorld(id: LessonId): WorldDef {
   const y = id === "34-street-lamp" ? 92 : tall ? 74 : room ? 46 : crossing ? 52 : 73;
   return {
     id,
-    title: context?.[0] ?? lesson.title,
-    about: context?.[1] ?? lesson.goal,
+    title: field ? fields[field].title : (context?.[0] ?? lesson.title),
+    about: field ? fields[field].task : (context?.[1] ?? lesson.goal),
     look: {
       sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
       sun: [-3, 6, 4],
@@ -426,6 +388,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     },
     radius: game ? 700 : 1200,
     game,
+    sidePanel: !!field,
     pullBack: game ? 2.4 : undefined,
     bounds: { min: [-400, -235], max: [400, 390] },
     shots: flight
@@ -442,33 +405,46 @@ export function lessonWorld(id: LessonId): WorldDef {
         : [
             {
               id: "plaza",
-              name: context ? "현장" : "광장",
-              pos: tall ? [135, 250, 500] : room ? [120, 232, 440] : crossing ? [66, 168, 410] : [78, 196, 483],
-              look: [0, y, 0],
+              name: field || context ? "현장" : "광장",
+              pos: arcade
+                ? [0, 184, 478]
+                : field
+                  ? [58, 230, 523]
+                  : tall
+                    ? [135, 250, 500]
+                    : room
+                      ? [120, 232, 440]
+                      : crossing
+                        ? [66, 168, 410]
+                        : [78, 196, 483],
+              look: [0, arcade ? 123 : field ? 100 : y, 0],
             },
-            { id: "front", name: "정면", pos: [0, y + 56, 320], look: [0, y, 0] },
+            { id: "front", name: "정면", pos: arcade ? [0, 190, 318] : [0, y + 56, 320], look: [0, arcade ? 162 : y, 0] },
             { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },
           ],
     missions: [],
     deviceMissions: (devices) =>
-      flight
-        ? [...flightMissions, challenge(lesson, devices)]
-        : driving
-          ? [...drivingMissions, challenge(lesson, devices)]
-          : context
-            ? [
-                {
-                  ...challenge(lesson, devices),
-                  title: context[0],
-                  goal: context[1],
-                  explain: context[2],
-                  hints: [context[2], lesson.goal],
-                },
-              ]
-            : [challenge(lesson, devices)],
+      field
+        ? [fieldMission(field, devices)]
+        : flight
+          ? [...flightMissions, challenge(lesson, devices)]
+          : driving
+            ? [...drivingMissions, challenge(lesson, devices)]
+            : context
+              ? [
+                  {
+                    ...challenge(lesson, devices),
+                    title: context[0],
+                    goal: context[1],
+                    explain: context[2],
+                    hints: [context[2], lesson.goal],
+                  },
+                ]
+              : [challenge(lesson, devices)],
     readings(s) {
       const v = signal(s);
       if (!v) return [];
+      if (field) return [["실시간 출력", status(field, s)]];
       if (everyday(id)) return everydayReadings(id, s, v);
       if (flight)
         return [
@@ -491,7 +467,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     Scene: function LessonScene() {
       return (
         <>
-          {!game && layout && <District theme={lesson.theme} />}
+          {field && <FieldStage id={field} />}
           {flight ? (
             <Flight />
           ) : driving ? (
