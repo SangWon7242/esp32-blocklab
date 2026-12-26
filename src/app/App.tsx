@@ -19,6 +19,7 @@ const TrackPage = lazy(() => import("./track/TrackPage").then((m) => ({ default:
 const ChapterPage = lazy(() => import("./track/ChapterPage").then((m) => ({ default: m.ChapterPage })));
 const StepPage = lazy(() => import("./track/StepPage").then((m) => ({ default: m.StepPage })));
 const DemoPhonePage = lazy(() => import("./track/projects/demoPhone").then((m) => ({ default: m.DemoPhonePage })));
+const WorldDemoPage = lazy(() => import("./world/WorldDemoPage").then((m) => ({ default: m.WorldDemoPage })));
 const ProjectPickerPage = lazy(() => import("./track/projects/ProjectPickerPage").then((m) => ({ default: m.ProjectPickerPage })));
 // 블록 사전은 카탈로그를 만들 때 Blockly 를 쓰므로 열 때 받는다
 const DocsPage = lazy(() => import("./docs/DocsPage").then((m) => ({ default: m.DocsPage })));
@@ -175,6 +176,7 @@ function Screens() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/coach-editor-demo" element={<CoachEditorDemoPage />} />
           <Route path="/assembly-demo" element={<AssemblyDemoPage />} />
+          <Route path="/world/:chapter" element={<WorldDemoPage />} />
           <Route path="/ai-card-demo" element={<AiCardDemoPage />} />
         </Routes>
       </Suspense>

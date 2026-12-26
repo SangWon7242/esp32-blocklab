@@ -4,6 +4,7 @@ import { createStore, useStore, type StoreApi } from "zustand";
 import type { Device } from "@/track/sim/circuit";
 import type { Assembly } from "./assembly";
 import type { Simulator } from "@/track/sim/engine";
+import type { Facts } from "@/track/world/mission";
 
 /*
  * 3D 배선 보기 한 대의 상태. 3D 속 부품(R3F 컴포넌트)과 화면 위 글자(카드 · 설명 · 읽은 값 판)가 함께 본다.
@@ -34,6 +35,34 @@ export type Selected = {
   center: THREE.Vector3;
   radius: number;
   control?: { type: "led"; part: number } | { type: "resistor" };
+};
+
+/**
+ * 체험 월드에서만 있는 것 (src/app/world). 매 화면 바뀌는 값이라 객체를 그 자리에서 고친다.
+ *   mode  — 장치를 움직이는 것: 완성 예시 · 내 코드(가상) · 실제 보드
+ *   real  — 실제 보드가 값을 정하는 중: 월드의 가상 센서를 손으로 바꾸지 않는다 (실물 센서를 따라 움직인다)
+ *   facts — 장면이 알리는 사실 (미션 · 디버깅 패널이 본다)
+ */
+export type WorldRuntime = {
+  mode: "example" | "code" | "real";
+  real: boolean;
+  /** 실제 보드 모드: 이번 실행에서 실물 값이 온 입력 장치 (`종류-부품 번호`). 다른 모드에서는 null */
+  measured: ReadonlySet<string> | null;
+  /**
+   * 판 번호: 실행을 새로 시작할 때 · 「다시 도전」 · 모드를 바꿀 때마다 1 오른다.
+   * 장면은 이 값이 바뀌면 지난 판의 사건(지나간 수 · 부딪힌 수 · 불 · 기다린 시간)을 처음으로 돌린다 (api.ts newRun)
+   */
+  run: number;
+  facts: Facts;
+  /** 아래 가운데에 적을 조작 안내 (올려 둔 · 가까이 있는 물건) */
+  hint: string | null;
+  /** E 를 누르면 할 일 (그 물건의 조작) */
+  use: (() => void) | null;
+  /** 잰 화면 빠르기(FPS) · 지금 품질 단계 (0 이 가장 좋다) */
+  fps: number;
+  quality: number;
+  /** 카메라 다루기 (카메라 컴포넌트가 채운다) */
+  cam: { reset(): void; next(): void; shot(): string } | null;
 };
 
 export type ViewerState = {
@@ -73,6 +102,8 @@ export type ViewerState = {
   flowStep: number | null;
   /** 흐름 카드 줄에 마우스를 올린 차례: 그 차례의 선만 또렷하게 */
   flowFocus: number | null;
+  /** 체험 월드 안이면 그 실행 상태 (아니면 null) */
+  world: WorldRuntime | null;
   /** 장면이 다시 그려지게 (R3F invalidate) */
   invalidate: () => void;
   /** 화면 위 글자들이 따라갈 DOM (부품 카드 · 점선 · 설명 카드 …) */
@@ -105,7 +136,7 @@ export function createViewerStore(): StoreApi<ViewerState> {
     running: false, sound: false, topView: false, dragging: false,
     ledColor: {}, dim: 1, readings: [], serial: [], phone: null,
     sim: null, devices: [], step: null, assembly: null, chapterId: null, oledZoom: null, loading: false,
-    flow: readFlowPref(), flowStep: null, flowFocus: null,
+    flow: readFlowPref(), flowStep: null, flowFocus: null, world: null,
     invalidate: () => {},
     dom: { partCard: null, leader: null, leaderHalo: null, leaderDot: null, tip: null, callouts: null, nodes: new Map() },
     camera: null,

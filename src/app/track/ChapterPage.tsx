@@ -25,6 +25,7 @@ import { useSettings } from "../settings/settings";
 import { GuideBody } from "./GuideBody";
 import { Illustration, JumperNotice, resolveBoardImage } from "./Illustration";
 import { useJumperNotice } from "./useChapterImage";
+import { WorldLauncher } from "../world/WorldLauncher";
 import { SafetyNotice } from "./SafetyNotice";
 import { PAGE_GUTTER } from "./layout";
 import { MaterialChips } from "./Materials";
@@ -166,6 +167,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               <span className="shrink-0 tabular-nums">{done} / {steps.length} 완료</span>
             </div>
             {(chapter.wiring || project) && <Button variant="outline" className="lg:hidden" onClick={() => document.getElementById("chapter-workbench")?.scrollIntoView({ block: "center" })}>배선 보기</Button>}
+            {(chapter.wiring || project) && <WorldLauncher chapterId={chapter.id} />}
             <Button asChild className="h-11 px-5 text-base" data-testid="chapter-start">
               <HostLink to={nav.href.step(chapter.id, resume.id)}>{review ? "기록 보기" : done > 0 ? "이어서 하기" : "시작하기"} <ArrowRight className="size-4" /></HostLink>
             </Button>

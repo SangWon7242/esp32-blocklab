@@ -67,6 +67,8 @@ type Props = {
   rig?: { devices?: Device[]; behavior: Behavior; start?: "site" | "circuit"; live?: LiveFeed };
   /** 실행 단추에 적을 말. 안 주면 「완성 예시 실행」 (자율 프로젝트가 편집기의 내 코드로 돌릴 때 「내 코드 실행」) */
   runLabel?: string;
+  /** 열자마자 실행한다 (전체 화면 현장 모형: 실행을 누르기 전에도 현장이 살아 있게). 장면마다 한 번 — 학생이 멈추면 다시 켜지 않는다 */
+  autoRun?: boolean;
 };
 
 export function Wiring3DView(props: Props) {
@@ -97,7 +99,7 @@ function glbScene(s: Scene3D): Scene3D {
 /** 보드를 바꾼 뒤 새 보드 실물 모델을 기다리는 가장 긴 시간: 넘으면 손으로 그린 보드부터 (느린 망) */
 const MODEL_WAIT_MS = 2500;
 
-function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, large, toolbar, stage, infoContainer, rig, runLabel = "완성 예시 실행" }: Props) {
+function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, large, toolbar, stage, infoContainer, rig, runLabel = "완성 예시 실행", autoRun = false }: Props) {
   // 기본 보드는 실물 모델 DevKit 으로(devkitGlb.tsx), 확장 보드는 실물 조립 모델로(expansionGlb.tsx)
   // 같은 장면이면 같은 객체(보드를 바꿨다 돌아와도) — 확장 보드 모델의 옮긴 기하 캐시가 보드 객체로 찾는다
   const scene = useMemo(() => glbScene(sceneIn), [sceneIn]);
@@ -184,6 +186,13 @@ function Viewer({ scene: sceneIn, pending = false, chapterId, onUnsupported, lar
   };
   const runRef = useRef(run);
   runRef.current = run;
+  // 열자마자 실행: 장면(시뮬레이션)이 준비되고 화면에 보일 때 한 번
+  const autoRan = useRef<unknown>(null);
+  useEffect(() => {
+    if (!autoRun || !sim || !behavior || hidden || autoRan.current === sim) return;
+    autoRan.current = sim;
+    runRef.current(true);
+  }, [autoRun, sim, behavior, hidden]);
   const live = rig?.live;
   const viewer = useViewerApi();
   useEffect(() => live?.subscribe((apply) => {

@@ -32,6 +32,10 @@ type Props = {
    * 비어 있거나 이 기기에서 인터프리터를 쓸 수 없으면 완성 예시로 움직인다. 어느 쪽으로 움직이는지 모형 위에 한 줄로 알린다.
    */
   code?: string;
+  /** 처음 보여 줄 보기. 안 주면 회로 (체험 월드는 현장 모형부터 연다) */
+  start?: "site" | "circuit";
+  /** 열자마자 실행한다 (전체 화면 현장 모형) */
+  autoRun?: boolean;
 };
 
 /**
@@ -41,7 +45,7 @@ type Props = {
  *   현장 — 같은 프로젝트가 생활 속에서 쓰이는 모습 (문 · 화분 · 가로등 …).
  * 기준 숫자는 화면의 기준 칸에서 바꿔 볼 수 있다 (완성 예시로 움직일 때 — 내 코드로 움직일 때는 코드의 숫자를 고친다).
  */
-export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, compact, code }: Props) {
+export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, compact, code, start = "circuit", autoRun = false }: Props) {
   // 조합은 id 가 같으면 같은 객체로 (시뮬레이션 · 장면이 화면을 다시 그릴 때마다 새로 지어지지 않게)
   const recipe = useMemo(() => parseProjectId(chapterId), [chapterId]);
   const [thresholds, setThresholds] = useState<Record<string, number>>({});
@@ -92,7 +96,7 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
   const made = useMemo(() => {
     if (!recipe) return null;
     const example = projectBehavior(recipe, { thresholds, real: () => real.current, onSet });
-    if (!hasCode || !pysimSupported()) return { rig: { behavior: example, start: "circuit" as const, live }, mine: null };
+    if (!hasCode || !pysimSupported()) return { rig: { behavior: example, start, live }, mine: null };
     const mine = pyBehavior(() => codeRef.current ?? "", {
       devices: projectDevices(recipe),
       fallback: example,
@@ -112,8 +116,8 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
     });
     // 보드에서 코드를 실행하는 동안에는 실물이 이긴다 (실물 따라가기)
     const behavior: Behavior = (b) => (real.current !== null ? example(b) : mine(b));
-    return { rig: { behavior, start: "circuit" as const, live }, mine };
-  }, [recipe, thresholds, live, onSet, hasCode, outPins]);
+    return { rig: { behavior, start, live }, mine };
+  }, [recipe, thresholds, live, onSet, hasCode, outPins, start]);
   const mine = made?.mine ?? null;
   useEffect(() => {
     setPy({ state: "idle" });
@@ -167,7 +171,7 @@ export function ProjectSim({ chapterId, stage, toolbar, onUnsupported, follow, c
       {!stage && sourceNote}
       {!stage && bar}
       <Suspense fallback={<p className={stage ? "absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground" : "flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"}><Loader2 className="size-4 animate-spin" />모형을 준비하고 있어요</p>}>
-        <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={<>{toolbar}{phone.node}</>} onUnsupported={onUnsupported} runLabel={byCode ? "내 코드 실행" : undefined} />
+        <Wiring3DView scene={scene} chapterId={chapterId} rig={rig} stage={stage} large={!stage && !compact} toolbar={<>{toolbar}{phone.node}</>} onUnsupported={onUnsupported} runLabel={byCode ? "내 코드 실행" : undefined} autoRun={autoRun} />
       </Suspense>
       {stage && bar}
     </>
