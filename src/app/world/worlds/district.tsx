@@ -1,10 +1,15 @@
+import { applications, everyday, type EverydayId } from "@/track/world/everyday";
+import { Garden, Desk, Sleep, Kitchen, Hall, Festival, LampPath } from "./everyday/spaces";
+import { Port, Chime, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
+import { Motion } from "./everyday/kit";
+import { everydayReadings } from "./everyday/readings";
 import { Flight } from "./Flight";
 import { flightMissions, RINGS, STARS } from "@/track/world/flight";
 import { DrivingRange } from "./DrivingRange";
 import { drivingMissions } from "@/track/world/drive";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
-import { Color, DoubleSide, type Group } from "three";
+import { DoubleSide, type Group } from "three";
 import { lessons, type Lesson, type LessonId } from "@/track/world/lessons";
 import { challenge, response } from "@/track/world/response";
 import { Diorama, dioramaRoom } from "../../track/wiring3d/diorama";
@@ -17,7 +22,7 @@ import { At, Ball, Box, Bush, Car, Cloud, Cyl, Glow, Ground, Label, PAL, Slab, T
 const ink = "#243854",
   cream = "#fff2d6",
   coral = "#ef6546";
-const colors = ["#ff3025", "#ffbe00", "#16c455"];
+
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 function District({ theme }: Pick<Lesson, "theme">) {
@@ -85,63 +90,17 @@ function signal(s: ViewerState) {
   return s.running && s.sim ? response(s.devices, s.sim.outputs) : undefined;
 }
 
-/** 꺼지면 뿌연 유리, 켜지면 제 색 */
-const FROST = new Color("#c9d1da");
-
-function useBulb(index: number, target: Lesson["target"], color: string, onPower?: (power: number, dt: number) => void) {
-  const bulb = useOwnMat("#c9d1da", { emissive: color, rough: 0.35 });
-  const power = useRef(0);
-  useTick((s, dt) => {
-    const v = signal(s);
-    const [r = 0, g = 0, b = 0] = v?.rgb ?? [];
-    const rgb = target === "color";
-    if (rgb) bulb.emissive.setRGB(r, g, b);
-    power.current = rgb ? Math.max(r, g, b) : (v?.leds[index] ?? 0);
-    bulb.color.copy(FROST).lerp(bulb.emissive, power.current);
-    bulb.emissiveIntensity = rgb ? 1.6 : power.current * 1.8;
-    onPower?.(power.current, dt);
-  });
-  return { bulb, power };
-}
-
-/** 공원등: 받침 · 기둥 · 둥근 유리 갓 (키 128) */
-function GardenLamp({ target, color }: { target: Lesson["target"]; color: string }) {
-  const { bulb, power } = useBulb(0, target, color);
-  const iron = mat(ink, { rough: 0.5, metal: 0.4 });
-  return (
-    <>
-      <Cyl at={[0, 9, 0]} r={11} r2={6} h={12} mat={iron} />
-      <Cyl at={[0, 52, 0]} r={3.4} r2={2.8} h={84} mat={iron} />
-      <Cyl at={[0, 95, 0]} r={4} r2={10} h={6} mat={iron} />
-      <Ball at={[0, 111, 0]} r={16} mat={bulb} />
-      <Cyl at={[0, 127, 0]} r={8} r2={2} h={5} mat={iron} />
-      {target !== "color" && <Glow at={[0, 111, 16]} size={92} color={color} power={power} />}
-    </>
-  );
-}
-
-/** 분수 · 막대 불빛 하나 */
-function Jet({ index, target }: { index: number; target: Lesson["target"] }) {
-  const jet = useRef<Group>(null);
-  const { bulb, power } = useBulb(index, target, "#27e3fb", (v, dt) => {
-    if (jet.current) jet.current.scale.y = ease(jet.current.scale.y, 0.1 + v, dt, 14);
-  });
-  const r = target === "bar" ? 9 : 13;
-  return (
-    <>
-      <group ref={jet}>
-        <Cyl at={[0, 48, 0]} r={r * 0.8} h={96} mat={bulb} />
-        <Ball at={[0, 96, 0]} r={r} mat={bulb} />
-      </group>
-      <Glow at={[0, 10, r]} size={r * 5} color="#27e3fb" power={power} />
-    </>
-  );
-}
+const signalColors = ["#ff3025", "#ffbe00", "#16c455"];
 
 function SignalLens({ index }: { index: number }) {
-  const { bulb, power } = useBulb(index, "traffic", colors[index], (v) => {
-    // 신호등은 꺼져도 유리에 제 색이 어둡게 남는다
-    bulb.color.set(colors[index]).multiplyScalar(0.22 + 0.78 * v);
+  const color = signalColors[index];
+  const bulb = useOwnMat(color, { emissive: color, rough: 0.35 });
+  const power = useRef(0);
+  useTick((s) => {
+    const v = (power.current = signal(s)?.leds[index] ?? 0);
+    // 꺼져도 유리에 제 색이 어둡게 남는다
+    bulb.color.set(color).multiplyScalar(0.22 + 0.78 * v);
+    bulb.emissiveIntensity = v * 1.8;
   });
   return (
     <>
@@ -155,7 +114,7 @@ function SignalLens({ index }: { index: number }) {
       >
         <cylinderGeometry args={[5.4, 5.4, 6, 20, 1, true, Math.PI / 2, Math.PI]} />
       </mesh>
-      <Glow at={[0, 0, 8]} size={30} color={colors[index]} power={power} />
+      <Glow at={[0, 0, 8]} size={30} color={color} power={power} />
     </>
   );
 }
@@ -179,50 +138,40 @@ function TrafficSignal() {
   );
 }
 
-/** 차가 출발하는 자리 */
-const START = -150;
-
-function Street({ traffic }: { traffic: boolean }) {
+function Crossing({ school }: { school: boolean }) {
   const car = useRef<Group>(null),
     speed = useRef(0),
     seen = useRef({ run: -1 });
-  const sonar = useViewer((s) => s.devices.find((d) => d.kind === "ultrasonic"));
   useTick((s, dt, w) => {
     if (!car.current) return;
     const pos = car.current.position;
-    if (newRun(w, seen.current)) pos.x = START;
+    if (newRun(w, seen.current)) pos.x = -202;
     speed.current = 0;
-    if (!s.running || !s.sim) return;
-    if (sonar) pos.x = 48 - (s.sim.inputs.distance[sonar.part] ?? 40);
-    else if (traffic) {
-      const go = signal(s)?.leds[2];
-      const next = pos.x + 105 * dt;
-      pos.x = !go && pos.x <= -80 ? Math.min(next, -80) : next;
-      if (pos.x > 510) pos.x = -510;
-      speed.current = pos.x === -80 ? 0 : 105 / 0.275;
-    }
+    if (!s.running) return;
+    const lights = signal(s)?.leds;
+    const go = lights?.[2] && !lights[0] && !lights[1] && !w.facts.crossing;
+    const next = pos.x + dt * 92;
+    pos.x = !go && pos.x <= -84 ? Math.min(-84, next) : next;
+    if (pos.x > 415) pos.x = -415;
+    speed.current = pos.x === -84 ? 0 : 92 / 0.275;
   });
   return (
     <>
-      <Slab size={[1060, 115]} at={[0, 84]} color={PAL.asphalt} />
-      {range(14).map((i) => (
-        <Slab key={i} size={[32, 3]} at={[(i - 6.5) * 74, 39]} color={cream} y={1} />
+      <Stop school={school} />
+      <Slab size={[940, 115]} at={[0, 84]} color={PAL.asphalt} />
+      {range(7).map((i) => (
+        <Slab key={i} size={[55, 8]} at={[0, 44 + i * 14]} color={cream} y={1.2} />
       ))}
-      {traffic ? (
-        range(7).map((i) => <Slab key={i} size={[55, 8]} at={[0, 44 + i * 14]} color={cream} y={1.2} />)
-      ) : (
-        <>
-          <Box size={[10, 34, 78]} at={[106, 17, 84]} mat={mat(cream)} />
-          <Box size={[10.6, 8, 78.6]} at={[106, 24, 84]} mat={mat(coral)} />
-        </>
-      )}
-      <group ref={car} scale={0.275} position={[START, 0.6, 84]}>
-        <Car speed={speed} look={{ color: "#ff9b32" }} />
+      <Slab size={[5, 103]} at={[-31, 84]} color={cream} y={1.1} />
+      <group ref={car} scale={0.275} position={[-202, 0.6, 84]}>
+        <Car speed={speed} look={{ color: school ? "#ff9422" : "#14a4ab", kind: school ? "car" : "van" }} />
       </group>
+      <At at={[44, 0, 16]} rotY={-0.2}>
+        <TrafficSignal />
+      </At>
     </>
   );
 }
-
 function Machine({ fan, antenna }: { fan: boolean; antenna: boolean }) {
   const arm = useRef<Group>(null),
     seen = useRef({ run: -1 });
@@ -263,17 +212,13 @@ function Machine({ fan, antenna }: { fan: boolean; antenna: boolean }) {
   );
 }
 
-function Display({ target }: Pick<Lesson, "target">) {
+function Display() {
   const [text, update] = useState("—");
-  const cone = useRef<Group>(null),
-    last = useRef("—");
-  const audio = target === "pitch" || target === "sound";
-  useTick((s, dt) => {
+  const last = useRef("—");
+  useTick((s) => {
     const v = signal(s);
-    const value = audio ? (v?.hz ?? 0) + " Hz" : (v?.digits ?? v?.screen ?? v?.web ?? "—");
+    const value = v?.digits ?? v?.screen ?? v?.web ?? "—";
     if (value !== last.current) update((last.current = value));
-    if (cone.current)
-      cone.current.position.z = ease(cone.current.position.z, v?.hz ? 2.6 + Math.sin(performance.now() / 28) * 1.4 : 0, dt, 22);
   });
   return (
     <>
@@ -282,82 +227,156 @@ function Display({ target }: Pick<Lesson, "target">) {
       {[-1, 1].map((side) => (
         <Box key={side} size={[12, 48, 15]} at={[side * 64, 24, 0]} mat={mat(ink)} />
       ))}
-      {audio && (
-        <>
-          {/* 스피커 통 두 개. 소리가 나면 울림판이 앞으로 떤다 */}
-          {[-1, 1].map((side) => (
-            <At key={side} at={[side * 30, 0, 8]}>
-              <Box size={[40, 32, 24]} at={[0, 21, 0]} mat={mat("#33445c")} />
-              <Cyl r={13} h={1.6} at={[0, 21, 12]} rot={[Math.PI / 2, 0, 0]} mat={mat("#1b2737")} seg={28} />
-            </At>
-          ))}
-          <group ref={cone}>
-            {[-1, 1].map((side) => (
-              <At key={side} at={[side * 30, 21, 20.4]}>
-                <Cyl r={10.5} r2={5} h={2.4} at={[0, 0, 0]} rot={[-Math.PI / 2, 0, 0]} mat={mat(coral)} seg={28} />
-                <Ball r={4} at={[0, 0, 0]} mat={mat(ink)} />
-              </At>
-            ))}
-          </group>
-        </>
-      )}
     </>
   );
 }
+function Place({ id }: { id: EverydayId }) {
+  const n = id.slice(0, 2);
+  const panel = (x = 0, y = 0, z = 0, k = 1) => (
+    <At at={[x, y, z]} s={k}>
+      <Display />
+    </At>
+  );
+  switch (id) {
+    case "02-breathing-led":
+      return <Sleep />;
+    case "03-traffic-light":
+    case "90-first-signal":
+      return <Crossing school={n === "90"} />;
+    case "04-flowing-light":
+      return <Baggage />;
+    case "05-rgb-led":
+      return <Festival id={n} />;
+    case "06-seven-segment":
+      return (
+        <>
+          <Kitchen digits />
+          {panel(0, 65, 4, 0.7)}
+        </>
+      );
+    case "07-fan":
+      return (
+        <>
+          <Garden n={n} />
+          <At at={[0, 6, 4]} s={0.65}>
+            <Machine fan antenna={false} />
+          </At>
+          <Air />
+        </>
+      );
+    case "11-button-touch":
+    case "13-clap-dial":
+      return <Desk studio={n === "13"} />;
+    case "12-melody-buzzer":
+      return <Chime />;
+    case "14-light-sensor":
+      return (
+        <>
+          <LampPath />
+          <Motion
+            update={(g, _s, _dt, t) => {
+              g.position.x = ((t * 43 + 390) % 780) - 390;
+            }}
+          >
+            <At at={[0, 1, 70]} s={0.45}>
+              <Bike night />
+            </At>
+          </Motion>
+        </>
+      );
+    case "15-temp-humidity":
+      return <Garden n={n} />;
+    case "17-ultrasonic":
+      return <Parking />;
+    case "18-servo":
+      return (
+        <>
+          <Port />
+          <Machine fan={false} antenna={false} />
+        </>
+      );
+    case "20-keypad-ir":
+      return <Kitchen digits={false} />;
+    case "21-oled":
+      return (
+        <>
+          <Festival id={n} />
+          {panel(34, 55, 10, 0.76)}
+        </>
+      );
+    case "22-rfid":
+    case "24-interrupt":
+    case "25-web-led":
+    case "60-pull-resistor":
+      return <Hall n={n} />;
+    case "23-button-king":
+      return <Bike />;
+    case "26-web-sensors":
+    case "29-sensor-diary":
+      return (
+        <>
+          <Garden n={n} />
+          {panel(0, 7, 0, 0.9)}
+        </>
+      );
+    case "27-led-bar":
+      return <Battery />;
+    case "28-two-buzzers":
+      return <Ambulance />;
+    case "30-button-menu":
+      return (
+        <>
+          <Festival id={n} />
+          {panel(0, 55, 0, 0.75)}
+        </>
+      );
+  }
+}
 
-function Installation({ id }: { id: LessonId }) {
-  const { target } = lessons[id];
+function Installation({ id }: { id: EverydayId }) {
   const api = useWorldApi();
   const devices = useViewer((s) => s.devices);
   const buttons = devices.filter((d) => d.kind === "button" || d.kind === "touch");
-  const leds = devices.filter((d) => d.kind === "led");
-  const traffic = target === "traffic",
-    bars = target === "bar" || target === "wave";
-  const street = traffic || id === "17-ultrasonic";
-  const stage = lessons[id].theme === "stage";
+  const street = id === "90-first-signal";
+  const knob = devices.find((d) => d.kind === "pot");
+  const names: Record<number, string> =
+    id === "30-button-menu"
+      ? { 14: "이동", 27: "선택", 25: "실행", 26: "뒤로", 33: "초기화" }
+      : id === "06-seven-segment"
+        ? { 14: "+10초", 27: "시작" }
+        : {};
   return (
     <>
-      {!street && (
-        <>
-          <Cyl at={[0, 2.6, 0]} r={121} h={6} mat={mat(stage ? ink : "#b7a688")} seg={56} />
-          <Cyl at={[0, 3.2, 0]} r={113} h={6} mat={mat(stage ? "#2c4468" : "#dccfb4")} seg={56} />
-        </>
-      )}
-      {street && <Street traffic={traffic} />}
-      {target === "angle" || target === "reverse" ? (
-        <Machine fan={target === "reverse"} antenna={false} />
-      ) : ["screen", "web", "digits", "pitch", "sound"].includes(target) ? (
-        <Display target={target} />
-      ) : (
-        <>
-          {target === "wave" && <Cyl at={[0, 6, 0]} r={106} h={4} mat={mat(PAL.water)} seg={56} />}
-          {traffic ? (
-            <At at={[42, 0, 18]} rotY={-0.3}>
-              <TrafficSignal />
-            </At>
-          ) : bars ? (
-            range(Math.max(1, leds.length)).map((i) => (
-              <At key={i} at={[((i - (leds.length - 1) / 2) * 200) / leds.length, 10, 0]}>
-                <Jet index={i} target={target} />
-              </At>
-            ))
-          ) : (
-            // 길에서는 벽 옆에 선 작은 경고등
-            <At at={street ? [106, 0, 32] : [0, 3, 0]} s={street ? 0.56 : 1}>
-              <GardenLamp target={target} color={leds[0]?.color ?? "#ffd469"} />
-            </At>
-          )}
-        </>
+      <Place id={id} />
+      {knob && (
+        <At at={id === "27-led-bar" ? [-20, 0, 116] : id === "18-servo" ? [108, 5, 142] : [104, 0, 116]} s={0.72}>
+          <Cyl r={25} h={29} at={[0, 15, 0]} mat={mat(ink)} />
+          <Interactable
+            virtual
+            hint="좌우로 끌어 손잡이 돌리기"
+            onDrag={({ dx }) =>
+              setInput(api.getState(), (i) => {
+                i.knob[knob.part] = Math.max(0, Math.min(1, (i.knob[knob.part] ?? 0.5) + dx / 160));
+              })
+            }
+          >
+            <Motion
+              update={(g, s) => {
+                g.rotation.y = (0.5 - (s.sim?.inputs.knob[knob.part] ?? 0.5)) * 4.7;
+              }}
+            >
+              <Cyl r={20} h={13} at={[0, 35, 0]} mat={mat("#e5652f")} />
+              <Box at={[0, 42, -10]} size={[4, 3, 18]} mat={mat(cream)} />
+            </Motion>
+          </Interactable>
+          <Label at={[0, 17, 25]} w={39} h={16} text="손잡이" />
+        </At>
       )}
       {buttons.map((d, i) => (
         <At
           key={d.part}
-          at={
-            street
-              ? [44 + i * 26, 0, 154]
-              : [(i - (buttons.length - 1) / 2) * Math.min(54, 150 / Math.max(1, buttons.length - 1)), 6, 84]
-          }
-          s={street ? 0.62 : 1}
+          at={street ? [70 + i * 26, 0, 18] : [(i - (buttons.length - 1) / 2) * 50, 0, 114]}
+          s={street ? 0.62 : 0.9}
         >
           <Cyl at={[0, 17, 0]} r={9} r2={7.5} h={34} mat={mat(cream)} />
           <Cyl at={[0, 35, 0]} r={12.5} h={4} mat={mat(ink)} />
@@ -376,7 +395,7 @@ function Installation({ id }: { id: LessonId }) {
               <sphereGeometry args={[21, 12, 8]} />
             </mesh>
           </Interactable>
-          <Label text={d.kind === "touch" ? "터치" : "IO" + d.pin} w={22} h={10} at={[0, 21, 10]} />
+          <Label text={d.kind === "touch" ? "터치" : (names[d.pin] ?? "IO" + d.pin)} w={25} h={11} at={[0, 21, 10]} />
         </At>
       ))}
     </>
@@ -387,18 +406,19 @@ export function lessonWorld(id: LessonId): WorldDef {
   const lesson = lessons[id],
     room = dioramaRoom(id);
   const layout = room && siteLayout(room);
+  const context = everyday(id) ? applications[id] : undefined;
   const dusk = lesson.theme === "stage" || id === "02-breathing-led" || id === "14-light-sensor";
   const flight = id === "16-tilt-pir";
   const driving = id === "19-joystick";
   const game = flight || driving;
-  // 키 큰 현장(가로등 · 온실 이름표)은 조금 더 위를 보고, 길은 차와 신호등에 가까이 간다
+  // 키 큰 현장(가로등 · 온실 이름표)은 조금 더 위를 보고, 건널목은 차와 신호등에 가까이 간다
   const tall = id === "34-street-lamp" || id === "44-smart-plant";
-  const street = !room && (lesson.target === "traffic" || id === "17-ultrasonic");
-  const y = id === "34-street-lamp" ? 92 : tall ? 74 : room ? 46 : 73;
+  const crossing = lesson.target === "traffic" && !room;
+  const y = id === "34-street-lamp" ? 92 : tall ? 74 : room ? 46 : crossing ? 52 : 73;
   return {
     id,
-    title: lesson.title,
-    about: lesson.goal,
+    title: context?.[0] ?? lesson.title,
+    about: context?.[1] ?? lesson.goal,
     look: {
       sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
       sun: [-3, 6, 4],
@@ -410,86 +430,46 @@ export function lessonWorld(id: LessonId): WorldDef {
     bounds: { min: [-400, -235], max: [400, 390] },
     shots: flight
       ? [
-          {
-            id: "side",
-            name: "옆에서",
-            pos: [60, 165, 600],
-            look: [60, 112, 0],
-          },
-          {
-            id: "chase",
-            name: "뒤에서",
-            pos: [-430, 220, 250],
-            look: [40, 100, 0],
-          },
+          { id: "side", name: "옆에서", pos: [60, 165, 600], look: [60, 112, 0] },
+          { id: "chase", name: "뒤에서", pos: [-430, 220, 250], look: [40, 100, 0] },
         ]
       : driving
         ? [
-            {
-              id: "drive",
-              name: "주행장",
-              pos: [0, 540, 420],
-              look: [0, 0, 6],
-            },
+            { id: "drive", name: "주행장", pos: [0, 540, 420], look: [0, 0, 6] },
             { id: "map", name: "위에서", pos: [0, 640, 10], look: [0, 0, 0] },
-            {
-              id: "stand",
-              name: "관람석",
-              pos: [0, 250, 475],
-              look: [0, 10, 0],
-            },
+            { id: "stand", name: "관람석", pos: [0, 250, 475], look: [0, 10, 0] },
           ]
-        : street
-          ? [
-              {
-                id: "plaza",
-                name: "광장",
-                pos: [75, 150, 370],
-                look: [-8, 46, 40],
-              },
-              {
-                id: "front",
-                name: "정면",
-                pos: [0, 90, 330],
-                look: [0, 46, 40],
-              },
-              {
-                id: "above",
-                name: "위에서",
-                pos: [-130, 330, 230],
-                look: [0, 10, 50],
-              },
-            ]
-          : [
-              {
-                id: "plaza",
-                name: "광장",
-                pos: tall ? [135, 250, 500] : [120, room ? 232 : 203, 440],
-                look: [0, y, 0],
-              },
-              {
-                id: "front",
-                name: "정면",
-                pos: [0, y + 56, 320],
-                look: [0, y, 0],
-              },
-              {
-                id: "above",
-                name: "위에서",
-                pos: [-130, 410, 160],
-                look: [0, 20, 0],
-              },
-            ],
+        : [
+            {
+              id: "plaza",
+              name: context ? "현장" : "광장",
+              pos: tall ? [135, 250, 500] : room ? [120, 232, 440] : crossing ? [66, 168, 410] : [78, 196, 483],
+              look: [0, y, 0],
+            },
+            { id: "front", name: "정면", pos: [0, y + 56, 320], look: [0, y, 0] },
+            { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },
+          ],
     missions: [],
     deviceMissions: (devices) =>
       flight
         ? [...flightMissions, challenge(lesson, devices)]
         : driving
           ? [...drivingMissions, challenge(lesson, devices)]
-          : [challenge(lesson, devices)],
+          : context
+            ? [
+                {
+                  ...challenge(lesson, devices),
+                  title: context[0],
+                  goal: context[1],
+                  explain: context[2],
+                  hints: [context[2], lesson.goal],
+                },
+              ]
+            : [challenge(lesson, devices)],
     readings(s) {
       const v = signal(s);
       if (!v) return [];
+      if (everyday(id)) return everydayReadings(id, s, v);
       if (flight)
         return [
           ["링", `${s.world?.facts.rings ?? 0} / ${RINGS}`],
@@ -511,7 +491,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     Scene: function LessonScene() {
       return (
         <>
-          {!game && <District theme={lesson.theme} />}
+          {!game && layout && <District theme={lesson.theme} />}
           {flight ? (
             <Flight />
           ) : driving ? (
@@ -524,7 +504,7 @@ export function lessonWorld(id: LessonId): WorldDef {
           ) : layout ? (
             <Site layout={layout} />
           ) : (
-            <Installation id={id} />
+            everyday(id) && <Installation id={id} />
           )}
         </>
       );
