@@ -289,7 +289,14 @@ test("실험 조작으로 분류 경로를 바꾸고 실제 보드 모드에서�
  await page.getByTestId("world-start").click();
  const pad=page.getByTestId("field-pad");
  await expect(pad).toBeVisible({timeout:30000});
+ const shot=page.getByTestId("world-shot");
+ await expect(shot).toContainText("작품 확대",{timeout:15000});
  for(const name of ["캔","종이","플라스틱"]){
+ if(name==="종이"){
+ await shot.click();
+ await expect(shot).toContainText("현장");
+ await expect(page.getByTestId("world-readings")).toContainText("캔");
+ }
  await pad.getByRole("button",{name,exact:true}).click();
  await expect(page.getByTestId("world-readings")).toContainText(name);
  }

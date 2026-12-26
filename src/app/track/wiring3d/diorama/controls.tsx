@@ -153,9 +153,9 @@ export function CoverToggle({ pin, at, label = "빛 센서" }: { pin?: number; a
  * 초음파 앞 물체를 한 방향으로 끈다: 물체의 앞면과 센서 앞면 사이가 거리(cm).
  * axis 방향(+x 또는 +z)으로 멀어진다. 1cm = perCm 단위.
  */
-export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, label, text, y = 0, children, tagY = 60 }: {
+export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, label, text, y = 0, children, tagY = 60, tagX = 0 }: {
   sensor: number; axis?: "x" | "z"; start: number; min: number; max: number; perCm?: number; trig?: number;
-  label: string; text: string; y?: number; children: ReactNode; tagY?: number;
+  label: string; text: string; y?: number; children: ReactNode; tagY?: number; tagX?: number;
 }) {
   const api = useViewerApi();
   const g = useRef<THREE.Group>(null);
@@ -208,7 +208,7 @@ export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, l
   return (
     <group ref={g} position={axis === "x" ? [start, y, 0] : [0, y, start]} {...drag}>
       <Part id={`site-slider-${trig ?? 0}`} label={label} text={text} card={false} lift={false}>{children}</Part>
-      <sprite material={tag.mat} position={[0, tagY, 0]} scale={[60, 21, 1]} renderOrder={7} raycast={() => null} />
+      <sprite material={tag.mat} position={[tagX, tagY, 0]} scale={tagX ? [41,14,1] : [60,21,1]} renderOrder={7} raycast={() => null} />
     </group>
   );
 }

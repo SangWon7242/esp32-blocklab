@@ -1,3 +1,4 @@
+import { M, surface } from "./realism/textures";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -53,17 +54,19 @@ export function SecretSafe() {
       <Sign w={50} h={13} at={[62, 98, wallFront(170) + 0.6]} paint={(g, cw, ch) => { g.fillStyle = "#fff4e6"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#d9480f"; g.font = `700 ${Math.round(ch * 0.62)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("카드 + 비밀번호", cw / 2, ch / 2 + 1); }} />
       <group position={[0, TOP, 0]}>
         {/* 금고 몸통: 뒤 · 옆 · 위 · 아래 판 (앞은 문) */}
-        <Box size={[SAFE.w, SAFE.h, 4]} at={[SAFE.x, SAFE.h / 2, SAFE.z - SAFE.d / 2 + 2]} mat={toon("#495057")} />
-        <Box size={[4, SAFE.h, SAFE.d]} at={[SAFE.x - SAFE.w / 2 + 2, SAFE.h / 2, SAFE.z]} mat={toon("#495057")} />
-        <Box size={[4, SAFE.h, SAFE.d]} at={[SAFE.x + SAFE.w / 2 - 2, SAFE.h / 2, SAFE.z]} mat={toon("#495057")} />
-        <Box size={[SAFE.w, 4, SAFE.d]} at={[SAFE.x, SAFE.h - 2, SAFE.z]} mat={toon("#495057")} />
-        <Box size={[SAFE.w, 4, SAFE.d]} at={[SAFE.x, 2, SAFE.z]} mat={toon("#495057")} />
+        <Box size={[SAFE.w, SAFE.h, 4]} at={[SAFE.x, SAFE.h / 2, SAFE.z - SAFE.d / 2 + 2]} mat={M.iron()} />
+        <Box size={[4, SAFE.h, SAFE.d]} at={[SAFE.x - SAFE.w / 2 + 2, SAFE.h / 2, SAFE.z]} mat={M.iron()} />
+        <Box size={[4, SAFE.h, SAFE.d]} at={[SAFE.x + SAFE.w / 2 - 2, SAFE.h / 2, SAFE.z]} mat={M.iron()} />
+        <Box size={[SAFE.w, 4, SAFE.d]} at={[SAFE.x, SAFE.h - 2, SAFE.z]} mat={M.iron()} />
+        <Box size={[SAFE.w, 4, SAFE.d]} at={[SAFE.x, 2, SAFE.z]} mat={M.iron()} />
         {/* 안에 든 보물 상자 */}
         <Box size={[22, 14, 16]} at={[SAFE.x, 11, SAFE.z]} mat={toon("#fab005")} />
         {/* 문: 왼쪽 모서리 경첩으로 돈다. OLED 는 문에 붙어 함께 돈다 */}
         <group ref={door} position={[hingeX, 0, FRONT + 1.5]}>
-          <Box size={[doorW, SAFE.h - 8, 3]} at={[doorW / 2, SAFE.h / 2, 0]} mat={toon("#adb5bd")} />
+          <Box size={[doorW, SAFE.h - 8, 3]} at={[doorW / 2, SAFE.h / 2, 0]} mat={surface("steel",{metal:.6,rough:.34,bump:.08})} />
           <Cyl r={4} h={4} at={[doorW - 8, SAFE.h / 2 - 14, 3]} rot={[Math.PI / 2, 0, 0]} mat={toon("#343a40")} seg={14} />
+          {[13,SAFE.h-13].map(y=><Cyl key={y} r={2} h={11} at={[0,y,1.5]} mat={M.chrome()}/>)}
+          <Box size={[44,24,2]} at={[doorW/2-2,SAFE.h/2+8,1.45]} mat={M.rubber("#182331")} />
           <LiveOled w={40} h={20} at={[doorW / 2 - 2, SAFE.h / 2 + 8, 2.5]} />
         </group>
         {/* 서보(오른쪽 옆판 앞쪽) · 노란 잠금쇠 */}

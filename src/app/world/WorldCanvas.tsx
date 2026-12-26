@@ -63,7 +63,7 @@ function Env({ look, radius }: { look: WorldLook; radius: number }) {
     <>
       <mesh ref={dome} material={sky} raycast={() => null} frustumCulled={false} renderOrder={-10}><sphereGeometry args={[12000, 24, 12]} /></mesh>
       <hemisphereLight ref={hemi} args={["#ffffff", "#cdbfa6", 0.85]} />
-      <directionalLight ref={sun} position={dir} intensity={2.7} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0006} shadow-normalBias={1.6}
+      <directionalLight ref={sun} position={dir} intensity={2.7} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={radius < 500 ? -0.0002 : -0.0006} shadow-normalBias={radius < 500 ? 0.55 : 1.6}
         shadow-camera-left={-radius} shadow-camera-right={radius} shadow-camera-top={radius} shadow-camera-bottom={-radius} shadow-camera-near={10} shadow-camera-far={radius * 5} />
     </>
   );

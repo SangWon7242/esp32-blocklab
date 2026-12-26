@@ -1,3 +1,7 @@
+import { leafGeometry } from "./realism/plant";
+import { surface, surfaceTexture } from "./realism/textures";
+import { Blob } from "./realism/look";
+import { fall, follow } from "./realism/mechanics";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
@@ -25,7 +29,7 @@ const relayPin = (s: ViewerState) => deviceKind(s, "relay")?.pin;
 /** 펌프가 물을 보내는 중인지: 실행 중 · 릴레이 켜짐 · 물통에 물이 있음 */
 const pumping = (s: ViewerState) => s.running && pinLevel(s, relayPin(s)) > 0.5 && waterOf(s) > 0.02;
 
-const WOOD = "#c99a6b", WOOD_DARK = "#a77a4f", TILE = "#e7ddd0", WALL = "#f3efe8";
+const WOOD_DARK = "#a77a4f";
 const DRY = new THREE.Color("#c8a27a"), WET = new THREE.Color("#4e3423");
 const LEAF_OK = new THREE.Color("#3f9b4f"), LEAF_DRY = new THREE.Color("#a9a63d");
 
@@ -62,8 +66,8 @@ const POT_H = 40, POT_R = 30, SOIL_Y = TOP + 3 + POT_H + 0.4; // 흙 윗면 (화
 
 function PotPlant({ sensor = true }: { sensor?: boolean }) {
   const api = useViewerApi();
-  const soilMat = useMemo(() => toonOwn({ color: DRY.clone(), roughness: 0.95 }), []);
-  const leafMat = useMemo(() => toonOwn({ color: LEAF_OK.clone(), roughness: 0.6 }), []);
+  const soilMat = useMemo(() => toonOwn({ color: DRY.clone(), roughness: 0.95, bumpMap:surfaceTexture("soil"), bumpScale:1.5 }), []);
+  const leafMat = useMemo(() => toonOwn({ color: LEAF_OK.clone(), roughness: 0.6, side:THREE.DoubleSide }), []);
   useEffect(() => () => { soilMat.dispose(); leafMat.dispose(); }, [soilMat, leafMat]);
   const leaves = useRef<(THREE.Group | null)[]>([]);
   const head = useRef<THREE.Group>(null);
@@ -80,15 +84,16 @@ function PotPlant({ sensor = true }: { sensor?: boolean }) {
     // 잎: 마를수록 아래로 처지고 누렇게
     const thirst = THREE.MathUtils.clamp((0.45 - wet) / 0.35, 0, 1);
     (leafMat.color as THREE.Color).copy(LEAF_OK).lerp(LEAF_DRY, thirst * 0.8);
-    leaves.current.forEach((g, k) => { if (g) g.rotation.x = 0.35 + thirst * (1.0 + (k % 2) * 0.15); });
+    leaves.current.forEach((g, k) => { if (g) g.rotation.x = -0.38 + thirst * (1.05 + (k % 2) * 0.15); });
     if (head.current) head.current.rotation.z = thirst * 0.35;
     tag.draw(`흙 촉촉함 ${Math.round(goal * 100)}%`, goal < 0.3 ? "#c2410c" : "#1864ab");
     if (Math.abs(shown.current - before) > 1e-4) s.invalidate();
   });
-  const pot = toon("#c4673d"), rim = toon("#b25a33");
+  const pot = surface("stucco",{color:"#c6744a",repeat:[3,1]}), rim = toon("#b25a33");
   const stem = toon("#3c8a46");
   return (
     <group position={[POT_X, TOP, POT_Z]}>
+      <Blob at={[0,0,0]} r={44} rz={41} opacity={.52}/>
       {/* 화분 받침 · 화분 · 테두리 · 흙 */}
       <Cyl r={30} r2={30} h={3} at={[0, 1.5, 0]} mat={toon("#9c4f2c")} seg={28} />
       <Cyl r={22} r2={POT_R} h={POT_H} at={[0, 3 + POT_H / 2, 0]} mat={pot} seg={28} />
@@ -102,7 +107,7 @@ function PotPlant({ sensor = true }: { sensor?: boolean }) {
           return (
             <group key={k} position={[0, y, 0]} rotation={[0, ang, 0]}>
               <group ref={(g) => { leaves.current[k] = g; }}>
-                <mesh position={[0, 0, 12]} scale={[0.55, 0.12, 1]} material={leafMat} castShadow><sphereGeometry args={[12 - k * 0.6, 18, 10]} /></mesh>
+                <mesh geometry={leafGeometry()} scale={1.04-k*.065} material={leafMat} castShadow receiveShadow/>
               </group>
             </group>
           );
@@ -124,7 +129,7 @@ function PotPlant({ sensor = true }: { sensor?: boolean }) {
         {["#212529", "#e03131", "#f59f00"].map((c, k) => <Box key={c} size={[2, 3, 2]} at={[-3 + k * 3, 22.5, 0]} mat={toon(c)} cast={false} />)}
       </group>
       )}
-      <sprite material={tag.mat} position={[-34, 150, 0]} scale={[64, 19, 1]} renderOrder={7} raycast={() => null} />
+      <sprite material={tag.mat} position={[-28, 121, 0]} scale={[54, 16, 1]} renderOrder={7} raycast={() => null} />
     </group>
   );
 }
@@ -169,7 +174,7 @@ function TankPump({ pump: withPump = true, sensor = true }: { pump?: boolean; se
     const s = api.getState();
     const goal = waterOf(s);
     const before = shown.current;
-    shown.current = ease(shown.current, goal, dt, 4);
+    shown.current = follow(shown.current, goal, dt, .23);
     const lv = Math.max(0.001, shown.current);
     if (water.current) {
       water.current.scale.y = lv;
@@ -182,8 +187,9 @@ function TankPump({ pump: withPump = true, sensor = true }: { pump?: boolean; se
     drops.current?.children.forEach((m, k) => {
       const ph = (clock.current * 1.6 + k / 4) % 1;
       m.visible = flow.current > 0.1;
-      m.position.set(NOZZLE.x + Math.sin(k * 7) * 1.5, NOZZLE.y - 2 - ph * (NOZZLE.y - SOIL_Y - 2), NOZZLE.z);
-      m.scale.setScalar(0.6 + 0.4 * flow.current);
+      m.position.set(NOZZLE.x + Math.sin(k * 7) * 1.5, NOZZLE.y - 2 - fall(ph) * (NOZZLE.y - SOIL_Y - 2), NOZZLE.z);
+      const radius = .5 + .43 * flow.current;
+      m.scale.set(radius, radius * (1 + ph * .75), radius);
     });
     tag.draw(goal < 0.05 ? "물통이 비었어요" : `물통 물 ${Math.round(goal * 100)}%`, goal < 0.2 ? "#c2410c" : "#1864ab");
     if (s.running || Math.abs(shown.current - before) > 1e-4 || flow.current > 0.002) s.invalidate();
@@ -197,6 +203,7 @@ function TankPump({ pump: withPump = true, sensor = true }: { pump?: boolean; se
           <mesh position={[0, TOP + TANK.h / 2, 0]} material={glass}><boxGeometry args={[TANK.w, TANK.h, TANK.d]} /></mesh>
           {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[2, TANK.h, 2]} at={[a * (TANK.w / 2 - 1), TOP + TANK.h / 2, b * (TANK.d / 2 - 1)]} mat={toon("#a5d8ff")} cast={false} />)}
         </group>
+        {Array.from({length:11},(_,i)=><Box key={i} size={[i%5===0?14:7, .7, .6]} at={[TANK_X-17,TOP+2+i*(TANK.h-6)/10,TANK_Z+TANK.d/2+.35]} mat={toon("#28576c")} cast={false}/>)}
         {/* 물 */}
         <mesh ref={water} position={[TANK_X, TOP + 30, TANK_Z]} material={waterMat} raycast={() => null}><boxGeometry args={[TANK.w - 4, TANK.h - 6, TANK.d - 4]} /></mesh>
       </Part>
@@ -223,7 +230,7 @@ function TankPump({ pump: withPump = true, sensor = true }: { pump?: boolean; se
         </group>
       </Part>
       )}
-      <sprite material={tag.mat} position={[TANK_X, TOP + TANK.h + 50, TANK_Z]} scale={[64, 19, 1]} renderOrder={7} raycast={() => null} />
+      <sprite material={tag.mat} position={[TANK_X, TOP + TANK.h + 27, TANK_Z]} scale={[54, 16, 1]} renderOrder={7} raycast={() => null} />
     </group>
   );
 }
@@ -303,7 +310,7 @@ function Sun() {
 function Stand({ w = 210, x = 0 }: { w?: number; x?: number }) {
   return (
     <group position={[x, 0, 0]}>
-      <Box size={[w, 6, 120]} at={[0, TOP - 3, -6]} mat={toon(WOOD)} />
+      <Box size={[w, 6, 120]} at={[0, TOP - 3, -6]} mat={surface("desk",{bump:.22})} />
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <Box key={`${a}${b}`} size={[7, TOP - 6, 7]} at={[a * (w / 2 - 9), (TOP - 6) / 2 + 2, -6 + b * 52]} mat={toon(WOOD_DARK)} />)}
       <Box size={[w - 14, 4, 108]} at={[0, 14, -6]} mat={toon(WOOD_DARK)} />
     </group>
@@ -317,9 +324,9 @@ function Veranda() {
   const frame = toon("#ffffff"), sky = toonOwn({ color: "#bfe3ff", roughness: 0.2 });
   return (
     <group>
-      <Box size={[w, 4, d]} at={[0, 2, 0]} mat={toon(TILE)} />
+      <Box size={[w, 4, d]} at={[0, 2, 0]} mat={surface("tiles",{repeat:[2,2]})} />
       <HideFromBehind frontZ={-d / 2 + 8}>
-        <Box size={[w, 176, 8]} at={[0, 88, -d / 2 + 4]} mat={toon(WALL)} />
+        <Box size={[w, 176, 8]} at={[0, 88, -d / 2 + 4]} mat={surface("stucco",{bump:.3})} />
       </HideFromBehind>
       {/* 창문 */}
       <Box size={[150, 82, 2]} at={[-20, 128, -d / 2 + 8.6]} mat={sky} cast={false} />

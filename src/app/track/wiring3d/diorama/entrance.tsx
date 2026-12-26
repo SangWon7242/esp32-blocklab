@@ -1,10 +1,12 @@
+import { M, surface } from "./realism/textures";
+import { servoTravel } from "./realism/mechanics";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Ball, Box, Cyl } from "../kit";
 import { glowTexture, noOutline, toon, toonOwn } from "../materials";
 import { useViewerApi } from "../store";
-import { deviceKind, ease, pinLevel, servoAngle } from "./common";
+import { deviceKind, pinLevel, servoAngle } from "./common";
 import { LiveOled, Paving, Plant, Sign } from "./pieces";
 import { CardPair, Slider } from "./controls";
 import { PersonFigure } from "../figures";
@@ -19,7 +21,7 @@ import { PersonFigure } from "../figures";
 
 export const ENTRANCE_ROOM = { w: 300, d: 250 };
 
-const WALL = "#efe4d2", TRIM = "#8a7f72", FRAME = "#4b5563", DOOR = "#c7d2de", GLASS = "#a5d8ff";
+const TRIM = "#8a7f72", FRAME = "#4b5563", DOOR = "#c7d2de", GLASS = "#a5d8ff";
 
 export function Entrance({ mode }: { mode: "card" | "oled" | "auto" }) {
   const api = useViewerApi();
@@ -32,7 +34,7 @@ export function Entrance({ mode }: { mode: "card" | "oled" | "auto" }) {
     const s = api.getState();
     const goal = (servoAngle(s, 0) / 180) * 1.48;
     const before = open.current;
-    open.current = ease(open.current, goal, dt, 4);
+    open.current = servoTravel(open.current,goal,dt);
     if (door.current) door.current.rotation.y = open.current;
     // 8장: 26번 LED (장면의 LED) 가 켜지면 문 옆 등도 켜진다
     const led = deviceKind(s, "led");
@@ -50,15 +52,15 @@ export function Entrance({ mode }: { mode: "card" | "oled" | "auto" }) {
       {/* 건물 앞면: 문 양쪽 벽 · 문 위 벽 · 바닥 띠 · 처마 */}
       {[-1, 1].map((k) => (
         <group key={k}>
-          <Box size={[side, H, 18]} at={[k * (gapW / 2 + side / 2), 6 + H / 2, wallZ - 9]} mat={toon(WALL)} />
+          <Box size={[side, H, 18]} at={[k * (gapW / 2 + side / 2), 6 + H / 2, wallZ - 9]} mat={surface("stucco",{repeat:[2,2]})} />
           <Box size={[side, 12, 20]} at={[k * (gapW / 2 + side / 2), 12, wallZ - 9]} mat={toon(TRIM)} />
           {/* 창문 */}
-          <Box size={[52, 46, 2]} at={[k * 100, 92, wallZ + 0.6]} mat={toon(GLASS)} />
+          <Box size={[52, 46, 2]} at={[k * 100, 92, wallZ + 0.6]} mat={toon(GLASS,{rough:.12,metal:.26})} />
           <Box size={[56, 4, 4]} at={[k * 100, 67, wallZ + 1.5]} mat={toon(FRAME)} />
           <Box size={[2.4, 46, 2.6]} at={[k * 100, 92, wallZ + 1.4]} mat={toon(FRAME)} />
         </group>
       ))}
-      <Box size={[gapW, H - 128, 18]} at={[0, 6 + 128 + (H - 128) / 2, wallZ - 9]} mat={toon(WALL)} />
+      <Box size={[gapW, H - 128, 18]} at={[0, 6 + 128 + (H - 128) / 2, wallZ - 9]} mat={surface("stucco",{repeat:[2,2]})} />
       <Box size={[310, 8, 34]} at={[0, 6 + H + 4, wallZ - 6]} mat={toon("#6b7280")} />
       {/* 문틀 */}
       <Box size={[gapW + 8, 6, 22]} at={[0, 6 + 128 + 3, wallZ - 9]} mat={toon(FRAME)} />
@@ -66,8 +68,8 @@ export function Entrance({ mode }: { mode: "card" | "oled" | "auto" }) {
       {/* 문: 왼쪽 경첩을 축으로 돈다 (안쪽으로 열린다) */}
       <group ref={door} position={[-gapW / 2 + 1, 6, wallZ - 4]}>
         <Box size={[gapW - 4, 124, 5]} at={[(gapW - 4) / 2, 63, 0]} mat={toon(DOOR)} />
-        <Box size={[gapW - 22, 70, 5.6]} at={[(gapW - 4) / 2, 78, 0]} mat={toon(GLASS)} />
-        <Cyl r={2.2} h={20} at={[gapW - 14, 60, 4.5]} mat={toon("#adb5bd")} seg={10} />
+        <Box size={[gapW - 22, 70, 5.6]} at={[(gapW - 4) / 2, 78, 0]} mat={toon(GLASS,{rough:.12,metal:.26})} />
+        <Cyl r={2.2} h={20} at={[gapW - 14, 60, 4.5]} mat={M.chrome()} seg={10} />
       </group>
       {/* 문 앞 발판 */}
       <Box size={[84, 1.6, 36]} at={[0, 6.8, wallZ + 22]} mat={toon("#4b5563", { outline: false })} cast={false} />

@@ -1,6 +1,8 @@
+import { surface, M } from "../../track/wiring3d/diorama/realism/textures";
+import { follow } from "../../track/wiring3d/diorama/realism/mechanics";
 import { useTick } from "../api";
 import { fields, type FieldId } from "@/track/world/field";
-import { At, Ball, Cyl, mat, Ground, Slab, Cloud, Tree } from "../kit";
+import { At, Ball, Box, Cyl, mat, Ground, Slab, Cloud, Tree } from "../kit";
 import {
   Block,
   Sign,
@@ -186,19 +188,28 @@ function Wind({ id }: { id: FieldId }) {
         <At key={k} at={[k * 151, 0, 23]}>
           <Cyl at={[0, 73, 0]} h={146} r={2} mat={mat(ink)} />
           <Ball at={[0, 147, 0]} r={5} mat={mat(gold)} />
-          {seq(6).map((i) => (
-            <Motion
-              key={i}
-              update={(g, s, _dt, t) => {
-                const power = Math.abs(out(s)?.fan ?? 0),
-                  a = power * 1.45;
-                g.position.set(k * i * 11 * Math.sin(a), 134 - i * 11 * Math.cos(a) + power * 5 * Math.sin(t * 9 - i), 0);
-                g.rotation.z = k * a;
-              }}
-            >
-              <Block p={[0, 0, 0]} d={[10, 13, 5]} c={i % 2 ? ivory : id === "31-safe-fan" ? orange : teal} />
-            </Motion>
-          ))}
+          <Motion
+            update={(g, s, dt, t) => {
+              const power = Math.abs(out(s)?.fan ?? 0);
+              let x = 0,
+                y = 138;
+              g.children.forEach((link, i) => {
+                const angle = k * power * (1.35 + 0.19 * Math.sin(9 * t - i * 0.72));
+                link.rotation.z = follow(link.rotation.z, angle, dt || 0.05, 0.13 + i * 0.026);
+                const dx = 5.5 * Math.sin(link.rotation.z),
+                  dy = -5.5 * Math.cos(link.rotation.z);
+                link.position.set(x + dx, y + dy, 0);
+                x += 2 * dx;
+                y += 2 * dy;
+              });
+            }}
+          >
+            {seq(6).map((i) => (
+              <group key={i}>
+                <Block p={[0, 0, 0]} d={[10, 11.5, 2]} c={i % 2 ? ivory : id === "31-safe-fan" ? orange : teal} />
+              </group>
+            ))}
+          </Motion>
         </At>
       ))}
     </>
@@ -262,7 +273,10 @@ function Harbour({ id }: { id: FieldId }) {
       ))}
       {sorting || id === "55-mirror-arm" ? (
         <At at={[0, 160, -124]}>
-          <Block p={[0, 0, 0]} d={[279, 16, 15]} c={ink} />
+          <Box at={[0, 0, 0]} size={[279, 16, 15]} mat={M.iron()} />
+          {[11, 21].map((y) => (
+            <Cyl key={y} at={[0, y, 0]} r={1.6} h={267} rot={[0, 0, Math.PI / 2]} mat={M.chrome()} />
+          ))}
           {[-1, 0, 1].map((k, i) => (
             <Sign
               key={i}
@@ -274,10 +288,10 @@ function Harbour({ id }: { id: FieldId }) {
             />
           ))}
           <Motion
-            update={(g, s) => {
+            update={(g, s, dt) => {
               const angle = out(s)?.angle;
               g.visible = angle !== undefined;
-              g.position.x = (((angle ?? 90) - 90) * 95) / 90;
+              g.position.x = follow(g.position.x, (((angle ?? 90) - 90) * 95) / 90, dt, 0.14);
             }}
           >
             <Block p={[0, 16, 0]} d={[31, 17, 20]} c={gold} />
@@ -358,7 +372,11 @@ export function FieldStage({ id }: { id: FieldId }) {
       ) : (
         <>
           <Park />
-          <Block p={[0, -5, 0]} d={[495, 9, 342]} c={n === "35" ? purple : "#d6b384"} />
+          <Box
+            at={[0, -5, 0]}
+            size={[495, 9, 342]}
+            mat={n === "35" ? mat(purple) : surface("floorboards", { repeat: [3, 2] })}
+          />
           {wind ? (
             <Wind id={id} />
           ) : (
@@ -420,17 +438,17 @@ export function FieldStage({ id }: { id: FieldId }) {
                   </>
                 ) : n === "54" ? (
                   <Motion
-                    update={(g, s) => {
+                    update={(g, s, dt) => {
                       const count = Number(out(s)?.digits?.split(":")[k === 1 ? 1 : 0] ?? 0);
-                      g.scale.y = 0.05 + Math.min(count || 0, 10);
+                      g.scale.y = follow(g.scale.y, 0.05 + Math.min(count || 0, 10), dt, 0.12);
                     }}
                   >
                     <Block p={[0, 6, 0]} d={[24, 12, 27]} c={k === 1 ? rose : teal} />
                   </Motion>
                 ) : n === "35" ? (
                   <Motion
-                    update={(g, s) => {
-                      g.rotation.y = ((out(s)?.angle ?? 0) * Math.PI) / 180;
+                    update={(g, s, dt) => {
+                      g.rotation.y = follow(g.rotation.y, ((out(s)?.angle ?? 0) * Math.PI) / 180, dt, 0.1);
                     }}
                   >
                     <Cyl at={[0, 62, 0]} h={124} r={3} mat={mat(ink)} />
