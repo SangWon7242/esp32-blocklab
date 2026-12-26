@@ -1,3 +1,5 @@
+import { isField } from "@/track/world/field";
+import { pads } from "@/track/world/fieldInputs";
 import { useBuzzerSound } from "../track/wiring3d/useBuzzerSound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
@@ -152,6 +154,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
 
   useWorldScreen(onExit);
 
+  const field = isField(chapterId) ? chapterId : null;
   const isRunning = real ? boardRunning : running;
   const onRun = () => {
     if (!real) { runVirtual(!running); return; }
@@ -187,10 +190,23 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
             </span>
             {missionOpen ? <ChevronUp className="size-4 shrink-0" /> : <ChevronDown className="size-4 shrink-0" />}
           </button>
+          {field && !real && (
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="가상 실험 조작" data-testid="field-pad">
+              {Object.entries(pads[field]).map(([label, act]) => (
+                <button key={label} type="button" disabled={!isRunning}
+                  className="min-h-9 min-w-10 touch-manipulation rounded-lg border border-[#a1d6d0] bg-[#e2f6f2] px-2 text-sm font-semibold text-[#145952] hover:bg-[#bfefe7] active:bg-[#96dfd4] disabled:opacity-50"
+                  onClick={() => {
+                    const s = store.getState();
+                    if (s.running && s.sim && !s.world?.real) act(s.sim);
+                  }}>{label}</button>
+              ))}
+              {mode === "example" && <button type="button" className="min-h-9 rounded-lg bg-[#e9eef4] px-2 text-xs" onClick={() => { engine.retry(); runVirtual(true); }}>예시 재시작</button>}
+            </div>
+          )}
           {missionOpen && mission && ms && (
             <div className="mt-2.5 border-t border-black/10 pt-2.5">
               <p className="text-xs text-[#5c6875]">미션 {ms.index + 1} / {engine.missions.length}</p>
-              <p className="mt-0.5 font-semibold break-keep">{mission.title}</p>
+              <p className="mt-0.5 font-semibold break-keep">{field ? "실험 방법" : mission.title}</p>
               <p className="mt-1 text-sm leading-relaxed break-keep text-[#3a4654]">{mission.goal}</p>
               <p className="mt-1 text-sm leading-relaxed break-keep text-[#5c6875]">성공 조건: {mission.success}</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/10" role="progressbar" aria-label="미션 진행" aria-valuenow={Math.round(ms.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -207,13 +223,13 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
               )}
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {ms.status === "done" && ms.index < engine.missions.length - 1 && <Button size="sm" className="h-8" onClick={() => { engine.next(); if (def?.game) runtime.run += 1; }} data-testid="world-mission-next">다음 미션</Button>}
-                {(ms.status === "failed" || ms.status === "done") && <Button size="sm" variant="outline" className="h-8 bg-white" onClick={() => { engine.retry(); runtime.run += 1; }}><RotateCcw className="size-3.5" />다시 도전</Button>}
+                {(ms.status === "failed" || ms.status === "done") && <Button size="sm" variant="outline" className="h-8 bg-white" onClick={() => { engine.retry(); if (field && mode === "example") runVirtual(true); else runtime.run += 1; }}><RotateCcw className="size-3.5" />다시 도전</Button>}
                 {ms.status !== "done" && ms.hints < mission.hints.length && <Button size="sm" variant="outline" className="h-8 bg-white" onClick={() => engine.hint()} data-testid="world-hint-more"><Lightbulb className="size-3.5" />힌트 {ms.hints + 1}</Button>}
               </div>
             </div>
           )}
         </div>
-        {devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} game={def?.game} />}
+        {devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} game={def?.game} compact={!!field} />}
         </div>
 
         {/* 위 오른쪽: 무엇으로 움직일지 · 보드 상태 · 실행 · 나가기 */}

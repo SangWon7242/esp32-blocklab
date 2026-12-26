@@ -31,10 +31,11 @@ type Props = {
   measured?: ReadonlySet<string>;
   /** 게임 월드: 조이스틱 · 기울기를 큰 조작기로 낸다 */
   game?: boolean;
+  compact?: boolean;
 };
 
-export function SensorPanel({ store, devices, real, measured, game }: Props) {
-  const [open, setOpen] = useState(true);
+export function SensorPanel({ store, devices, real, measured, game, compact }: Props) {
+  const [open, setOpen] = useState(!compact);
   const [, tick] = useState(0);
   /** 잠깐 켠 것을 끄는 예약 (장치마다 하나) */
   const timers = useRef(new Map<string, number>());

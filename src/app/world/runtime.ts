@@ -97,6 +97,7 @@ export function useWorldSim(store: StoreApi<ViewerState>, chapterId: string, run
     if (!devices || !made) return;
     const s = store.getState();
     const same = last.current === `${chapterId}|${mode}`;
+    s.sim?.releaseTaps();
     const inputs = s.sim && (same || mode !== "real") ? s.sim.inputs : defaultInputs();
     runtime.mode = mode;
     runtime.real = mode === "real";

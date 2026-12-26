@@ -159,6 +159,13 @@ export class Simulator {
   /** 이번 화면에서 읽은 값 (읽은 값 판) */
   readonly readings = new Map<string, string>();
   private t = 0;
+  // 브라우저가 느려도 누름이 한 프레임도 읽히지 않고 사라지지 않도록 모의 시간으로 잰다.
+  private readonly taps = new Map<number, number>();
+  tap(part: number) {
+    if (this.inputs.pressed[part]) return;
+    this.inputs.pressed[part] = true;
+    this.taps.set(part, this.t + 0.16);
+  }
   private state: Record<string, unknown> = {};
   /** 74HC595 칩마다 속의 8칸 (아직 내보내지 않은 값) */
   private shiftRegs = new Map<number, number>();
@@ -173,9 +180,15 @@ export class Simulator {
     this.inputs = inputs;
   }
 
+  releaseTaps() {
+    for (const part of this.taps.keys()) this.inputs.pressed[part] = false;
+    this.taps.clear();
+  }
+
   reset() {
     this.t = 0;
     this.state = {};
+    this.releaseTaps();
     this.shiftRegs.clear();
     Object.assign(this.outputs, { pins: {}, servo: {}, tone: {}, oled: null, tm: null, serial: [], activity: -1, phone: null });
     this.inputs.web.length = 0;
@@ -328,6 +341,12 @@ export class Simulator {
       },
     };
     this.behavior?.(board);
+    for (const [part, until] of this.taps) {
+      if (this.t >= until) {
+        this.inputs.pressed[part] = false;
+        this.taps.delete(part);
+      }
+    }
     this.plant(dt);
   }
 

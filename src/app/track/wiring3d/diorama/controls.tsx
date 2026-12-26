@@ -233,6 +233,14 @@ export function CardPair({ reader, homes, y = 0 }: { reader: V3; homes: [V3, V3]
   // 훅은 늘 같은 순서로 둘
   const drags = [mk(0), mk(1)];
   useFrame(() => {
+    // 실험 버튼으로 카드를 선택해도 직접 끌었을 때와 같은 위치에 놓는다.
+    const s = api.getState();
+    if (s.world && !s.dragging && s.sim) {
+      for (const k of [0, 1]) {
+        if (s.sim.inputs.card === (k === 0 ? CARDS.known : CARDS.unknown)) pos.current[k].copy(R);
+        else pos.current[k].set(...homes[k]);
+      }
+    }
     refs.forEach((r, k) => {
       if (!r.current) return;
       r.current.position.copy(pos.current[k]);
