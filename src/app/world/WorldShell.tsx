@@ -1,3 +1,4 @@
+import { useBuzzerSound } from "../track/wiring3d/useBuzzerSound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { Bug, Camera, ChevronDown, ChevronUp, Code2, Lightbulb, OctagonX, Play, Plug, RotateCcw, Square, X } from "lucide-react";
@@ -42,9 +43,17 @@ const BOARD_TEXT: Record<string, string> = { disconnected: "보드 연결 안 �
 type Hud = { hint: string | null; readings: [string, string][]; mission: MissionState | null; shot: string };
 const EMPTY_SNAP: DebugSnapshot = { entries: [], recent: [], now: 0, lines: 0, gaps: 0, fps: 0, quality: 0 };
 
+function SoundControl({ running }: { running: boolean }) {
+  const [enabled, setEnabled] = useState(false);
+  useBuzzerSound(enabled && running);
+  return <Button size="sm" variant="outline" className="bg-white" aria-pressed={enabled} onClick={()=>setEnabled(!enabled)}>
+    {enabled ? "소리 끄기" : "소리 켜기"}
+  </Button>;
+}
+
 export function WorldShell({ chapterId, onExit }: WorldShellProps) {
   const worldId = worldFor(chapterId);
-  return worldId ? <DedicatedWorld chapterId={chapterId} onExit={onExit} /> : <LegacyStage chapterId={chapterId} onExit={onExit} />;
+  return worldId ? <DedicatedWorld key={chapterId} chapterId={chapterId} onExit={onExit} /> : <LegacyStage chapterId={chapterId} onExit={onExit} />;
 }
 
 function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
@@ -80,7 +89,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
   }, [store, runtime, bridge]);
 
   const title = useMemo(() => parseProjectId(chapterId)?.title ?? getChapter(chapterId)?.title ?? "", [chapterId]);
-  const engine = useMemo(() => new MissionEngine(missionsFor(def?.missions ?? [], (devices ?? []).map((d) => d.kind))), [def, devices]);
+  const engine = useMemo(() => new MissionEngine(missionsFor(def?.deviceMissions?.(devices ?? []) ?? def?.missions ?? [], (devices ?? []).map((d) => d.kind))), [def, devices]);
   // 돌고 있는지는 뷰어 상태 하나만 본다 (화면 단추와 시뮬레이션이 어긋나지 않게)
   const running = useStore(store, (v) => v.running);
   const [hud, setHud] = useState<Hud>({ hint: null, readings: [], mission: null, shot: "" });
@@ -204,7 +213,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
             </div>
           )}
         </div>
-        {sensors.length > 0 && devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} />}
+        {devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} />}
         </div>
 
         {/* 위 오른쪽: 무엇으로 움직일지 · 보드 상태 · 실행 · 나가기 */}
@@ -224,6 +233,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
               {runner.status === "disconnected" && <button type="button" className="flex items-center gap-1 rounded border border-black/15 px-1.5 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1d2733]/50" onClick={() => runner.connect()} disabled={!runner.canToggleConnection}><Plug className="size-3.5" />연결</button>}
             </span>
           )}
+          {!real && devices?.some(d=>d.kind==="buzzer") && <SoundControl running={isRunning}/>}
           <Button size="sm" variant="outline" disabled={real && (!runner || (!boardRunning && !runner.canRun))} data-testid="world-run" onClick={onRun}
             className={cn("h-9 bg-white/92", isRunning && "border-[#e8590c] bg-[#e8590c] text-white hover:bg-[#d9480f] hover:text-white")}>
             {isRunning ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}{isRunning ? "멈춤" : real ? "보드에서 실행" : "실행"}

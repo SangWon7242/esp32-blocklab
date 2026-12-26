@@ -56,6 +56,7 @@ export type WorldDef = {
   radius: number;
   Scene: ComponentType;
   missions: Mission[];
+  deviceMissions?(devices: readonly Device[]): Mission[];
   /**
    * 장면이 맡아 움직이는 입력 장치 종류 (사람 자리로 초음파 거리를, 해로 빛 센서를 …).
    * 여기에 없는 입력 장치는 틀이 「가상 센서」 조작 칸을 따로 내 준다 (손잡이 · 버튼처럼 장면에 없는 것).

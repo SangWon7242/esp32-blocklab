@@ -14,9 +14,9 @@ import type { ViewerState } from "../track/wiring3d/store";
 
 type Kind = Device["kind"];
 /** 이 칸이 다룰 수 있는 종류 */
-const HANDLED: Kind[] = ["button", "touch", "pot", "photo", "ultrasonic", "pir", "sound", "flame", "obstacle", "tilt", "dht", "soil", "water", "rfid"];
+const HANDLED: Kind[] = ["joystick", "keypad", "irrx", "button", "touch", "pot", "photo", "ultrasonic", "pir", "sound", "flame", "obstacle", "tilt", "dht", "soil", "water", "rfid"];
 const NAME: Partial<Record<Kind, string>> = {
-  button: "버튼", touch: "터치", pot: "손잡이", photo: "주변 밝기", ultrasonic: "앞 물체까지 거리", pir: "사람 움직임", sound: "소리", flame: "불꽃",
+  joystick: "조이스틱", keypad: "키패드", irrx: "리모컨", button: "버튼", touch: "터치", pot: "손잡이", photo: "주변 밝기", ultrasonic: "앞 물체까지 거리", pir: "사람 움직임", sound: "소리", flame: "불꽃",
   obstacle: "앞에 물건", tilt: "기울이기", dht: "온도 · 습도", soil: "흙의 촉촉함", water: "물통의 물", rfid: "카드",
 };
 
@@ -41,7 +41,12 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
   // 값은 시뮬레이션 안에 있다: 초당 다섯 번 다시 읽어 그린다 (실제 보드 모드에서는 실물 값이 여기로 온다)
   useEffect(() => { const id = window.setInterval(() => tick((n) => n + 1), 200); return () => window.clearInterval(id); }, []);
   const inputs = store.getState().sim?.inputs;
-  if (!inputs || !devices.length) return null;
+  const state = store.getState();
+  const phone = !real && state.running ? state.sim?.outputs.phone : null;
+  const chapter = real ? "" : state.chapterId?.slice(0,2);
+  const cards = chapter === "51" ? ["red","green","blue","none"] : chapter === "56" ? ["can","paper","plastic","none"] : [];
+  const body = chapter && ["52","53","54","55"].includes(chapter);
+  if (!inputs || (!devices.length && !phone && !cards.length && !body && chapter !== "58")) return null;
   const set = (fn: (i: Inputs) => void) => { if (!real) { fn(inputs); tick((n) => n + 1); } };
   // 잠깐 켰다 끄기 (박수 · 카드): 끄는 예약은 모드를 바꾸거나 칸을 닫을 때 치운다 — 늦게 온 「끄기」 가 실물 값을 덮어쓰지 않게
   // 이어서 또 누르면 앞의 예약을 거두고 마지막에 누른 때부터 다시 센다 (앞의 「끄기」 가 뒤의 것을 일찍 끄지 않게)
@@ -52,6 +57,11 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
     if (prev !== undefined) window.clearTimeout(prev);
     timers.current.set(key, window.setTimeout(() => { timers.current.delete(key); off(inputs); }, ms));
   };
+  const keys = (labels: string[], press: (value:string,index:number)=>void) => (
+    <div className="flex flex-wrap gap-1">{labels.map((label,index)=>
+      <button type="button" key={index} disabled={real} className="rounded border border-black/20 bg-white px-2 py-1 active:bg-sky-100"
+        onClick={()=>press(label,index)}>{label}</button>)}</div>
+  );
   const row = "flex items-center justify-between gap-3 py-1";
   const slider = (value: number, max: number, onChange: (v: number) => void, label: string, min = 0) => (
     <Slider value={[value]} min={min} max={max} step={max > 10 ? 1 : 0.01} disabled={real} onValueChange={([v]) => onChange(v)} aria-label={label} className="w-28" />
@@ -64,8 +74,20 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
       </button>
       {open && (
         <div className="mt-1.5 border-t border-black/10 pt-1.5">
+          {phone && <div className="mb-2 space-y-1">
+            <strong>가상 폰 · {phone.title}</strong>
+            {phone.lines.map((line,i)=><p key={i}>{line}</p>)}
+            {phone.buttons.map(({label,path})=><button key={path} type="button" className="mr-1 rounded border px-2 py-1" onClick={()=>set(i=>{i.web.push(path);})}>{label}</button>)}
+            {keys(["새로고침"],()=>set(i=>{i.web.push("/");}))}
+          </div>}
+          {cards.length>0 && keys(chapter==="51"?["빨강","초록","파랑","내리기"]:["캔","종이","플라스틱","내리기"], (_,index)=>set(i=>{
+            i.aiCard=cards[index];
+          }))}
+          {body && (["left","right"] as const).map(side=><div key={side} className={row}>{side==="left"?"왼손":"오른손"}
+            {slider(inputs.body[side],100,v=>set(i=>{i.body[side]=v;}),side==="left"?"왼손":"오른손")}</div>)}
+          {chapter==="58" && keys(["박수","휘파람","조용"],v=>set(i=>{i.aiLabel=v;}))}
           {devices.map((d) => {
-            const label = NAME[d.kind] ?? d.kind, key = `${d.kind}-${d.part}`;
+            const label = d.kind==="button" && devices.filter(b=>b.kind==="button").length>1 ? "버튼 IO"+d.pin : NAME[d.kind] ?? d.kind, key = `${d.kind}-${d.part}`;
             if (real && measured && !measured.has(key)) return <div key={key} className={row}><span>{label}</span><span className="text-[#5c6875]">측정 전</span></div>;
             switch (d.kind) {
               case "button": case "touch":
@@ -79,6 +101,12 @@ export function SensorPanel({ store, devices, real, measured }: Props) {
                     </button>
                   </div>
                 );
+              case "joystick": return <div key={key}>{(["x","y"] as const).map(axis=>
+                <div className={row} key={axis}>{label} {axis.toUpperCase()}
+                  {slider(inputs.joy[d.part]?.[axis]??0,1,v=>set(i=>{(i.joy[d.part]??={x:0,y:0,pressed:false})[axis]=v;}),label+axis,-1)}
+                </div>)}</div>;
+              case "keypad": return <div key={key}>{label}{keys("123A456B789C*0#D".split(""),v=>set(i=>{i.keys.push(v);}))}</div>;
+              case "irrx": return <div key={key}>{label}{keys(["OK","1","2","3"],v=>set(i=>{i.ir.push(v);}))}</div>;
               case "pot": return <div key={key} className={row}><span>{label} <span className="font-mono text-xs tabular-nums">{Math.round((inputs.knob[d.part] ?? 0.5) * 100)}%</span></span>{slider(inputs.knob[d.part] ?? 0.5, 1, (v) => set((i) => { i.knob[d.part] = v; }), label)}</div>;
               case "photo": return <div key={key} className={row}><span>{label} <span className="font-mono text-xs tabular-nums">{Math.round(inputs.light * 100)}%</span></span>{slider(inputs.light, 1, (v) => set((i) => { i.light = v; }), label)}</div>;
               case "ultrasonic": return <div key={key} className={row}><span>{label} <span className="font-mono text-xs tabular-nums">{Math.round(inputs.distance[d.part] ?? 40)}cm</span></span>{slider(inputs.distance[d.part] ?? 40, 200, (v) => set((i) => { i.distance[d.part] = v; }), label, 2)}</div>;

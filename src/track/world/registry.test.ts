@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SITE_CHAPTERS, worldFor, worldKind } from "./registry";
 
@@ -12,16 +12,11 @@ describe("수업에서 크게 열어 볼 수 있는 것", () => {
     expect([...SITE_CHAPTERS].sort()).toEqual(keys);
   });
 
-  it("전용 월드 → world, 현장 모형만 → site, 회로뿐 → null", () => {
-    expect(worldKind("01-led")).toBe("world");
-    expect(worldKind("10-auto-door")).toBe("world");
-    expect(worldKind("49-auto-blind")).toBe("world");
+  it("정규 수업과 체험 수업에 모두 월드가 있다", () => {
+    const ids = readdirSync("content/chapters").filter(id=>/^\d+-/.test(id));
+    expect(ids.length).toBeGreaterThanOrEqual(61);
+    for (const id of ids) expect(worldKind(id),id).toBe("world");
     expect(worldFor("38-disaster-alarm")).toBe("fire-alarm");
-    expect(worldKind("40-crosswalk")).toBe("site");
-    expect(worldKind("46-parking-spots")).toBe("site");
-    // 회로뿐인 수업: 열어도 브레드보드만 보이므로 단추를 내지 않는다
-    expect(worldKind("03-traffic-light")).toBeNull();
-    expect(worldKind("12-melody-buzzer")).toBeNull();
     expect(worldKind(undefined)).toBeNull();
     expect(worldKind("없는-수업")).toBeNull();
   });

@@ -90,10 +90,16 @@ export function SmartCane({ L }: { L: Layout }) {
 
   useFrame((_, dt) => {
     const s = api.getState();
-    const d = cm();
+    let d = cm();
     // 회로의 초음파 센서 거리 = 지팡이 센서와 벽 사이
     const sonar = deviceKind(s, "ultrasonic");
-    if (s.sim && sonar) s.sim.inputs.distance[sonar.part] = Math.round(d * 10) / 10;
+    if (s.sim && sonar) {
+      const distance = s.sim.inputs.distance[sonar.part];
+      if (s.world && grab.current === null && distance !== undefined) {
+        d = distance;
+        x.current = THREE.MathUtils.clamp(WALL_X - AHEAD - d * PER_CM, MIN_X, MAX_X);
+      } else if (!s.world?.real) s.sim.inputs.distance[sonar.part] = Math.round(d * 10) / 10;
+    }
     if (walker.current) walker.current.position.x = x.current;
     paint(`${d.toFixed(1)} cm`);
     clock.current += dt;
