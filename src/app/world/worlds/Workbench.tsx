@@ -11,7 +11,6 @@ import { FieldStage } from "./FieldStage";
 export const focusFirst = (id: FieldId) =>
   [
     "31-safe-fan",
-    "37-mood-light",
     "44-smart-plant",
     "45-secret-safe",
     "55-mirror-arm",
@@ -23,6 +22,8 @@ export function productShot(id: FieldId): CameraShot {
   switch (id) {
     case "31-safe-fan":
       return { ...view, pos: [89, 178, 316], look: [-7, 96, 12] };
+    case "37-mood-light":
+      return { ...view, pos: [104, 104, 214], look: [36, 46, 0] };
     case "44-smart-plant":
       return { ...view, pos: [63, 181, 346], look: [0, 88, -4] };
     case "45-secret-safe":

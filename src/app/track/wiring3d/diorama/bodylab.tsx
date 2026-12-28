@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { ArmsFigure } from "../figures";
 import { Box, Cyl, Part, useDrag } from "../kit";
 import { glowTexture, noOutline, toon } from "../materials";
-import { useViewerApi, type ViewerState } from "../store";
+import { useViewer, useViewerApi, type ViewerState } from "../store";
 import { pinLevel, simOut } from "./common";
 import { Plant } from "./pieces";
 import { AiLaptop, drawBar, modelUrl, ownMaterial, useModelParts, Z_UP_TO_Y_UP, type V3 } from "./ailab";
@@ -63,6 +63,8 @@ const SIGNAL_TEXT = (st: ViewerState) => {
 
 export function ArmSignal() {
   const api = useViewerApi();
+  // 체험 월드에서는 공항이다: 건널목 대신 비행기가 다니는 바닥이 뒤에 있다
+  const airport = useViewer((s) => !!s.world);
   const toggle = (side: "left" | "right") => {
     const st = api.getState();
     if (!st.sim) return;
@@ -74,8 +76,8 @@ export function ArmSignal() {
     <group>
       {/* 바닥 · 건널목 */}
       <Box size={[SIGNAL_ROOM.w, 4, SIGNAL_ROOM.d]} at={[0, 2, 0]} mat={toon("#c9c2b6")} />
-      <Box size={[SIGNAL_ROOM.w, 1, 70]} at={[0, 4.5, -70]} mat={toon("#5c636e")} />
-      {[-100, -60, -20, 20, 60, 100].map((x) => <Box key={x} size={[22, 1.2, 60]} at={[x, 5.2, -70]} mat={toon("#f8f9fa")} />)}
+      {!airport && <Box size={[SIGNAL_ROOM.w, 1, 70]} at={[0, 4.5, -70]} mat={toon("#5c636e")} />}
+      {!airport && [-100, -60, -20, 20, 60, 100].map((x) => <Box key={x} size={[22, 1.2, 60]} at={[x, 5.2, -70]} mat={toon("#f8f9fa")} />)}
       <Part id="site-traffic" label="신호등" text="보드의 빨강(13) · 노랑(14) · 초록(16) LED 와 같이 빛나요. 실행을 누르고 사람의 팔을 눌러 보세요." card={false} lift={false}>
         <TrafficLight at={[100, 4, -20]} s={0.38} lift={110} />
       </Part>

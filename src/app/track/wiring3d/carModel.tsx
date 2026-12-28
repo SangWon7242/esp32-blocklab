@@ -13,10 +13,12 @@ import { toon } from "./materials";
 
 export type CarKind = "car" | "van" | "truck";
 export type CarMats = { body: THREE.Material; glass: THREE.Material; dark: THREE.Material; tire: THREE.Material; hub: THREE.Material; head: THREE.Material; tail: THREE.Material };
-type P2 = [number, number];
+export type P2 = [number, number];
 type P3 = [number, number, number];
 
-const L = 190, W = 166, BEVEL = 6, LIFT = 0.6;
+const L = 190, W = 166, BEVEL = 6;
+/** 유리 · 등을 차체 면에서 띄우는 두께 */
+export const LIFT = 0.6;
 const WHEEL_R = 32, ARCH_R = 38, WHEEL_X: P2 = [-110, 114];
 /** 차체 어깨 높이 (여기부터 위가 지붕과 창) */
 const BELT = 86;
@@ -27,14 +29,14 @@ const CABIN = {
 };
 
 /** 옆모습을 폭만큼 밀어낸다. 모서리를 둥글려도 겉 크기는 그대로다 */
-function extrude(shape: THREE.Shape, w: number): THREE.BufferGeometry {
+export function extrude(shape: THREE.Shape, w: number): THREE.BufferGeometry {
   const g = new THREE.ExtrudeGeometry(shape, { depth: w - BEVEL * 2, bevelEnabled: true, bevelSize: BEVEL, bevelThickness: BEVEL, bevelOffset: -BEVEL, bevelSegments: 3, curveSegments: 14 });
   g.translate(0, 0, -(w - BEVEL * 2) / 2);
   return g;
 }
 
 /** 모서리를 둥글린 다각형 */
-function rounded(pts: P2[], r: number): P2[] {
+export function rounded(pts: P2[], r: number): P2[] {
   return pts.flatMap((p, i) => {
     const toward = (q: P2): P2 => {
       const d = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.min(r, d / 2) / d;
@@ -46,7 +48,7 @@ function rounded(pts: P2[], r: number): P2[] {
 }
 
 /** 평평한 다각형을 3D 면으로. out 쪽이 겉이다 */
-function face(pts: P2[], to: (p: P2) => P3, out: P3): THREE.BufferGeometry {
+export function face(pts: P2[], to: (p: P2) => P3, out: P3): THREE.BufferGeometry {
   const tris = THREE.ShapeUtils.triangulateShape(pts.map(([x, y]) => new THREE.Vector2(x, y)), []);
   const v = pts.map((p) => new THREE.Vector3(...to(p)));
   const pos: number[] = [];
@@ -60,12 +62,12 @@ function face(pts: P2[], to: (p: P2) => P3, out: P3): THREE.BufferGeometry {
   g.computeVertexNormals();
   return g;
 }
-const rect = (x0: number, x1: number, y0: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+export const rect = (x0: number, x1: number, y0: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-function box(size: P3, at: P3): THREE.BufferGeometry {
+export function box(size: P3, at: P3): THREE.BufferGeometry {
   return new THREE.BoxGeometry(...size).translate(...at);
 }
-function join(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
+export function join(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const flat = list.map((g) => {
     const n = g.index ? g.toNonIndexed() : g;
     n.deleteAttribute("uv");

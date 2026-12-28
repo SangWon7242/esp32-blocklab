@@ -3,14 +3,16 @@ import { Workbench, productShot, focusFirst } from "./Workbench";
 import { isArcade, status } from "./FieldStage";
 import { applications, everyday, type EverydayId } from "@/track/world/everyday";
 import { Garden, Desk, Sleep, Kitchen, Hall, Festival, LampPath } from "./everyday/spaces";
-import { Port, Chime, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
+import { Station } from "./everyday/station";
+import { Port, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
 import { Motion } from "./everyday/kit";
 import { everydayReadings } from "./everyday/readings";
 import { Flight } from "./Flight";
+import { Camp } from "./camp";
 import { flightMissions, RINGS, STARS } from "@/track/world/flight";
 import { DrivingRange } from "./DrivingRange";
 import { drivingMissions } from "@/track/world/drive";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
 import { DoubleSide, type Group } from "three";
 import { lessons, type LessonId } from "@/track/world/lessons";
@@ -20,7 +22,7 @@ import { siteLayout } from "../../track/wiring3d/layout";
 import { useViewer, type ViewerState } from "../../track/wiring3d/store";
 import { newRun, setInput, useTick, useWorldApi, type WorldDef } from "../api";
 import { Interactable } from "../interact";
-import { At, Ball, Box, Car, Cyl, Glow, Label, PAL, Slab, ease, mat, useOwnMat } from "../kit";
+import { At, Ball, Box, Bus, Car, Cyl, Glow, Label, PAL, Slab, ease, mat, useOwnMat } from "../kit";
 
 const ink = "#243854",
   cream = "#fff2d6",
@@ -29,7 +31,7 @@ const ink = "#243854",
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 // 현장 모형의 포인터 조작은 가상 센서 전용이다.
-function Site({ layout }: { layout: ReturnType<typeof siteLayout> }) {
+function Site({ children }: { children: (key: string) => ReactNode }) {
   const real = useViewer((s) => s.world?.real);
   const setEvents = useThree((s) => s.setEvents);
   useLayoutEffect(() => {
@@ -37,7 +39,7 @@ function Site({ layout }: { layout: ReturnType<typeof siteLayout> }) {
     setEvents({ enabled: false });
     return () => setEvents({ enabled: true });
   }, [real, setEvents]);
-  return <Diorama key={real ? "board" : "virtual"} L={layout} />;
+  return children(real ? "board" : "virtual");
 }
 
 function signal(s: ViewerState) {
@@ -92,22 +94,31 @@ function TrafficSignal() {
   );
 }
 
+/** 03강은 버스가 보도를 오른쪽에 두고 지나가고(-x 로), 체험 수업은 승용차가 +x 로 지나간다. 둘 다 정지선 앞에서 신호를 기다린다 */
+const WAY = {
+  bus: { dir: -1, start: 268, stop: 141, speed: 96, size: 0.33 },
+  car: { dir: 1, start: -202, stop: -84, speed: 92, size: 0.275 },
+};
 function Crossing({ school }: { school: boolean }) {
   const car = useRef<Group>(null),
     speed = useRef(0),
     seen = useRef({ run: -1 });
+  const way = school ? WAY.car : WAY.bus;
   useTick((s, dt, w) => {
     if (!car.current) return;
     const pos = car.current.position;
-    if (newRun(w, seen.current)) pos.x = -202;
+    if (newRun(w, seen.current)) pos.x = way.start;
     speed.current = 0;
     if (!s.running) return;
     const lights = signal(s)?.leds;
     const go = lights?.[2] && !lights[0] && !lights[1] && !w.facts.crossing;
-    const next = pos.x + dt * 92;
-    pos.x = !go && pos.x <= -84 ? Math.min(-84, next) : next;
-    if (pos.x > 415) pos.x = -415;
-    speed.current = pos.x === -84 ? 0 : 92 / 0.275;
+    // 나아가는 쪽을 + 로 잰 자리
+    const now = pos.x * way.dir,
+      line = way.stop * way.dir,
+      next = now + dt * way.speed;
+    const at = !go && now <= line ? Math.min(line, next) : next;
+    pos.x = (at > 415 ? -415 : at) * way.dir;
+    speed.current = at === line ? 0 : way.speed / way.size;
   });
   return (
     <>
@@ -116,11 +127,12 @@ function Crossing({ school }: { school: boolean }) {
       {range(7).map((i) => (
         <Slab key={i} size={[55, 8]} at={[0, 44 + i * 14]} color={cream} y={1.2} />
       ))}
-      <Slab size={[5, 103]} at={[-31, 84]} color={cream} y={1.1} />
-      <group ref={car} scale={0.275} position={[-202, 0.6, 84]}>
-        <Car speed={speed} look={{ color: school ? "#ff9422" : "#14a4ab", kind: school ? "car" : "van" }} />
+      <Slab size={[5, 103]} at={[school ? -31 : 31, 84]} color={cream} y={1.1} />
+      <group ref={car} scale={way.size} position={[way.start, 0.6, 84]} rotation={[0, school ? 0 : Math.PI, 0]}>
+        {school ? <Car speed={speed} look={{ color: "#ff9422" }} /> : <Bus speed={speed} line="03   해안로" />}
       </group>
-      <At at={[44, 0, 16]} rotY={-0.2}>
+      {/* 버스는 건널목 건너편의 신호를 본다 */}
+      <At at={[school ? 44 : -40, 0, 18]} rotY={school ? -0.2 : 0.2}>
         <TrafficSignal />
       </At>
     </>
@@ -222,22 +234,9 @@ function Place({ id }: { id: EverydayId }) {
     case "13-clap-dial":
       return <Desk studio={n === "13"} />;
     case "12-melody-buzzer":
-      return <Chime />;
+      return <Station />;
     case "14-light-sensor":
-      return (
-        <>
-          <LampPath />
-          <Motion
-            update={(g, _s, _dt, t) => {
-              g.position.x = ((t * 43 + 390) % 780) - 390;
-            }}
-          >
-            <At at={[0, 1, 70]} s={0.45}>
-              <Bike night />
-            </At>
-          </Motion>
-        </>
-      );
+      return <LampPath />;
     case "15-temp-humidity":
       return <Garden n={n} />;
     case "17-ultrasonic":
@@ -371,6 +370,9 @@ export function lessonWorld(id: LessonId): WorldDef {
     lesson.theme === "stage" ||
     id === "02-breathing-led" ||
     id === "14-light-sensor";
+  const camp = id === "37-mood-light",
+    station = id === "12-melody-buzzer",
+    school = id === "90-first-signal";
   const flight = id === "16-tilt-pir";
   const driving = id === "19-joystick";
   const game = flight || driving;
@@ -383,7 +385,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     title: field ? fields[field].title : (context?.[0] ?? lesson.title),
     about: field ? fields[field].task : (context?.[1] ?? lesson.goal),
     look: {
-      sky: dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
+      sky: camp ? ["#1c2452", "#8f6a92"] : dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
       sun: [-3, 6, 4],
       fog: game ? [1500, 3600] : [560, 1550],
     },
@@ -417,9 +419,11 @@ export function lessonWorld(id: LessonId): WorldDef {
                     : room
                       ? [120, 232, 440]
                       : crossing
-                        ? [66, 168, 410]
-                        : [78, 196, 483],
-              look: [0, arcade ? 123 : field ? 100 : y, 0],
+                        ? school ? [66, 168, 410] : [6, 172, 440]
+                        : station
+                          ? [6, 190, 500]
+                          : [78, 196, 483],
+              look: [station ? -62 : crossing && !school ? -42 : 0, arcade ? 123 : field ? 100 : station ? 88 : y, 0],
             },
             ...(field && !focusFirst(field) ? [productShot(field)] : []),
             { id: "front", name: "정면", pos: arcade ? [0, 190, 318] : [0, y + 56, 320], look: [0, arcade ? 162 : y, 0] },
@@ -470,7 +474,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     Scene: function LessonScene() {
       return (
         <>
-          {field && room && <Workbench id={field} w={room.w} d={room.d} />}
+          {field && room && !camp && <Workbench id={field} w={room.w} d={room.d} />}
           {flight ? (
             <Flight />
           ) : driving ? (
@@ -481,7 +485,7 @@ export function lessonWorld(id: LessonId): WorldDef {
               </At>
             </>
           ) : layout ? (
-            <Site layout={layout} />
+            <Site>{(key) => (camp ? <Camp key={key} /> : <Diorama key={key} L={layout} />)}</Site>
           ) : (
             everyday(id) && <Installation id={id} />
           )}
