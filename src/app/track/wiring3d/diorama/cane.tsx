@@ -1,7 +1,8 @@
+import { LessonModel } from "./LessonModel";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { PersonFigure, WallFigure } from "../figures";
+import { WallFigure } from "../figures";
 import { Ball, Box, Cyl, onPlane, useDrag } from "../kit";
 import type { Layout } from "../layout";
 import { noOutline, toon, toonOwn } from "../materials";
@@ -27,6 +28,7 @@ const MIN_X = -110, MAX_X = WALL_X - 2 * PER_CM - AHEAD;
 
 export function SmartCane({ L }: { L: Layout }) {
   const api = useViewerApi();
+  const legs = useRef<(THREE.Group | null)[]>([]);
   const walker = useRef<THREE.Group>(null);
   const x = useRef(-80);
   const grab = useRef<number | null>(null);
@@ -100,7 +102,16 @@ export function SmartCane({ L }: { L: Layout }) {
         x.current = THREE.MathUtils.clamp(WALL_X - AHEAD - d * PER_CM, MIN_X, MAX_X);
       } else if (!s.world?.real) s.sim.inputs.distance[sonar.part] = Math.round(d * 10) / 10;
     }
-    if (walker.current) walker.current.position.x = x.current;
+    if (walker.current) {
+      const w = walker.current;
+      const delta = x.current - w.position.x;
+      w.position.x += grab.current === null ? Math.sign(delta) * Math.min(Math.abs(delta), dt * 112) : delta;
+      const stride = Math.min(1, Math.abs(delta) / 6) * Math.sin(w.position.x / 8);
+      legs.current.forEach((leg, i) => {
+        if (leg) leg.rotation.x = stride * (i ? .37 : -.37);
+      });
+      if (delta !== 0) s.invalidate();
+    }
     paint(`${d.toFixed(1)} cm`);
     clock.current += dt;
     // 부저: 손잡이에서 소리 고리 · 끝의 LED
@@ -115,11 +126,11 @@ export function SmartCane({ L }: { L: Layout }) {
     const led = deviceKind(s, "led");
     tip.emissiveIntensity = pinLevel(s, led?.pin) * 2.2;
     // 실행 중: 센서에서 벽까지 초록 소리 고리가 오간다
-    const gap = WALL_X - (x.current + AHEAD);
+
     beam.current?.children.forEach((m, k) => {
       const ph = (clock.current * 1.3 + k / 3) % 1;
       m.visible = s.running;
-      m.position.x = x.current + AHEAD + ph * gap;
+      m.position.x = THREE.MathUtils.lerp((walker.current?.position.x ?? x.current) + AHEAD, WALL_X, ph);
       m.scale.setScalar(5 + ph * 10);
       ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - ph);
     });
@@ -137,18 +148,24 @@ export function SmartCane({ L }: { L: Layout }) {
       <group position={[WALL_X + 8, 6, 10]} rotation={[0, -Math.PI / 2, 0]} scale={[1.6, 1.3, 1]}><WallFigure /></group>
 
       {/* 걷는 사람 + 지팡이 (끌어서 벽에 다가간다) */}
-      <group ref={walker} position={[x.current, 6, 10]} {...drag}>
-        <group rotation={[0, Math.PI / 2, 0]} position={[-34, 0, -13]}><PersonFigure shirt="#5c7cfa" bag={false} /></group>
-        {/* 지팡이: 손잡이(검정) · 흰 막대 · 빨간 띠 · 끝 바퀴. 손잡이는 사람 쪽, 끝은 벽 쪽으로 기운다 */}
-        <group position={[0, 0, 4]} rotation={[0, 0, 0.32]}>
-          <Cyl r={2.3} h={112} at={[0, 58, 0]} mat={white} seg={14} />
-          {[22, 34].map((y) => <Cyl key={y} r={2.5} h={7} at={[0, y, 0]} mat={red} seg={14} />)}
-          <mesh position={[0, 116, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon("#212529")} castShadow><capsuleGeometry args={[3.2, 12, 4, 10]} /></mesh>
+      <group ref={walker} position={[x.current, 8, 10]} {...drag}>
+        <group rotation={[0, Math.PI / 2, 0]} position={[-45, 0, 20]}>
+          <LessonModel name="WalkerCoat" />
+          {[-7, 7].map((side, i) => (
+            <group key={side} position={[side, 52, 0]} ref={leg => { legs.current[i] = leg; }}>
+              <LessonModel name="Leg" />
+            </group>
+          ))}
+        </group>
+        <group position={[0, 0, 4]} rotation={[0, 0, .32]}>
+          <Cyl r={2} h={64} at={[0, 34, 0]} mat={white} seg={14} />
+          {[16, 38].map(y => <Cyl key={y} r={2.2} h={6} at={[0, y, 0]} mat={red} />)}
+          <group position={[0, 66, 0]}><LessonModel name="Grip" /></group>
           <Ball r={3.6} at={[0, 3, 0]} mat={toon("#343a40")} />
           {/* 손잡이 아래 부저(검정 원통) · 경고 LED */}
-          <Cyl r={4.2} h={6} at={[5.5, 100, 0]} rot={[0, 0, Math.PI / 2]} mat={toon("#212529")} seg={16} />
-          <Ball r={2.6} at={[3, 92, 0]} mat={tip} />
-          <group ref={rings} position={[9, 100, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <Cyl r={4.2} h={6} at={[5.5, 55, 0]} rot={[0, 0, Math.PI / 2]} mat={toon("#212529")} seg={16} />
+          <Ball r={2.6} at={[3, 48, 0]} mat={tip} />
+          <group ref={rings} position={[9, 55, 0]} rotation={[0, Math.PI / 2, 0]}>
             {[0, 1, 2].map((k) => <mesh key={k} material={ringMat} visible={false} raycast={() => null}><ringGeometry args={[0.85, 1, 32]} /></mesh>)}
           </group>
           {/* 초음파 센서: 파란 판에 은색 눈 둘, 벽 쪽(+x)을 본다. 기울어진 막대에 바로 서도록 되돌려 단다 */}
@@ -169,7 +186,7 @@ export function SmartCane({ L }: { L: Layout }) {
       {/* 센서 → 벽 소리 고리 (실행 중) */}
       <group ref={beam}>
         {[0, 1, 2].map((k) => (
-          <mesh key={k} position={[0, 40, 10]} rotation={[0, Math.PI / 2, 0]} material={beamMat.clone()} visible={false} raycast={() => null}>
+          <mesh key={k} position={[0, 36.5, 14]} rotation={[0, Math.PI / 2, 0]} material={beamMat.clone()} visible={false} raycast={() => null}>
             <ringGeometry args={[0.85, 1, 32]} />
           </mesh>
         ))}

@@ -1,3 +1,4 @@
+import { LessonModel } from "../../track/wiring3d/diorama/LessonModel";
 import { surface, M } from "../../track/wiring3d/diorama/realism/textures";
 import { follow } from "../../track/wiring3d/diorama/realism/mechanics";
 import { useTick } from "../api";
@@ -67,19 +68,19 @@ export function status(id: FieldId, s: ViewerState) {
     case "42-runner-game":
       return rows[0] || text.slice(0, 2).join(" ");
     case "43-chick":
-      return text[0] ?? "—";
+      return v.screen?.includes("SMILE") ? "웃음 · 친구와 놀아요" : v.screen?.includes("BAD") ? "불편 · 온습도 확인" : v.screen?.includes("BLANK") ? "편안히 쉬는 중" : "시작 대기";
     case "44-smart-plant":
       return v.pump ? "급수 중" : (text.at(-1) ?? "—");
     case "45-secret-safe":
       return text[0] ?? "—";
     case "46-parking-spots":
-      return v.digits ? "빈자리 " + v.digits.trim() + " / 2" : "—";
+      return v.digits ? "빈자리 " + v.digits.trim() + " / 2" : "센서 준비 중";
     case "47-reaction-timer":
       return v.digits?.trim() === "----" ? "반칙" : v.digits?.trim() ? v.digits.trim() + " ms" : "출발 대기";
     case "48-rhythm-game":
       return text.slice(0, 2).join(" ");
     case "50-climate-keeper":
-      return text[0] ?? "—";
+      return text[0] ?? "첫 측정 대기";
     case "52-arm-signal":
       return fields[id].observe(v, s.sim.outputs, null) ?? "대기";
     case "53-air-instrument":
@@ -107,21 +108,51 @@ function Arena({ id }: { id: FieldId }) {
   const width = 244 / count;
   return (
     <>
-      <Ground r={1700} y={-6} color="#232348" />
+      <Ground r={1700} y={-6} color={space ? "#12162e" : "#232348"} />
+      {runner && seq(11).map(i => (
+        <Block key={i} p={[(i-5)*75, 0, -245]} d={[70, 110 + (i*83)%204, 67]} c={i%2 ? "#364c6c" : "#495582"} />
+      ))}
+      {space && seq(35).map(i => (
+        <Ball key={i} at={[(i*173)%800-400, 34+(i*93)%310, -230]} r={i%3+1} mat={mat(ivory)} />
+      ))}
+      {id === "47-reaction-timer" && seq(6).map(i => (
+        <Slab key={i} size={[2, 470]} at={[(i-2.5)*60, 70]} y={-.5} color={ivory} />
+      ))}
       {seq(17).map((i) => (
         <Slab key={i} size={[34, 900]} at={[(i - 8) * 35, 0]} y={-2} color={i % 2 ? "#453966" : "#393761"} />
       ))}
       <Block p={[0, 187, -111]} d={[282, 139, 14]} c={purple} />
       <Block p={[0, 187, -103]} d={[270, 128, 5]} c="#14243d" />
       <Meter p={[0, 236, -99]} read={(s) => status(id, s)} w={190} h={23} />
-      {pair.map((side) => (
-        <At key={side} at={[side * 159, 0, -74]}>
-          <Block p={[0, 100, 0]} d={[24, 204, 32]} c={ink} />
-          {seq(4).map((j) => (
-            <Cyl key={j} at={[0, 28 + j * 47, 17]} rot={[Math.PI / 2, 0, 0]} r={10} h={5} mat={mat(j % 2 ? mint : rose)} />
+      <LessonModel name={space ? "Orbit" : runner ? "Sprint" : id === "36-memory-game" ? "Memory" : id === "47-reaction-timer" ? "Reflex" : "Pulse"} />
+      {pair.map(side => (
+        <At key={side} at={[side * 160, 0, -43]}>
+          {seq(4).map(j => (
+            <Light key={j} p={[0, 37 + j * 48, 0]} d={[14, 5, 3]} color={j % 2 ? mint : gold}
+              read={s => {
+                const v = out(s);
+                if (!v) return 0;
+                if (space || runner) return Number(v.screen?.includes("@") && s.sim?.outputs.oled?.[4-j]?.includes("#"));
+                if (id === "47-reaction-timer") return Number(!!v.digits?.trim() && v.digits !== "----");
+                if (id === "36-memory-game") return Number(s.sim?.outputs.oled?.includes("ABC"[j % 3]));
+                return v.leds[side < 0 ? j : 7-j] ?? 0;
+              }} />
           ))}
         </At>
       ))}
+      <Motion update={(g, s) => {
+        const v = out(s);
+        g.visible = !!v && (v.screen?.includes("END") || v.screen?.includes("GAME OVER") || v.digits === "----");
+      }}>
+        <Block p={[0, 259, -91]} d={[296, 8, 4]} c="#fa4747" />
+        <Sign p={[0, 199, -73]} text="다시 도전" w={108} h={25} c="#9c283b" />
+      </Motion>
+      <Light p={[0, 249, -93]} d={[264, 6, 3]} color={mint}
+        read={s => {
+          const v = out(s);
+          return Number(v?.screen?.includes("OK") || (id === "48-rhythm-game" && !!v?.hz)
+            || (id === "47-reaction-timer" && !!v?.digits?.trim() && v.digits !== "----"));
+        }} />
       {seq(count).map((i) => (
         <At key={i} at={[(i - (count - 1) / 2) * width, 136, -96]}>
           {space || runner ? (
@@ -185,7 +216,7 @@ function Wind({ id }: { id: FieldId }) {
   return (
     <>
       {pair.map((k) => (
-        <At key={k} at={[k * 151, 0, 23]}>
+        <At key={k} at={[k * (id === "31-safe-fan" ? 151 : 130), 0, 88]}>
           <Cyl at={[0, 73, 0]} h={146} r={2} mat={mat(ink)} />
           <Ball at={[0, 147, 0]} r={5} mat={mat(gold)} />
           <Motion
@@ -288,7 +319,13 @@ function Harbour({ id }: { id: FieldId }) {
     port = id === "46-parking-spots" || id === "55-mirror-arm";
   return (
     <>
-      {sorting ? <SortingDepot /> : (
+      {id === "46-parking-spots" ? (
+        <>
+          <Park sea />
+          <Block p={[0, -5, 0]} d={[480, 9, 360]} c="#757f88" />
+          <LessonModel name="Harbor" />
+        </>
+      ) : sorting ? <SortingDepot /> : (
         <>
           <Park sea={port} />
           <Block p={[0, -5, 0]} d={[550, 9, 410]} c={port ? "#8699a8" : "#ddd2b3"} />
@@ -339,6 +376,7 @@ function Avenue({ id }: { id: FieldId }) {
   const entry = id === "08-access-control" || id === "09-oled-access" || id === "45-secret-safe";
   return (
     <>
+      {id === "32-smart-cane" && <LessonModel name="Library" />}
       <Ground r={1600} y={-4} color="#6cb0bb" />
       <Block p={[0, -6, 0]} d={[850, 10, 640]} c={entry ? "#7892a4" : "#86b489"} />
       <Slab size={[800, 132]} at={[0, 201]} color="#536680" y={-0.5} />
@@ -358,7 +396,7 @@ function Avenue({ id }: { id: FieldId }) {
             </>
           ) : (
             <>
-              <Tree at={[k * 52, 0, -84]} s={0.86} />
+              {id !== "32-smart-cane" && <Tree at={[k * 52, 0, -84]} s={0.86} />}
               <Cyl at={[0, 62, 0]} h={124} r={3} mat={mat(ink)} />
               <Block p={[0, 138, 0]} d={[24, 7, 23]} c={ink} />
               {id === "40-crosswalk" ? (
@@ -404,13 +442,25 @@ export function FieldStage({ id }: { id: FieldId }) {
         <Harbour id={id} />
       ) : (
         <>
-          <Park />
+          {wind && n !== "31" ? (
+            <>
+              <Ground r={1400} y={-2} color="#aba99a" />
+              <LessonModel name={n === "33" ? "Gym" : n === "50" ? "Classroom" : "Reading"} />
+              <Box at={[0, 75, -158]} size={[251, 150, 5]} mat={M.iron()} />
+              <Motion update={(g, s, dt) => {
+                const daylight = s.sim?.inputs.light ?? .8;
+                g.scale.y = follow(g.scale.y, .12 + .88 * daylight, dt, .3);
+              }}>
+                <Block p={[0, 73, -153]} d={[245, 146, 6]} c="#bfdfec" />
+              </Motion>
+            </>
+          ) : <Park />}
           <Box
             at={[0, -5, 0]}
             size={[495, 9, 342]}
             mat={n === "35" ? mat(purple) : surface("floorboards", { repeat: [3, 2] })}
           />
-          {wind ? (
+          {n === "43" ? null : wind ? (
             <Wind id={id} />
           ) : (
             pair.map((k) => (
@@ -450,24 +500,6 @@ export function FieldStage({ id }: { id: FieldId }) {
                       color={mint}
                       read={(s) => Number(out(s)?.screen?.includes("PIR: 1"))}
                     />
-                  </>
-                ) : n === "43" ? (
-                  <>
-                    <Block p={[0, 27, 0]} d={[25, 54, 26]} c={wood} />
-                    <Motion
-                      update={(g, s, _dt, t) => {
-                        const state = out(s)?.screen;
-                        g.position.y = state?.includes("SMILE") ? Math.abs(Math.sin(t * 5)) * 17 : 0;
-                        g.rotation.z = state?.includes("BAD") ? k * 0.25 : 0;
-                      }}
-                    >
-                      <Ball at={[0, 72, 0]} r={19} mat={mat(gold)} />
-                      <Ball at={[0, 93, 4]} r={15} mat={mat(gold)} />
-                      <Block p={[0, 90, 19]} d={[10, 5, 8]} c={orange} />
-                      {pair.map((x) => (
-                        <Ball key={x} at={[x * 6, 97, 17]} r={2} mat={mat(ink)} />
-                      ))}
-                    </Motion>
                   </>
                 ) : n === "54" ? (
                   <Motion
