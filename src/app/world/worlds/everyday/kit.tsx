@@ -117,7 +117,8 @@ export function Park({ sea = false }: { sea?: boolean }) {
     </>
   );
 }
-export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true }: { wall?: string; floor?: string; window?: boolean }) {
+/** pane: 창밖의 하늘 색 · plant: 구석의 큰 화분 */
+export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true, pane = "#68acce", plant = true }: { wall?: string; floor?: string; window?: boolean; pane?: string; plant?: boolean }) {
   return (
     <>
       <Ground r={1400} color="#8dafa7" y={-9} />
@@ -130,15 +131,17 @@ export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true }: { w
       {window && (
         <At at={[-133, 133, -118]}>
           <Block p={[0, 0, 0]} d={[120, 100, 6]} c={ivory} />
-          <Block p={[0, 0, 4]} d={[109, 90, 4]} c="#68acce" />
+          <Block p={[0, 0, 4]} d={[109, 90, 4]} c={pane} />
           <Block p={[0, 0, 8]} d={[6, 98, 5]} c={ivory} />
           <Block p={[0, 0, 8]} d={[119, 6, 5]} c={ivory} />
           <Block p={[0, -50, 9]} d={[134, 8, 22]} c={wood} />
         </At>
       )}
-      <At at={[165, 0, -63]}>
-        <Plant />
-      </At>
+      {plant && (
+        <At at={[165, 0, -63]}>
+          <Plant />
+        </At>
+      )}
     </>
   );
 }

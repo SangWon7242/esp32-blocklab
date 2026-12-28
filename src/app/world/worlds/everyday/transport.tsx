@@ -5,37 +5,6 @@ import { setInput, unmeasured, useWorldApi } from "../../api";
 import { Interactable } from "../../interact";
 import { Block, Light, Meter, Motion, Park, RGB, Room, Sign, gold, ink, ivory, orange, out, pair, seq, teal, wood } from "./kit";
 
-export function Baggage() {
-  return (
-    <>
-      <Room wall="#94bace" window={false} />
-      <Sign p={[0, 151, -116]} text="도착    ✈    수하물 찾는 곳    →" w={258} h={38} />
-      <Block p={[0, 34, 0]} d={[358, 54, 99]} c={ink} />
-      {seq(20).map((i) => (
-        <Cyl key={i} at={[i * 17 - 161, 63, 0]} r={7} h={94} rot={[1.57, 0, 0]} mat={mat("#97a7b8")} />
-      ))}
-      {seq(5).map((i) => (
-        <Light key={i} p={[(i - 2) * 66, 40, 51]} d={[54, 18, 5]} color="#4affe3" read={(s) => out(s)?.leds[i] ?? 0} />
-      ))}
-      <Motion
-        update={(g, s, dt) => {
-          const i = out(s)?.leds.findIndex((v) => !!v) ?? -1;
-          g.visible = i >= 0;
-          if (i < 0) return;
-          const to = (i - 2) * 66;
-          if (g.position.x > to + 40 || !dt) g.position.x = to;
-          else g.position.x += (to - g.position.x) * Math.min(1, dt * 26);
-        }}
-      >
-        <Block p={[0, 92, 0]} d={[54, 43, 34]} c={orange} />
-        <Block p={[0, 115, 0]} d={[22, 6, 8]} c={ink} />
-        {pair.map((k) => (
-          <Block key={k} p={[k * 15, 92, 0]} d={[4, 45, 36]} c={ivory} />
-        ))}
-      </Motion>
-    </>
-  );
-}
 
 export function Stop({ school }: { school: boolean }) {
   const gait = useRef({ speed: 0 });
@@ -132,37 +101,6 @@ export function Parking() {
   );
 }
 
-export function Port() {
-  return (
-    <>
-      <Park sea />
-      <Block p={[116, -3, 0]} d={[232, 16, 320]} c="#8a8b84" />
-      {pair.map((k) => (
-        <At key={k} at={[130, 22, k * 92]}>
-          <Block p={[0, 0, 0]} d={[109, 36, 54]} c={k > 0 ? teal : orange} />
-          {seq(8).map((j) => (
-            <Block key={j} p={[13 * j - 44, 0, 27]} d={[3, 33, 3]} c={ivory} />
-          ))}
-        </At>
-      ))}
-      <Block p={[-118, 4, 0]} d={[117, 20, 245]} c={ink} />
-      <Block p={[-118, 16, 0]} d={[106, 10, 235]} c={ivory} />
-      <Block p={[-118, 38, -76]} d={[90, 40, 51]} c={teal} />
-      <Block p={[-118, 43, -49]} d={[78, 12, 6]} c={ink} />
-      <Sign p={[-117, 10, 124]} text="해솔 18호" w={87} h={19} />
-      <Slab at={[106, 0]} size={[49, 53]} color={gold} y={5.4} />
-      <Meter
-        p={[34, 17, 150]}
-        w={64}
-        h={22}
-        read={(s) => {
-          const a = out(s)?.angle;
-          return a === undefined ? "—" : Math.round(a) + "°";
-        }}
-      />
-    </>
-  );
-}
 export function Ambulance() {
   return (
     <>

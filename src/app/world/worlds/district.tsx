@@ -2,9 +2,13 @@ import { isField, fields, fieldMission } from "@/track/world/field";
 import { Workbench, productShot, focusFirst } from "./Workbench";
 import { isArcade, status } from "./FieldStage";
 import { applications, everyday, type EverydayId } from "@/track/world/everyday";
-import { Garden, Desk, Sleep, Kitchen, Hall, Festival, LampPath } from "./everyday/spaces";
+import { Garden, Hall, Festival, LampPath } from "./everyday/spaces";
+import { Library, LivingRoom, Sleep, Workshop } from "./everyday/homes";
+import { Bakery, Cafe } from "./everyday/shops";
+import { Baggage } from "./everyday/airport";
+import { Port } from "./everyday/harbor";
 import { Station } from "./everyday/station";
-import { Port, Baggage, Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
+import { Air, Ambulance, Stop, Parking, Bike, Battery } from "./everyday/transport";
 import { Motion } from "./everyday/kit";
 import { everydayReadings } from "./everyday/readings";
 import { Flight } from "./Flight";
@@ -138,7 +142,7 @@ function Crossing({ school }: { school: boolean }) {
     </>
   );
 }
-function Machine({ fan, antenna }: { fan: boolean; antenna: boolean }) {
+function Machine({ fan = false }: { fan?: boolean }) {
   const arm = useRef<Group>(null),
     seen = useRef({ run: -1 });
   useTick((s, dt, w) => {
@@ -159,17 +163,11 @@ function Machine({ fan, antenna }: { fan: boolean; antenna: boolean }) {
               <Box at={[0, 42, 0]} size={[23, 68, 5]} mat={mat(i === 0 ? coral : "#3795ae")} rot={[0, 0.4, 0.17]} />
             </group>
           ))
-        ) : antenna ? (
+        ) : (
           <>
             <Cyl at={[0, 0, 0]} rot={[Math.PI / 2, 0, 0]} h={24} r={49} r2={16} mat={mat(cream)} />
             <Cyl at={[0, 0, 27]} rot={[Math.PI / 2, 0, 0]} h={54} r={3} mat={mat(ink)} />
             <Ball at={[0, 0, 54]} r={8} mat={mat(coral)} />
-          </>
-        ) : (
-          <>
-            <Box at={[0, 0, 38]} size={[18, 17, 152]} mat={mat("#f6b53d")} />
-            <Box at={[0, -26, 106]} size={[2, 54, 2]} mat={mat(ink)} />
-            <Box at={[0, -56, 106]} size={[35, 27, 32]} mat={mat(coral)} />
           </>
         )}
         <Ball r={16} at={[0, 0, 3]} mat={mat(ink)} />
@@ -214,25 +212,21 @@ function Place({ id }: { id: EverydayId }) {
     case "05-rgb-led":
       return <Festival id={n} />;
     case "06-seven-segment":
-      return (
-        <>
-          <Kitchen digits />
-          {panel(0, 65, 4, 0.7)}
-        </>
-      );
+      return <Bakery />;
     case "07-fan":
       return (
         <>
           <Garden n={n} />
           <At at={[0, 6, 4]} s={0.65}>
-            <Machine fan antenna={false} />
+            <Machine fan />
           </At>
           <Air />
         </>
       );
     case "11-button-touch":
+      return <Library />;
     case "13-clap-dial":
-      return <Desk studio={n === "13"} />;
+      return <Workshop />;
     case "12-melody-buzzer":
       return <Station />;
     case "14-light-sensor":
@@ -242,14 +236,9 @@ function Place({ id }: { id: EverydayId }) {
     case "17-ultrasonic":
       return <Parking />;
     case "18-servo":
-      return (
-        <>
-          <Port />
-          <Machine fan={false} antenna={false} />
-        </>
-      );
+      return <Port />;
     case "20-keypad-ir":
-      return <Kitchen digits={false} />;
+      return <LivingRoom />;
     case "21-oled":
       return (
         <>
@@ -258,10 +247,11 @@ function Place({ id }: { id: EverydayId }) {
         </>
       );
     case "22-rfid":
-    case "24-interrupt":
     case "25-web-led":
     case "60-pull-resistor":
       return <Hall n={n} />;
+    case "24-interrupt":
+      return <Cafe />;
     case "23-button-king":
       return <Bike />;
     case "26-web-sensors":
@@ -481,7 +471,7 @@ export function lessonWorld(id: LessonId): WorldDef {
             <>
               <DrivingRange />
               <At at={[0, 0, 28]} s={0.56}>
-                <Machine fan={false} antenna />
+                <Machine />
               </At>
             </>
           ) : layout ? (

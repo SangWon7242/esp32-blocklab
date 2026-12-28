@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { At, Ball, Cyl, Person, Slab, mat } from "../../kit";
+import { At, Cyl, Person, Slab, mat } from "../../kit";
 import { useTick } from "../../api";
 import {
   Block,
@@ -25,90 +25,9 @@ import {
 } from "./kit";
 import { ridePath } from "@/track/world/arrivals";
 import { RidingBike } from "./rider";
-export function Sleep() {
-  return (
-    <>
-      <Room wall="#515a89" floor="#986348" />
-      <Slab at={[0, 69]} size={[260, 126]} color="#bd836c" />
-      <Block p={[-60, 44, -43]} d={[145, 88, 16]} c={wood} />
-      <Block p={[-60, 20, 38]} d={[138, 37, 162]} c={ivory} />
-      <Block p={[-60, 43, 61]} d={[141, 20, 122]} c="#69babc" />
-      <Block p={[-60, 49, -18]} d={[87, 20, 34]} c="#fff6e1" />
-      <At at={[83, 0, 4]}>
-        <Table w={98} />
-        <Cyl r={27} h={8} at={[0, 65, 0]} mat={mat(ink)} />
-        <Light p={[0, 104, 0]} d={[76, 56, 60]} round shine />
-        <Meter p={[0, 47, 49]} w={76} h={19} read={(s) => "PWM " + Math.round((out(s)?.leds[0] ?? 0) * 100) + "%"} />
-      </At>
-      {seq(8).map((i) => (
-        <Ball
-          key={i}
-          at={[i * 26 - 25, 154 + 20 * Math.sin(i * 2), -115]}
-          r={3 + (i % 3)}
-          mat={mat(gold, { emissive: gold, glow: 0.5 })}
-        />
-      ))}
-    </>
-  );
-}
-export function Desk({ studio }: { studio: boolean }) {
-  return (
-    <>
-      <Room wall={studio ? "#577b86" : "#c29a73"} />
-      <Table />
-      {seq(3).map((i) => (
-        <At key={i} at={[52, 78 + 42 * i, -101]}>
-          <Block p={[0, -21, 0]} d={[178, 6, 32]} c={ink} />
-          {seq(9).map((j) => (
-            <Block key={j} p={[j * 17 - 70, -4, 0]} d={[14, 24 + (j % 4) * 3, 20]} c={[teal, ivory, orange, gold][(i + j) % 4]} />
-          ))}
-        </At>
-      ))}
-      {pair.map((k) => (
-        <Block key={k} p={[k * 24, 64, 17]} d={[49, 5, 47]} angle={k * 0.1} c={ivory} />
-      ))}
-      {studio ? (
-        <>
-          <Block p={[0, 204, -55]} d={[7, 80, 7]} c={ink} />
-          <Light p={[0, 158, -55]} d={[180, 12, 38]} shine />
-        </>
-      ) : (
-        <At at={[-81, 60, -9]}>
-          <Cyl r={20} h={7} at={[0, 4, 0]} mat={mat(teal)} />
-          <Block p={[0, 36, 0]} d={[6, 72, 6]} c={ink} />
-          <Block p={[20, 76, 0]} d={[48, 6, 6]} c={ink} />
-          <Cyl r={9} r2={25} h={21} at={[43, 68, 0]} mat={mat(teal)} />
-          <Light p={[43, 54, 0]} d={[37, 6, 37]} shine />
-        </At>
-      )}
-    </>
-  );
-}
 export function Hall({ n }: { n: string }) {
   const gate = n === "22",
-    call = n === "24",
     home = n === "25";
-  if (call)
-    return (
-      <>
-        <Room wall="#f7bd86" />
-        <Table />
-        <Sign text="카페   ·   07번 테이블" p={[30, 158, -118]} w={177} h={32} />
-        <At at={[-144, 0, 29]} s={0.82}>
-          <Person look={{ shirt: teal }} />
-        </At>
-        {pair.map((k) => (
-          <At key={k} at={[k * 71, 61, 10]}>
-            <Cyl r={24} h={3} at={[0, 1, 0]} mat={mat(ivory)} />
-            <Cyl r={13} h={25} at={[0, 14, 0]} mat={mat(teal)} />
-            <Cyl r={11} h={2} at={[0, 27, 0]} mat={mat("#6e4329")} />
-          </At>
-        ))}
-        <Cyl at={[0, 88, 0]} r={4} h={55} mat={mat(ink)} />
-        <Light p={[0, 123, 0]} round shine color="#ee5229" />
-        <Meter p={[0, 94, 9]} w={64} h={21} read={(s) => (out(s)?.leds[0] ? "직원 호출" : "대기")} />
-      </>
-    );
   return (
     <>
       <Park />
@@ -214,32 +133,6 @@ export function Garden({ n }: { n: string }) {
         <At at={[-110, 6, 44]} s={0.66}>
           <Person look={{ cap: gold, bag: ink }} />
         </At>
-      )}
-    </>
-  );
-}
-export function Kitchen({ digits }: { digits: boolean }) {
-  return (
-    <>
-      <Room wall={digits ? "#f2b986" : "#a2b6c9"} window={false} />
-      <Block p={[0, 50, -38]} d={[267, 98, 80]} c={digits ? "#d9533e" : ink} />
-      <Block p={[0, 52, 4]} d={[180, 73, 7]} c="#292c39" />
-      {digits ? (
-        <>
-          <Block p={[0, 43, 10]} d={[154, 5, 20]} c={wood} />
-          {[-1, 0, 1].map((i) => (
-            <Ball key={i} at={[i * 46, 54, 11]} r={18} scale={[1.15, 0.8, 0.8]} mat={mat(gold)} />
-          ))}
-          <Light p={[109, 69, 6]} color="#ffb029" round read={(s) => (out(s)?.hz ? 1 : 0)} />
-          <Sign p={[-176, 150, -104]} text="오늘의 빵" w={92} h={30} c={wood} />
-        </>
-      ) : (
-        <>
-          <Light p={[105, 20, 8]} round d={[11, 11, 10]} color="#40ff82" />
-          <Meter p={[0, 53, 9]} read={(s) => (out(s)?.leds[0] ? "TV   ON" : "대기 모드")} />
-          <Meter p={[0, 120, -32]} read={(s) => "키패드   " + (s.sim?.outputs.serial.at(-1) ?? "—")} />
-          <Block p={[0, 10, 0]} d={[290, 19, 81]} c={wood} />
-        </>
       )}
     </>
   );
