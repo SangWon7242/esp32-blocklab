@@ -123,7 +123,7 @@ export function VoteRoom() {
           <ArmsFigure heights={() => bodyOf(api.getState())} onArm={toggle} shirt="#2f9e44" />
         </group>
       </Part>
-      <Plant at={[118, 4, 92]} s={1.1} />
+      <Plant kind="monstera" at={[118, 4, 92]} s={1.1} />
     </group>
   );
 }
@@ -209,7 +209,7 @@ export function MirrorRoom() {
           <mesh position={[0, 60, 0]} visible={false}><cylinderGeometry args={[28, 28, 130, 12]} /></mesh>
         </group>
       </Part>
-      <Plant at={[120, 4, 90]} s={1.1} />
+      <Plant kind="fern" at={[120, 4, 90]} s={1.1} />
     </group>
   );
 }

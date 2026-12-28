@@ -364,6 +364,7 @@ export function lessonWorld(id: LessonId): WorldDef {
     station = id === "12-melody-buzzer",
     school = id === "90-first-signal";
   const flight = id === "16-tilt-pir";
+  const space = id === "41-bomb-game";
   const driving = id === "19-joystick";
   const game = flight || driving;
   // 키 큰 현장(가로등 · 온실 이름표)은 조금 더 위를 보고, 건널목은 차와 신호등에 가까이 간다
@@ -375,9 +376,9 @@ export function lessonWorld(id: LessonId): WorldDef {
     title: field ? fields[field].title : (context?.[0] ?? lesson.title),
     about: field ? fields[field].task : (context?.[1] ?? lesson.goal),
     look: {
-      sky: camp ? ["#1c2452", "#8f6a92"] : dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
+      sky: space ? ["#070b22", "#1d2350"] : camp ? ["#1c2452", "#8f6a92"] : dusk ? ["#453675", "#ffb692"] : ["#60b8f7", "#ffe9cd"],
       sun: [-3, 6, 4],
-      fog: game ? [1500, 3600] : [560, 1550],
+      fog: space ? [2000, 6000] : game ? [1500, 3600] : [560, 1550],
     },
     radius: game ? 700 : field ? 485 : 1200,
     game,

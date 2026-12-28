@@ -7,7 +7,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Ball, Box, Cyl } from "../kit";
 import { glowTexture, noOutline, toon, toonOwn } from "../materials";
-import { useViewerApi } from "../store";
+import { useViewer, useViewerApi } from "../store";
 import { buzzing, deviceKind, ease, pinLevel, rgbOf, servoAngle } from "./common";
 import { HideFromBehind, LiveOled, Plant, Sign } from "./pieces";
 import { Clap, CoverToggle, KnobDial, Lighter, PressPad, Slider, TiltToggle, Walker } from "./controls";
@@ -108,7 +108,7 @@ export function MoodLamp() {
       {/* 침대 끝 · 베개 */}
       <Box size={[110, 30, 80]} at={[60, 19, 40]} mat={toon("#748ffc")} />
       <Box size={[50, 10, 30]} at={[60, 38, 10]} mat={toon("#f8f9fa")} />
-      <Plant at={[-80, 4, 40]} s={1.2} />
+      <Plant kind="snake" at={[-80, 4, 40]} s={1.2} />
     </group>
   );
 }
@@ -417,9 +417,11 @@ export function ChickPen() {
 /* ── 36 · 41 · 42장 손에 드는 게임기 ── */
 export const CONSOLE_ROOM = { w: 200, d: 170 };
 export function GameConsole({ pads }: { pads: "touch" | "bomb" | "runner" }) {
+  // 체험 월드의 우주 정거장에서는 방 벽과 마루를 두지 않는다
+  const space = useViewer((s) => !!s.world) && pads === "bomb";
   return (
     <group>
-      <Corner w={200} d={170} h={120} />
+      {!space && <Corner w={200} d={170} h={120} />}
       <Desk w={170} d={110} top={46} />
       {/* 게임기는 책상 위에 반듯하게 놓는다(기울이지 않는다) */}
       <group position={[0, 46, 0]}>

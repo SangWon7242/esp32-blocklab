@@ -3,7 +3,8 @@ import type { Group, PointLight } from "three";
 import { response } from "@/track/world/response";
 import type { ViewerState } from "../../../track/wiring3d/store";
 import { useTick } from "../../api";
-import { At, Ball, Box, Cyl, Ground, Label, Slab, Tree, Cloud, mat, useOwnMat } from "../../kit";
+import { Plant, type PlantKind } from "../../../track/wiring3d/plants";
+import { At, Ball, Box, Ground, Label, Slab, Tree, Cloud, mat, useOwnMat } from "../../kit";
 export const ink = "#203653",
   ivory = "#fff3d5",
   teal = "#248b92",
@@ -117,8 +118,8 @@ export function Park({ sea = false }: { sea?: boolean }) {
     </>
   );
 }
-/** pane: 창밖의 하늘 색 · plant: 구석의 큰 화분 */
-export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true, pane = "#68acce", plant = true }: { wall?: string; floor?: string; window?: boolean; pane?: string; plant?: boolean }) {
+/** pane: 창밖의 하늘 색 · plant: 구석의 화분 (없으면 false) */
+export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true, pane = "#68acce", plant = "rubber" }: { wall?: string; floor?: string; window?: boolean; pane?: string; plant?: PlantKind | false }) {
   return (
     <>
       <Ground r={1400} color="#8dafa7" y={-9} />
@@ -138,22 +139,10 @@ export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true, pane 
         </At>
       )}
       {plant && (
-        <At at={[165, 0, -63]}>
-          <Plant />
+        <At at={[165, 0, -63]} s={1.12}>
+          <Plant kind={plant} />
         </At>
       )}
-    </>
-  );
-}
-export function Plant() {
-  return (
-    <>
-      <Cyl at={[0, 19, 0]} r={24} r2={16} h={40} mat={mat("#e58456")} />
-      {[-1, 0, 1].map((i) => (
-        <group key={i} rotation={[0, 0, i * 0.39]} position={[0, 36, 0]}>
-          <Ball at={[0, 31, 0]} scale={[0.5, 1.4, 0.45]} r={26} mat={mat(i ? "#318f68" : "#7fb94e")} />
-        </group>
-      ))}
     </>
   );
 }

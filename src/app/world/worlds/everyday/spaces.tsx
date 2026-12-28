@@ -8,7 +8,6 @@ import {
   Meter,
   Motion,
   Park,
-  Plant,
   RGB,
   Room,
   Sign,
@@ -23,6 +22,7 @@ import {
   teal,
   wood,
 } from "./kit";
+import { Bed, Plant } from "../../../track/wiring3d/plants";
 import { ridePath } from "@/track/world/arrivals";
 import { RidingBike } from "./rider";
 export function Hall({ n }: { n: string }) {
@@ -68,7 +68,7 @@ export function Hall({ n }: { n: string }) {
         <>
           <Light p={[0, 147, -27]} d={[72, 12, 19]} shine />
           <At at={[-119, 0, -7]}>
-            <Plant />
+            <Plant kind={home ? "tulip" : "olive"} />
           </At>
           {home ? (
             <At at={[110, 0, 10]} s={0.7}>
@@ -88,7 +88,7 @@ export function Garden({ n }: { n: string }) {
     forest = n === "29";
   return (
     <>
-      {lab ? <Room wall="#9ac7b2" /> : <Park />}
+      {lab ? <Room wall="#9ac7b2" plant="monstera" /> : <Park />}
       {hot ? (
         <>
           <Slab size={[720, 200]} at={[0, 62]} color="#c16342" />
@@ -106,11 +106,20 @@ export function Garden({ n }: { n: string }) {
       ) : (
         <>
           <Block p={[0, 0, 0]} d={[380, 9, 197]} c={wood} />
-          {pair.map((k) => (
-            <At key={k} at={[k * 137, 5, -46]} s={1.2}>
-              <Plant />
-            </At>
-          ))}
+          {forest ? (
+            <>
+              <At at={[137, 5, -46]} s={1.1}><Plant kind="sunflower" /></At>
+              <At at={[146, 5, 22]} s={0.8}><Plant kind="lavender" /></At>
+              <At at={[-137, 5, -46]} s={1.15}><Plant kind="fern" /></At>
+            </>
+          ) : (
+            // 온실의 텃밭: 뒤에는 토마토, 앞에는 상추
+            pair.map((k) => (
+              <At key={k} at={[k * 140, 4, -20]}>
+                <Bed w={74} d={126} crops={[[-18, -36, "tomato", 1.05], [18, -38, "tomato", 1.12], [-19, 6, "lettuce", 1.25], [2, 14, "lettuce", 1.1], [21, 4, "lettuce", 1.2], [-20, 42, "lettuce", 1.15], [1, 44, "lettuce", 1.3], [22, 40, "lettuce", 1.1]]} />
+              </At>
+            ))
+          )}
         </>
       )}
       {pair.map((k) => (

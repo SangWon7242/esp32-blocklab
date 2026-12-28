@@ -9,7 +9,7 @@ import { Diorama } from "./diorama";
 import { SiteLight } from "./diorama/realism/look";
 import { StepMarks, StepShow } from "./assemblyView";
 import { HoverMarks, SelectionRing } from "./kit";
-import { BB_H, DEVKIT_TOP, EX_PIN, HEADER_H, PCB_H, type Layout } from "./layout";
+import { inRect, BB_H, DEVKIT_TOP, EX_PIN, HEADER_H, PCB_H, type Layout } from "./layout";
 import { COLOR, toonOwn } from "./materials";
 import { Button, Buzzer, Dip, IrRx, Led, Module, Photo, Pot, Prop, Remote, Resistor, Rgb, Servo, Tilt, Touch } from "./parts";
 import { PanFloor, Rig } from "./rig";
@@ -249,8 +249,13 @@ export function Scene3DView({ scene, L, anchors, cardsRoom, site = false, real =
   // 장치 목록이 정해지면(장면을 바꾼 직후) 다시 — LED 빛 흐름이 그 장면의 핀을 따른다
   const devices = useViewer((s) => s.devices);
   const ledPins = useMemo(() => Object.fromEntries(devices.flatMap((d) => (d.kind === "led" ? [[d.part, d.pin]] : []))), [devices]);
-  const hasIr = scene.parts.some((p) => p.type === "irrx");
   const irPart = scene.parts.find((p): p is Extract<typeof p, { type: "irrx" }> => p.type === "irrx");
+  // 리모컨은 수신기가 꽂힌 브레드보드 앞 바닥에 둔다 (판 위에 두면 판 속에 묻힌다)
+  const remoteAt = useMemo(() => {
+    if (!irPart) return null;
+    const eye = irPart.legs[1], bb = scene.breadboards.find((b) => inRect(eye, b));
+    return new THREE.Vector3(L.X(eye.x) + 30, 0, bb ? L.Zp({ x: eye.x, y: bb.y + bb.h }) + 78 : L.Zp(eye) + 100);
+  }, [irPart, scene, L]);
   return (
     <>
       {real ? <SiteLight size={L.size} /> : <>
@@ -268,7 +273,7 @@ export function Scene3DView({ scene, L, anchors, cardsRoom, site = false, real =
       {/* 묶음 이름 "board:<종류>": 그린 장면에 어떤 보드가 있는지 시험이 본다 (Wiring3DView 의 DrawnProbe) */}
       {scene.boards.map((b, i) => <group key={i} name={`board:${b.kind}${b.kind === "devkit" && b.seatedOn ? "@expansion" : ""}`}><Board b={b} L={L} index={i} blueLed={blueLed} /></group>)}
       {scene.parts.map((p, i) => <StepShow key={i} part={i}>{partView(p, i, L)}</StepShow>)}
-      {hasIr && irPart && <StepShow part={scene.parts.indexOf(irPart)}><Remote at={new THREE.Vector3(L.X(irPart.legs[1].x) + 90, 0, L.Zp(irPart.legs[1]) + 40)} /></StepShow>}
+      {irPart && remoteAt && <StepShow part={scene.parts.indexOf(irPart)}><Remote at={remoteAt} /></StepShow>}
       {scene.wires.map((w, i) => <StepShow key={i} wire={i}><WireView w={w} i={i} L={L} scene={scene} flowStep={flowStepOf.get(i)} /></StepShow>)}
       <StepMarks scene={scene} L={L} />
       <Flow chains={chains} ledPins={ledPins} />

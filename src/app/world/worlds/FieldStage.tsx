@@ -21,9 +21,11 @@ import {
   orange,
   gold,
   wood,
-  Plant,
   Park,
 } from "./everyday/kit";
+import { Plant } from "../../track/wiring3d/plants";
+import { SpaceStation } from "./everyday/spacestation";
+import { RobotDock } from "./everyday/robotdock";
 import type { ViewerState } from "../../track/wiring3d/store";
 
 const mint = "#55dcc5",
@@ -103,18 +105,14 @@ export function status(id: FieldId, s: ViewerState) {
 
 // OLED의 실제 칸을 그대로 투영한다. 게임 상태나 충돌을 별도로 시뮬레이션하지 않는다.
 function Arena({ id }: { id: FieldId }) {
-  const space = id === "41-bomb-game",
-    runner = id === "42-runner-game";
-  const count = space ? 5 : runner ? 16 : id === "36-memory-game" ? 3 : id === "47-reaction-timer" ? 5 : 8;
+  const runner = id === "42-runner-game";
+  const count = runner ? 16 : id === "36-memory-game" ? 3 : id === "47-reaction-timer" ? 5 : 8;
   const width = 244 / count;
   return (
     <>
-      <Ground r={1700} y={-6} color={space ? "#12162e" : "#232348"} />
+      <Ground r={1700} y={-6} color="#232348" />
       {runner && seq(11).map(i => (
         <Block key={i} p={[(i-5)*75, 0, -245]} d={[70, 110 + (i*83)%204, 67]} c={i%2 ? "#364c6c" : "#495582"} />
-      ))}
-      {space && seq(35).map(i => (
-        <Ball key={i} at={[(i*173)%800-400, 34+(i*93)%310, -230]} r={i%3+1} mat={mat(ivory)} />
       ))}
       {id === "47-reaction-timer" && seq(6).map(i => (
         <Slab key={i} size={[2, 470]} at={[(i-2.5)*60, 70]} y={-.5} color={ivory} />
@@ -125,7 +123,7 @@ function Arena({ id }: { id: FieldId }) {
       <Block p={[0, 187, -111]} d={[282, 139, 14]} c={purple} />
       <Block p={[0, 187, -103]} d={[270, 128, 5]} c="#14243d" />
       <Meter p={[0, 236, -99]} read={(s) => status(id, s)} w={190} h={23} />
-      <LessonModel name={space ? "Orbit" : runner ? "Sprint" : id === "36-memory-game" ? "Memory" : id === "47-reaction-timer" ? "Reflex" : "Pulse"} />
+      <LessonModel name={runner ? "Sprint" : id === "36-memory-game" ? "Memory" : id === "47-reaction-timer" ? "Reflex" : "Pulse"} />
       {pair.map(side => (
         <At key={side} at={[side * 160, 0, -43]}>
           {seq(4).map(j => (
@@ -133,7 +131,7 @@ function Arena({ id }: { id: FieldId }) {
               read={s => {
                 const v = out(s);
                 if (!v) return 0;
-                if (space || runner) return Number(v.screen?.includes("@") && s.sim?.outputs.oled?.[4-j]?.includes("#"));
+                if (runner) return Number(v.screen?.includes("@") && s.sim?.outputs.oled?.[4-j]?.includes("#"));
                 if (id === "47-reaction-timer") return Number(!!v.digits?.trim() && v.digits !== "----");
                 if (id === "36-memory-game") return Number(s.sim?.outputs.oled?.includes("ABC"[j % 3]));
                 return v.leds[side < 0 ? j : 7-j] ?? 0;
@@ -156,21 +154,13 @@ function Arena({ id }: { id: FieldId }) {
         }} />
       {seq(count).map((i) => (
         <At key={i} at={[(i - (count - 1) / 2) * width, 136, -96]}>
-          {space || runner ? (
+          {runner ? (
             <>
               <Block p={[0, 34, 0]} d={[width - 1, 86, 3]} c={i % 2 ? "#203d5c" : "#234664"} />
-              {seq(space ? 5 : 1).map((j) => (
-                <Motion
-                  key={j}
-                  update={(g, s) => {
-                    const row = s.sim?.outputs.oled?.[space ? j : 4];
-                    g.visible = !!s.running && row?.[space ? 2 * i : i] === "#";
-                  }}
-                >
-                  <Block p={[0, space ? 68 - j * 17 : 0, 4]} d={[13, 13, 7]} c={orange} />
-                  <Block p={[0, space ? 71 - j * 17 : 3, 8]} d={[9, 2, 1]} c={gold} />
-                </Motion>
-              ))}
+              <Motion update={(g, s) => { g.visible = !!s.running && s.sim?.outputs.oled?.[4]?.[i] === "#"; }}>
+                <Block p={[0, 0, 4]} d={[13, 13, 7]} c={orange} />
+                <Block p={[0, 3, 8]} d={[9, 2, 1]} c={gold} />
+              </Motion>
             </>
           ) : (
             <>
@@ -194,14 +184,14 @@ function Arena({ id }: { id: FieldId }) {
           )}
         </At>
       ))}
-      {(space || runner) && (
+      {runner && (
         <Motion
           update={(g, s) => {
             const rows = s.sim?.outputs.oled ?? [],
               j = rows.findIndex((line) => line.includes("@"));
             g.visible = s.running && j >= 0;
             if (j < 0) return;
-            const i = rows[j].indexOf("@") / (space ? 2 : 1);
+            const i = rows[j].indexOf("@");
             g.position.set((i - (count - 1) / 2) * width, 136 + (4 - j) * 17, -87);
           }}
         >
@@ -308,8 +298,8 @@ function SortingDepot() {
 }
 
 function Harbour({ id }: { id: FieldId }) {
-  const sorting = id === "56-sorting-gate",
-    port = id === "46-parking-spots" || id === "55-mirror-arm";
+  if (id === "55-mirror-arm") return <RobotDock />;
+  const sorting = id === "56-sorting-gate";
   return (
     <>
       {id === "46-parking-spots" ? (
@@ -320,8 +310,8 @@ function Harbour({ id }: { id: FieldId }) {
         </>
       ) : sorting ? <SortingDepot /> : (
         <>
-          <Park sea={port} />
-          <Block p={[0, -5, 0]} d={[550, 9, 410]} c={port ? "#8699a8" : "#ddd2b3"} />
+          <Park />
+          <Block p={[0, -5, 0]} d={[550, 9, 410]} c="#ddd2b3" />
           {pair.map((k) => (
             <At key={k} at={[k * 176, 0, -24]}>
               {seq(3).map((i) => (
@@ -334,7 +324,7 @@ function Harbour({ id }: { id: FieldId }) {
           ))}
         </>
       )}
-      {sorting || id === "55-mirror-arm" ? (
+      {sorting ? (
         <At at={[0, 160, -124]}>
           <Box at={[0, 0, 0]} size={[279, 16, 15]} mat={M.iron()} />
           {[11, 21].map((y) => (
@@ -346,7 +336,7 @@ function Harbour({ id }: { id: FieldId }) {
               p={[k * 95, 0, 9]}
               w={66}
               h={18}
-              text={sorting ? ["캔", "종이", "플라스틱"][i] : ["0°", "90°", "180°"][i]}
+              text={["캔", "종이", "플라스틱"][i]}
               c={["#c03949", "#236abc", "#148660"][i]}
             />
           ))}
@@ -425,6 +415,7 @@ export function FieldStage({ id }: { id: FieldId }) {
     const prev = Number(w.facts.night ?? 0);
     w.facts.night = prev + (0.74 * night - prev) * (1 - Math.exp(-dt * 4));
   });
+  if (id === "41-bomb-game") return <SpaceStation read={(s) => status(id, s)} />;
   if (isArcade(id)) return <Arena id={id} />;
   const n = id.slice(0, 2),
     wind = ["31", "33", "50", "57"].includes(n);
@@ -516,7 +507,7 @@ export function FieldStage({ id }: { id: FieldId }) {
                     <Block p={[20, 111, 0]} d={[42, 26, 4]} c={gold} />
                   </Motion>
                 ) : (
-                  <Plant />
+                  <Plant kind={k === 1 ? "olive" : "lavender"} />
                 )}
               </At>
             ))

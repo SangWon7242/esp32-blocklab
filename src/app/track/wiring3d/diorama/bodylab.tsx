@@ -104,7 +104,7 @@ export function ArmSignal() {
           <ArmsFigure heights={() => bodyOf(api.getState())} onArm={toggle} />
         </group>
       </Part>
-      <Plant at={[118, 4, 92]} s={1.1} />
+      <Plant kind="rubber" at={[118, 4, 92]} s={1.1} />
     </group>
   );
 }
@@ -194,7 +194,7 @@ export function AirStage() {
         </group>
       </Part>
       <Cyl r={6} h={60} at={[-120, 34, 80]} mat={toon("#495057")} />
-      <Plant at={[118, 4, 92]} s={1.1} />
+      <Plant kind="snake" at={[118, 4, 92]} s={1.1} />
     </group>
   );
 }

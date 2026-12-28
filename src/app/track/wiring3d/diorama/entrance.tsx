@@ -124,8 +124,8 @@ export function Entrance({ mode }: { mode: "card" | "oled" | "auto" }) {
           </Slider>
         </group>
       )}
-      <Plant at={[-128, 6, wallZ + 20]} />
-      <Plant at={[128, 6, wallZ + 20]} s={0.9} />
+      <Plant kind="olive" at={[-128, 6, wallZ + 20]} />
+      <Plant kind="olive" at={[128, 6, wallZ + 20]} s={0.9} />
     </group>
   );
 }

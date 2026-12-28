@@ -17,6 +17,7 @@ import {
   FLAME_MM, FlatGlbBody, LDR_MM, LdrGlbBody, MODULE_GLB, OBSTACLE_MM, OLED_MM, RELAY_MM, RGBMOD_MM, RgbModGlbBody, SERVO_MM, ServoGlbBody, SONAR_MM, SonarGlbBody,
   SOUND_MM, TM1637_MM, Tm1637GlbBody, type FlatModel,
 } from "./moduleGlb";
+import { BuzzerBody, KeyCap, LedGlass, PotBody, PotDial, Print, RemoteBody, RubberKey, StickBase, StickSkirt, StickThumb, TactBody, TactCap } from "./partBodies";
 import { TM_COLON, TM_DIGITS, TM_FACE_Z, tmCells } from "./tm1637Segments";
 
 /*
@@ -46,7 +47,7 @@ function useHalo(color: string) {
 
 export function Led({ p, i, L }: P<"led">) {
   const api = useViewerApi();
-  const glass = useMemo(() => toonOwn({ color: p.color, emissive: p.color, emissiveIntensity: 0.1, transparent: true, opacity: 0.92 }), [p.color]);
+  const glass = useMemo(() => toonOwn({ color: p.color, emissive: p.color, emissiveIntensity: 0.1, transparent: true, opacity: 0.88, roughness: 0.18 }), [p.color]);
   const halo = useHalo(p.color);
   const haloRef = useRef<THREE.Sprite>(null);
   useEffect(() => () => glass.dispose(), [glass]);
@@ -74,10 +75,7 @@ export function Led({ p, i, L }: P<"led">) {
   return (
     <Part id={`part${i}`} label="LED" text={TEXT.led} control={{ type: "led", part: i }}>
       {[p.a, p.c].map((q, k) => <Tube key={k} points={[L.v(q, BB_H - 2), L.v(q, BB_H + 12), topOf(q).setY(headY - 8), topOf(q)]} radius={1} mat={leg()} />)}
-      <Cyl r={11} h={2.6} at={[x, headY + 1.3, z]} mat={glass} seg={28} />
-      <Cyl r={9.2} h={13} at={[x, headY + 9, z]} mat={glass} seg={28} />
-      <Ball r={9.2} at={[x, headY + 15.5, z]} mat={glass} half />
-      <Ball r={2.4} at={[x - 5.2, headY + 14, z + 6.4]} mat={toon("#ffffff", { outline: false })} scale={[1, 1.7, 1]} />
+      <group position={[x, headY, z]}><LedGlass glass={glass} flat={p.c.x >= p.a.x ? 1 : -1} /></group>
       <sprite ref={haloRef} material={halo} position={[x, headY + 10, z]} visible={false} renderOrder={1} raycast={() => null} />
     </Part>
   );
@@ -111,7 +109,6 @@ export function Resistor({ p, i, L }: P<"resistor">) {
 
 export function Button({ p, i, L }: P<"button">) {
   const api = useViewerApi();
-  const cap = useRef<THREE.Mesh>(null);
   const c = mean(p.legs);
   const [down, setDown] = useState(false);
   const press = (on: boolean) => {
@@ -130,10 +127,10 @@ export function Button({ p, i, L }: P<"button">) {
     <Part id={`part${i}`} label="버튼" text={`${TEXT.tact} 눌러 보세요.`} card={false}>
       {p.legs.map((q, k) => <LegUp key={k} p={q} h={3} L={L} />)}
       <group onPointerDown={(e) => { e.stopPropagation(); press(true); }}>
-        <Box size={[36, 9, 36]} at={[L.X(c.x), BB_H + 5.5, L.Zp(c)]} mat={toon(COLOR.plastic)} />
-        <mesh ref={cap} position={[L.X(c.x), BB_H + (down ? 10.5 : 12.5), L.Zp(c)]} material={toon(p.color)} castShadow>
-          <cylinderGeometry args={[11, 11, 7, 24]} />
-        </mesh>
+        <group position={[L.X(c.x), BB_H + 1, L.Zp(c)]}>
+          <TactBody legs={p.legs.map((q) => [L.X(q.x) - L.X(c.x), L.Zp(q) - L.Zp(c)])} />
+          <group position={[0, down ? 9.6 : 12.2, 0]}><TactCap color={p.color} /></group>
+        </group>
       </group>
     </Part>
   );
@@ -168,9 +165,7 @@ export function Buzzer({ p, i, L }: P<"buzzer">) {
     <Part id={`part${i}`} label="부저" text={TEXT.buzzer}>
       {[p.a, p.b].map((q, k) => <LegUp key={k} p={q} h={5} L={L} />)}
       <group ref={body}>
-        <Cyl r={17} h={18} at={[x, BB_H + 13, z]} mat={toon(COLOR.plastic)} seg={28} />
-        <Cyl r={3.5} h={1} at={[x, BB_H + 22.2, z]} mat={toon("#0d0d10", { outline: false })} seg={16} />
-        {p.active && <Cyl r={12} h={0.8} at={[x, BB_H + 22.3, z]} mat={toon(COLOR.white, { outline: false })} seg={24} />}
+        <group position={[x, BB_H + 4, z]}><BuzzerBody plus={[L.X(p.a.x) - x, L.Zp(p.a) - z]} sticker={p.active} /></group>
       </group>
       <group ref={rings} position={[x, BB_H + 22.5, z]} rotation={[-Math.PI / 2, 0, 0]}>
         {[0, 1, 2].map((k) => <mesh key={k} material={ringMat.clone()} visible={false} raycast={() => null}><ringGeometry args={[0.92, 1, 40]} /></mesh>)}
@@ -199,10 +194,9 @@ export function Pot({ p, i, L }: P<"pot">) {
   return (
     <Part id={`part${i}`} label="가변저항" text={`${TEXT.pot} 손잡이를 잡고 끌어 돌려 보세요.`} card={false}>
       {p.legs.map((q, k) => <LegUp key={k} p={q} h={4} L={L} />)}
-      <Box size={[46, 16, 30]} at={[x, BB_H + 11, z]} mat={toon("#1971c2")} />
+      <group position={[x, BB_H + 3, z]}><PotBody /></group>
       <group ref={knob} position={[x, BB_H + 25, z]} {...drag}>
-        <Cyl r={11} h={12} at={[0, 0, 0]} mat={toon(COLOR.white)} seg={24} />
-        <Box size={[2.6, 1.2, 10]} at={[0, 6.3, -4.5]} mat={toon(COLOR.plastic, { outline: false })} />
+        <PotDial />
       </group>
     </Part>
   );
@@ -332,10 +326,17 @@ export function IrRx({ p, i, L }: P<"irrx">) {
   );
 }
 
+const REMOTE_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#", "OK"];
+/** 리모컨 단추의 자리: 세 칸씩 네 줄, 맨 아래 가운데가 OK */
+const remoteKeyAt = (k: string): [number, number, number] => {
+  const n = REMOTE_KEYS.indexOf(k);
+  return k === "OK" ? [0, 10.4, 36] : [((n % 3) - 1) * 14.5, 10.4, -36 + Math.floor(n / 3) * 17];
+};
+
 /** 리모컨: 단추를 누르면 그 코드가 수신기로 간다 */
 export function Remote({ at }: { at: THREE.Vector3 }) {
   const api = useViewerApi();
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#", "OK"];
+  const keys = REMOTE_KEYS;
   const send = (k: string) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     api.getState().sim?.inputs.ir.push(k);
@@ -343,20 +344,13 @@ export function Remote({ at }: { at: THREE.Vector3 }) {
   };
   return (
     <Part id="remote" label="리모컨" text="단추를 누르면 눈에 보이지 않는 빛 신호를 쏴요. 수신기 쪽을 보고 눌러 보세요." card={false} position={[at.x, 0, at.z]}>
-      <Box size={[52, 10, 120]} at={[0, 5, 0]} mat={toon("#343a40")} />
-      <Box size={[8, 4, 6]} at={[0, 6, -62]} mat={toon("#c92a2a", { outline: false })} />
-      {keys.map((k, n) => {
-        const kx = ((n % 3) - 1) * 14, kz = -36 + Math.floor(n / 3) * 16;
-        return (
-          <group key={k} onPointerDown={send(k)}>
-            <Box size={[11, 3, 11]} at={[kx, 11.5, kz]} mat={toon(k === "OK" ? "#f08c00" : "#ced4da")} />
-          </group>
-        );
-      })}
-      <Decal w={44} d={76} at={[0, 13.2, 0]} px={176} paint={(g, w, h) => {
-        g.fillStyle = "#212529"; g.font = `700 ${Math.round(w * 0.13)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-        keys.forEach((k, n) => g.fillText(k, w / 2 + ((n % 3) - 1) * 14 * (w / 44), (h / 76) * (38 - 36 + Math.floor(n / 3) * 16)));
-      }} />
+      <RemoteBody />
+      {keys.map((k) => (
+        <group key={k} position={[...remoteKeyAt(k)]} onPointerDown={send(k)}>
+          <RubberKey color={k === "OK" ? "#e8590c" : "#dfe3e8"} />
+        </group>
+      ))}
+      <Print w={44} d={92} y={13.4} color="#212529" marks={keys.map((k) => { const [kx, , kz] = remoteKeyAt(k); return [k, kx, kz, k === "OK" ? 4.6 : 6.4]; })} />
     </Part>
   );
 }
@@ -1347,11 +1341,11 @@ function Joystick({ p, i, L, zz }: { p: Mod; i: number; L: Layout; zz: (y: numbe
   };
   return (
     <>
-      <Cyl r={29} h={8} at={[x, 8, z]} mat={toon("#495057")} seg={28} />
-      <group ref={stick} position={[x, 12, z]}>
-        <Cyl r={6} h={22} at={[0, 11, 0]} mat={toon(COLOR.plastic)} seg={16} />
+      <group position={[x, 4, z]}><StickBase /></group>
+      <group ref={stick} position={[x, 17, z]}>
+        <StickSkirt />
         <group {...drag} onDoubleClick={(e) => { e.stopPropagation(); press(true); setTimeout(() => press(false), 250); }}>
-          <Ball r={15} at={[0, 20, 0]} mat={toon(COLOR.plastic)} half />
+          <group position={[0, 19, 0]}><StickThumb /></group>
         </group>
       </group>
     </>
@@ -1375,10 +1369,10 @@ function Keypad({ p, L, zz }: { p: Mod; L: Layout; zz: (y: number) => number }) 
     <>
       {keys.map((k, n) => (
         <group key={k} onPointerDown={press(k)}>
-          <Box size={[30, 3, 21]} at={[L.X(p.x + 12 + (n % 4) * 36 + 15), down === k ? 4 : 5.5, zz(p.y + 8 + Math.floor(n / 4) * 26 + 10.5)]} mat={toon(COLOR.white)} />
+          <group position={[L.X(p.x + 12 + (n % 4) * 36 + 15), down === k ? 4.4 : 6.2, zz(p.y + 8 + Math.floor(n / 4) * 26 + 10.5)]}><KeyCap color={COLOR.white} /></group>
         </group>
       ))}
-      <Decal w={138} d={99} at={[L.X(p.x + 81), 7.3, zz(p.y + 57.5)]} paint={(g, cw, ch) => {
+      <Decal w={138} d={99} at={[L.X(p.x + 81), 8.9, zz(p.y + 57.5)]} paint={(g, cw, ch) => {
         g.fillStyle = "#343a40"; g.font = `700 ${Math.round(ch * 0.15)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
         keys.forEach((t, n) => g.fillText(t, ((15 + (n % 4) * 36) / 138) * cw, ((10.5 + Math.floor(n / 4) * 26) / 99) * ch));
       }} />

@@ -12,7 +12,7 @@ const BOX = [62, 26, 25] as const;
 const steel = mat("#8d98a3", { rough: 0.5, metal: 0.4 }), glass = mat("#27405a", { rough: 0.25 }), yellow = mat("#f6b53d", { rough: 0.6 });
 
 /** 골이 진 컨테이너 (긴 쪽이 x, 바닥이 y = 0). 문은 +x 쪽 */
-function Container({ c }: { c: string }) {
+export function Container({ c }: { c: string }) {
   const [l, h, w] = BOX;
   return (
     <>
@@ -35,7 +35,7 @@ const hull = (k: number, back = -126, bow = 132): [number, number][] => [
 ];
 
 /** 화물선 (뱃머리가 +z, 갑판 높이 16) */
-function Ship() {
+export function Ship() {
   const up: [number, number, number] = [-Math.PI / 2, 0, 0];
   return (
     <>
@@ -125,7 +125,7 @@ function Crane() {
   );
 }
 
-function Lighthouse() {
+export function Lighthouse() {
   return (
     <>
       <Ball r={52} scale={[1.3, 0.3, 1]} at={[0, -4, 0]} mat={mat("#8f938b")} />

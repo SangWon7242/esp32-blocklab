@@ -1,3 +1,4 @@
+import { Plant as PottedPlant, type PlantKind } from "../plants";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -93,16 +94,9 @@ export function Paving({ w, d, at = [0, 0, 0], color = "#ddd6cb", line = "#c9c0b
   );
 }
 
-/** 화분 */
-export function Plant({ at, s = 1 }: { at: V3; s?: number }) {
-  return (
-    <group position={at} scale={s}>
-      <Cyl r={9} r2={11} h={16} at={[0, 8, 0]} mat={toon("#b4693e")} seg={16} />
-      <Ball r={12} at={[0, 24, 0]} mat={toon("#40a35a")} />
-      <Ball r={9} at={[6, 32, 3]} mat={toon("#51b56b")} />
-      <Ball r={8} at={[-6, 30, -3]} mat={toon("#37944f")} />
-    </group>
-  );
+/** 화분 (키 40 남짓) */
+export function Plant({ at, s = 1, kind }: { at: V3; s?: number; kind: PlantKind }) {
+  return <group position={at} scale={s * 0.4}><PottedPlant kind={kind} /></group>;
 }
 
 /** 가로수 */
