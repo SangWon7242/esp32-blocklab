@@ -1,3 +1,4 @@
+import { LessonModel } from "./diorama/LessonModel";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -117,12 +118,17 @@ export const armAngle = (height: number) => THREE.MathUtils.clamp((height - 30) 
 export function ArmsFigure({ heights, onArm, shirt = "#f08c00" }: { heights: () => { left: number; right: number }; onArm?: (side: "left" | "right") => void; shirt?: string }) {
   const right = useRef<THREE.Group>(null);
   const left = useRef<THREE.Group>(null);
+  const elbows = useRef<Partial<Record<"left" | "right", THREE.Group | null>>>({});
   const shown = useRef({ left: 0, right: 0 });
   useFrame((_, dt) => {
     const h = heights();
     const k = Math.min(1, dt * 8);
     shown.current.left += (armAngle(h.left) - shown.current.left) * k;
     shown.current.right += (armAngle(h.right) - shown.current.right) * k;
+    for (const side of ["left", "right"] as const) {
+      const elbow = elbows.current[side];
+      if (elbow) elbow.rotation.x = -.12 - .48 * Math.sin(shown.current[side]);
+    }
     // 사람의 오른팔은 -x 쪽(앞이 +z), 옆으로 들면 바깥쪽으로 돈다
     right.current?.rotation.set(0, 0, -shown.current.right - 0.08);
     left.current?.rotation.set(0, 0, shown.current.left + 0.08);
@@ -135,8 +141,11 @@ export function ArmsFigure({ heights, onArm, shirt = "#f08c00" }: { heights: () 
       onPointerDown={onArm ? (e) => { e.stopPropagation(); onArm(side); } : undefined}
     >
       <mesh position={[0, -8, 0]} material={top} castShadow><capsuleGeometry args={[4.6, 10, 4, 10]} /></mesh>
-      <mesh position={[0, -22, 0]} material={skin} castShadow><capsuleGeometry args={[3.8, 12, 4, 10]} /></mesh>
-      <Ball r={4.6} at={[0, -31, 0]} mat={skin} />
+      <group position={[0, -15, 0]} ref={g => { elbows.current[side] = g; }}>
+        <mesh position={[0, -7, 0]} material={skin} castShadow><capsuleGeometry args={[3.8, 12, 4, 10]} /></mesh>
+        <Cyl r={4} h={3} at={[0, -12, 0]} mat={top} />
+        <Ball r={4.6} at={[0, -16, 0]} mat={skin} />
+      </group>
     </group>
   );
   return (
@@ -150,6 +159,7 @@ export function ArmsFigure({ heights, onArm, shirt = "#f08c00" }: { heights: () 
       ))}
       <mesh position={[0, 70, 0]} scale={[1, 1, 0.68]} material={top} castShadow><capsuleGeometry args={[13, 20, 6, 16]} /></mesh>
       <Cyl r={12.6} h={4} at={[0, 55, 0]} mat={pants} seg={20} />
+      <LessonModel name="Hood" />
       {arm("right")}
       {arm("left")}
       <Cyl r={4.2} h={6} at={[0, 89, 0]} mat={skin} seg={12} />

@@ -153,9 +153,9 @@ export function CoverToggle({ pin, at, label = "빛 센서" }: { pin?: number; a
  * 초음파 앞 물체를 한 방향으로 끈다: 물체의 앞면과 센서 앞면 사이가 거리(cm).
  * axis 방향(+x 또는 +z)으로 멀어진다. 1cm = perCm 단위.
  */
-export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, label, text, y = 0, children, tagY = 60, tagX = 0 }: {
+export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, label, text, y = 0, children, tagY = 60, tagX = 0, speed }: {
   sensor: number; axis?: "x" | "z"; start: number; min: number; max: number; perCm?: number; trig?: number;
-  label: string; text: string; y?: number; children: ReactNode; tagY?: number; tagX?: number;
+  label: string; text: string; y?: number; children: ReactNode; tagY?: number; tagX?: number; speed?: number;
 }) {
   const api = useViewerApi();
   const g = useRef<THREE.Group>(null);
@@ -178,7 +178,7 @@ export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, l
     if (grab.current === null) grab.current = pos.current - v;
     pos.current = THREE.MathUtils.clamp(v + grab.current, min, max);
   }, () => { grab.current = null; });
-  useFrame(() => {
+  useFrame((_, dt) => {
     const s = api.getState();
     let d = Math.max(2, (pos.current - sensor) / perCm);
     const part = s.devices.find((x) => x.kind === "ultrasonic" && (trig === undefined || x.trig === trig))?.part;
@@ -189,7 +189,14 @@ export function Slider({ sensor, axis = "z", start, min, max, perCm = 3, trig, l
         pos.current = THREE.MathUtils.clamp(sensor + d * perCm, min, max);
       } else if (!s.world?.real) s.sim.inputs.distance[part] = Math.round(d * 10) / 10;
     }
-    if (g.current) { if (axis === "x") g.current.position.x = pos.current; else g.current.position.z = pos.current; }
+    if (g.current) {
+      const p = g.current.position;
+      const delta = pos.current - p[axis];
+      if (speed && grab.current === null && Math.abs(delta) > speed * dt) {
+        p[axis] += Math.sign(delta) * speed * dt;
+        s.invalidate();
+      } else p[axis] = pos.current;
+    }
     const text = `${d.toFixed(1)} cm`;
     if (tag.text !== text) {
       tag.text = text;

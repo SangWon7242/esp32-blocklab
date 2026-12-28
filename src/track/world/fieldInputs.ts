@@ -94,6 +94,7 @@ export const pads: Record<FieldId, Pad> = {
   "42-runner-game": { "출발 / 점프": press(14) },
   "43-chick": {
     시작: press(27),
+    "추운 집": climate(16, 55),
     "더운 집": climate(34, 55, 0.8, true),
     "쾌적한 집": climate(24, 55),
     "친구 방문": climate(24, 55, 0.8, true),

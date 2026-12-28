@@ -36,7 +36,8 @@ function SunWindow({ at }: { at: V3 }) {
   };
   useFrame((_, dt) => {
     const s = api.getState();
-    const on = sunny.current;
+    // 창가 프리셋과 직접 누른 햇빛을 같은 창에 표현한다.
+    const on = sunny.current || (s.sim?.inputs.temp ?? 0) >= 34;
     sun.emissiveIntensity = on ? 1.6 : 0.2;
     beam.opacity = on ? 0.28 : 0;
     const g = goal.current;

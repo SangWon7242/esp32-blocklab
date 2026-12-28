@@ -23,9 +23,19 @@ const SPOT_W = 70, SPOT_D = 120;
 
 /** 장난감 차: 앞(-z)이 원점, 뒤로(+z) 길이 60 */
 function ToyCar({ color }: { color: string }) {
+  const body = useRef<THREE.Group>(null);
+  const wheels = useRef<(THREE.Group | null)[]>([]);
+  const point = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    const car = body.current;
+    if (!car) return;
+    // 고정된 월드에서 이동 거리만큼 바퀴를 회전한다.
+    car.getWorldPosition(point);
+    for (const wheel of wheels.current) if (wheel) wheel.rotation.z = point.z / (32 * 60 / 380);
+  });
   return (
-    <group position={[0, 0, 30]} rotation={[0, Math.PI / 2, 0]} scale={60 / 380}>
-      <CarModel mats={toyCarMats(color)} />
+    <group ref={body} position={[0, 0, 30]} rotation={[0, Math.PI / 2, 0]} scale={60 / 380}>
+      <CarModel wheels={wheels} mats={toyCarMats(color)} />
     </group>
   );
 }
@@ -111,6 +121,16 @@ export function ParkingLot() {
       ))}
       <Sign w={22} h={10} at={[SPOT1_X - 26, 6, WALL_Z + SPOT_D - 6]} paint={(g, cw, ch) => { g.fillStyle = "#fff"; g.font = `700 ${Math.round(ch * 0.8)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("1", cw / 2, ch / 2); }} />
       <Sign w={22} h={10} at={[SPOT2_X + 26, 6, WALL_Z + SPOT_D - 6]} paint={(g, cw, ch) => { g.fillStyle = "#fff"; g.font = `700 ${Math.round(ch * 0.8)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("2", cw / 2, ch / 2); }} />
+      {[[SPOT1_X, 1], [SPOT2_X, 2]].map(([x, n]) => (
+        <group key={n} position={[x, 0, -85]}>
+          <Cyl r={1.7} h={45} at={[0, 22.5, 0]} mat={toon("#344455")} />
+          <Box at={[0, 46, 0]} size={[25, 18, 3]} mat={toon("#205583")} />
+          <Sign w={23} h={16} at={[0, 46, 1.7]} paint={(g,w,h) => {
+            g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 116px sans-serif";
+            g.fillText("P" + n, w / 2, h * .74);
+          }} />
+        </group>
+      ))}
       {/* 1번 칸 끝 벽의 초음파 센서 */}
       <Box size={[26, 12, 3]} at={[SPOT1_X, 14, WALL_Z + 1.5]} mat={toon("#2f9e44")} />
       {[-6.5, 6.5].map((dx) => <Cyl key={dx} r={4.5} h={5} at={[SPOT1_X + dx, 14, WALL_Z + 5]} rot={[Math.PI / 2, 0, 0]} mat={toon("#adb5bd")} seg={18} />)}
@@ -120,7 +140,7 @@ export function ParkingLot() {
       <Cyl r={2.5} h={6} at={[SPOT2_X + 4, 12, WALL_Z + 5]} rot={[Math.PI / 2, 0, 0]} mat={toon("#212529")} seg={14} />
       {/* 1번 칸 차: 벽 쪽으로 끌면 가까워진다 (1cm = 2) */}
       <group position={[SPOT1_X, 0, 0]}>
-        <Slider sensor={WALL_Z + 6} start={WALL_Z + 6 + 60} min={WALL_Z + 6 + 4} max={70} perCm={2} label="1번 칸 차" text="벽 쪽으로 끌어 보세요. 10cm 안에 들어오면 1번 칸에 차가 있다고 봐요." tagY={44}>
+        <Slider sensor={WALL_Z + 6} start={WALL_Z + 6 + 60} min={WALL_Z + 6 + 4} max={70} perCm={2} label="1번 칸 차" text="벽 쪽으로 끌어 보세요. 10cm 안에 들어오면 1번 칸에 차가 있다고 봐요." tagY={54} tagX={-42} speed={100}>
           <ToyCar color="#e03131" />
         </Slider>
       </group>

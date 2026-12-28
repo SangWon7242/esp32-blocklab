@@ -1,3 +1,4 @@
+import { LessonModel } from "./LessonModel";
 import { M, surface } from "./realism/textures";
 import { Blob } from "./realism/look";
 import { rotorSpeed } from "./realism/mechanics";
@@ -367,11 +368,21 @@ export function ChickPen() {
   useFrame((_, dt) => {
     const s = api.getState();
     clock.current += dt;
-    const happy = (s.running && s.sim?.outputs.oled?.some((l) => l.includes("^_^"))) ?? false;
-    if (chick.current) chick.current.position.y = happy ? Math.abs(Math.sin(clock.current * 6)) * 6 : 0;
-    if (happy) s.invalidate();
+    const g = chick.current;
+    if (!g) return;
+    const screen = s.running ? s.sim?.outputs.oled?.join(" ") ?? "" : "";
+    const happy = screen.includes("SMILE") || screen.includes("^_^");
+    const bad = screen.includes("BAD");
+    const temp = s.sim?.inputs.temp ?? 24;
+    const t = clock.current;
+    const aim = temp < 20 ? -37 : temp > 28 ? 46 : 14;
+    const step = (aim - g.position.z) * (1 - Math.exp(-dt * 3));
+    g.position.z += step;
+    const walking = Math.abs(aim - g.position.z) > .4;
+    g.position.y = 4 + (happy ? 8 * Math.abs(Math.sin(t * 6)) : walking ? 2 * Math.abs(Math.sin(t * 11)) : 0);
+    g.rotation.set(bad ? .21 : 0, walking && step < 0 ? -2.6 : happy ? .7 : .14, walking ? Math.sin(t * 11) * .11 : 0);
+    if (happy || walking) s.invalidate();
   });
-  const yellow = toon("#ffd43b");
   return (
     <group>
       <Box size={[220, 4, 200]} at={[0, 2, 0]} mat={toon("#d9c49a")} />
@@ -385,22 +396,20 @@ export function ChickPen() {
       <PressPad pin={27} at={[-26, 6, -14]} label="시작 버튼" color="#40c057" size={7} />
       {/* 움직임 센서(PIR): 집 지붕 아래 흰 반구 · 다가오는 사람 */}
       <Ball r={7} at={[-50, 52, -14]} mat={toon("#f8f9fa")} half />
-      <Walker center={[-20, 0, 10]} R={70} start={[150, 0, 70]}>
+      <Walker center={[129, 0, 4]} R={41} start={[150, 0, 70]}>
         <group rotation={[0, -Math.PI / 2, 0]} scale={0.8}><PersonFigure shirt="#20c997" bag={false} /></group>
       </Walker>
       {/* 모이통 · 물통 */}
       <Cyl r={12} h={6} at={[50, 7, -40]} mat={toon("#adb5bd")} seg={20} />
       <Cyl r={10} h={4} at={[50, 10, -40]} mat={toon("#e9c46a")} seg={20} />
       {/* 병아리 (누르면 흔들어 기울기 스위치) */}
-      <TiltToggle pin={14} label="병아리 놀아 주기 (기울기 스위치)" angle={0.5}>
-      <group ref={chick} position={[20, 4, 20]}>
-        <Ball r={14} at={[0, 14, 0]} mat={yellow} />
-        <Ball r={10} at={[0, 32, 6]} mat={yellow} />
-        <mesh position={[0, 31, 16]} rotation={[Math.PI / 2, 0, 0]} material={toon("#f76707")}><coneGeometry args={[3, 7, 8]} /></mesh>
-        {[-4, 4].map((x) => <Ball key={x} r={1.6} at={[x, 35, 14.5]} mat={toon("#212529", { outline: false })} />)}
-        {[-5, 5].map((x) => <Cyl key={x} r={1.2} h={6} at={[x, 2, 2]} mat={toon("#f76707")} seg={6} />)}
+      <LessonModel name="Nursery" />
+      <pointLight position={[29, 69, -60]} color="#ffba57" intensity={3200} distance={100} />
+      <group ref={chick} position={[24, 4, 14]}>
+        <TiltToggle pin={14} label="병아리 놀아 주기 (기울기 스위치)" angle={0.28}>
+          <LessonModel name="Chick" />
+        </TiltToggle>
       </group>
-      </TiltToggle>
     </group>
   );
 }
@@ -414,7 +423,7 @@ export function GameConsole({ pads }: { pads: "touch" | "bomb" | "runner" }) {
       <Desk w={170} d={110} top={46} />
       {/* 게임기는 책상 위에 반듯하게 놓는다(기울이지 않는다) */}
       <group position={[0, 46, 0]}>
-        <Box size={[120, 10, 74]} at={[0, 5, 0]} mat={toon("#5f3dc4")} />
+        <Box size={[120, 10, 74]} at={[0, 5, 0]} mat={M.plastic(pads === "touch" ? "#cd8630" : pads === "bomb" ? "#274d81" : "#347650")} />
         {/* 화면은 게임기 윗면(y 10) 위에 선다 — LiveOled 의 at 은 화면 가운데라, 틀 높이(h + 8)의 반만큼 올린다(몸통 · 책상 밑으로 박히지 않게) */}
         <LiveOled w={58} h={30} at={[0, 10 + (30 + 8) / 2, -10]} rotY={0} />
         {pads === "touch" && (
