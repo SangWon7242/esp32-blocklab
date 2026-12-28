@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
+import type { Group } from "three";
 import { At, Ball, Box, Car, Cyl, Person, Slab, mat } from "../../kit";
 import { setInput, unmeasured, useWorldApi } from "../../api";
 import { Interactable } from "../../interact";
@@ -73,7 +74,7 @@ export function Stop({ school }: { school: boolean }) {
         </At>
       </Motion>
       {!school && (
-        <At at={[-73, 0, -5]} s={0.57}>
+        <At at={[-92, 0, -10]} s={0.5}>
           <Person look={{ bag: teal }} />
         </At>
       )}
@@ -238,7 +239,8 @@ export function Battery() {
     </>
   );
 }
-export function Bike({ night = false }: { night?: boolean }) {
+/** 자전거. night: 자전거만 (달리는 장면이 배경을 따로 깐다). wheels 를 주면 바퀴를 돌릴 수 있다 */
+export function Bike({ night = false, wheels }: { night?: boolean; wheels?: RefObject<(Group | null)[]> }) {
   return (
     <>
       {!night && (
@@ -247,8 +249,8 @@ export function Bike({ night = false }: { night?: boolean }) {
           <Slab at={[0, 30]} size={[730, 160]} color="#456477" />
         </>
       )}
-      {pair.map((k) => (
-        <At key={k} at={[k * 74, 40, 0]}>
+      {pair.map((k, n) => (
+        <group key={k} position={[k * 74, 40, 0]} ref={(g) => { if (wheels) wheels.current[n] = g; }}>
           <mesh material={mat(ink)} castShadow>
             <torusGeometry args={[35.5, 3.5, 8, 32]} />
           </mesh>
@@ -256,7 +258,7 @@ export function Bike({ night = false }: { night?: boolean }) {
             <Block key={i} p={[0, 0, 0]} d={[68, 1.6, 1.6]} angle={(i * Math.PI) / 5} c="#aebfc6" />
           ))}
           <Cyl at={[0, 0, 0]} r={5} h={13} rot={[1.57, 0, 0]} mat={mat(ink)} />
-        </At>
+        </group>
       ))}
       <Block p={[-37, 41, 0]} d={[80, 8, 8]} c={gold} />
       <Block p={[-46, 67, 0]} d={[83, 8, 8]} angle={0.74} c={gold} />
@@ -272,22 +274,6 @@ export function Bike({ night = false }: { night?: boolean }) {
           <RGB p={[-88, 103, 0]} d={[45, 21, 19]} />
         </>
       )}
-    </>
-  );
-}
-export function Chime() {
-  return (
-    <>
-      <Room wall="#c5e1e1" window={false} />
-      <Sign p={[0, 149, -112]} text="2번 승강장    ·    안내 방송" w={260} h={33} />
-      <Block p={[0, 59, 0]} d={[300, 81, 22]} c={ink} />
-      {[262, 294, 330, 349, 392, 440, 494, 523].map((hz, i) => (
-        <At key={i} at={[i * 35 - 123, 61, 14]}>
-          <Light p={[0, 0, 0]} d={[30, 57 - i * 3, 8]} color="#ffac2d" read={(s) => (out(s)?.hz === hz ? 1 : 0)} />
-          <Sign p={[0, -26, 6]} text={String(hz)} w={31} h={13} />
-        </At>
-      ))}
-      <Meter p={[0, 112, 0]} read={(s) => (out(s)?.hz ?? 0) + " Hz"} />
     </>
   );
 }

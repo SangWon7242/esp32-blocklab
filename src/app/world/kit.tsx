@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { BusModel } from "../track/wiring3d/busModel";
 import { CarModel, carHeight, type CarKind } from "../track/wiring3d/carModel";
 import { Ball, Box, Cyl } from "../track/wiring3d/kit";
 import { canvasTexture, glowTexture } from "../track/wiring3d/materials";
@@ -219,6 +220,30 @@ export function Car({ look = {}, speed, lights = 0 }: { look?: CarLook; speed?: 
         </>
       )}
     </CarModel>
+  );
+}
+
+/** 마을버스 (앞이 +x, 길이 640 · 폭 212 · 높이 272). line: 옆구리에 적는 노선 이름 */
+export function Bus({ color = "#1f9c8f", line, speed }: { color?: string; line: string; speed?: RefObject<number> }) {
+  const wheels = useRef<(THREE.Group | null)[]>([]);
+  useFrame((_, raw) => {
+    const v = speed?.current ?? 0;
+    if (v) wheels.current.forEach((g) => { if (g) g.rotation.z -= (v / 46) * Math.min(raw, 0.05); });
+  });
+  return (
+    <>
+      <BusModel
+        wheels={wheels}
+        band={mat("#fff3d5")}
+        mats={{
+          body: mat(color, { rough: 0.45, metal: 0.15 }), glass: mat("#2f4a63", { rough: 0.2, metal: 0.25 }), dark: mat("#2a2f36", { rough: 0.7 }), tire: mat("#22262b", { rough: 0.9 }),
+          hub: mat("#cfd4da", { rough: 0.4, metal: 0.6 }), head: mat("#fff6d8", { emissive: "#ffe9a8", glow: 0.4 }), tail: mat("#d9412f", { emissive: "#d9412f", glow: 0.5 }),
+        }}
+      />
+      {/* 노선 이름: 문 없는 옆면 · 앞면 */}
+      <Label text={line} w={150} h={34} at={[-24, 80, -107]} rotY={Math.PI} bg="#fff3d5" fg="#1d5f5a" />
+      <Label text={line} w={112} h={17} at={[321.4, 232, 0]} rotY={Math.PI / 2} bg="#2a2f36" fg="#ffd36a" glow={0.5} />
+    </>
   );
 }
 

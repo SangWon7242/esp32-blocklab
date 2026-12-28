@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { At, Ball, Cyl, Person, Slab, mat } from "../../kit";
 import { useTick } from "../../api";
 import {
@@ -22,6 +23,8 @@ import {
   teal,
   wood,
 } from "./kit";
+import { ridePath } from "@/track/world/arrivals";
+import { RidingBike } from "./rider";
 export function Sleep() {
   return (
     <>
@@ -294,7 +297,9 @@ export function Festival({ id }: { id: string }) {
     </>
   );
 }
+const RIDE = 46;
 export function LampPath() {
+  const travelled = useRef(0);
   useTick((s) => {
     if (s.world) s.world.facts.night = s.running ? 1 - (s.sim?.inputs.light ?? 1) : 0;
   });
@@ -314,11 +319,14 @@ export function LampPath() {
       ))}
       <Motion
         update={(g, _s, _dt, t) => {
-          g.position.x = ((t * 43 + 390) % 780) - 390;
+          const at = ridePath(t * RIDE);
+          travelled.current = (t * RIDE) / 0.45;
+          g.position.set(at.x, 1, at.z);
+          g.rotation.y = at.turn;
         }}
       >
-        <At at={[0, 15, 71]} s={0.47} rotY={1.57}>
-          <Person look={{ bag: orange }} />
+        <At at={[0, 0, 0]} s={0.45}>
+          <RidingBike travelled={() => travelled.current} />
         </At>
       </Motion>
     </>

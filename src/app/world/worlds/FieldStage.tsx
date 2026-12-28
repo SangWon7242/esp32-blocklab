@@ -1,3 +1,4 @@
+import { Apron } from "./apron";
 import { LessonModel } from "../../track/wiring3d/diorama/LessonModel";
 import { surface, M } from "../../track/wiring3d/diorama/realism/textures";
 import { follow } from "../../track/wiring3d/diorama/realism/mechanics";
@@ -248,21 +249,13 @@ function Wind({ id }: { id: FieldId }) {
 }
 function Studio({ id }: { id: FieldId }) {
   const audio = id === "53-air-instrument" || id === "58-clap-whistle";
-  const camp = id === "37-mood-light";
   return (
     <>
-      {camp ? <Park /> : <Ground r={1600} y={-6} color="#323355" />}
-      <Block p={[0, -4, 0]} d={[580, 7, 386]} c={camp ? wood : "#594b78"} />
+      <Ground r={1600} y={-6} color="#323355" />
+      <Block p={[0, -4, 0]} d={[580, 7, 386]} c="#594b78" />
       {pair.map((k) => (
         <At key={k} at={[k * 160, 0, -20]}>
-          {camp ? (
-            <>
-              <Block p={[0, 53, 0]} d={[12, 136, 110]} c="#f9af41" angle={k * 0.49} />
-              <Block p={[k * 51, 53, 0]} d={[12, 136, 110]} c="#db6545" angle={-k * 0.49} />
-            </>
-          ) : (
-            <Block p={[0, 80, 0]} d={[48, 160, 32]} c={ink} />
-          )}
+          <Block p={[0, 80, 0]} d={[48, 160, 32]} c={ink} />
           {audio ? (
             seq(8).map((i) => (
               <Light
@@ -278,7 +271,7 @@ function Studio({ id }: { id: FieldId }) {
               />
             ))
           ) : (
-            <RGB p={[0, 87, camp ? 61 : 20]} d={[23, 116, 6]} />
+            <RGB p={[0, 87, 20]} d={[23, 116, 6]} />
           )}
         </At>
       ))}
@@ -372,7 +365,20 @@ function Harbour({ id }: { id: FieldId }) {
     </>
   );
 }
+/** 공항 유도등 한 쌍: 빨강 · 노랑 · 초록 LED */
+function SignalPosts() {
+  return pair.map((k) => (
+    <At key={k} at={[k * 172, -4, -54]}>
+      <Cyl at={[0, 62, 0]} h={124} r={3} mat={mat(ink)} />
+      <Block p={[0, 138, 0]} d={[24, 7, 23]} c={ink} />
+      {[13, 14, 16].map((pin, i) => (
+        <Light key={pin} p={[0, 125 - 16 * i, 3]} d={[15, 14, 15]} color={[rose, gold, mint][i]} read={(s) => (s.running ? (s.sim?.outputs.pins[pin] ?? 0) : 0)} />
+      ))}
+    </At>
+  ));
+}
 function Avenue({ id }: { id: FieldId }) {
+  if (id === "52-arm-signal") return <><Apron /><SignalPosts /></>;
   const entry = id === "08-access-control" || id === "09-oled-access" || id === "45-secret-safe";
   return (
     <>
@@ -401,16 +407,6 @@ function Avenue({ id }: { id: FieldId }) {
               <Block p={[0, 138, 0]} d={[24, 7, 23]} c={ink} />
               {id === "40-crosswalk" ? (
                 <RGB p={[0, 125, 0]} d={[19, 19, 19]} />
-              ) : id === "52-arm-signal" ? (
-                [13, 14, 16].map((pin, i) => (
-                  <Light
-                    key={pin}
-                    p={[0, 125 - 16 * i, 3]}
-                    d={[15, 14, 15]}
-                    color={[rose, gold, mint][i]}
-                    read={(s) => (s.running ? (s.sim?.outputs.pins[pin] ?? 0) : 0)}
-                  />
-                ))
               ) : (
                 <Light shine p={[0, 125, 0]} d={[19, 19, 19]} />
               )}
@@ -436,7 +432,7 @@ export function FieldStage({ id }: { id: FieldId }) {
     <>
       {["08", "09", "32", "34", "40", "45", "52"].includes(n) ? (
         <Avenue id={id} />
-      ) : ["37", "51", "53", "58"].includes(n) ? (
+      ) : ["51", "53", "58"].includes(n) ? (
         <Studio id={id} />
       ) : ["46", "55", "56", "61"].includes(n) ? (
         <Harbour id={id} />
