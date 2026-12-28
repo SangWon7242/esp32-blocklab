@@ -144,7 +144,7 @@ export function ComfortRoom() {
       <Part id="site-laptop" label="노트북 · 숫자로 가르치기" text="보드가 보낸 숫자(온도 · 습도 · 빛)와 AI 가 정한 이름이 보여요. 조절판으로 온도와 빛을 바꿔 보세요." card={false} lift={false}>
         <ComfortLaptop at={[0, 46, 10]} />
       </Part>
-      <Plant at={[-100, 4, 70]} s={1.1} />
+      <Plant kind="tulip" at={[-100, 4, 70]} s={1.1} />
     </group>
   );
 }
@@ -256,7 +256,7 @@ export function ClapStage() {
         <Whistle at={[60, 50, -30]} />
       </Part>
       <BeepRings at={[-30, 110, 30]} />
-      <Plant at={[-96, 4, 66]} s={1.05} />
+      <Plant kind="lavender" at={[-96, 4, 66]} s={1.05} />
     </group>
   );
 }

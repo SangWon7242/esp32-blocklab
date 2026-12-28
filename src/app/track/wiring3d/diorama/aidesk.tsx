@@ -161,7 +161,7 @@ export function AiDesk() {
       <Part id="site-mood" label="RGB 무드등" text="보드의 RGB LED(27 · 25 · 26)와 같은 색으로 빛나요. 실행을 누르고 카드를 들어 보세요." card={false} lift={false}>
         <MoodLight at={[70, TOP, -48]} />
       </Part>
-      <Plant at={[-104, 4, 70]} s={1.1} />
+      <Plant kind="cactus" at={[-104, 4, 70]} s={1.1} />
     </group>
   );
 }
