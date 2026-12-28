@@ -80,7 +80,7 @@ export function status(id: FieldId, s: ViewerState) {
     case "48-rhythm-game":
       return text.slice(0, 2).join(" ");
     case "50-climate-keeper":
-      return text[0] ?? "—";
+      return text[0] ?? "첫 측정 대기";
     case "52-arm-signal":
       return fields[id].observe(v, s.sim.outputs, null) ?? "대기";
     case "53-air-instrument":
@@ -147,7 +147,7 @@ function Arena({ id }: { id: FieldId }) {
         <Block p={[0, 259, -91]} d={[296, 8, 4]} c="#fa4747" />
         <Sign p={[0, 199, -73]} text="다시 도전" w={108} h={25} c="#9c283b" />
       </Motion>
-      <Light p={[0, 117, -89]} d={[264, 6, 3]} color={mint}
+      <Light p={[0, 249, -93]} d={[264, 6, 3]} color={mint}
         read={s => {
           const v = out(s);
           return Number(v?.screen?.includes("OK") || (id === "48-rhythm-game" && !!v?.hz)
