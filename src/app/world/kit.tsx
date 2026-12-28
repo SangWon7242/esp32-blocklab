@@ -176,7 +176,7 @@ export function Person({ look = {}, gait, scale = 1 }: { look?: PersonLook; gait
         <Cyl r={7} h={8} at={[0, 118, 0]} mat={mSkin} seg={10} />
         <Ball r={19} at={[0, 136, 0]} mat={mSkin} />
         <mesh position={[0, 140, -2]} castShadow material={mHair}><sphereGeometry args={[20.5, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56]} /></mesh>
-        {cap && <><Cyl r={21} h={9} at={[0, 152, 0]} mat={mat(cap)} seg={16} /><Box size={[26, 3, 16]} at={[0, 149, 20]} mat={mat(cap)} /></>}
+        {cap && <><Cyl r={21.5} r2={21} h={14} at={[0, 154.6, 0]} mat={mat(cap)} seg={16} /><Box size={[26, 3, 16]} at={[0, 149, 20]} mat={mat(cap)} /></>}
         {/* 눈 */}
         {[-7, 7].map((x) => <Ball key={x} r={2.3} at={[x, 137, 17.5]} mat={mat("#2a2f36", { rough: 0.4 })} />)}
       </group>
