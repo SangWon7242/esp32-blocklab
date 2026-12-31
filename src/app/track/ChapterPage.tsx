@@ -1,3 +1,6 @@
+import { experiments } from "@/track/experiments";
+import { ExperimentPanel } from "./ExperimentPanel";
+import { FlaskConical } from "lucide-react";
 import { lessonDuration } from "@/track/duration";
 import { withBugHunt, bugHuntLevelFor } from "@/track/bugHunt";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -57,7 +60,7 @@ const Wiring3DView = lazy(() => import("./wiring3d/Wiring3DView").then((m) => ({
 /** 작업대 바탕: 밝은 종이색 (모눈은 3D 바닥에 그려져 장면과 함께 돈다). 어두운 화면에서는 짙은 회색 */
 const STAGE_BG = "bg-[#f8f4ec] dark:bg-[#24262b]";
 
-type PanelId = "steps" | "intro" | "wiring" | "principle";
+type PanelId = "experiment" | "steps" | "intro" | "wiring" | "principle";
 
 /**
  * 챕터 화면 — 「작업대」 구조.
@@ -80,7 +83,9 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   const level = rewriteLevelFor(rewriteLevel, records, review);
   const chapter = useMemo(() => base && withBugHunt(withRewrite(base, level, records), bugHuntLevelFor(rewriteLevel, records, review), records), [base, level, records]);
   const board = useBoardChoice();
-  const [panel, setPanel] = useState<PanelId>("steps");
+  const experiment = review ? undefined : experiments[chapterId];
+  const [selected, setPanel] = useState<PanelId>("steps");
+  const panel = selected === "experiment" && !experiment ? "steps" : selected;
   const [view, setView] = useState<"3d" | "picture">("3d");
   const [no3d, setNo3d] = useState(false);
   // 이 기기에서 3D 를 보여 줄지는 화면이 뜬 뒤에 정한다 (그래픽 가속이 없으면 그림으로)
@@ -227,6 +232,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
           <div className="flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden px-3 pt-1 shadow-[inset_0_-1px_0_var(--color-border)] lg:px-4" role="tablist" aria-label="챕터 정보">
             {([
               ["steps", "단계", ListOrdered, true],
+              ["experiment", "코드 실험", FlaskConical, Boolean(experiment)],
               ["intro", "소개", Target, true],
               ["wiring", "배선", Cable, Boolean(chapter.wiring) || project],
               ["principle", "원리", Lightbulb, Boolean(chapter.principle || chapter.why?.length)],
@@ -249,6 +255,11 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
             ))}
           </div>
           <div className="min-h-0 flex-1 lg:overflow-y-auto">
+            {experiment && (
+              <section id="chapter-panel-experiment" role="tabpanel" aria-labelledby="chapter-tab-experiment" hidden={panel !== "experiment"}>
+                <ExperimentPanel key={chapterId} task={experiment} />
+              </section>
+            )}
             <section
               id="chapter-panel-steps"
               role="tabpanel"
