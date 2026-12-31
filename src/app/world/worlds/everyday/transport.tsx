@@ -1,7 +1,9 @@
+import { CyclePath } from "../CyclePath";
+import { BIKE, BIKE_SCALE } from "@/track/world/roadScale";
 import { dispatch, rescueStart, emptyRegister, shiftExample } from "@/track/world/venueMotion";
 import { useTick } from "../../api";
 import { CatmullRomCurve3, Vector3 } from "three";
-import { CyclePark, Garage, Transit } from "../Venue";
+import { Garage, Transit } from "../Venue";
 import { useRef, type RefObject } from "react";
 import type { Group } from "three";
 import { At, Ball, Box, Car, Cyl, Person, Slab, mat } from "../../kit";
@@ -58,12 +60,12 @@ export function Stop({ school }: { school: boolean }) {
           g.visible = school;
         }}
       >
-        <At at={[0, 2, 0]} s={0.51}>
+        <At at={[0, 2, 0]} s={0.43}>
           <Person gait={gait} look={{ cap: gold, bag: orange }} />
         </At>
       </Motion>
       {!school && (
-        <At at={[-92, 0, -10]} s={0.5}>
+        <At at={[-92, 0, -10]} s={0.42}>
           <Person look={{ bag: teal }} />
         </At>
       )}
@@ -141,14 +143,14 @@ export function Ambulance() {
   return (
     <>
       <Garage rescue />
-      <Slab at={[0, 50]} size={[1300, 232]} color="#556373" />
-      {seq(20).map((i) => (
-        <Slab key={i} size={[33, 4]} at={[i * 65 - 620, 89]} color={ivory} y={1} />
+      <Slab at={[0, 0]} size={[1600, 176]} color="#556373" />
+      {pair.map((side) => (
+        <Slab key={side} size={[1600, 3]} at={[0, side * 80]} color={ivory} y={0.55} />
       ))}
       <Block p={[0, 74, -147]} d={[390, 152, 63]} c="#d0e1db" />
       <Sign p={[0, 127, -113]} w={190} h={28} c="#bd403a" text="119    응급 출동" />
       <group ref={vehicle}>
-        <At at={[0, 0, 0]} s={0.66}>
+        <At at={[0, 0.55, 0]} s={0.66}>
           <Car speed={speed} look={{ color: ivory, kind: "truck" }} />
           {/* 옆면(위로 갈수록 안으로 기운다)에 붙인 빨간 띠와 십자 */}
           {pair.map((z) => (
@@ -294,49 +296,49 @@ export function Bike({ night = false, wheels }: { night?: boolean; wheels?: RefO
   });
   return (
     <>
-      {!night && (
-        <>
-          <CyclePark />
-          {pair.map((k) => (
-            <Slab key={k} at={[0, 35 + k * 74]} y={0.7} size={[3000, 3]} color={ivory} />
-          ))}
-          {seq(26).map((i) => (
-            <Slab key={i} at={[(i - 12) * 66, 36]} size={[30, 3]} color="#deb359" y={0.7} />
-          ))}
-          <Slab at={[0, 35]} size={[3000, 160]} color="#456477" />
-        </>
-      )}
-      {pair.map((k, n) => (
-        <group
-          key={k}
-          position={[k * 74, 40, 0]}
-          ref={(g) => {
-            if (wheels) wheels.current[n] = g;
-          }}
-        >
-          <mesh material={mat(ink)} castShadow>
-            <torusGeometry args={[35.5, 3.5, 8, 32]} />
-          </mesh>
-          {seq(5).map((i) => (
-            <Block key={i} p={[0, 0, 0]} d={[68, 1.6, 1.6]} angle={(i * Math.PI) / 5} c="#aebfc6" />
-          ))}
-          <Cyl at={[0, 0, 0]} r={5} h={13} rot={[1.57, 0, 0]} mat={mat(ink)} />
-        </group>
-      ))}
-      <Block p={[-37, 41, 0]} d={[80, 8, 8]} c={gold} />
-      <Block p={[-46, 67, 0]} d={[83, 8, 8]} angle={0.74} c={gold} />
-      <Block p={[-9, 69, 0]} d={[8, 80, 8]} angle={0.31} c={gold} />
-      <Block p={[19, 94, 0]} d={[74, 9, 9]} c={gold} />
-      <Block p={[27, 69, 0]} d={[82, 8, 8]} angle={0.79} c={gold} />
-      <Block p={[61, 76, 0]} d={[10, 96, 10]} angle={0.33} c={ink} />
-      <Block p={[-21, 110, 0]} d={[39, 10, 17]} c={wood} />
-      <Block p={[46, 125, 0]} d={[26, 7, 42]} c={ink} />
-      {!night && (
-        <>
-          <Block p={[-64, 92, 0]} d={[72, 8, 13]} c={ink} />
-          <RGB p={[-88, 103, 0]} d={[45, 21, 19]} />
-        </>
-      )}
+      {!night && <CyclePath />}
+      <group position={[0, night ? 0 : 0.58, 0]} scale={night ? 1 : BIKE_SCALE}>
+        {pair.map((k, n) => (
+          <group
+            key={k}
+            position={[k * BIKE.axle, BIKE.radius, 0]}
+            ref={(g) => {
+              if (wheels) wheels.current[n] = g;
+            }}
+          >
+            <mesh material={mat(ink)} castShadow>
+              <torusGeometry args={[36.4, 2.6, 8, 48]} />
+            </mesh>
+            <mesh material={mat("#b6c8cb")}>
+              <torusGeometry args={[33.5, 1.2, 8, 48]} />
+            </mesh>
+            {seq(9).map((i) => (
+              <Block key={i} p={[0, 0, 0]} d={[66, 0.8, 0.8]} angle={(i * Math.PI) / 9} c="#aebfc6" />
+            ))}
+            <Cyl at={[0, 0, 0]} r={5} h={13} rot={[1.57, 0, 0]} mat={mat(ink)} />
+          </group>
+        ))}
+        <Block p={[-37, 41, 0]} d={[80, 8, 8]} c={gold} />
+        <Block p={[-46, 67, 0]} d={[83, 8, 8]} angle={0.74} c={gold} />
+        <Block p={[-9, 69, 0]} d={[8, 80, 8]} angle={0.31} c={gold} />
+        <Block p={[19, 94, 0]} d={[74, 9, 9]} c={gold} />
+        <Block p={[27, 69, 0]} d={[82, 8, 8]} angle={0.79} c={gold} />
+        <Block p={[61, 76, 0]} d={[10, 96, 10]} angle={0.33} c={ink} />
+        <Block p={[-21, 110, 0]} d={[39, 10, 17]} c={wood} />
+        <Block p={[46, 125, 0]} d={[26, 7, 42]} c={ink} />
+        {!night && (
+          <>
+            <Block p={[-64, 92, 0]} d={[72, 8, 13]} c={ink} />
+            <Block p={[-96, 97, 0]} d={[10, 16, 17]} c={ink} />
+            <RGB p={[-101, 97, 0]} d={[5, 11, 13]} />
+            <Block p={[-15, 20, 0]} d={[3, 43, 3]} angle={-0.36} c={ink} />
+          </>
+        )}
+        <Cyl at={[3, 41, 0]} h={10} r={12} rot={[Math.PI / 2, 0, 0]} mat={mat(ink)} />
+        {pair.map((k) => (
+          <Block key={k} p={[-35, 40 + k * 9, 5]} d={[78, 1.7, 1.6]} angle={k * 0.055} c={ink} />
+        ))}
+      </group>
     </>
   );
 }

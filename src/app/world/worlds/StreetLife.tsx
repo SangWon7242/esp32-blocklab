@@ -1,3 +1,4 @@
+import { CROSSING } from "@/track/world/roadScale";
 import { useRef } from "react";
 import { advanceCrossing, crossingStart } from "@/track/world/venueMotion";
 import { Car, Person, Slab } from "../kit";
@@ -12,7 +13,7 @@ export function CrossingTraffic() {
   return (
     <>
       <group ref={walker} position={[7, 6, 105]}>
-        <Person scale={0.55} gait={gait} look={{ shirt: "#168076", cap: "#ffc652", bag: "#2f4678" }} />
+        <Person scale={0.46} gait={gait} look={{ shirt: "#168076", cap: "#ffc652", bag: "#2f4678" }} />
       </group>
       <Motion
         update={(g, s, dt, t) => {
@@ -20,7 +21,7 @@ export function CrossingTraffic() {
           const c = state.current,
             v = out(s);
           const m = advanceCrossing(c, !!v?.rgb[1] && !v.rgb[0], v?.angle ?? 0, dt);
-          wheels.current = dt ? m.speed / 0.24 : 0;
+          wheels.current = dt ? m.speed / CROSSING.scale : 0;
           g.position.set(c.car, 4.7, 12);
           gait.current.speed = m.walking ? 130 : 0;
           if (walker.current) {
@@ -29,7 +30,7 @@ export function CrossingTraffic() {
           }
         }}
       >
-        <group scale={0.24}>
+        <group scale={CROSSING.scale}>
           <Car speed={wheels} look={{ color: "#3087b8" }} />
         </group>
       </Motion>
@@ -54,11 +55,11 @@ export function RiverTraffic() {
     <>
       <Motion
         update={(g, _s, dt, t) => {
-          g.position.set(((t * 116 + 320) % 1100) - 550, 4.7, 86);
-          speed.current = dt ? 116 / 0.22 : 0;
+          g.position.set(((t * 116 + 320) % 1100) - 550, 4.7, 117);
+          speed.current = dt ? 116 / 0.32 : 0;
         }}
       >
-        <group scale={0.22}>
+        <group scale={0.32}>
           <Car speed={speed} lights={0.75} look={{ color: "#e1953e" }} />
         </group>
       </Motion>

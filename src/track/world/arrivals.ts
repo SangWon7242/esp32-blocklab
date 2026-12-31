@@ -1,3 +1,4 @@
+import { BIKE } from "./roadScale";
 /*
  * 코드의 출력을 따라 움직이는 탈것의 자리 계산 (화면을 모른다).
  *   기차(12강): 부저에서 소리가 나면 들어와 서고, 조용해지면 떠난다
@@ -34,7 +35,7 @@ export function taxiSpeed({ red, yellow, green }: { red: number; yellow: number;
 }
 
 /** 자전거 산책(14강): 화면 안의 길을 왕복하고 양 끝에서 둥글게 돌아선다. d = 달린 거리 */
-export function ridePath(d: number, from = -62, to = 122, z = 70, r = 13): { x: number; z: number; turn: number } {
+export function ridePath(d: number, from = -44, to = 104, z = BIKE.centre, r = BIKE.lane): { x: number; z: number; turn: number } {
   const straight = to - from, bend = Math.PI * r;
   const half = straight + bend, leg = ((d % (half * 2)) + half * 2) % (half * 2);
   const back = leg >= half, p = back ? leg - half : leg, side = back ? -1 : 1;

@@ -1,3 +1,4 @@
+import { CROSSING } from "@/track/world/roadScale";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -17,9 +18,12 @@ const ASPHALT = "#4a4f57", LANE = "#f1f3f5";
 function Road({ w, d, at, dashes = true, mat }: { w: number; d: number; at: [number, number, number]; dashes?: boolean; mat?: THREE.Material }) {
   return (
     <group position={at}>
-      <Box size={[w, 4, d]} at={[0, 2, 0]} mat={mat ?? toon(ASPHALT)} />
+      {/* 구간이 접하는 양 끝은 모서리를 둥글리지 않아 아스팔트에 틈이 생기지 않는다. */}
+      <mesh position={[0,2,0]} receiveShadow material={mat ?? toon(ASPHALT)}>
+        <boxGeometry args={[w,4,d]} />
+      </mesh>
       {dashes && Array.from({ length: Math.floor(w / 40) }, (_, k) => (
-        <Box key={k} size={[20, 0.6, 3]} at={[-w / 2 + 20 + k * 40, 4.3, 0]} mat={toon("#ffd43b", { outline: false })} cast={false} />
+        <Box key={k} size={[19, 0.35, 2.2]} at={[-w / 2 + 20 + k * 40, 4.3, 0]} mat={toon("#ffd43b", { outline: false })} cast={false} />
       ))}
       {[-1, 1].map((s) => <Box key={s} size={[w, 0.6, 2]} at={[0, 4.3, s * (d / 2 - 5)]} mat={toon(LANE, { outline: false })} cast={false} />)}
     </group>
@@ -40,14 +44,13 @@ export function StreetSides({river}:{river:boolean}) {
   });
   return [-1,1].map(side=>(
     <group key={side} position={[side*(240+(river?120:150)),0,0]}>
-      <Road w={480} d={river?120:130} at={[0,0,river?60:10]} dashes={river} mat={asphalt}/>
+      <Road w={480} d={river?160:130} at={[0,0,river?80:10]} dashes={river} mat={asphalt}/>
       {river ? <>
         <Box size={[480,6,110]} at={[0,3,-65]} mat={sidewalk}/>
         <Box size={[480,9,6]} at={[0,4.5,-7]} mat={toon("#adb5bd")}/>
       </> : <>
         <Paving w={480} d={60} at={[0,0,-100]}/>
         <Paving w={480} d={60} at={[0,0,105]}/>
-        <Box size={[6,0.6,108]} at={[-side*180,4.3,10]} mat={toon(LANE)}/>
       </>}
     </group>
   ));
@@ -87,7 +90,7 @@ export function StreetLamp() {
       {/* 보도 (뒤) · 차도 (앞) */}
       <Box size={[240, 6, 110]} at={[0, 3, -65]} mat={walk} />
       <Box size={[240, 9, 6]} at={[0, 4.5, -7]} mat={toon("#adb5bd")} />
-      <Road w={240} d={120} at={[0, 0, 60]} mat={road} />
+      <Road w={240} d={api.getState().world?160:120} at={[0, 0, api.getState().world?80:60]} mat={road} />
       {/* 가로등: 기둥 · 팔 · 등갓 */}
       <Cyl r={9} r2={7} h={12} at={[px, 12, pz]} mat={toon("#495057")} seg={16} />
       <Cyl r={3.6} r2={4.6} h={top - 12} at={[px, 6 + (top - 12) / 2 + 12, pz]} mat={toon("#5c6670")} seg={14} />
@@ -153,6 +156,7 @@ export function Crosswalk() {
       {Array.from({ length: 7 }, (_, k) => <Box key={k} size={[60, 0.8, 9]} at={[-10, 4.4, -44 + k * 18]} mat={toon(LANE, { outline: false })} cast={false} />)}
       <Paving w={300} d={60} at={[0, 0, -100]} />
       <Paving w={300} d={60} at={[0, 0, 105]} />
+      {api.getState().world && <Box size={[5,.5,118]} at={[CROSSING.stripe,4.3,10]} mat={toon(LANE)}/>}
       {/* 보행자 신호등: 위 빨간 사람 · 아래 초록 사람 (RGB LED 와 같은 색) */}
       <Cyl r={3.4} h={120} at={[-70, 66, -95]} mat={toon("#3d454d")} seg={12} />
       {/* 머리는 사람 키에 맞춰 줄여 단다 */}

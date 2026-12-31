@@ -1,3 +1,4 @@
+import { STOP_X, CROSSING } from "./roadScale";
 // 가상 연출 전용. 회로 입력과 미션 상태에 쓰지 않는다.
 export const crossingStart = () => ({ z: 105, destination: 105, car: -370, ready: true, open: 0 });
 export function advanceCrossing(c: ReturnType<typeof crossingStart>, green: boolean, angle: number, dt: number) {
@@ -5,16 +6,16 @@ export function advanceCrossing(c: ReturnType<typeof crossingStart>, green: bool
   c.open = clear ? c.open + dt : 0;
   if (!clear) c.ready = true;
   // 이미 정지선을 넘은 차량이 빠져나간 다음 출발한다.
-  if (c.ready && c.open > 0.55 && c.z === c.destination && (c.car <= -112 || c.car > 95)) {
+  if (c.ready && c.open > 0.55 && c.z === c.destination && (c.car <= STOP_X || c.car > CROSSING.rearClear)) {
     c.destination = c.z > 0 ? -98 : 105;
     c.ready = false;
   }
   const dz = c.destination - c.z;
   const step = Math.sign(dz) * Math.min(Math.abs(dz), dt * 76);
   c.z += step;
-  const mustStop = (green || dz !== 0) && c.car <= -112;
-  const speed = mustStop ? Math.min(126, Math.sqrt(Math.max(0, 220 * (-112 - c.car)))) : 126;
-  c.car = Math.min(mustStop ? -112 : 600, c.car + speed * dt);
+  const mustStop = (green || dz !== 0) && c.car <= STOP_X;
+  const speed = mustStop ? Math.min(126, Math.sqrt(Math.max(0, 220 * (STOP_X - c.car)))) : 126;
+  c.car = Math.min(mustStop ? STOP_X : 600, c.car + speed * dt);
   if (c.car >= 590) c.car = -590;
   return { walking: step !== 0, speed };
 }

@@ -93,8 +93,8 @@ export function CyclePark() {
   return (
     <>
       <Ground r={1800} y={-3} color="#719b67" />
-      <Slab at={[0, -53]} size={[1200, 86]} color="#d5c6a7" y={-0.5} />
-      <Rail z={-96} />
+      <Slab at={[0, -53]} size={[3000, 86]} color="#d5c6a7" y={-0.5} />
+      <Rail z={-96} width={2400} />
       {seq(9).map((i) => (
         <Tree key={i} at={[(i - 4) * 112, -3, -188 - (i % 2) * 58]} s={0.52 + (i % 3) * 0.12} />
       ))}
@@ -141,8 +141,8 @@ export function Transit({ school }: { school: boolean }) {
       )}
       {pair.map((k) => (
         <group key={k}>
-          <Slab size={[1400, 4]} at={[0, 84 + 56 * k]} y={0.8} color={ivory} />
-          <Slab size={[51, 9]} at={[0, 84 + 66 * k]} y={1} color="#f7b931" />
+          <Slab size={[1400, 2]} at={[0, 84 + 54 * k]} y={0.8} color={ivory} />
+          <Slab size={[64, 6]} at={[0, 84 + 66 * k]} y={1} color="#f7b931" />
         </group>
       ))}
     </>
@@ -170,7 +170,7 @@ export function Garage({ rescue }: { rescue: boolean }) {
               <Block key={i} p={[0, 8 + 16 * i, 8]} d={[129, 14, 5]} c={i === 5 ? "#365566" : "#84949e"} />
             ))}
           </Motion>
-          <Slab size={[5, 84]} at={[0, 64]} color={ivory} y={1.2} />
+          <Slab size={[4, 58]} at={[0, 42]} color={ivory} y={1.2} />
           {pair.map((side) => (
             <Block key={side} p={[side * 86, 16, 52]} d={[8, 35, 8]} c="#ffbf44" />
           ))}

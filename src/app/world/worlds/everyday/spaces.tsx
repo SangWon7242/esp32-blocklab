@@ -1,4 +1,6 @@
-import { Athletics, CyclePark, Greenhouse, Interior } from "../Venue";
+import { CyclePath } from "../CyclePath";
+import { BIKE_SCALE } from "@/track/world/roadScale";
+import { Athletics, Greenhouse, Interior } from "../Venue";
 import { useRef } from "react";
 import { At, Cyl, Person, Slab, mat } from "../../kit";
 import { useTick } from "../../api";
@@ -216,11 +218,7 @@ export function LampPath() {
   });
   return (
     <>
-      <CyclePark />
-      <Slab at={[0, 60]} size={[840, 140]} color={ink} />
-      {seq(16).map((i) => (
-        <Slab key={i} size={[20, 3]} at={[i * 50 - 380, 61]} color={ivory} y={1} />
-      ))}
+      <CyclePath loop/>
       {[-1, 0, 1].map((i) => (
         <At key={i} at={[i * 130, 0, -27]}>
           <Cyl at={[0, 69, 0]} r={5} h={138} mat={mat(ink)} />
@@ -231,12 +229,12 @@ export function LampPath() {
       <Motion
         update={(g, _s, _dt, t) => {
           const at = ridePath(t * RIDE);
-          travelled.current = (t * RIDE) / 0.45;
-          g.position.set(at.x, 1, at.z);
+          travelled.current = (t * RIDE) / BIKE_SCALE;
+          g.position.set(at.x, .58, at.z);
           g.rotation.y = at.turn;
         }}
       >
-        <At at={[0, 0, 0]} s={0.45}>
+        <At at={[0, 0, 0]} s={BIKE_SCALE}>
           <RidingBike travelled={() => travelled.current} />
         </At>
       </Motion>

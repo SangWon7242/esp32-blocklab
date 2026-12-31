@@ -1,3 +1,4 @@
+import { STOP_X } from "./roadScale";
 import { it, expect } from "vitest";
 import { crossingStart, advanceCrossing, dispatch, rescueStart, emptyRegister, shiftExample } from "./venueMotion";
 
@@ -6,15 +7,15 @@ it("신호와 차단기를 모두 기다리고 보행 중 차량은 정지한다
   for (let i = 0; i < 120; i++) advanceCrossing(c, false, 90, 0.05);
   expect(c.z).toBe(105);
   for (let i = 0; i < 200; i++) advanceCrossing(c, true, 0, 0.05);
-  expect(c.car).toBe(-112);
+  expect(c.car).toBe(STOP_X);
   expect(c.z).toBe(105);
   for (let i = 0; i < 20; i++) advanceCrossing(c, true, 90, 0.05);
   expect(c.z).toBeLessThan(105);
   for (let i = 0; i < 30; i++) advanceCrossing(c, false, 0, 0.05);
-  expect(c.car).toBe(-112);
+  expect(c.car).toBe(STOP_X);
   for (let i = 0; i < 40; i++) advanceCrossing(c, false, 0, 0.05);
   expect(c.z).toBe(-98);
-  expect(c.car).toBeGreaterThan(-112);
+  expect(c.car).toBeGreaterThan(STOP_X);
 });
 
 it("이미 진입한 차량과 겹치지 않고 신호 한 번에 한 번만 건넌다", () => {
