@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { beside, cones, drive, gates, ROAD, startCar, stars, track, type Stick } from "@/track/world/drive";
 import type { ViewerState } from "../../track/wiring3d/store";
 import { newRun, setBanner, setFact, useTick } from "../api";
-import { At, Bush, Car, Cyl, Ground, Person, Slab, Tree, ease, mat, useOwnMat } from "../kit";
+import { At, Box, Car, Cyl, Ground, Person, Slab, Tree, ease, mat, useOwnMat } from "../kit";
 import { Star } from "./star";
 
 /** 길 위에 까는 띠 (안쪽 a ~ 바깥쪽 b) */
@@ -178,8 +178,19 @@ export function DrivingRange() {
       {gates.map((_, i) => <Gate key={i} index={i} />)}
       {stars.map(([x, z], i) => <group key={i} position={[x, 15, z]} ref={(g) => { starRefs.current[i] = g; }}><Star s={0.95} /></group>)}
       {cones.map((_, i) => <RoadCone key={i} index={i} state={car} />)}
-      <Tree at={[-108, 0, 52]} s={0.24} /><Tree at={[-134, 0, 70]} s={0.18} /><Tree at={[118, 0, 44]} s={0.25} /><Tree at={[-134, 0, -52]} s={0.22} /><Tree at={[128, 0, -56]} s={0.2} />
-      <Bush at={[82, 0, 72]} s={0.4} /><Bush at={[-72, 0, 78]} s={0.34} /><Bush at={[-108, 0, -24]} s={0.34} />
+      {/* 중앙 잔디는 차가 코스를 벗어날 수 있어 장애물을 두지 않는다. 관람석은 경계 밖이다. */}
+      {[-1,1].map(k=><At key={k} at={[k*135,0,-220]}>
+        <Slab size={[177,60]} at={[0,0]} y={0} color="#79838d"/>
+        {[0,1,2].map(row=><At key={row} at={[0,0,17-16*row]}>
+          <Box size={[155,7+row*7,16]} at={[0,3.5+3.5*row,0]} mat={mat("#dae0df")}/>
+          {[-1,0,1].map(seat=><Box key={seat} size={[46,3,11]} at={[seat*50,8+row*7,0]} mat={mat((row+seat)%2?"#3978b6":"#efa14b")}/>)}
+        </At>)}
+        {[-1,1].map(x=><Box key={x} size={[2,42,2]} at={[x*74,21,-23]} mat={mat("#394956")}/>)}
+        <Box size={[165,3,22]} at={[0,43,-20]} mat={mat("#2b5279")}/>
+      </At>)}
+      {[-1,1].map(k=><At key={k} at={[k*85,0,13]}>
+        {[0,1,2].map(i=><Slab key={i} size={[11,34]} at={[i*18-18,0]} y={.7} rotY={-.4} color={i===0?"#ffb540":"#eef4db"}/>)}
+      </At>)}
       {([[-60, 176, "#1584c9"], [-34, 180, "#d9480f"], [30, 178, "#7a4fc0"], [58, 176, "#2f9e44"]] as const).map(([x, z, shirt]) => <Fan key={x} at={[x, 0, z]} turn={Math.PI} shirt={shirt} cheer={cheer} />)}
       <group ref={body} scale={0.13}><Car speed={wheels} look={{ color: "#ff5a1f", roofBox: "#fff1c7" }} lights={0.6} /></group>
     </>

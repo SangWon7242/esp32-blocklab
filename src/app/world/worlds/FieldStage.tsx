@@ -1,3 +1,5 @@
+import { StreetSides } from "../../track/wiring3d/diorama/street";
+import { Interior, interiors, Rail, RoofGarden, Venue } from "./Venue";
 import { Apron } from "./apron";
 import { LessonModel } from "../../track/wiring3d/diorama/LessonModel";
 import { surface, M } from "../../track/wiring3d/diorama/realism/textures";
@@ -273,6 +275,9 @@ function SortingDepot() {
   return (
     <>
       <Ground r={1600} y={-2} color="#818f96" />
+      <Block p={[0,121,-252]} d={[1060,248,9]} c="#b4c3c5" />
+      {[45,178,222].map(y=><Block key={y} p={[0,y,-244]} d={[1040,6,7]} c={ink}/>)}
+      {seq(14).map(i=><Block key={i} p={[(i-6.5)*72,200,-245]} d={[66,34,6]} c="#d5eff2"/>)}
       <Box at={[0, -5, 0]} size={[680, 9, 510]} mat={surface("concrete", { repeat: [4, 3] })} />
       {pair.map(side => (
         <At key={side} at={[side * 199, 0, -73]}>
@@ -310,18 +315,8 @@ function Harbour({ id }: { id: FieldId }) {
         </>
       ) : sorting ? <SortingDepot /> : (
         <>
-          <Park />
-          <Block p={[0, -5, 0]} d={[550, 9, 410]} c="#ddd2b3" />
-          {pair.map((k) => (
-            <At key={k} at={[k * 176, 0, -24]}>
-              {seq(3).map((i) => (
-                <At key={i} at={[0, 16 + i * 33, 0]}>
-                  <Block p={[0, 0, 0]} d={[46, 32, 54]} c={i === 1 ? teal : orange} />
-                  <Block p={[0, 0, 0]} d={[8, 33, 55]} c={ivory} />
-                </At>
-              ))}
-            </At>
-          ))}
+          <Interior name="Parcel" />
+          <Block p={[0,-5,0]} d={[540,9,366]} c="#d8d0bc"/>
         </>
       )}
       {sorting ? (
@@ -369,43 +364,39 @@ function SignalPosts() {
 }
 function Avenue({ id }: { id: FieldId }) {
   if (id === "52-arm-signal") return <><Apron /><SignalPosts /></>;
-  const entry = id === "08-access-control" || id === "09-oled-access" || id === "45-secret-safe";
-  return (
-    <>
-      {id === "32-smart-cane" && <LessonModel name="Library" />}
-      <Ground r={1600} y={-4} color="#6cb0bb" />
-      <Block p={[0, -6, 0]} d={[850, 10, 640]} c={entry ? "#7892a4" : "#86b489"} />
-      <Slab size={[800, 132]} at={[0, 201]} color="#536680" y={-0.5} />
-      {seq(11).map((i) => (
-        <Slab key={i} size={[38, 4]} at={[(i - 5) * 70, 201]} color={ivory} y={0.2} />
-      ))}
-      {pair.map((k) => (
-        <At key={k} at={[k * 172, 0, -54]}>
-          {entry ? (
-            <>
-              <Block p={[k * 49, 81, -90]} d={[147, 166, 130]} c={id === "09-oled-access" ? teal : ink} />
-              {seq(3).map((i) => (
-                <Block key={i} p={[k * 49, 38 + i * 43, -24]} d={[125, 23, 5]} c="#74aec9" />
-              ))}
-              <Block p={[0, 64, 0]} d={[13, 128, 14]} c={ink} />
-              <Light p={[0, 123, 0]} round d={[21, 21, 21]} color={mint} read={(s) => Number((out(s)?.angle ?? 0) > 0)} />
-            </>
-          ) : (
-            <>
-              {id !== "32-smart-cane" && <Tree at={[k * 52, 0, -84]} s={0.86} />}
-              <Cyl at={[0, 62, 0]} h={124} r={3} mat={mat(ink)} />
-              <Block p={[0, 138, 0]} d={[24, 7, 23]} c={ink} />
-              {id === "40-crosswalk" ? (
-                <RGB p={[0, 125, 0]} d={[19, 19, 19]} />
-              ) : (
-                <Light shine p={[0, 125, 0]} d={[19, 19, 19]} />
-              )}
-            </>
-          )}
-        </At>
-      ))}
-    </>
-  );
+  if (id === "08-access-control" || id === "09-oled-access" || id === "45-secret-safe") {
+    return <>
+      <Interior name={interiors[id]} />
+      {id !== "45-secret-safe" && pair.map(k => <At key={k} at={[k*155,0,22]}>
+        <Block p={[0,39,0]} d={[12,78,12]} c={ink}/>
+        <Light p={[0,81,0]} d={[14,6,14]} color={mint} read={s=>Number((out(s)?.angle ?? 0)>0)}/>
+      </At>)}
+    </>;
+  }
+  const cane=id==="32-smart-cane", river=id==="34-street-lamp";
+  return <>
+    <Ground r={1800} y={-5} color={river?"#458fa6":cane?"#ada798":"#86b489"}/>
+    {cane ? <>
+      <LessonModel name="Library"/>
+      <Slab size={[1100,320]} at={[0,0]} color="#d8d1c5" y={-.5}/>
+      <Slab size={[1100,132]} at={[0,228]} color="#536680" y={-.5}/>
+      {seq(15).map(i=><Slab key={i} size={[38,4]} at={[(i-7)*70,228]} color={ivory} y={.2}/>)}
+    </> : river ? <>
+      <Venue name="Skyline"/>
+      <Slab size={[1200,505]} at={[0,94]} color="#849f76" y={-1}/>
+      <Rail z={-143} width={1200}/>
+      {seq(9).map(i=><Slab key={i} size={[52,3]} at={[i*112-480,-190-(i*79)%210]} color="#85cad3" y={-4}/>)}
+    </> : <>
+      {seq(9).map(i=><Tree key={i} at={[(i-4)*92,-4,-248-(i%3)*56]} s={.48+(i%3)*.12}/>)}
+      <Rail z={-157}/>
+    </>}
+    {!cane && <StreetSides river={river}/>}
+    {!cane && pair.map(k=><At key={k} at={[k*187,0,river?-57:-98]}>
+      <Cyl at={[0,62,0]} h={124} r={3} mat={mat(ink)}/>
+      <Block p={[0,138,0]} d={[24,7,23]} c={ink}/>
+      {river ? <Light shine p={[0,125,0]} d={[19,19,19]}/> : <RGB p={[0,125,0]} d={[19,19,19]}/>}
+    </At>)}
+  </>;
 }
 
 export function FieldStage({ id }: { id: FieldId }) {
@@ -441,7 +432,9 @@ export function FieldStage({ id }: { id: FieldId }) {
                 <Block p={[0, 73, -153]} d={[245, 146, 6]} c="#bfdfec" />
               </Motion>
             </>
-          ) : <Park />}
+          ) : id==="39-sensor-board" || id==="31-safe-fan" || id==="54-hand-vote" ? (
+            <Interior name={interiors[id]}/>
+          ) : n==="44" ? <RoofGarden/> : <Park />}
           <Box
             at={[0, -5, 0]}
             size={[495, 9, 342]}
@@ -514,7 +507,7 @@ export function FieldStage({ id }: { id: FieldId }) {
           )}
         </>
       )}
-      <Cloud at={[-240, 260, -560]} s={0.65} />
+      {["32","34","35","40","43","44","46","52","55"].includes(n) && <Cloud at={[-240, 260, -560]} s={0.65} />}
       <At at={[0, 211, -151]}>
         <Block p={[0, 0, 0]} d={[252, 58, 9]} c={ink} />
         {pair.map((k) => (

@@ -1,9 +1,10 @@
+import { CyclePark, Garage, Transit } from "../Venue";
 import { useRef, type RefObject } from "react";
 import type { Group } from "three";
 import { At, Ball, Box, Car, Cyl, Person, Slab, mat } from "../../kit";
 import { setInput, unmeasured, useWorldApi } from "../../api";
 import { Interactable } from "../../interact";
-import { Block, Light, Meter, Motion, Park, RGB, Room, Sign, gold, ink, ivory, orange, out, pair, seq, teal, wood } from "./kit";
+import { Block, Light, Meter, Motion, RGB, Room, Sign, gold, ink, ivory, orange, out, pair, seq, teal, wood } from "./kit";
 
 
 export function Stop({ school }: { school: boolean }) {
@@ -11,7 +12,7 @@ export function Stop({ school }: { school: boolean }) {
   const walker = useRef({ to: 0, red: false, run: -1 });
   return (
     <>
-      <Park />
+      <Transit school={school} />
       <Slab at={[0, -32]} size={[820, 117]} color="#dac8ad" />
       <Block p={[-107, 67, -52]} d={[134, 133, 36]} c={school ? "#ed9854" : "#426982"} />
       <Block p={[-107, 136, -47]} d={[150, 11, 70]} c={school ? ink : teal} />
@@ -104,10 +105,10 @@ export function Parking() {
 export function Ambulance() {
   return (
     <>
-      <Park />
+      <Garage rescue />
       <Slab at={[0, 50]} size={[890, 232]} color="#556373" />
       {seq(12).map((i) => (
-        <Slab key={i} size={[33, 4]} at={[i * 65 - 350, 112]} color={ivory} y={1} />
+        <Slab key={i} size={[33, 4]} at={[i * 65 - 350, 89]} color={ivory} y={1} />
       ))}
       <Block p={[0, 74, -147]} d={[390, 152, 63]} c="#d0e1db" />
       <Sign p={[0, 127, -113]} w={190} h={28} c="#bd403a" text="119    응급 출동" />
@@ -154,7 +155,7 @@ export function Ambulance() {
 export function Battery() {
   return (
     <>
-      <Park />
+      <Garage rescue={false} />
       <Slab size={[592, 292]} at={[0, 0]} color="#677d82" />
       <Block p={[-89, 77, 0]} d={[78, 155, 55]} c={ivory} />
       <Block p={[-89, 86, 29]} d={[65, 122, 5]} c={ink} />
@@ -183,8 +184,8 @@ export function Bike({ night = false, wheels }: { night?: boolean; wheels?: RefO
     <>
       {!night && (
         <>
-          <Park />
-          <Slab at={[0, 30]} size={[730, 160]} color="#456477" />
+          <CyclePark />
+          <Slab at={[0, 35]} size={[1150, 160]} color="#456477" />
         </>
       )}
       {pair.map((k, n) => (
