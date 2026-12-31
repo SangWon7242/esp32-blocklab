@@ -154,10 +154,10 @@ export function Table({ w = 245 }: { w?: number }) {
     </>
   );
 }
-export function Booth({ text, c = orange }: { text: string; c?: string }) {
+export function Booth({ text, c = orange, indoor }: { text: string; c?: string; indoor?: boolean }) {
   return (
     <>
-      <Park />
+      {indoor ? <Room wall="#9fbcbf" window={false} plant={false}/> : <Park />}
       <Slab size={[580, 305]} at={[0, 0]} color="#f1ce99" />
       {pair.map((k) => (
         <Block key={k} p={[k * 130, 90, -32]} d={[11, 180, 11]} c={wood} />

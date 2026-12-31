@@ -1,3 +1,4 @@
+import { Athletics, CyclePark, Greenhouse, Interior } from "../Venue";
 import { useRef } from "react";
 import { At, Cyl, Person, Slab, mat } from "../../kit";
 import { useTick } from "../../api";
@@ -30,7 +31,7 @@ export function Hall({ n }: { n: string }) {
     home = n === "25";
   return (
     <>
-      <Park />
+      {gate || home ? <Park /> : <Interior name="Parcel" />}
       <Slab at={[0, 10]} size={[182, 510]} color="#d4c8b7" />
       <Block p={[0, 87, -100]} d={[426, 184, 22]} c={home ? "#b06349" : "#edcc91"} />
       <Block p={[0, 177, -63]} d={[454, 16, 106]} c={gate ? teal : ink} />
@@ -88,7 +89,7 @@ export function Garden({ n }: { n: string }) {
     forest = n === "29";
   return (
     <>
-      {lab ? <Room wall="#9ac7b2" plant="monstera" /> : <Park />}
+      {lab ? <Room wall="#9ac7b2" plant="monstera" /> : hot ? <Athletics/> : forest ? <Park/> : <Greenhouse/>}
       {hot ? (
         <>
           <Slab size={[720, 200]} at={[0, 62]} color="#c16342" />
@@ -181,7 +182,7 @@ export function Festival({ id }: { id: string }) {
         </>
       ) : (
         <>
-          <Booth text={menu ? "축제 게임 • 골라 보세요" : "과학관 • 오늘의 안내원"} c={menu ? orange : teal} />
+          <Booth indoor={!menu} text={menu ? "축제 게임 • 골라 보세요" : "과학관 • 오늘의 안내원"} c={menu ? orange : teal} />
           {menu ? (
             <>
               <Meter p={[0, 29, 49]} h={18} w={184} read={() => "14 이동   27 선택   26 복귀"} />
@@ -207,7 +208,7 @@ export function LampPath() {
   });
   return (
     <>
-      <Park />
+      <CyclePark />
       <Slab at={[0, 60]} size={[840, 140]} color={ink} />
       {seq(16).map((i) => (
         <Slab key={i} size={[20, 3]} at={[i * 50 - 380, 61]} color={ivory} y={1} />

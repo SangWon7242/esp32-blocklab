@@ -127,7 +127,7 @@ function Crossing({ school }: { school: boolean }) {
   return (
     <>
       <Stop school={school} />
-      <Slab size={[940, 115]} at={[0, 84]} color={PAL.asphalt} />
+      <Slab size={[1400, 115]} at={[0, 84]} color={PAL.asphalt} />
       {range(7).map((i) => (
         <Slab key={i} size={[55, 8]} at={[0, 44 + i * 14]} color={cream} y={1.2} />
       ))}

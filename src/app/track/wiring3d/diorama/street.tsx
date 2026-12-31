@@ -26,6 +26,33 @@ function Road({ w, d, at, dashes = true, mat }: { w: number; d: number; at: [num
   );
 }
 
+/** 현장 배경에서만 양쪽으로 차도와 보도를 잇는다. 작품 확대와 배선 모형에는 붙이지 않는다. */
+export function StreetSides({river}:{river:boolean}) {
+  const api=useViewerApi();
+  const asphalt=useMemo(()=>toonOwn({color:ASPHALT}),[]);
+  const sidewalk=useMemo(()=>toonOwn({color:"#d8d1c5"}),[]);
+  useEffect(()=>()=>{asphalt.dispose();sidewalk.dispose();},[asphalt,sidewalk]);
+  useFrame(()=>{
+    if (!river) return;
+    const day=api.getState().sim?.inputs.light ?? .75;
+    asphalt.color.set(ASPHALT).multiplyScalar(.55+.45*day);
+    sidewalk.color.set("#d8d1c5").multiplyScalar(.55+.45*day);
+  });
+  return [-1,1].map(side=>(
+    <group key={side} position={[side*(240+(river?120:150)),0,0]}>
+      <Road w={480} d={river?120:130} at={[0,0,river?60:10]} dashes={river} mat={asphalt}/>
+      {river ? <>
+        <Box size={[480,6,110]} at={[0,3,-65]} mat={sidewalk}/>
+        <Box size={[480,9,6]} at={[0,4.5,-7]} mat={toon("#adb5bd")}/>
+      </> : <>
+        <Paving w={480} d={60} at={[0,0,-100]}/>
+        <Paving w={480} d={60} at={[0,0,105]}/>
+        <Box size={[6,0.6,108]} at={[-side*180,4.3,10]} mat={toon(LANE)}/>
+      </>}
+    </group>
+  ));
+}
+
 /* ── 34장: 어두워질수록 밝아지는 가로등 ── */
 
 export const LAMP_ROOM = { w: 240, d: 240 };
