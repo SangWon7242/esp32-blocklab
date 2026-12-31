@@ -1,3 +1,4 @@
+import { ModelBoundary } from "./ModelBoundary";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useMemo } from "react";
 import { modelUrl } from "./ailab";
@@ -16,5 +17,5 @@ function Assembly({ name }: { name: ModelName }) {
 }
 
 export function LessonModel({ name }: { name: ModelName }) {
-  return <Suspense fallback={null}><Assembly name={name} /></Suspense>;
+  return <ModelBoundary url={modelUrl("lesson_sets.glb")}><Suspense fallback={null}><Assembly name={name} /></Suspense></ModelBoundary>;
 }

@@ -1,3 +1,4 @@
+import { ModelBoundary } from "../../track/wiring3d/diorama/ModelBoundary";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useMemo } from "react";
 import type { Material, Mesh } from "three";
@@ -22,5 +23,5 @@ function Loaded({ name, swap }: { name: PropName; swap?: Record<string, Material
 }
 
 export function Prop(p: { name: PropName; swap?: Record<string, Material> }) {
-  return <Suspense fallback={null}><Loaded {...p} /></Suspense>;
+  return <ModelBoundary url={modelUrl("world_props.glb")}><Suspense fallback={null}><Loaded {...p} /></Suspense></ModelBoundary>;
 }

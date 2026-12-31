@@ -1,3 +1,4 @@
+import { TRANSIT } from "@/track/world/roadScale";
 import { isField, fields, fieldMission } from "@/track/world/field";
 import { Workbench, productShot, focusFirst } from "./Workbench";
 import { isArcade, status } from "./FieldStage";
@@ -99,15 +100,11 @@ function TrafficSignal() {
 }
 
 /** 03강은 버스가 보도를 오른쪽에 두고 지나가고(-x 로), 체험 수업은 승용차가 +x 로 지나간다. 둘 다 정지선 앞에서 신호를 기다린다 */
-const WAY = {
-  bus: { dir: -1, start: 268, stop: 141, speed: 96, size: 0.33 },
-  car: { dir: 1, start: -202, stop: -84, speed: 92, size: 0.275 },
-};
 function Crossing({ school }: { school: boolean }) {
   const car = useRef<Group>(null),
     speed = useRef(0),
     seen = useRef({ run: -1 });
-  const way = school ? WAY.car : WAY.bus;
+  const way = school ? TRANSIT.car : TRANSIT.bus;
   useTick((s, dt, w) => {
     if (!car.current) return;
     const pos = car.current.position;
@@ -129,9 +126,9 @@ function Crossing({ school }: { school: boolean }) {
       <Stop school={school} />
       <Slab size={[1400, 115]} at={[0, 84]} color={PAL.asphalt} />
       {range(7).map((i) => (
-        <Slab key={i} size={[55, 8]} at={[0, 44 + i * 14]} color={cream} y={1.2} />
+        <Slab key={i} size={[64, 7]} at={[0, 44 + i * 14]} color={cream} y={1.2} />
       ))}
-      <Slab size={[5, 103]} at={[school ? -31 : 31, 84]} color={cream} y={1.1} />
+      <Slab size={[5, 103]} at={[school ? -48 : 48, 84]} color={cream} y={1.1} />
       <group ref={car} scale={way.size} position={[way.start, 0.6, 84]} rotation={[0, school ? 0 : Math.PI, 0]}>
         {school ? <Car speed={speed} look={{ color: "#ff9422" }} /> : <Bus speed={speed} line="03   해안로" />}
       </group>
@@ -318,8 +315,8 @@ function Installation({ id }: { id: EverydayId }) {
       {buttons.map((d, i) => (
         <At
           key={d.part}
-          at={street ? [70 + i * 26, 0, 18] : [(i - (buttons.length - 1) / 2) * 50, 0, 114]}
-          s={street ? 0.62 : 0.9}
+          at={id === "23-button-king" ? [55, 0, 65] : street ? [72 + i * 26, 0, -16] : [(i - (buttons.length - 1) / 2) * 50, 0, 114]}
+          s={id === "23-button-king" ? 0.47 : street ? 0.62 : 0.9}
         >
           <Cyl at={[0, 17, 0]} r={9} r2={7.5} h={34} mat={mat(cream)} />
           <Cyl at={[0, 35, 0]} r={12.5} h={4} mat={mat(ink)} />
@@ -354,7 +351,7 @@ export function lessonWorld(id: LessonId): WorldDef {
   const context = everyday(id) ? applications[id] : undefined;
   const dusk =
     arcade ||
-    field === "34-street-lamp" ||
+
     field === "08-access-control" ||
     field === "37-mood-light" ||
     lesson.theme === "stage" ||
@@ -401,7 +398,7 @@ export function lessonWorld(id: LessonId): WorldDef {
             {
               id: "plaza",
               name: field || context ? "현장" : "광장",
-              pos: arcade
+              pos: id === "23-button-king" ? [38, 102, 231] : arcade
                 ? [0, 184, 478]
                 : field
                   ? [58, 230, 523]
@@ -414,8 +411,9 @@ export function lessonWorld(id: LessonId): WorldDef {
                         : station
                           ? [6, 190, 500]
                           : [78, 196, 483],
-              look: [station ? -62 : crossing && !school ? -42 : 0, arcade ? 123 : field ? 100 : station ? 88 : y, 0],
+              look: id === "23-button-king" ? [0, 25, 0] : [station ? -62 : crossing && !school ? -42 : 0, arcade ? 123 : field ? 100 : station ? 88 : y, 0],
             },
+            ...(id==="23-button-king"?[{id:"tail",name:"후미등",pos:[-143,61,42] as [number,number,number],look:[-25,34,0] as [number,number,number]}]:[]),
             ...(field && !focusFirst(field) ? [productShot(field)] : []),
             { id: "front", name: "정면", pos: arcade ? [0, 190, 318] : [0, y + 56, 320], look: [0, arcade ? 162 : y, 0] },
             { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },

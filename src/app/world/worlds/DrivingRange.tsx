@@ -25,6 +25,7 @@ function ribbon(a: number, b: number, y: number) {
 const KERBS = track.length * 2;
 function Road() {
   const surface = useMemo(() => ribbon(-ROAD, ROAD, 1), []);
+  const edges = useMemo(() => [-1, 1].map(k => ribbon(k * ROAD - 2, k * ROAD - 1, 1.15)), []);
   const asphalt = useMemo(() => new THREE.MeshStandardMaterial({ color: "#46525f", roughness: 0.92, side: THREE.DoubleSide }), []);
   const kerb = useRef<THREE.InstancedMesh>(null), dash = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -39,16 +40,17 @@ function Road() {
     };
     track.forEach((_, i) => {
       [-1, 1].forEach((side, k) => { put(kerb.current, i * 2 + k, i, side * (ROAD + 2.5), 1.06); kerb.current?.setColorAt(i * 2 + k, (i >> 1) % 2 ? red : white); });
-      if (i % 3 === 0) put(dash.current, i / 3, i, 0, 1);
+      if (i % 3 === 0) put(dash.current, i / 3, i, 0, 1.32);
     });
     for (const m of [kerb.current, dash.current]) if (m) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
-    return () => { surface.dispose(); asphalt.dispose(); };
-  }, [surface, asphalt]);
+    return () => { surface.dispose(); edges.forEach(g => g.dispose()); asphalt.dispose(); };
+  }, [surface, asphalt, edges]);
   return (
     <>
+      {edges.map((edge,i) => <mesh key={i} geometry={edge} receiveShadow><meshStandardMaterial color="#eeeadd" side={THREE.DoubleSide}/></mesh>)}
       <mesh geometry={surface} material={asphalt} receiveShadow />
       <instancedMesh ref={kerb} args={[undefined, undefined, KERBS]} receiveShadow><boxGeometry args={[1, 2.4, 6]} /><meshStandardMaterial roughness={0.8} /></instancedMesh>
-      <instancedMesh ref={dash} args={[undefined, undefined, track.length / 3]}><boxGeometry args={[1, 0.4, 1.6]} /><meshStandardMaterial color="#dfe6ea" roughness={0.9} /></instancedMesh>
+      <instancedMesh ref={dash} args={[undefined, undefined, track.length / 3]}><boxGeometry args={[1, 0.3, 1.1]} /><meshStandardMaterial color="#dfe6ea" roughness={0.9} /></instancedMesh>
     </>
   );
 }

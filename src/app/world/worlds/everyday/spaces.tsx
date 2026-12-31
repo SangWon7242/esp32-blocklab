@@ -1,4 +1,6 @@
-import { Athletics, CyclePark, Greenhouse, Interior } from "../Venue";
+import { CyclePath } from "../CyclePath";
+import { BIKE_SCALE } from "@/track/world/roadScale";
+import { Athletics, Greenhouse, Interior } from "../Venue";
 import { useRef } from "react";
 import { At, Cyl, Person, Slab, mat } from "../../kit";
 import { useTick } from "../../api";
@@ -23,7 +25,7 @@ import {
   teal,
   wood,
 } from "./kit";
-import { Bed, Plant } from "../../../track/wiring3d/plants";
+import { Bed, Plant, Sprout } from "../../../track/wiring3d/plants";
 import { ridePath } from "@/track/world/arrivals";
 import { RidingBike } from "./rider";
 export function Hall({ n }: { n: string }) {
@@ -117,7 +119,15 @@ export function Garden({ n }: { n: string }) {
             // 온실의 텃밭: 뒤에는 토마토, 앞에는 상추
             pair.map((k) => (
               <At key={k} at={[k * 140, 4, -20]}>
-                <Bed w={74} d={126} crops={[[-18, -36, "tomato", 1.05], [18, -38, "tomato", 1.12], [-19, 6, "lettuce", 1.25], [2, 14, "lettuce", 1.1], [21, 4, "lettuce", 1.2], [-20, 42, "lettuce", 1.15], [1, 44, "lettuce", 1.3], [22, 40, "lettuce", 1.1]]} />
+                <Bed w={74} d={126} crops={[]} />
+                {([[-18, -36, "tomato", 1.05], [18, -38, "tomato", 1.12], [-19, 6, "lettuce", 1.25], [2, 14, "lettuce", 1.1], [21, 4, "lettuce", 1.2], [-20, 42, "lettuce", 1.15], [1, 44, "lettuce", 1.3], [22, 40, "lettuce", 1.1]] as const).map(([x,z,kind,scale],i)=>
+                 <At key={i} at={[x,20.6,z]} s={scale}>
+                  <Motion update={(g,s,dt,t)=>{
+                    const f=out(s)?.fan??0;
+                    const target=f*(.13+.048*Math.sin(t*6+i+k)+.03*Math.sin(t*9+z));
+                    g.rotation.x+=(target-g.rotation.x)*(dt?1-Math.exp(-dt*6):1);
+                  }}><At at={[0,0,0]} rotY={x+z}><Sprout kind={kind}/></At></Motion>
+                 </At>)}
               </At>
             ))
           )}
@@ -208,11 +218,7 @@ export function LampPath() {
   });
   return (
     <>
-      <CyclePark />
-      <Slab at={[0, 60]} size={[840, 140]} color={ink} />
-      {seq(16).map((i) => (
-        <Slab key={i} size={[20, 3]} at={[i * 50 - 380, 61]} color={ivory} y={1} />
-      ))}
+      <CyclePath loop/>
       {[-1, 0, 1].map((i) => (
         <At key={i} at={[i * 130, 0, -27]}>
           <Cyl at={[0, 69, 0]} r={5} h={138} mat={mat(ink)} />
@@ -223,12 +229,12 @@ export function LampPath() {
       <Motion
         update={(g, _s, _dt, t) => {
           const at = ridePath(t * RIDE);
-          travelled.current = (t * RIDE) / 0.45;
-          g.position.set(at.x, 1, at.z);
+          travelled.current = (t * RIDE) / BIKE_SCALE;
+          g.position.set(at.x, .58, at.z);
           g.rotation.y = at.turn;
         }}
       >
-        <At at={[0, 0, 0]} s={0.45}>
+        <At at={[0, 0, 0]} s={BIKE_SCALE}>
           <RidingBike travelled={() => travelled.current} />
         </At>
       </Motion>

@@ -99,9 +99,15 @@ export function SensorPanel({ store, devices, real, measured, game, compact }: P
                 return (
                   <div key={key} className={row}><span>{label}</span>
                     <button type="button" disabled={real} data-testid={`world-sensor-${d.kind}`} aria-pressed={inputs.pressed[d.part] === true}
-                      onPointerDown={() => set((i) => { i.pressed[d.part] = true; })} onPointerUp={() => set((i) => { i.pressed[d.part] = false; })} onPointerLeave={() => set((i) => { i.pressed[d.part] = false; })}
+                      onPointerDown={(event) => {
+                        if (!event.isPrimary || event.button !== 0) return;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        set((i) => { i.pressed[d.part] = true; });
+                      }}
+                      onLostPointerCapture={() => set((i) => { i.pressed[d.part] = false; })}
+                      onBlur={() => set((i) => { i.pressed[d.part] = false; })}
                       onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") set((i) => { i.pressed[d.part] = true; }); }} onKeyUp={() => set((i) => { i.pressed[d.part] = false; })}
-                      className="h-8 rounded-md border border-black/15 px-3 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#1d2733]/50 disabled:opacity-60 aria-pressed:bg-[#1d2733] aria-pressed:text-white">
+                      className="h-8 touch-none rounded-md border border-black/15 px-3 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#1d2733]/50 disabled:opacity-60 aria-pressed:bg-[#1d2733] aria-pressed:text-white">
                       {inputs.pressed[d.part] ? "누르는 중" : real ? "안 눌림" : "누르고 있기"}
                     </button>
                   </div>

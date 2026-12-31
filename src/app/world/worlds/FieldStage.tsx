@@ -1,3 +1,4 @@
+import { CrossingTraffic, RiverTraffic } from "./StreetLife";
 import { StreetSides } from "../../track/wiring3d/diorama/street";
 import { Interior, interiors, Rail, RoofGarden, Venue } from "./Venue";
 import { Apron } from "./apron";
@@ -390,6 +391,7 @@ function Avenue({ id }: { id: FieldId }) {
       {seq(9).map(i=><Tree key={i} at={[(i-4)*92,-4,-248-(i%3)*56]} s={.48+(i%3)*.12}/>)}
       <Rail z={-157}/>
     </>}
+    {!cane && (river ? <RiverTraffic/> : <CrossingTraffic/>)}
     {!cane && <StreetSides river={river}/>}
     {!cane && pair.map(k=><At key={k} at={[k*187,0,river?-57:-98]}>
       <Cyl at={[0,62,0]} h={124} r={3} mat={mat(ink)}/>

@@ -44,7 +44,16 @@ export function CameraController({ def, active }: { def: WorldDef; active: boole
 
   useEffect(() => {
     const s = st.current, el = gl.domElement;
-    const go = (i: number) => { s.shot = (i + def.shots.length) % def.shots.length; s.goal = poseOf(def.shots[s.shot]); s.goal.dist *= s.fit; s.base = s.goal.dist; };
+    const key="aiot.shot."+def.id;
+    const remember=def.shots.some(shot=>shot.id==="product");
+    const go = (i: number) => { s.shot = (i + def.shots.length) % def.shots.length; s.goal = poseOf(def.shots[s.shot]); s.goal.dist *= s.fit; s.base = s.goal.dist;
+      if(remember)try{sessionStorage.setItem(key,def.shots[s.shot].id);}catch{/* private browser */}
+    };
+    if(remember)try{
+      const saved=sessionStorage.getItem(key);
+      const index=def.shots.findIndex(shot=>shot.id===saved);
+      if(index>0){go(index);Object.assign(s,poseOf(def.shots[index]));}
+    }catch{/* private browser */}
     const w = api.getState().world;
     if (w) w.cam = { reset: () => go(0), next: () => go(s.shot + 1), shot: () => def.shots[s.shot].name };
 
@@ -157,6 +166,7 @@ export function CameraController({ def, active }: { def: WorldDef; active: boole
       const v = Math.max(180, g.dist * 0.55) * dt;
       g.target.addScaledVector(tmp.right, kx * v).addScaledVector(tmp.fwd, kz * v);
     }
+    if(def.id==="28-two-buzzers" && s.shot===0) g.target.x=Number(api.getState().world?.facts.rescueX??0);
     g.target.x = THREE.MathUtils.clamp(g.target.x, def.bounds.min[0], def.bounds.max[0]);
     g.target.z = THREE.MathUtils.clamp(g.target.z, def.bounds.min[1], def.bounds.max[1]);
     const k = 1 - Math.exp(-dt * 7);
