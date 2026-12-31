@@ -257,7 +257,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
           <div className="min-h-0 flex-1 lg:overflow-y-auto">
             {experiment && (
               <section id="chapter-panel-experiment" role="tabpanel" aria-labelledby="chapter-tab-experiment" hidden={panel !== "experiment"}>
-                <ExperimentPanel key={chapterId} task={experiment} />
+                <ExperimentPanel key={chapterId} chapterId={chapterId} task={experiment} />
               </section>
             )}
             <section
