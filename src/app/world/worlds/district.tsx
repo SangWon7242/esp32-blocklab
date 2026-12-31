@@ -354,7 +354,7 @@ export function lessonWorld(id: LessonId): WorldDef {
   const context = everyday(id) ? applications[id] : undefined;
   const dusk =
     arcade ||
-    field === "34-street-lamp" ||
+
     field === "08-access-control" ||
     field === "37-mood-light" ||
     lesson.theme === "stage" ||
@@ -416,6 +416,7 @@ export function lessonWorld(id: LessonId): WorldDef {
                           : [78, 196, 483],
               look: [station ? -62 : crossing && !school ? -42 : 0, arcade ? 123 : field ? 100 : station ? 88 : y, 0],
             },
+            ...(id==="23-button-king"?[{id:"tail",name:"후미등",pos:[-335,134,82] as [number,number,number],look:[-58,76,0] as [number,number,number]}]:[]),
             ...(field && !focusFirst(field) ? [productShot(field)] : []),
             { id: "front", name: "정면", pos: arcade ? [0, 190, 318] : [0, y + 56, 320], look: [0, arcade ? 162 : y, 0] },
             { id: "above", name: "위에서", pos: [-130, 410, 160], look: [0, 20, 0] },

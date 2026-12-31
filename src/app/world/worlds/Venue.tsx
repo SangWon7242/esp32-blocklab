@@ -1,8 +1,9 @@
+import { ModelBoundary } from "../../track/wiring3d/diorama/ModelBoundary";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useMemo } from "react";
 import { modelUrl } from "../../track/wiring3d/diorama/ailab";
 import { Ground, Slab, Tree } from "../kit";
-import { Block, pair, seq, ink, ivory, teal } from "./everyday/kit";
+import { Block, Motion, pair, seq, ink, ivory, teal } from "./everyday/kit";
 
 export const interiors = {
   "08-access-control": "Security",
@@ -31,10 +32,13 @@ function Model({ name }: { name: VenueName }) {
 }
 
 export function Venue({ name }: { name: VenueName }) {
+  const fallback = name === "Skyline" ? null : <Block p={[0, 138, -230]} d={[1040, 284, 10]} c="#a2b6bb" />;
   return (
-    <Suspense fallback={null}>
-      <Model name={name} />
-    </Suspense>
+    <ModelBoundary url={modelUrl("venues.glb")} fallback={fallback}>
+      <Suspense fallback={fallback}>
+        <Model name={name} />
+      </Suspense>
+    </ModelBoundary>
   );
 }
 
@@ -155,9 +159,17 @@ export function Garage({ rescue }: { rescue: boolean }) {
       {pair.map((k) => (
         <group key={k} position={[k * 275, 0, -162]}>
           <Block p={[0, 66, 0]} d={[141, 135, 13]} c={ink} />
-          {seq(8).map((i) => (
-            <Block key={i} p={[0, 8 + 16 * i, 8]} d={[129, 14, 5]} c={i === 5 ? "#365566" : "#84949e"} />
-          ))}
+          <Motion
+            update={(g, s) => {
+              const lift = rescue ? Number(s.world?.facts.door ?? 0) : 0;
+              g.scale.y = 1 - 0.95 * lift;
+              g.position.y = 128 * (1 - g.scale.y);
+            }}
+          >
+            {seq(8).map((i) => (
+              <Block key={i} p={[0, 8 + 16 * i, 8]} d={[129, 14, 5]} c={i === 5 ? "#365566" : "#84949e"} />
+            ))}
+          </Motion>
           <Slab size={[5, 84]} at={[0, 64]} color={ivory} y={1.2} />
           {pair.map((side) => (
             <Block key={side} p={[side * 86, 16, 52]} d={[8, 35, 8]} c="#ffbf44" />

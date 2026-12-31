@@ -196,11 +196,11 @@ export function Crosswalk() {
       </group>
       <group position={[0, 6, -100]}>
         <Slider axis="x" sensor={-54 + 12} start={110} min={-54 + 12 + 6} max={140} label="보행자" text="신호등 쪽으로 끌어 보세요. 10cm 안에 오면 초록불이 켜지고 차단기가 올라가요." tagY={108}>
-          <group rotation={[0, -Math.PI / 2, 0]} scale={0.8}><PersonFigure shirt="#e8590c" /></group>
+          <group rotation={[0, -Math.PI / 2, 0]} scale={0.8}><PersonFigure shirt="#286bce" /></group>
         </Slider>
       </group>
-      {/* 길 건너편에서 기다리는 사람 (눈에 보이는 장식, 끄는 사람은 회로의 초음파 앞에 있다) */}
-      <group position={[110, 6, 112]} rotation={[0, Math.PI, 0]} scale={0.8}><PersonFigure shirt="#e8590c" /></group>
+      {/* 월드의 보행자는 별도 경로를 따라 걷는다. */}
+      {!api.getState().world && <group position={[110, 6, 112]} rotation={[0, Math.PI, 0]} scale={0.8}><PersonFigure shirt="#e8590c" /></group>}
       <Tree at={[-122, 6, -110]} s={0.8} />
     </group>
   );

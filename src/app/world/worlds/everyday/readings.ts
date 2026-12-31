@@ -21,6 +21,7 @@ export function everydayReadings(id: EverydayId, s: ViewerState, v: ReturnType<t
   if (id === "14-light-sensor" && !s.world?.real) add("주변 밝기", pc(i.light));
   if (id === "03-traffic-light" || id === "90-first-signal")
     add("신호", ["빨강", "노랑", "초록"].filter((_, k) => !!v.leds[k]).join(" · ") || "꺼짐");
+  if(id==="23-button-king" && s.world?.facts.press)add("버튼",String(s.world.facts.press));
   if (id === "27-led-bar") add("표시등", v.leds.filter(Boolean).length + " / 8");
   if (v.leds.length === 1 && v.leds[0] !== undefined) add("LED 출력", pc(v.leds[0]));
   if (v.angle !== undefined) add("서보 명령", Math.round(v.angle) + "°");

@@ -3,7 +3,7 @@ import { pads } from "@/track/world/fieldInputs";
 import { useBuzzerSound } from "../track/wiring3d/useBuzzerSound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
-import { Bug, Camera, ChevronDown, ChevronUp, Code2, Lightbulb, OctagonX, Play, Plug, RotateCcw, Square, Volume2, VolumeX, X } from "lucide-react";
+import { Bug, ChevronDown, ChevronUp, Code2, Lightbulb, OctagonX, Play, Plug, RotateCcw, Square, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getChapter } from "@/track/content";
@@ -22,6 +22,7 @@ import { LegacyStage } from "./LegacyStage";
 import { useWorldDevices, useWorldSim, type RunMode } from "./runtime";
 import { SensorPanel, sensorPanelDevices } from "./SensorPanel";
 import { useWorldScreen } from "./screen";
+import { NightToggle, ShotControl } from "./ShotControls";
 import { WorldCanvas } from "./WorldCanvas";
 import { loadWorld } from "./worlds";
 
@@ -298,8 +299,9 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
         )}
 
         {/* 아래 오른쪽: 시점 · 디버깅 */}
-        <div className="absolute right-3 bottom-3 flex items-center gap-1.5">
-          <Button size="sm" variant="outline" className="h-9 bg-white/92" onClick={() => runtime.cam?.next()} title="다음 시점 (V) · 처음 시점 (R)" data-testid="world-shot"><Camera className="size-3.5" />{hud.shot || "시점"}</Button>
+        <div className="pointer-events-none absolute right-3 bottom-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 *:pointer-events-auto">
+          {chapterId === "23-button-king" && <NightToggle runtime={runtime} />}
+          <ShotControl shots={def?.shots ?? []} current={hud.shot} onNext={() => runtime.cam?.next()} />
           {runner && (
             <Button size="sm" variant="outline" className={cn("h-9 bg-white/92", codeView !== null && "bg-[#1d2733] text-white hover:bg-[#1d2733] hover:text-white")} aria-pressed={codeView !== null} data-testid="world-code-toggle"
               onClick={() => { setDebug(false); setCodeView((v) => (v === null ? runner.getCode() ?? "" : null)); }}><Code2 className="size-3.5" />코드</Button>

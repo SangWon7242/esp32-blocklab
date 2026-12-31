@@ -1,11 +1,30 @@
+import { dispatch, rescueStart, emptyRegister, shiftExample } from "@/track/world/venueMotion";
+import { useTick } from "../../api";
+import { CatmullRomCurve3, Vector3 } from "three";
 import { CyclePark, Garage, Transit } from "../Venue";
 import { useRef, type RefObject } from "react";
 import type { Group } from "three";
 import { At, Ball, Box, Car, Cyl, Person, Slab, mat } from "../../kit";
 import { setInput, unmeasured, useWorldApi } from "../../api";
 import { Interactable } from "../../interact";
-import { Block, Light, Meter, Motion, RGB, Room, Sign, gold, ink, ivory, orange, out, pair, seq, teal, wood } from "./kit";
-
+import {
+  Block,
+  Light,
+  Meter,
+  Motion,
+  RGB,
+  Room,
+  Sign,
+  gold,
+  ink,
+  ivory,
+  orange,
+  out,
+  pair,
+  seq,
+  teal,
+  wood,
+} from "./kit";
 
 export function Stop({ school }: { school: boolean }) {
   const gait = useRef({ speed: 0 });
@@ -103,59 +122,132 @@ export function Parking() {
 }
 
 export function Ambulance() {
+  const vehicle = useRef<Group>(null),
+    speed = useRef(0),
+    state = useRef(rescueStart()),
+    run = useRef(-1);
+  useTick((s, dt, w) => {
+    if (run.current !== w.run || !s.running) {
+      state.current = rescueStart();
+      run.current = w.run;
+    }
+    const r = state.current;
+    dispatch(r, out(s)?.hz ?? 0, s.running ? dt : 0);
+    speed.current = r.speed / 0.66;
+    if (vehicle.current) vehicle.current.position.x = r.x;
+    w.facts.rescueX = r.x;
+    w.facts.door = r.door;
+  });
   return (
     <>
       <Garage rescue />
-      <Slab at={[0, 50]} size={[890, 232]} color="#556373" />
-      {seq(12).map((i) => (
-        <Slab key={i} size={[33, 4]} at={[i * 65 - 350, 89]} color={ivory} y={1} />
+      <Slab at={[0, 50]} size={[1300, 232]} color="#556373" />
+      {seq(20).map((i) => (
+        <Slab key={i} size={[33, 4]} at={[i * 65 - 620, 89]} color={ivory} y={1} />
       ))}
       <Block p={[0, 74, -147]} d={[390, 152, 63]} c="#d0e1db" />
       <Sign p={[0, 127, -113]} w={190} h={28} c="#bd403a" text="119    응급 출동" />
-      <At at={[0, 0, 0]} s={0.66}>
-        <Car look={{ color: ivory, kind: "truck" }} />
-        {/* 옆면(위로 갈수록 안으로 기운다)에 붙인 빨간 띠와 십자 */}
-        {pair.map((z) => (
-          <group key={z}>
-            {(
-              [
-                [-78, 98, 196, 9],
-                [-78, 134, 46, 14],
-                [-78, 134, 14, 46],
-              ] as const
-            ).map(([x, y, w, h]) => (
-              <Box
-                key={w}
-                size={[w, h, 1.6]}
-                at={[x, y, z * (78 - (11.7 * (y - 86)) / 90)]}
-                rot={[z * -0.129, 0, 0]}
-                mat={mat("#e9463c")}
-                cast={false}
-              />
-            ))}
+      <group ref={vehicle}>
+        <At at={[0, 0, 0]} s={0.66}>
+          <Car speed={speed} look={{ color: ivory, kind: "truck" }} />
+          {/* 옆면(위로 갈수록 안으로 기운다)에 붙인 빨간 띠와 십자 */}
+          {pair.map((z) => (
+            <group key={z}>
+              {(
+                [
+                  [-78, 98, 196, 9],
+                  [-78, 134, 46, 14],
+                  [-78, 134, 14, 46],
+                ] as const
+              ).map(([x, y, w, h]) => (
+                <Box
+                  key={w}
+                  size={[w, h, 1.6]}
+                  at={[x, y, z * (78 - (11.7 * (y - 86)) / 90)]}
+                  rot={[z * -0.129, 0, 0]}
+                  mat={mat("#e9463c")}
+                  cast={false}
+                />
+              ))}
+            </group>
+          ))}
+        </At>
+        {pair.map((k) => (
+          <group key={k}>
+            <Light
+              p={[k * 18 - 32, 121, 0]}
+              d={[34, 11, 48]}
+              color={k > 0 ? "#209dff" : "#ff2121"}
+              read={(s) => {
+                const hz = out(s)?.hz ?? 0;
+                return hz && (k > 0 ? hz < 850 : hz >= 850) ? 1 : 0;
+              }}
+            />
           </group>
         ))}
-      </At>
-      {pair.map((k) => (
-        <group key={k}>
+      </group>
+    </>
+  );
+}
+
+const cable = new CatmullRomCurve3(
+  [
+    [-49, 96, 13],
+    [-36, 71, 36],
+    [-33, 17, 61],
+    [-13, 9, 68],
+    [-8, 29, 66],
+    [-7, 45, 56],
+  ].map(([x, y, z]) => new Vector3(x, y, z)),
+);
+
+function Register() {
+  const reg = useRef(emptyRegister()),
+    count = useRef(0),
+    run = useRef(-1);
+  useTick((s, dt, w) => {
+    if (run.current !== w.run || !s.running) {
+      reg.current = emptyRegister();
+      run.current = w.run;
+      count.current = 0;
+    }
+    const leds = out(s)?.leds;
+    if (!leds?.some((x) => x !== undefined)) return;
+    count.current = shiftExample(reg.current, leds.map((x) => (x ? "1" : "0")).join(""), dt);
+  });
+  return (
+    <group position={[70, 154, -85]}>
+      <Block p={[0, 0, 0]} d={[175, 39, 5]} c={ink} />
+      <Meter
+        p={[0, 10, 4]}
+        w={171}
+        h={17}
+        read={() => (count.current === 8 ? "원리 예시 · 동시 출력" : "원리 예시 · 전송 " + count.current + "/8")}
+      />
+      {seq(8).map((i) => (
+        <group key={i} position={[(i - 3.5) * 19, 0, 5]}>
           <Light
-            p={[k * 18 - 32, 121, 0]}
-            d={[34, 11, 48]}
-            color={k > 0 ? "#209dff" : "#ff2121"}
-            read={(s) => {
-              const hz = out(s)?.hz ?? 0;
-              return hz && (k > 0 ? hz < 850 : hz >= 850) ? 1 : 0;
-            }}
+            p={[0, -2, 0]}
+            d={[14, 6, 2]}
+            color="#ffb234"
+            read={() => Number(reg.current.pending[i + count.current - 8] ?? 0)}
           />
+          <Light p={[0, -12, 0]} d={[14, 6, 2]} color="#48eda9" read={() => Number(reg.current.latched[i])} />
         </group>
       ))}
-    </>
+    </group>
   );
 }
 export function Battery() {
   return (
     <>
       <Garage rescue={false} />
+      <Register />
+      <mesh material={mat("#202739")} castShadow>
+        <tubeGeometry args={[cable, 36, 3, 8, false]} />
+      </mesh>
+      <Cyl at={[-7, 45, 54]} rot={[Math.PI / 2, 0, 0]} h={24} r={7} mat={mat(gold)} />
+      <Cyl at={[-50, 96, 13]} rot={[0, 0, Math.PI / 2]} h={12} r={7} mat={mat(ink)} />
       <Slab size={[592, 292]} at={[0, 0]} color="#677d82" />
       <Block p={[-89, 77, 0]} d={[78, 155, 55]} c={ivory} />
       <Block p={[-89, 86, 29]} d={[65, 122, 5]} c={ink} />
@@ -173,23 +265,55 @@ export function Battery() {
         <Car look={{ color: "#28c6c9" }} />
       </At>
       <Meter p={[-89, 14, 29]} w={69} h={19} read={(s) => (out(s)?.leds.filter(Boolean).length ?? 0) + " / 8"} />
-      <Sign p={[70, 124, -85]} w={157} h={33} text="전기차 잔량 모형" c={teal} />
+      <Sign p={[70, 118, -85]} w={157} h={26} text="전기차 잔량 모형" c={teal} />
       <Block p={[70, 55, -88]} d={[8, 111, 6]} c={ink} />
     </>
   );
 }
 /** 자전거. night: 자전거만 (달리는 장면이 배경을 따로 깐다). wheels 를 주면 바퀴를 돌릴 수 있다 */
 export function Bike({ night = false, wheels }: { night?: boolean; wheels?: RefObject<(Group | null)[]> }) {
+  const press = useRef({ run: -1, held: 0, last: 0 });
+  useTick((s, dt, w) => {
+    if (night) return;
+    if (!s.running || press.current.run !== w.run) press.current = { run: w.run, held: 0, last: 0 };
+    const b = s.devices.find((d) => d.kind === "button"),
+      v = press.current;
+    if (!s.running || !b || unmeasured(s, b)) {
+      w.facts.press = "";
+      return;
+    }
+    if (s.sim?.inputs.pressed[b.part]) {
+      v.held += dt;
+    } else {
+      if (v.held) {
+        v.last = v.held;
+        v.held = 0;
+      }
+    }
+    w.facts.press = v.held || v.last ? (v.held ? "누르는 중 " : "직전 ") + (v.held || v.last).toFixed(2) + "초" : "";
+  });
   return (
     <>
       {!night && (
         <>
           <CyclePark />
-          <Slab at={[0, 35]} size={[1150, 160]} color="#456477" />
+          {pair.map((k) => (
+            <Slab key={k} at={[0, 35 + k * 74]} y={0.7} size={[3000, 3]} color={ivory} />
+          ))}
+          {seq(26).map((i) => (
+            <Slab key={i} at={[(i - 12) * 66, 36]} size={[30, 3]} color="#deb359" y={0.7} />
+          ))}
+          <Slab at={[0, 35]} size={[3000, 160]} color="#456477" />
         </>
       )}
       {pair.map((k, n) => (
-        <group key={k} position={[k * 74, 40, 0]} ref={(g) => { if (wheels) wheels.current[n] = g; }}>
+        <group
+          key={k}
+          position={[k * 74, 40, 0]}
+          ref={(g) => {
+            if (wheels) wheels.current[n] = g;
+          }}
+        >
           <mesh material={mat(ink)} castShadow>
             <torusGeometry args={[35.5, 3.5, 8, 32]} />
           </mesh>
