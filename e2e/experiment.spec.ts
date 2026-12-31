@@ -25,3 +25,21 @@ for (const width of [390, 1366]) {
     await expect(page.getByRole("alert").filter({ hasText: "SyntaxError" })).toBeVisible();
   });
 }
+
+test("주차장 재생 장면과 코드 결과 연결", async ({ page }) => {
+  await page.goto("/#/track/46-parking-spots");
+  await page.getByRole("tab", { name: "코드 실험" }).click();
+  await page.getByRole("button", { name: "실험 실행" }).click();
+  const scene = page.getByTestId("parking-scene");
+  await expect(scene).toHaveAttribute("data-display", "1");
+  await expect(scene).toContainText("한 번 튄 신호");
+  await page.getByRole("button", { name: "다시 재생" }).click();
+  await expect(scene).toHaveAttribute("data-display", "-");
+  await expect(scene).toHaveAttribute("data-display", "1");
+  await page.getByLabel("실험 상황").selectOption("4");
+  await expect(scene).toHaveAttribute("data-display", "0");
+  await page.getByRole("button", { name: "이전", exact: true }).click();
+  await expect(scene).toHaveAttribute("data-display", "-");
+  await page.locator("#experiment-code").fill("def decide(a,b,c,sensor): return 1");
+  await expect(scene).toHaveCount(0);
+});

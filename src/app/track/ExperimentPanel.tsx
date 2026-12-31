@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Experiment } from "@/track/experiments";
 import { runExperiment } from "@/pysim/experiment";
 
+const ParkingReplay = lazy(() => import("./ParkingReplay"));
+
 type Trial = { source: string; values: string[] };
 
-export function ExperimentPanel({ task }: { task: Experiment }) {
+export function ExperimentPanel({ task, chapterId }: { task: Experiment; chapterId: string }) {
   const [code, setCode] = useState(task.starter);
   const [trials, setTrials] = useState<Trial[]>([]);
   const [busy, setBusy] = useState(false);
@@ -134,6 +136,11 @@ export function ExperimentPanel({ task }: { task: Experiment }) {
           <CheckCircle2 className="mr-1 inline size-4" />
           모두 통과했어요! {task.reflect}
         </p>
+      )}
+      {chapterId === "46-parking-spots" && result && !busy && (
+        <Suspense fallback={<p>주차장을 준비하고 있어요…</p>}>
+          <ParkingReplay task={task} values={result.values} />
+        </Suspense>
       )}
       <table className="w-full text-left text-sm tabular-nums">
         <thead className="text-muted-foreground">
