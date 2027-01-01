@@ -214,7 +214,7 @@ function Place({ id }: { id: EverydayId }) {
       return (
         <>
           <Garden n={n} />
-          <At at={[0, 6, 4]} s={0.65}>
+          <At at={[0, 4.5, 4]} s={0.65}>
             <Machine fan />
           </At>
           <Air />
@@ -240,7 +240,7 @@ function Place({ id }: { id: EverydayId }) {
       return (
         <>
           <Festival id={n} />
-          {panel(34, 55, 10, 0.76)}
+          {panel(34, 55.5, 10, 0.70)}
         </>
       );
     case "22-rfid":
@@ -256,7 +256,7 @@ function Place({ id }: { id: EverydayId }) {
       return (
         <>
           <Garden n={n} />
-          {panel(0, 7, 0, 0.9)}
+          {panel(0, n === "26" ? 0 : 4.5, 0, 0.9)}
         </>
       );
     case "27-led-bar":
@@ -267,7 +267,7 @@ function Place({ id }: { id: EverydayId }) {
       return (
         <>
           <Festival id={n} />
-          {panel(0, 55, 0, 0.75)}
+          {panel(0, 55.5, 0, 0.75)}
         </>
       );
   }
@@ -289,7 +289,7 @@ function Installation({ id }: { id: EverydayId }) {
     <>
       <Place id={id} />
       {knob && (
-        <At at={id === "27-led-bar" ? [-20, 0, 116] : id === "18-servo" ? [108, 5, 142] : [104, 0, 116]} s={0.72}>
+        <At at={id === "27-led-bar" ? [-20, 0, 116] : id === "18-servo" ? [150, 5, 127] : [104, 0, 116]} s={id === "27-led-bar" ? 0.72 : 0.56}>
           <Cyl r={25} h={29} at={[0, 15, 0]} mat={mat(ink)} />
           <Interactable
             virtual
@@ -305,6 +305,9 @@ function Installation({ id }: { id: EverydayId }) {
                 g.rotation.y = (0.5 - (s.sim?.inputs.knob[knob.part] ?? 0.5)) * 4.7;
               }}
             >
+              <mesh position={[0, 35, 0]} material={mat("#ffffff", { opacity: 0 })}>
+                <sphereGeometry args={[26, 12, 8]} />
+              </mesh>
               <Cyl r={20} h={13} at={[0, 35, 0]} mat={mat("#e5652f")} />
               <Box at={[0, 42, -10]} size={[4, 3, 18]} mat={mat(cream)} />
             </Motion>
@@ -316,7 +319,7 @@ function Installation({ id }: { id: EverydayId }) {
         <At
           key={d.part}
           at={id === "23-button-king" ? [55, 0, 65] : street ? [72 + i * 26, 0, -16] : [(i - (buttons.length - 1) / 2) * 50, 0, 114]}
-          s={id === "23-button-king" ? 0.47 : street ? 0.62 : 0.9}
+          s={id === "23-button-king" ? 0.47 : street ? 0.62 : 0.72}
         >
           <Cyl at={[0, 17, 0]} r={9} r2={7.5} h={34} mat={mat(cream)} />
           <Cyl at={[0, 35, 0]} r={12.5} h={4} mat={mat(ink)} />
@@ -332,7 +335,7 @@ function Installation({ id }: { id: EverydayId }) {
             <Cyl at={[0, 40, 0]} r={9.5} h={7} mat={mat(i ? PAL.blue : coral)} />
             {/* 작은 단추도 손가락으로 누르기 쉽게 둘레까지 받는다 */}
             <mesh position={[0, 34, 0]} material={mat("#ffffff", { opacity: 0 })}>
-              <sphereGeometry args={[21, 12, 8]} />
+              <sphereGeometry args={[street || id === "23-button-king" ? 21 : 26, 12, 8]} />
             </mesh>
           </Interactable>
           <Label text={d.kind === "touch" ? "터치" : (names[d.pin] ?? "IO" + d.pin)} w={25} h={11} at={[0, 21, 10]} />

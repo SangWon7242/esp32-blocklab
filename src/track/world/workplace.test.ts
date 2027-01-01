@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { run, simFor } from "../sim/testing";
 import { response } from "./response";
-import { bagTarget, bake, clockSeconds, newBaking } from "./workplace";
+import { bagTarget, beltOffset, moveBag, bake, clockSeconds, newBaking } from "./workplace";
 
 it("숫자판의 글을 초로 읽는다", () => {
   expect(clockSeconds("01:20")).toBe(80);
@@ -56,4 +56,19 @@ it("가방은 켜진 안내등을 따라가고, 모두 꺼진 틈에는 그 자�
   expect(bagTarget([1, 0, 0, 0, 0], undefined, 60)).toBe(-120);
   expect(bagTarget([0, 0, 0, 0, 0], -120, 60)).toBe(-120);
   expect(bagTarget([0, 0, 1, 0, 0], -120, 60)).toBe(0);
+});
+
+it("가방은 반대쪽 안내등까지 속도 제한을 지키고 이음선은 반 칸 이내를 유지한다", () => {
+  for (const fps of [24, 60, 120]) {
+    let x = 132;
+    for (const target of [-132, 132]) {
+      for (let i = 0; i < fps * 2; i++) {
+        const next = moveBag(x, target, 1 / fps);
+        expect(Math.abs(next - x)).toBeLessThanOrEqual(540 / fps + 1e-9);
+        expect(Math.abs(beltOffset(next, 24))).toBeLessThanOrEqual(12);
+        x = next;
+      }
+      expect(x).toBeCloseTo(target);
+    }
+  }
 });

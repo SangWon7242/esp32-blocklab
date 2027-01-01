@@ -148,7 +148,7 @@ export function Port() {
       {seq(7).map((i) => <Cyl key={i} r={5} h={12} at={[-40, 0, i * 46 - 138]} rot={[0, 0, Math.PI / 2]} mat={mat("#262b33", { side: DoubleSide })} seg={16} />)}
       {[-110, 110].map((z) => <Cyl key={z} r={3} r2={4.6} h={9} at={[-26, 9, z]} mat={mat(ink)} />)}
       {pair.map((k) => <Block key={k} p={[k * 27, 5.4, 0]} d={[2, 1.4, 320]} c="#6d7378" />)}
-      <At at={[-108, 0, 0]}><Ship /></At>
+      <At at={[-118, 0, 0]}><Ship /></At>
       <Crane />
       {/* 내려놓을 자리 · 쌓인 컨테이너 */}
       <Slab at={[106, 0]} size={[33, 70]} color={gold} y={5.3} />
@@ -156,8 +156,8 @@ export function Port() {
       {([[92, 5, -92, teal], [122, 5, -92, orange], [152, 5, -92, "#4d74b8"], [106, 31.2, -92, gold], [138, 31.2, -92, "#5f9a63"], [192, 5, 20, "#5f9a63"], [192, 5, 88, teal], [192, 31.2, 54, orange]] as const).map(([x, y, z, c]) => (
         <At key={x + ":" + y + ":" + z} at={[x, y, z]} rotY={Math.PI / 2}><Container c={c} /></At>
       ))}
-      <At at={[62, 5.2, -64]} s={0.2} rotY={-Math.PI / 2}><Car look={{ kind: "truck", color: "#4d74b8" }} /></At>
-      {([[58, 58, -2.4, orange], [74, 76, -2.8, teal]] as const).map(([x, z, turn, shirt]) => (
+      <At at={[58, 5.2, -73]} s={0.15} rotY={-Math.PI / 2}><Car look={{ kind: "truck", color: "#4d74b8" }} /></At>
+      {([[40, 51, -2.4, orange], [54, 55, -2.8, teal]] as const).map(([x, z, turn, shirt]) => (
         <At key={x} at={[x, 5, z]} s={0.12} rotY={turn}><Person look={{ shirt, cap: gold, pants: "#3d4d6b" }} /></At>
       ))}
       <At at={[170, 0, -360]}><Lighthouse /></At>

@@ -1,14 +1,15 @@
+import { SUBWAY_LENGTH } from "@/track/world/arrivals";
 import * as THREE from "three";
 import { box, extrude, face, join, LIFT, rect, rounded, type P2 } from "./carModel";
 import { Cyl } from "./kit";
 
 /*
  * 지하철 한 칸. 차(carModel.tsx)와 같은 방법으로 짓는다 — 창문 · 문은 옆면에 얹은 얇은 면이라 튀어나오지 않는다.
- * 길이 280 · 폭 124 · 높이 190, 앞이 +x, 선로 윗면이 y = 0, 문턱이 y = 36.
+ * 길이 510 · 폭 124 · 높이 190, 앞이 +x, 선로 윗면이 y = 0, 문턱이 y = 36.
  */
-export const SUBWAY_LENGTH = 280;
+
 const L = SUBWAY_LENGTH / 2, W = 124, H = 190;
-const DOORS = [-84, 0, 84], WHEELS = [-104, -72, 72, 104];
+const DOORS = [-156, 0, 156], WHEELS = [-201, -164, 164, 201];
 
 type Geo = { body: THREE.BufferGeometry; door: THREE.BufferGeometry; glass: THREE.BufferGeometry; dark: THREE.BufferGeometry; band: THREE.BufferGeometry; lamp: THREE.BufferGeometry };
 export type SubwayMats = Record<keyof Geo, THREE.Material>;
@@ -23,17 +24,17 @@ function build(head: boolean): Geo {
   s.lineTo(L, head ? 70 : 26); s.lineTo(L - (head ? 6 : 0), 26); s.lineTo(-L, 26);
 
   const both = (pts: P2[], lift: number) => [-1, 1].map((z) => face(pts, ([x, y]) => [x, y, z * (W / 2 + lift)], [0, 0, z]));
-  const doors = head ? DOORS.slice(0, 2).concat(66) : DOORS;
-  const panes: P2[] = head ? [[-132, -108], [-60, -24], [24, 42]] : [[-132, -108], [-60, -24], [24, 60], [108, 132]];
+  const doors = DOORS;
+  const panes: P2[] = [[-239,-196],[-116,-40],[40,116],[195,head?220:239]];
   const tan = 38 / (H - 70), len = Math.hypot(38, H - 70);
   const slope = (z0: number, z1: number, y0: number, y1: number, r: number) =>
     face(rounded(rect(z0, z1, y0, y1), r), ([z, y]) => [nose(y) + ((H - 70) / len) * LIFT, y + (38 / len) * LIFT, z], [1, tan, 0]);
   const flat = (z0: number, z1: number, y0: number, y1: number) => face(rounded(rect(z0, z1, y0, y1), 4), ([z, y]) => [L + LIFT, y, z], [1, 0, 0]);
   return {
     body: extrude(s, W),
-    door: join(doors.flatMap((x) => both(rounded(rect(x - 21, x + 21, 36, 154), 4), LIFT))),
+    door: join(doors.flatMap((x) => both(rounded(rect(x - 33, x + 33, 36, 154), 4), LIFT))),
     glass: join([
-      ...doors.flatMap((x) => [-1, 1].flatMap((k) => both(rounded(rect(x + k * 10 - 7, x + k * 10 + 7, 86, 142), 4), LIFT * 2))),
+      ...doors.flatMap((x) => [-1, 1].flatMap((k) => both(rounded(rect(x + k * 16 - 11, x + k * 16 + 11, 86, 142), 4), LIFT * 2))),
       ...panes.flatMap(([a, b]) => both(rounded(rect(a, b, 92, 142), 6), LIFT)),
       ...(head ? [slope(-46, 46, 92, 160, 9)] : []),
     ]),
@@ -45,7 +46,7 @@ function build(head: boolean): Geo {
       box([14, 118, 62], [-L - 5, 94, 0]),
     ]),
     // 옆구리 띠는 문을 피해 지나간다
-    band: join([...both(rect(-L + 7, doors[0] - 21, 62, 76), LIFT), ...both(rect(doors[0] + 21, doors[1] - 21, 62, 76), LIFT), ...both(rect(doors[1] + 21, doors[2] - 21, 62, 76), LIFT), ...both(rect(doors[2] + 21, L - 8, 62, 76), LIFT)]),
+    band: join([...both(rect(-L + 7, doors[0] - 33, 62, 76), LIFT), ...both(rect(doors[0] + 33, doors[1] - 33, 62, 76), LIFT), ...both(rect(doors[1] + 33, doors[2] - 33, 62, 76), LIFT), ...both(rect(doors[2] + 33, L - 8, 62, 76), LIFT)]),
     lamp: head ? join([-1, 1].map((z) => flat(Math.min(z * 30, z * 50), Math.max(z * 30, z * 50), 44, 56))) : box([0.1, 0.1, 0.1], [0, 60, 0]),
   };
 }
@@ -58,7 +59,7 @@ export function SubwayModel({ head = false, mats }: { head?: boolean; mats: Subw
       <mesh geometry={g.body} material={mats.body} castShadow receiveShadow dispose={null} />
       {(["door", "glass", "dark", "band", "lamp"] as const).map((k) => <mesh key={k} geometry={g[k]} material={mats[k]} dispose={null} />)}
       {WHEELS.flatMap((x) => [-1, 1].map((z) => <Cyl key={`${x}${z}`} r={14} h={9} at={[x, 14, z * 38]} rot={[Math.PI / 2, 0, 0]} mat={mats.dark} seg={18} />))}
-      {[-62, 34].map((x) => (
+      {[-138, 0, 138].map((x) => (
         <mesh key={x} position={[x, H + 5, 0]} material={mats.door} castShadow><boxGeometry args={[58, 10, 66]} /></mesh>
       ))}
     </group>

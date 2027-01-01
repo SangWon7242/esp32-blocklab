@@ -122,13 +122,20 @@ export function Park({ sea = false }: { sea?: boolean }) {
 export function Room({ wall = "#aed6d6", floor = "#dbac72", window = true, pane = "#68acce", plant = "rubber" }: { wall?: string; floor?: string; window?: boolean; pane?: string; plant?: PlantKind | false }) {
   return (
     <>
-      <Ground r={1400} color="#8dafa7" y={-9} />
-      <Block p={[0, 95, -125]} d={[560, 250, 9]} c={wall} />
-      <Block p={[0, 13, -118]} d={[556, 27, 8]} c={ink} />
-      <Block p={[0, 215, -116]} d={[564, 14, 20]} c={ivory} />
+      <Ground r={1400} color={floor} y={-0.5} />
+      <Block p={[0, 146, -125]} d={[1180, 302, 9]} c={wall} />
+      <Block p={[0, 13, -118]} d={[1180, 27, 8]} c={ink} />
+      <Block p={[0, 215, -116]} d={[1180, 14, 20]} c={ivory} />
       {seq(13).map((i) => (
-        <Block key={i} p={[0, -4, i * 29 - 107]} d={[560, 8, 28.5]} c={floor} />
+        <Block key={i} p={[0, -4, i * 29 - 107]} d={[1180, 8, 28.5]} c={floor} />
       ))}
+      {pair.map(k => <group key={k}>
+        <Block p={[k*284,113,-117]} d={[12,226,11]} c={ivory}/>
+        <Block p={[k*387,103,-118]} d={[162,125,7]} c={ink}/>
+        <Block p={[k*387,103,-113]} d={[151,115,4]} c={pane}/>
+        <Block p={[k*387,103,-109]} d={[6,118,5]} c={ivory}/>
+        <Block p={[k*387,45,-106]} d={[166,7,18]} c={ivory}/>
+      </group>)}
       {window && (
         <At at={[-133, 133, -118]}>
           <Block p={[0, 0, 0]} d={[120, 100, 6]} c={ivory} />

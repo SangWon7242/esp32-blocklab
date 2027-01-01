@@ -3,7 +3,7 @@ import { BIKE_SCALE } from "@/track/world/roadScale";
 import { Athletics, Greenhouse, Interior } from "../Venue";
 import { useRef } from "react";
 import { At, Cyl, Person, Slab, mat } from "../../kit";
-import { useTick } from "../../api";
+import { unmeasured, useTick } from "../../api";
 import {
   Block,
   Booth,
@@ -34,7 +34,7 @@ export function Hall({ n }: { n: string }) {
   return (
     <>
       {gate || home ? <Park /> : <Interior name="Parcel" />}
-      <Slab at={[0, 10]} size={[182, 510]} color="#d4c8b7" />
+      <Slab at={[0, 10]} size={[252, 510]} color="#d4c8b7" />
       <Block p={[0, 87, -100]} d={[426, 184, 22]} c={home ? "#b06349" : "#edcc91"} />
       <Block p={[0, 177, -63]} d={[454, 16, 106]} c={gate ? teal : ink} />
       <Block p={[0, 72, -85]} d={[113, 145, 13]} c={gate ? "#5590a2" : wood} />
@@ -69,7 +69,8 @@ export function Hall({ n }: { n: string }) {
         </>
       ) : (
         <>
-          <Light p={[0, 147, -27]} d={[72, 12, 19]} shine />
+          <Block p={[0, 160, -27]} d={[38, 19, 12]} c={ink}/>
+          <Light p={[0, 147, -27]} d={[48, 9, 17]} shine />
           <At at={[-119, 0, -7]}>
             <Plant kind={home ? "tulip" : "olive"} />
           </At>
@@ -78,7 +79,7 @@ export function Hall({ n }: { n: string }) {
               <Person look={{ bag: teal }} />
             </At>
           ) : (
-            <Meter p={[103, 38, -65]} read={(s) => "IO14   " + (s.sim?.outputs.serial.at(-1) ?? "—")} />
+            <Meter p={[118, 40, -86]} w={99} h={21} read={(s) => "IO14   " + (s.sim?.outputs.serial.at(-1) ?? "—")} />
           )}
         </>
       )}
@@ -94,9 +95,9 @@ export function Garden({ n }: { n: string }) {
       {lab ? <Room wall="#9ac7b2" plant="monstera" /> : hot ? <Athletics/> : forest ? <Park/> : <Greenhouse/>}
       {hot ? (
         <>
-          <Slab size={[720, 200]} at={[0, 62]} color="#c16342" />
+          <Slab size={[1450, 200]} at={[0, 62]} color="#c16342" />
           {seq(4).map((i) => (
-            <Slab key={i} at={[0, i * 53 - 19]} size={[710, 3]} color={ivory} y={1} />
+            <Slab key={i} at={[0, i * 53 - 19]} size={[1450, 2]} color={ivory} y={1} />
           ))}
           <At at={[-129, 0, 36]} s={0.82}>
             <Person look={{ cap: ivory, shirt: orange }} />
@@ -105,6 +106,16 @@ export function Garden({ n }: { n: string }) {
       ) : lab ? (
         <At at={[-136, 0, 27]} s={0.65}>
           <Table w={120} />
+          <At at={[0, 59.5, 0]}>
+            <Block p={[0, 19, 0]} d={[44, 38, 16]} c={ivory} />
+            <Block p={[0, 25, 8]} d={[38, 18, 2]} c={ink} />
+            <Meter p={[0, 25, 9.2]} w={35} h={12} read={s => {
+              const sensor = s.devices.find(d => d.kind === "dht");
+              if (!sensor || !s.sim || unmeasured(s, sensor)) return "측정 전";
+              return Math.round(s.sim.inputs.temp) + "℃ " + Math.round(s.sim.inputs.humidity) + "%";
+            }} />
+            {seq(5).map(i => <Block key={i} p={[(i-2)*6, 9, 8]} d={[3, 9, 2]} c={teal} />)}
+          </At>
         </At>
       ) : (
         <>
@@ -145,8 +156,10 @@ export function Garden({ n }: { n: string }) {
       />
       {hot && (
         <>
+          <Block p={[0, 107, -25]} d={[148, 28, 12]} c={ink}/>
+          <Block p={[0, 64, -13]} d={[159, 43, 21]} c={ink}/>
           <Light p={[0, 107, -12]} d={[105, 23, 18]} color="#ff4020" shine />
-          <Meter p={[0, 64, 0]} w={153} h={37} read={(s) => (out(s)?.leds[0] ? "경고등 켜짐" : "경고등 꺼짐")} />
+          <Meter p={[0, 64, -2]} w={153} h={37} read={(s) => (out(s)?.leds[0] ? "경고등 켜짐" : "경고등 꺼짐")} />
         </>
       )}
       {forest && (
@@ -175,6 +188,7 @@ export function Festival({ id }: { id: string }) {
               ))}
             </At>
           ))}
+          {[-1,0,1].map(i=><Block key={i} p={[i*80,177,-30]} d={[8,12,8]} c={ink}/>)}
           <Block p={[0, 183, -35]} d={[282, 12, 18]} c={ink} />
           {[-1, 0, 1].map((i) => (
             <RGB key={i} p={[i * 80, 164, -30]} d={[64, 21, 20]} />
@@ -195,13 +209,17 @@ export function Festival({ id }: { id: string }) {
           <Booth indoor={!menu} text={menu ? "축제 게임 • 골라 보세요" : "과학관 • 오늘의 안내원"} c={menu ? orange : teal} />
           {menu ? (
             <>
-              <Meter p={[0, 29, 49]} h={18} w={184} read={() => "14 이동   27 선택   26 복귀"} />
+              <Meter p={[0, 29, 49]} h={18} w={184} read={() => "14 이동  27 선택  25 실행  26 뒤로"} />
               {pair.map((k) => (
-                <Block key={k} p={[k * 99, 73, 0]} d={[33, 33, 33]} angle={0.15 * k} c={ink} />
+                <group key={k} position={[k * 99, 73, 0]}>
+                  <Block p={[0,0,0]} d={[33,35,30]} c={ink}/>
+                  <Cyl r={10} h={3} at={[0,0,16]} rot={[Math.PI/2,0,0]} mat={mat("#516076")}/>
+                  <Cyl r={5} h={4} at={[0,0,17]} rot={[Math.PI/2,0,0]} mat={mat(teal)}/>
+                </group>
               ))}
             </>
           ) : (
-            <At at={[-83, 54, 0]} s={0.64}>
+            <At at={[-82, 0, -79]} s={0.82}>
               <Person look={{ shirt: gold }} />
             </At>
           )}

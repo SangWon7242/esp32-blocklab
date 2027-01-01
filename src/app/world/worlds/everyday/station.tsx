@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { moveTrain, newTrain, type Train } from "@/track/world/arrivals";
-import { SUBWAY_LENGTH, SubwayModel } from "../../../track/wiring3d/subwayModel";
+import { carriageCentre, CARRIAGES, moveTrain, newTrain, type Train } from "@/track/world/arrivals";
+import { SubwayModel } from "../../../track/wiring3d/subwayModel";
 import { At, Cyl, Ground, Person, mat } from "../../kit";
 import { Prop } from "../props";
 import { Block, Light, Meter, Motion, Sign, gold, ink, ivory, orange, out, pair, seq, teal, wood } from "./kit";
@@ -25,8 +25,8 @@ function Subway() {
         g.position.x = train.current.x;
       }}
     >
-      {seq(3).map((i) => (
-        <At key={i} at={[i * (SUBWAY_LENGTH + 10) - 40, BED_Y + 17, TRACK_Z]} rotY={Math.PI}>
+      {seq(CARRIAGES).map((i) => (
+        <At key={i} at={[carriageCentre(i), BED_Y + 17, TRACK_Z]} rotY={Math.PI}>
           <SubwayModel head={!i} mats={mats} />
         </At>
       ))}

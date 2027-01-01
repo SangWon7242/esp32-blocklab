@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { Group } from "three";
-import { bagTarget } from "@/track/world/workplace";
+import { bagTarget, beltOffset, moveBag } from "@/track/world/workplace";
 import { newRun, useTick } from "../../api";
 import { At, Box, Cyl, Label, Person, mat } from "../../kit";
 import { Block, Light, Room, gold, ink, ivory, orange, out, pair, seq, teal } from "./kit";
@@ -81,13 +81,13 @@ function Belt() {
     goal.current = bagTarget(out(s)?.leds ?? [], goal.current, GAP);
     if (goal.current === undefined) return;
     const x = bag.current.position.x;
-    bag.current.position.x = x + (goal.current - x) * Math.min(1, dt * 16);
-    seams.current.position.x = bag.current.position.x % SEAM;
+    bag.current.position.x = moveBag(x, goal.current, dt);
+    seams.current.position.x = beltOffset(bag.current.position.x, SEAM);
   });
   return (
     <>
       <group ref={seams}>
-        <Bunch c="#59626e" of={seq(15).map((i): Piece => ({ p: [(i - 7) * SEAM, BELT + 0.15, -2], d: [1.6, 0.5, 72] }))} />
+        <Bunch c="#59626e" of={seq(13).map((i): Piece => ({ p: [(i - 6) * SEAM, BELT + 0.15, -2], d: [1.6, 0.5, 72] }))} />
       </group>
       <group ref={bag} position={[-2 * GAP, BELT + 0.4, -4]}><Suitcase c={orange} /></group>
     </>

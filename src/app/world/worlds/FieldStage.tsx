@@ -107,6 +107,24 @@ export function status(id: FieldId, s: ViewerState) {
 }
 
 // OLED의 실제 칸을 그대로 투영한다. 게임 상태나 충돌을 별도로 시뮬레이션하지 않는다.
+function StageWall({ studio = false }: { studio?: boolean }) {
+  return (
+    <At at={[0, 0, -286]}>
+      <Block p={[0, 160, 0]} d={[1240, 336, 12]} c={studio ? "#282441" : "#d7d1be"} />
+      <Block p={[0, 14, 7]} d={[1240, 32, 5]} c={studio ? "#423961" : "#887862"} />
+      {pair.map(side => (
+        <At key={side} at={[side * 331, 131, 9]}>
+          <Block p={[0, 0, 0]} d={[182, 144, 7]} c={studio ? "#15182e" : ivory} />
+          {seq(studio ? 9 : 3).map(i => (
+            <Block key={i} p={[(i - (studio ? 4 : 1)) * (studio ? 19 : 57), 0, 5]}
+              d={[studio ? 13 : 51, 128, 6]} c={studio ? "#463e70" : "#9bc7da"} />
+          ))}
+        </At>
+      ))}
+    </At>
+  );
+}
+
 function Arena({ id }: { id: FieldId }) {
   const runner = id === "42-runner-game";
   const count = runner ? 16 : id === "36-memory-game" ? 3 : id === "47-reaction-timer" ? 5 : 8;
@@ -114,6 +132,8 @@ function Arena({ id }: { id: FieldId }) {
   return (
     <>
       <Ground r={1700} y={-6} color="#232348" />
+      <StageWall studio />
+      {pair.map(side => <Block key={side} p={[side * 126, 58, -111]} d={[11, 125, 12]} c={ink} />)}
       {runner && seq(11).map(i => (
         <Block key={i} p={[(i-5)*75, 0, -245]} d={[70, 110 + (i*83)%204, 67]} c={i%2 ? "#364c6c" : "#495582"} />
       ))}
@@ -245,6 +265,7 @@ function Studio({ id }: { id: FieldId }) {
   return (
     <>
       <Ground r={1600} y={-6} color="#323355" />
+      <StageWall studio />
       <Block p={[0, -4, 0]} d={[580, 7, 386]} c="#594b78" />
       {pair.map((k) => (
         <At key={k} at={[k * 160, 0, -20]}>
@@ -379,9 +400,9 @@ function Avenue({ id }: { id: FieldId }) {
     <Ground r={1800} y={-5} color={river?"#458fa6":cane?"#ada798":"#86b489"}/>
     {cane ? <>
       <LessonModel name="Library"/>
-      <Slab size={[1100,320]} at={[0,0]} color="#d8d1c5" y={-.5}/>
-      <Slab size={[1100,132]} at={[0,228]} color="#536680" y={-.5}/>
-      {seq(15).map(i=><Slab key={i} size={[38,4]} at={[(i-7)*70,228]} color={ivory} y={.2}/>)}
+      <Slab size={[1800,322]} at={[0,0]} color="#d8d1c5" y={-.5}/>
+      <Slab size={[1800,132]} at={[0,228]} color="#536680" y={-.5}/>
+      {seq(25).map(i=><Slab key={i} size={[38,3]} at={[(i-12)*70,228]} color={ivory} y={.2}/>)}
     </> : river ? <>
       <Venue name="Skyline"/>
       <Slab size={[1200,505]} at={[0,94]} color="#849f76" y={-1}/>
@@ -425,6 +446,7 @@ export function FieldStage({ id }: { id: FieldId }) {
           {wind && n !== "31" ? (
             <>
               <Ground r={1400} y={-2} color="#aba99a" />
+              <StageWall />
               <LessonModel name={n === "33" ? "Gym" : n === "50" ? "Classroom" : "Reading"} />
               <Box at={[0, 75, -158]} size={[251, 150, 5]} mat={M.iron()} />
               <Motion update={(g, s, dt) => {
@@ -468,7 +490,7 @@ export function FieldStage({ id }: { id: FieldId }) {
                         {seq(6).map((i) => (
                           <Block
                             key={i}
-                            p={[i * 8 - 20, 13, 0]}
+                            p={[i * 8 - 20, 11 + (i % 3) * 2, 0]}
                             d={[7, 22 + (i % 3) * 4, 14]}
                             c={[teal, ivory, orange, gold][(i + j) % 4]}
                           />
