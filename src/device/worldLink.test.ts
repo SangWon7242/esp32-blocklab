@@ -355,6 +355,8 @@ describe("보드에서 돌려 보기 (MicroPython)", () => {
       "class _O:",
       "    def __init__(self, w, h, i2c):",
       "        self.shown = 0",
+      "    def fill_rect(self, x, y, w, h, c):",
+      "        pass",
       "    def text(self, s, x, y, c=1):",
       "        pass",
       "    def fill(self, c):",
@@ -365,13 +367,18 @@ describe("보드에서 돌려 보기 (MicroPython)", () => {
       "    SSD1306_I2C = _O",
       "sys.modules['ssd1306'] = _S()",
     ].join("\n"));
-    mp.runPython(worldPrologue("abc123", code).code!);
+    mp.runPython(worldPrologue("abc123", code + "# fill_rect").code!);
     mp.runPython(`${code}oled.fill(0)\noled.text('DOOR OPEN', 0, 20)\noled.text('12 cm', 0, 36)\noled.show()\n_bw_tick(None)\nprint(oled.shown)`);
     const f = new WorldLinkFilter();
     f.expectReady("abc123");
     const r = f.push(out.map((l) => `${l}\n`).join(""));
     expect(f.ready).toBe(true);
     expect(r.text).toBe("1\n");
+    out.length = 0;
+    mp.runPython("oled.fill(0)\noled.fill_rect(25, 12, 25, 12, 1)\noled.fill_rect(50, 48, 25, 12, 1)\noled.show()\n_bw_tick(None)\nprint(oled.shown)");
+    const frame = f.push(out.map(l => l + "\n").join(""));
+    expect(frame.text).toBe("2\n");
+    expect(find(frame.lines.flatMap(l => l.items), "t")).toEqual({k:"t", text: ". . . . .\n. # . . .\n. . . . .\n. . . . .\n. . @ . ."});
     expect(find(r.lines.flatMap((l) => l.items), "t")).toEqual({ k: "t", text: "DOOR OPEN\n12 cm" });
   });
 

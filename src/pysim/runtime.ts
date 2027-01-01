@@ -3,6 +3,7 @@ import pysimPy from "./py/__pysim__.py?raw";
 import timePy from "./py/time.py?raw";
 import machinePy from "./py/machine.py?raw";
 import dhtPy from "./py/dht.py?raw";
+import gamePy from "./py/oled_game.py?raw";
 import ssd1306Py from "./py/ssd1306.py?raw";
 import mfrc522Py from "./py/mfrc522_i2c.py?raw";
 import rfidPy from "./py/blocklab_rfid.py?raw";
@@ -32,7 +33,7 @@ const FILES: Record<string, string> = {
   "time.py": timePy,
   "machine.py": machinePy,
   "dht.py": dhtPy,
-  "ssd1306.py": ssd1306Py,
+  "ssd1306.py": gamePy + "\n" + ssd1306Py,
   "mfrc522_i2c.py": mfrc522Py,
   "blocklab_rfid.py": rfidPy,
   "mpu6050.py": mpu6050Py,
