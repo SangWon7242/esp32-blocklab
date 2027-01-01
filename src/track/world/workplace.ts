@@ -27,3 +27,12 @@ export function bagTarget(leds: readonly (number | undefined)[], before: number 
   const i = leds.findIndex((v) => !!v);
   return i < 0 ? before : (i - (leds.length - 1) / 2) * gap;
 }
+
+// 끝에서 반대편으로 안내등이 바뀌어도 한 프레임에 벨트 전체를 가로지르지 않는다.
+export function moveBag(x: number, target: number, dt: number) {
+  const delta = target - x;
+  return x + Math.sign(delta) * Math.min(Math.abs(delta) * (1 - Math.exp(-dt * 16)), dt * 540);
+}
+
+// 이음선이 양쪽 끝에 고르게 남도록 가장 가까운 한 칸만 이동한다.
+export const beltOffset = (x: number, step: number) => x - Math.round(x / step) * step;

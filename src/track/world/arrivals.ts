@@ -7,7 +7,11 @@ import { BIKE } from "./roadScale";
 
 export type Train = { x: number; quiet: number; called: boolean };
 /** 화면 밖에서 기다리는 자리 · 지나가 사라지는 자리 (승강장 가운데가 0, 기차는 +x 에서 -x 로 간다) */
-export const TRAIN_FROM = 980, TRAIN_TO = -1300;
+export const SUBWAY_LENGTH = 510;
+export const CARRIAGES = 3;
+export const carriageCentre = (index: number) => index * (SUBWAY_LENGTH + 10) - 40;
+const tail = carriageCentre(CARRIAGES - 1) + SUBWAY_LENGTH / 2;
+export const TRAIN_FROM = 980, TRAIN_TO = -800 - tail;
 /** 이 시간(초)만큼 조용하면 떠난다. 음 사이의 짧은 쉼에는 떠나지 않는다 */
 export const TRAIN_WAIT = 3;
 const CRUISE = 430;

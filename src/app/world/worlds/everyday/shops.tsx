@@ -151,7 +151,7 @@ function Grinder() {
   );
 }
 
-const HOME = 206, CALL = 204, OUT = 62;
+const HOME = 80, CALL = 78, OUT = 62;
 /** 직원: 호출등이 켜지면 계산대를 돌아 손님 쪽으로 나오고, 꺼지면 기계 앞으로 돌아간다 */
 function Barista() {
   const gait = useRef<Gait>({ speed: 0 }), way = useRef(0), seen = useRef({ run: -1 }), body = useRef<Group>(null);
@@ -163,11 +163,11 @@ function Barista() {
     if (s.running) way.current += Math.sign(goal - before) * Math.min(Math.abs(goal - before), dt * 88);
     const d = way.current, moving = d !== before, back = d < before;
     gait.current.speed = moving ? 88 : 0;
-    g.position.set(HOME - Math.min(d, CALL), 0, -99 + Math.max(0, d - CALL));
+    g.position.set(HOME - Math.min(d, CALL), 0, -96 + Math.max(0, d - CALL));
     const face = moving ? (d > CALL ? (back ? Math.PI : 0) : back ? Math.PI / 2 : -Math.PI / 2) : d > 0 ? -0.35 : 0;
     g.rotation.y += Math.atan2(Math.sin(face - g.rotation.y), Math.cos(face - g.rotation.y)) * Math.min(1, dt * 9);
   });
-  return <group ref={body} scale={ROOM_SCALE}><Person gait={gait} look={{ shirt: teal, cap: ink, pants: "#3d4d6b" }} /></group>;
+  return <group ref={body} scale={0.76}><Person gait={gait} look={{ shirt: teal, cap: ink, pants: "#3d4d6b" }} /></group>;
 }
 
 /** 24 카페 직원 호출벨 */
@@ -185,7 +185,7 @@ export function Cafe() {
         ["아메리카노", "카페 라떼", "코코아", "레몬차"].forEach((t, i) => g.fillText(t, w * (i % 2 ? 0.55 : 0.06), h * (i < 2 ? 0.52 : 0.78)));
       }} />
       {/* 계산대와 기계 */}
-      <At at={[152, 0, -56]}>
+      <At at={[152, 0, -44]}>
         <Soft p={[0, 34, 0]} d={[206, 68, 44]} r={2.4} c="#2f7d80" />
         <Bunch c="#3b9296" of={seq(13).map((i): Piece => ({ p: [i * 15.6 - 93.6, 35, 22.4], d: [12.6, 54, 1.6] }))} />
         <Soft p={[0, 70, 0]} d={[214, 6, 54]} r={2.2} c={oak} />

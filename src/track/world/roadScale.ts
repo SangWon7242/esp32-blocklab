@@ -9,3 +9,7 @@ export const TRANSIT = {
   bus: { dir: -1, start: 278, stop: bumperStop(48, 640, 0.39), speed: 96, size: 0.39 },
   car: { dir: 1, start: -235, stop: bumperStop(-48, 380, 0.39), speed: 92, size: 0.39 },
 };
+
+// 주차 보조는 차체와 거리 센서 모두 같은 cm 축척을 쓴다.
+export const PARKING_SCALE = 0.39;
+export const parkingCentre = (cm: number) => 117 - (190 + cm) * PARKING_SCALE;

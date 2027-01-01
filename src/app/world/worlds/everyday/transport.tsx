@@ -1,3 +1,4 @@
+import { parkingCentre, PARKING_SCALE } from "@/track/world/roadScale";
 import { CyclePath } from "../CyclePath";
 import { BIKE, BIKE_SCALE } from "@/track/world/roadScale";
 import { dispatch, rescueStart, emptyRegister, shiftExample } from "@/track/world/venueMotion";
@@ -77,8 +78,8 @@ export function Parking() {
   const api = useWorldApi();
   return (
     <>
-      <Room wall="#94a6ae" floor="#64717f" window={false} />
-      <Sign p={[0, 139, -117]} text="P   17   ·   주차 보조" w={210} h={42} />
+      <Room wall="#94a6ae" floor="#64717f" window={false} plant={false} />
+      <Sign p={[0, 166, -117]} text="P   17   ·   주차 보조" w={210} h={42} />
       {[-1, 1].map((k) => (
         <Slab key={k} size={[353, 5]} at={[0, 43 + k * 61]} color={ivory} y={1} />
       ))}
@@ -87,8 +88,9 @@ export function Parking() {
         <Block key={i} p={[119, 40, 5 + 19 * i]} d={[4, 70, 9]} c={gold} />
       ))}
       <Light p={[125, 108, 43]} d={[24, 22, 79]} color="#ff1d0b" shine />
+      <Block p={[0, 97, -115]} d={[143, 53, 10]} c={ink}/>
       <Meter
-        p={[0, 81, -42]}
+        p={[0, 97, -109]}
         w={120}
         read={(s) => {
           const d = s.devices.find((x) => x.kind === "ultrasonic");
@@ -101,7 +103,7 @@ export function Parking() {
           const sonar = s.devices.find((d) => d.kind === "ultrasonic");
           g.visible = !unmeasured(s, sonar);
           const gap = sonar ? (s.sim?.inputs.distance[sonar.part] ?? 40) : 40;
-          g.position.set(43 - gap, 2, 43);
+          g.position.set(parkingCentre(gap), 0.5, 43);
         }}
       >
         <Interactable
@@ -114,7 +116,7 @@ export function Parking() {
             })
           }
         >
-          <At at={[0, 0, 0]} s={0.39}>
+          <At at={[0, 0, 0]} s={PARKING_SCALE}>
             <Car look={{ color: "#18b8bf" }} />
           </At>
         </Interactable>
