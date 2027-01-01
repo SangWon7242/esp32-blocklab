@@ -1,4 +1,4 @@
-# 화면 속 보드의 OLED (SSD1306, 128x64). 글자(text)만 화면에 옮긴다 — 한 줄은 8점, 한 글자도 8점.
+# 화면 속 보드의 OLED (SSD1306, 128x64). 글자와 게임용 사각형을 옮긴다 — 한 줄은 8점, 한 글자도 8점.
 import _pysim as _h
 
 
@@ -9,9 +9,15 @@ class SSD1306:
         self._cols = max(1, width // 8)
         self._rows = max(1, height // 8)
         self._grid = {}
+        self._rects = []
 
     def fill(self, c):
         self._grid = {}
+        self._rects = []
+
+    def fill_rect(self, x, y, w, h, c):
+        if c and len(self._rects) <= 20:
+            self._rects.append((int(x), int(y), int(w), int(h)))
 
     def text(self, s, x, y, c=1):
         row = int(y) // 8
@@ -30,7 +36,7 @@ class SSD1306:
             lines.append(line.rstrip())
         while lines and not lines[-1]:
             lines.pop()
-        _h.oled("\n".join(lines))
+        _h.oled(_bw_game(self._rects, "\n".join(lines)))
 
     def pixel(self, x, y, c=None):
         return 0
@@ -43,7 +49,7 @@ class SSD1306:
     def _skip(self, *a, **kw):
         pass
 
-    hline = vline = line = rect = fill_rect = ellipse = poly = blit = _skip
+    hline = vline = line = rect = ellipse = poly = blit = _skip
     contrast = invert = rotate = poweron = init_display = write_cmd = write_data = _skip
 
     def poweroff(self):

@@ -328,3 +328,23 @@ describe("자이로 센서 모듈", () => {
     expect(py.error()?.message).toContain("OSError");
   });
 });
+
+it("OLED 게임 사각형을 낙하물, 대원, 점프와 벽돌 칸으로 읽는다", async () => {
+  const { sim, py } = pySim(`import ssd1306, time
+oled = ssd1306.SSD1306_I2C(128, 64, None)
+oled.fill_rect(25, 12, 25, 12, 1)
+oled.fill_rect(50, 48, 25, 12, 1)
+oled.show()
+time.sleep(1)
+oled.fill(0)
+oled.fill_rect(80, 48, 8, 8, 1)
+oled.fill_rect(8, 24, 8, 12, 1)
+oled.text('SCORE 3', 0, 0)
+oled.show()
+time.sleep(2)`);
+  await runPy(sim, py, 0.5);
+  expect(sim.outputs.oled?.[1]).toBe(". # . . .");
+  expect(sim.outputs.oled?.[4]).toBe(". . @ . .");
+  await runPy(sim, py, 1);
+  expect(sim.outputs.oled).toEqual(["SCORE 3", "", " @", "", "__________#_____"]);
+});

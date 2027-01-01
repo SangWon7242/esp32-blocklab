@@ -1,3 +1,4 @@
+import { OledArcade, isArcadeLesson } from "./OledArcade";
 import { isField } from "@/track/world/field";
 import { pads } from "@/track/world/fieldInputs";
 import { useBuzzerSound } from "../track/wiring3d/useBuzzerSound";
@@ -76,6 +77,11 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
   runnerRef.current = runner;
   const getCode = useCallback(() => runnerRef.current?.getCode(), []);
   const devices = useWorldDevices(chapterId);
+  const arcade = isArcadeLesson(chapterId);
+  const [screen, setScreen] = useState<"game" | "raw" | "world">(arcade ? "game" : "world");
+  const [drawer, setDrawer] = useState(false);
+  const hasOled = devices?.some(d => d.kind === "oled");
+  const oled = hasOled && screen !== "world";
   // 모드는 엔진이 쥔다. 다리는 그 모드를 보고 듣는다 — 거울 동작은 다리가 준다
   const [mode, setMode] = useState<RunMode>("example");
   const bridge = useHardwareBridge(store, devices, mode);
@@ -117,10 +123,12 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
   useEffect(() => {
     if (!devices || !def || started.current) return;
     started.current = true;
+    // 버튼 대기 없이 바로 시작하는 예시는 준비 화면에서 출발한다.
+    if (chapterId === "41-bomb-game" || chapterId === "48-rhythm-game") return;
     // 그 사이에 모드를 바꿨으면 시작하지 않는다 (내 코드 · 실제 보드는 학생이 실행을 눌러야 움직인다)
     const id = window.setTimeout(() => { if (modeRef.current === "example") runVirtual(true); }, 60);
     return () => window.clearTimeout(id);
-  }, [devices, def, runVirtual]);
+  }, [devices, def, runVirtual, chapterId]);
   const { stop, boardRunning, stopBoard, clearStop } = useBoardStop(runner);
   // 모드를 바꾸면 멈춘 채로 시작하고, 미션도 처음부터 판정한다 (완성 예시로 낸 성공이 내 코드 · 실제 보드의 결과처럼 남지 않게).
   // 보드가 도는 동안에는 실제 보드 모드를 떠날 수 없다 — 멈춤 · 비상 정지와 보드 상태가 화면에서 사라지면 안 된다
@@ -177,12 +185,20 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
 
   return (
     <ViewerContext.Provider value={store}>
-      <div className="fixed inset-0 z-50 overflow-hidden bg-[#dfeef7] text-base" data-testid="world" data-world={worldId ?? "none"} data-mode={mode} data-running={isRunning ? "true" : "false"} data-link={bridge.link.state} role="dialog" aria-label="체험 월드">
-        {def && devices ? <WorldCanvas def={def} onFrame={onFrame} onUnsupported={onExit} /> : <p className="absolute inset-0 flex items-center justify-center text-sm text-[#4b5866]">월드를 준비하고 있어요</p>}
+      <div className={cn("fixed inset-0 z-50 overflow-hidden bg-[#dfeef7] text-base",oled&&"oa-root")} data-testid="world" data-world={worldId ?? "none"} data-mode={mode} data-running={isRunning ? "true" : "false"} data-link={bridge.link.state} role="dialog" aria-label="체험 월드">
+        {def && devices && oled ? <OledArcade key={mode} chapter={chapterId} real={real} example={mode==="example"} running={running} onFrame={onFrame} raw={screen==="raw"} blocked={drawer||debug||!!codeView} restart={()=>runVirtual(true)}/> : def && devices ? <WorldCanvas def={def} onFrame={onFrame} onUnsupported={onExit} /> : <p className="absolute inset-0 flex items-center justify-center text-sm text-[#4b5866]">월드를 준비하고 있어요</p>}
 
-        {/* 위 왼쪽: 수업 · 미션 */}
+        {hasOled && <div className={cn("oa-toolbar",oled?"oa-view":"absolute bottom-3 left-1/2 -translate-x-1/2 max-sm:bottom-14")} role="group" aria-label="OLED 화면 전환">
+          {arcade && <button type="button" aria-pressed={screen==="game"} onClick={e=>{e.currentTarget.blur();setScreen("game");setDrawer(false)}}>게임</button>}
+          <button type="button" aria-pressed={screen==="raw"} onClick={()=>{setScreen("raw");setDrawer(false)}}>{oled?"OLED 출력":"OLED 전체 화면"}</button>
+          {oled && <>
+            <button type="button" onClick={()=>{setScreen("world");setDrawer(false)}}>3D 현장</button>
+            <button type="button" aria-expanded={drawer} onClick={e=>{e.currentTarget.blur();setDrawer(!drawer)}}>미션 · 센서</button>
+          </>}
+        </div>}
+        {(!oled || drawer) && <>
         {/* 미션 칸 아래에 가상 센서 칸을 이어 쌓는다 (따로 띄우면 미션 칸의 단추를 가린다) */}
-        <div className="pointer-events-none absolute top-3 left-3 flex max-h-[calc(100%-8.5rem)] w-[min(22rem,calc(100%-1.5rem))] flex-col items-start gap-2 max-lg:top-14">
+        <div className={cn("pointer-events-none absolute left-3 flex max-h-[calc(100%-8.5rem)] w-[min(22rem,calc(100%-1.5rem))] flex-col items-start gap-2",oled?"oa-drawer":"top-3 max-lg:top-14")}>
         <div className={cn(panel, "pointer-events-auto min-h-0 w-full overflow-y-auto px-3.5 py-3")} data-testid="world-mission">
           <button type="button" className="flex w-full items-center justify-between gap-2 text-left" onClick={() => setMissionOpen((v) => !v)} aria-expanded={missionOpen}>
             <span className="min-w-0">
@@ -233,8 +249,9 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
         {devices && <SensorPanel store={store} devices={sensors} real={real} measured={bridge.real?.measured} game={def?.game} compact={!!field} />}
         </div>
 
+        </>}
         {/* 위 오른쪽: 무엇으로 움직일지 · 보드 상태 · 실행 · 나가기 */}
-        <div className="absolute top-3 right-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-1.5">
+        <div className="oa-modes absolute top-3 right-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-1.5">
           <div className={cn(panel, "flex h-9 items-center p-0.5")} role="group" aria-label="무엇으로 움직일지">
             {modes.map((m) => (
               <button key={m.id} type="button" disabled={m.off} aria-pressed={mode === m.id} data-testid={`world-mode-${m.id}`} title={m.off ? m.why : undefined}
@@ -271,7 +288,7 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
         </div>
 
         {/* 게임 월드: 출발 · 완주 · 끝 안내. 화면을 가리지 않게 위 가운데에 짧게 */}
-        {hud.banner && (isRunning || bridge.link.state === "live") && (
+        {!oled && hud.banner && (isRunning || bridge.link.state === "live") && (
           <div className={cn(panel, "pointer-events-none absolute top-16 left-1/2 w-max max-w-[min(20rem,calc(100%-1.5rem))] -translate-x-1/2 px-5 py-3 text-center max-lg:top-36", def?.game && "lg:left-[calc(50%+11.6rem)]")} data-testid="world-banner" role="status">
             <p className="text-lg font-bold break-keep">{hud.banner}</p>
             {hud.bannerSub && <p className="mt-0.5 text-sm break-keep text-[#4b5866]">{hud.bannerSub}</p>}
@@ -280,14 +297,14 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
         )}
 
         {/* 아래 왼쪽: 센서값과 상태 */}
-        {hud.readings.length > 0 && (
+        {!oled && hud.readings.length > 0 && (
           <dl className={cn(panel, "absolute bottom-3 left-3 grid max-w-[min(20rem,calc(100%-1.5rem))] grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-sm max-sm:bottom-14")} data-testid="world-readings">
             {hud.readings.map(([k, v]) => (<div key={k} className="contents"><dt className="text-[#5c6875]">{k}</dt><dd className="text-right font-mono tabular-nums">{v}</dd></div>))}
           </dl>
         )}
 
         {/* 아래 가운데: 조작 안내 · 보드 연동 상태 */}
-        {(status || hud.hint) && (
+        {(status || (!oled && hud.hint)) && (
           <p className={cn(panel, "pointer-events-none absolute bottom-3 left-1/2 max-w-[min(32rem,calc(100%-1.5rem))] -translate-x-1/2 px-3.5 py-2 text-center text-sm break-keep max-lg:bottom-14 max-sm:w-[calc(100%-1.5rem)]")} data-testid="world-hint" role="status">
             {status?.urgent ? status.text : hud.hint ?? status?.text}
           </p>
@@ -299,9 +316,9 @@ function DedicatedWorld({ chapterId, onExit }: WorldShellProps) {
         )}
 
         {/* 아래 오른쪽: 시점 · 디버깅 */}
-        <div className="pointer-events-none absolute right-3 bottom-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 *:pointer-events-auto">
+        <div className={cn("pointer-events-none absolute right-3 bottom-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 *:pointer-events-auto",oled&&"max-[970px]:hidden")}>
           {chapterId === "23-button-king" && <NightToggle runtime={runtime} />}
-          <ShotControl shots={def?.shots ?? []} current={hud.shot} onNext={() => runtime.cam?.next()} />
+          {!oled && <ShotControl shots={def?.shots ?? []} current={hud.shot} onNext={() => runtime.cam?.next()} />}
           {runner && (
             <Button size="sm" variant="outline" className={cn("h-9 bg-white/92", codeView !== null && "bg-[#1d2733] text-white hover:bg-[#1d2733] hover:text-white")} aria-pressed={codeView !== null} data-testid="world-code-toggle"
               onClick={() => { setDebug(false); setCodeView((v) => (v === null ? runner.getCode() ?? "" : null)); }}><Code2 className="size-3.5" />코드</Button>

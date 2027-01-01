@@ -70,10 +70,10 @@ function Env({ look, radius }: { look: WorldLook; radius: number }) {
 }
 
 /** 실행 중이면 시뮬레이션을 한 걸음씩. 읽은 값 · 시리얼 글은 초당 여섯 번만 상태에 옮긴다 */
-function SimDriver({ onFrame }: { onFrame?(s: ViewerState, dt: number): void }) {
+export function useSimStep(onFrame?: (s: ViewerState, dt: number) => void) {
   const api = useViewerApi();
   const acc = useRef(0);
-  useFrame((_, raw) => {
+  return useCallback((raw: number) => {
     const s = api.getState(), dt = Math.min(raw, 0.05);
     if (s.sim && s.running) {
       s.sim.step(dt);
@@ -84,7 +84,12 @@ function SimDriver({ onFrame }: { onFrame?(s: ViewerState, dt: number): void }) 
       }
     }
     onFrame?.(s, dt);
-  });
+  }, [api, onFrame]);
+}
+
+function SimDriver({ onFrame }: { onFrame?(s: ViewerState, dt: number): void }) {
+  const step = useSimStep(onFrame);
+  useFrame((_, raw) => step(raw));
   return null;
 }
 

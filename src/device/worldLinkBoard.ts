@@ -1,3 +1,4 @@
+import gamePy from "../pysim/py/oled_game.py?raw";
 import { WORLD_LINK_FULL_EVERY, WORLD_LINK_TICK_MS } from "./worldLink";
 
 /*
@@ -373,7 +374,18 @@ export function worldPrologue(session: string, code: string): PrologueResult {
   if (uses("ssd1306")) optional.push(
     "    try:",
     "        import ssd1306 as _bwo",
+    ...(code.includes("fill_rect") ? gamePy.split("\n").map(line => "        " + line) : []),
     "        def _bw_ol(o, a, k):",
+    "            R = []",
+    ...(code.includes("fill_rect") ? [
+      "            if hasattr(o, 'fill_rect'):",
+      "                r0 = o.fill_rect",
+      "                def rect(x, y, w, h, c):",
+      "                    r0(x, y, w, h, c)",
+      "                    if c and len(R) <= 20:",
+      "                        R.append((int(x), int(y), int(w), int(h)))",
+      "                o.fill_rect = rect",
+    ] : []),
     "            L = {}",
     "            t0 = o.text",
     "            f0 = o.fill",
@@ -383,9 +395,11 @@ export function worldPrologue(session: string, code: string): PrologueResult {
     "                t0(s, x, y, c)",
     "            def fill(c):",
     "                L.clear()",
+    "                R.clear()",
     "                f0(c)",
     "            def show():",
-    "                _bw_x[0] = '\\n'.join([L[y] for y in sorted(L)])",
+    "                msg = '\\n'.join([L[y] for y in sorted(L)])",
+    code.includes("fill_rect") ? "                _bw_x[0] = _bw_game(R, msg)" : "                _bw_x[0] = msg",
     "                _bw_x[1] = 1",
     "                s0()",
     "            o.text = text",
